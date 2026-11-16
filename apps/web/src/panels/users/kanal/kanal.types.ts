@@ -43,6 +43,8 @@ export interface GoogleIntegrationState {
 	status: ConnectionStatus;
 	accountEmail: string;
 	accountType: string;
+	calendarId?: string;
+	timezone?: string;
 	lastSyncedAt: string;
 	calendarEnabled: boolean;
 	driveEnabled: boolean;
@@ -80,4 +82,51 @@ export interface ConnectionLogItem {
 	timestamp: string;
 	title: string;
 	description: string;
+}
+
+export type ModerationMode = 'smart_ai' | 'strict';
+
+export interface ModerationSettingsPayload {
+	bannedWords: string[];
+	groupModerationEnabled: boolean;
+	groupModerationMode: ModerationMode;
+	groupModerationInstructions: string;
+}
+
+export interface ModerationStrikeItem {
+	id: string;
+	owner_id: string;
+	channel: 'whatsapp' | 'telegram';
+	chat_id: string;
+	chat_title: string | null;
+	sender_id: string;
+	sender_name: string | null;
+	warning_count: number;
+	last_category: string | null;
+	last_matched_word: string | null;
+	last_violation_at: string;
+	created_at: string;
+	updated_at: string;
+}
+
+export interface ModerationStrikeSummary {
+	total_offenders: number;
+	flagged_three_plus: number;
+}
+
+export interface ModerationLogItem {
+	id: string;
+	owner_id: string;
+	channel: 'whatsapp' | 'telegram';
+	chat_id: string;
+	chat_title: string | null;
+	sender_id: string;
+	sender_name: string | null;
+	category: string;
+	matched_word: string | null;
+	message_text: string | null;
+	decision_source: 'hard_block' | 'ai_verified' | string;
+	ai_reason: string | null;
+	strike_number: number;
+	created_at: string;
 }

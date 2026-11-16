@@ -137,7 +137,7 @@
 			class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel tracking-widest text-[#111111] focus:outline-none"
 		/>
 		<p class="text-[11px] font-inter text-[#9CA3AF]">
-			Token bot tersimpan aman dan terenkripsi pada server Meseid.
+			Token bot tersimpan dengan aman.
 		</p>
 	</div>
 
@@ -156,7 +156,7 @@
 				{/if}
 			</div>
 			<div class="text-[11px] sm:text-xs font-inter text-[#6B7280]">
-				{channelState.webhookDetail || 'Bot mendengarkan pesan transaksi pelanggan.'}
+				{channelState.webhookDetail || 'Bot siap menerima pesan pelanggan.'}
 			</div>
 		</div>
 	{/if}

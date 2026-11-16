@@ -1,8 +1,13 @@
 <script lang="ts">
+	import { buildAdminPreviewHoursReply } from '../../jam-operasional/business-hours-summary.util';
+	import type { BusinessHoursData } from '../../jam-operasional/jam-operasional.types';
+
 	interface Props {
 		role: 'assistant' | 'admin';
 		botName: string;
 		activeModelName?: string;
+		businessHours?: BusinessHoursData | null;
+		timezone?: string;
 		onRunSimulation: (message: string) => Promise<{ reply_text: string; model_name: string } | null>;
 	}
 
@@ -10,6 +15,8 @@
 		role,
 		botName = 'Bot',
 		activeModelName = 'AI Model',
+		businessHours = null,
+		timezone = 'Asia/Jakarta',
 		onRunSimulation
 	}: Props = $props();
 
@@ -32,8 +39,8 @@
 				: 'Halo, toko ini buka jam berapa dan lokasinya di mana?',
 		answer:
 			role === 'assistant'
-				? 'Halo Raja Sang Maharaja! Saya adalah asisten pribadi Anda. Saya siap membantu mencatat transaksi kas, memeriksa nota belanja, dan memantau operasional bisnis Anda hari ini.'
-				: 'Halo! Selamat datang di toko kami. Kami buka setiap hari pukul 08.00–20.00 WIB. Ada yang bisa kami bantu hari ini?',
+				? 'Halo! Saya adalah asisten pribadi Anda. Saya siap membantu mencatat transaksi kas, memeriksa nota belanja, dan memantau operasional bisnis Anda hari ini.'
+				: buildAdminPreviewHoursReply(businessHours, timezone),
 		modelName: activeModelName,
 		timeText: 'Sekarang'
 	});
@@ -98,7 +105,7 @@
 		<div class="flex items-center justify-between pb-2 border-b border-[#F3F4F6]">
 			<div>
 				<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
-					Pratinjau Percakapan Nyata
+					Uji Coba Percakapan
 				</h2>
 				<p class="text-[11px] font-inter text-[#6B7280]">
 					Uji coba langsung respons kecerdasan buatan dengan persona aktif Anda.
@@ -160,7 +167,7 @@
 
 					{#if isLoading}
 						<div class="flex items-center gap-2 py-2 text-xs text-[#0E6B2B] font-intel">
-							<svg class="animate-spin h-3.5 w-3.5 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+							<svg class="animate-spin h-3.5 w-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
 							<span>AI sedang menyusun jawaban berdasarkan persona...</span>
 						</div>
 					{:else}
@@ -184,7 +191,7 @@
 				type="text"
 				bind:value={customMessageInput}
 				disabled={isLoading}
-				placeholder="Ketik pertanyaan uji coba kustom Anda..."
+				placeholder="Tulis pertanyaan uji coba di sini..."
 				onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCustomSubmit(); } }}
 				class="flex-1 px-3 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
 			/>
@@ -195,7 +202,7 @@
 				class="px-3.5 py-2 bg-[#0E6B2B] hover:bg-[#0c5924] text-white rounded-xl text-xs font-intel font-medium transition-colors cursor-pointer disabled:opacity-40 inline-flex items-center gap-1.5"
 			>
 				<span>Kirim</span>
-				<svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+				<svg class="w-3 h-3 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
 			</button>
 		</div>
 	</div>

@@ -32,7 +32,7 @@
 			{getGreeting()}, {userName}. Ini kabar usaha hari ini.
 		</p>
 		<p class="text-xs font-inter text-[#9CA3AF]">
-			Data contoh · {businessName} · {role} · {dateText}
+			{businessName} · {role} · {dateText}
 		</p>
 	</div>
 

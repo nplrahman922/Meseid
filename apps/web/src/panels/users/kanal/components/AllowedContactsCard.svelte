@@ -6,9 +6,15 @@
 
 	interface Props {
 		isOpenForAll?: boolean;
+		refreshTrigger?: number;
+		onRuleStatusChanged?: () => void;
 	}
 
-	let { isOpenForAll: propIsOpenForAll }: Props = $props();
+	let {
+		isOpenForAll: propIsOpenForAll,
+		refreshTrigger = 0,
+		onRuleStatusChanged
+	}: Props = $props();
 
 	let isOpenForAll = $state(true);
 	$effect(() => {
@@ -76,11 +82,16 @@
 		}
 	}
 
-	async function toggleBlockStatus(item: AccessRuleItem) {
-		if (item.is_owner) return;
-		const previousStatus = item.status;
-		const newStatus = item.status === 'blocked' ? 'active' : 'blocked';
-		item.status = newStatus;
+	async function updateRulePatch(
+		item: AccessRuleItem,
+		patch: Partial<Pick<AccessRuleItem, 'status' | 'persona_mode' | 'trigger_mode'>>
+	) {
+		const prev = {
+			status: item.status,
+			persona_mode: item.persona_mode,
+			trigger_mode: item.trigger_mode
+		};
+		Object.assign(item, patch);
 		try {
 			const res = await fetch('/api/owner/kanal/access-rules', {
 				method: 'PUT',
@@ -90,34 +101,37 @@
 					channel: item.channel,
 					target_type: item.target_type,
 					target_id: item.target_id,
-					status: newStatus
+					...patch
 				})
 			});
 			if (!res.ok) {
-				item.status = previousStatus;
+				Object.assign(item, prev);
+			} else if (patch.status !== undefined) {
+				onRuleStatusChanged?.();
 			}
 		} catch {
-			item.status = previousStatus;
+			Object.assign(item, prev);
 		}
 	}
 
+	async function toggleActiveStatus(item: AccessRuleItem) {
+		if (item.is_owner) return;
+		const newStatus = item.status === 'active' ? 'disabled' : 'active';
+		await updateRulePatch(item, { status: newStatus });
+	}
+
+	async function toggleBlockStatus(item: AccessRuleItem) {
+		if (item.is_owner) return;
+		const newStatus = item.status === 'blocked' ? 'active' : 'blocked';
+		await updateRulePatch(item, { status: newStatus });
+	}
+
 	async function updateGroupPersona(item: AccessRuleItem, newPersona: 'assistant' | 'admin') {
-		item.persona_mode = newPersona;
-		try {
-			await fetch('/api/owner/kanal/access-rules', {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-				credentials: 'include',
-				body: JSON.stringify({
-					channel: item.channel,
-					target_type: item.target_type,
-					target_id: item.target_id,
-					persona_mode: newPersona
-				})
-			});
-		} catch {
-			// Error
-		}
+		await updateRulePatch(item, { persona_mode: newPersona });
+	}
+
+	async function updateTriggerMode(item: AccessRuleItem, newTrigger: 'mention_or_reply' | 'always') {
+		await updateRulePatch(item, { trigger_mode: newTrigger });
 	}
 
 	async function refreshBehavior(item: AccessRuleItem) {
@@ -152,6 +166,12 @@
 		rules = rules.map((r) => (r.id === id ? { ...r, isSelected: !r.isSelected } : r));
 	}
 
+	$effect(() => {
+		if (refreshTrigger > 0) {
+			loadRulesFromApi();
+		}
+	});
+
 	onMount(() => {
 		loadRulesFromApi();
 	});
@@ -174,7 +194,7 @@
 			class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-700 hover:bg-gray-50 cursor-pointer transition-colors self-start sm:self-auto"
 		>
 			<svg class="w-3.5 h-3.5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-			<span>Sinkron Data</span>
+			<span>Perbarui Data</span>
 		</button>
 	</div>
 
@@ -225,7 +245,7 @@
 				<thead class="text-[#6B7280] border-b border-[#E5E7EB] bg-white">
 					<tr>
 						<th class="py-2.5 px-4 font-normal">Status</th>
-						<th class="py-2.5 px-4 font-normal">Nama &amp; Perilaku AI</th>
+						<th class="py-2.5 px-4 font-normal">Nama &amp; Catatan Kontak</th>
 						<th class="py-2.5 px-4 font-normal">Kanal &amp; Peran</th>
 						<th class="py-2.5 px-4 font-normal">Nomor / Target</th>
 						<th class="py-2.5 px-4 font-normal text-right">Aksi</th>
@@ -237,8 +257,10 @@
 							{item}
 							isAnalyzing={analyzingTargetId === item.target_id}
 							onToggleSelect={toggleSelect}
+							onToggleActive={toggleActiveStatus}
 							onToggleBlock={toggleBlockStatus}
 							onUpdatePersona={updateGroupPersona}
+							onUpdateTriggerMode={updateTriggerMode}
 							onRefreshBehavior={refreshBehavior}
 						/>
 					{/each}
@@ -249,7 +271,7 @@
 		<!-- Table Footer -->
 		<div class="px-4 py-3 border-t border-[#E5E7EB] bg-[#FAFAFA] flex items-center justify-between text-xs text-[#6B7280]">
 			<span>{filteredRules.length} data ditampilkan</span>
-			<span>Pengaturan tersimpan otomatis ke database.</span>
+			<span>Pengaturan tersimpan otomatis.</span>
 		</div>
 	</div>
 </div>

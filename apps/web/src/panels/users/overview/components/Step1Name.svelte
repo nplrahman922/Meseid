@@ -51,9 +51,9 @@
 		/>
 	</div>
 
-	<!-- Title (Verbatim: "Let us Know Who You Are..") -->
+	<!-- Title -->
 	<h1 class="text-2xl sm:text-3xl md:text-[32px] font-intel text-[#111111] font-normal text-center mb-8 sm:mb-12 tracking-normal select-none">
-		Let us Know Who You Are..
+		Mari Berkenalan Terlebih Dahulu
 	</h1>
 
 	<!-- Input Pill (Disamarkan: soft neutral border + green focus) -->
@@ -66,37 +66,37 @@
 				bind:value={name}
 				bind:this={inputElement}
 				onkeydown={handleKeydown}
-				placeholder="Enter Your Name..."
+				placeholder="Masukkan nama lengkap atau panggilan Anda..."
 				class="w-full bg-transparent text-base sm:text-lg font-intel text-[#111111] placeholder:text-neutral-400 placeholder:font-intel border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent pr-8"
-				aria-label="Enter Your Name"
+				aria-label="Masukkan Nama Anda"
 				autocomplete="name"
 			/>
 			<button
 				type="submit"
 				disabled={!isValid}
 				class="absolute right-6 transition-colors font-intel text-xl font-normal select-none {isValid ? 'text-neutral-500 hover:text-[#5FD068] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
-				aria-label="Next step"
-				title={isValid ? 'Next' : 'Please enter your name first'}
+				aria-label="Langkah berikutnya"
+				title={isValid ? 'Lanjutkan' : 'Masukkan nama Anda terlebih dahulu'}
 			>
 				&rarr;
 			</button>
 		</div>
 	</form>
 
-	<!-- Bottom Action Link (Verbatim: "→ Next ..") -->
+	<!-- Bottom Action Link -->
 	<div class="flex flex-col items-center justify-center w-full">
 		<button
 			type="button"
 			onclick={handleSubmit}
 			disabled={!isValid}
 			class="text-sm sm:text-base font-intel transition-colors select-none inline-flex items-center gap-1.5 {isValid ? 'text-[#111111] hover:text-[#1ED10E] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
-			title={isValid ? 'Next' : 'Please enter your name first'}
+			title={isValid ? 'Lanjutkan' : 'Masukkan nama Anda terlebih dahulu'}
 		>
-			<span>&rarr; Next ..</span>
+			<span>Lanjutkan &rarr;</span>
 		</button>
 		{#if !isValid}
 			<span class="text-xs text-neutral-400 mt-2 text-center select-none">
-				* Enter your name to continue
+				* Masukkan nama Anda untuk melanjutkan
 			</span>
 		{/if}
 	</div>

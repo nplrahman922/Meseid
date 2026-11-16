@@ -22,7 +22,7 @@
 			Catatan usaha yang seimbang, dari chat sampai laporan.
 		</p>
 		<p class="text-xs font-inter text-[#9CA3AF]">
-			Data contoh · {businessName} · {role} · {dateText}
+			{businessName} · {role} · {dateText}
 		</p>
 	</div>
 

@@ -158,20 +158,20 @@
 						/>
 					</div>
 
-					<!-- Title (Verbatim: "Let AI Knows Your Bussiness..") -->
+					<!-- Title -->
 					<h1 class="text-2xl sm:text-3xl md:text-[32px] font-intel text-[#111111] font-normal text-center mb-12 sm:mb-16 tracking-tight leading-relaxed">
-						Let AI Knows Your<br />
-						Bussiness..
+						Kenalkan Bisnis Anda<br />
+						kepada AI
 					</h1>
 
-					<!-- Navigation Controls (Matching Overview-4.png: "← Back   Next →") -->
+					<!-- Navigation Controls ("← Kembali   Lanjutkan →") -->
 					<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-intel">
 						<button
 							type="button"
 							onclick={onBack}
 							class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
 						>
-							&larr; Back
+							&larr; Kembali
 						</button>
 						<button
 							type="button"
@@ -181,19 +181,19 @@
 							}}
 							class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
 						>
-							Next &rarr;
+							Lanjutkan &rarr;
 						</button>
 					</div>
 				</div>
 			{:else}
-				<!-- Screen B: Knowledge Base Form (Matching Overview-4-kb-forms.png) -->
+				<!-- Screen B: Knowledge Base Form -->
 				<div class="flex flex-col items-center justify-center w-full">
-			<!-- Title (Verbatim: "Knowledge Base AI") -->
+			<!-- Title -->
 			<h1 class="text-2xl sm:text-3xl md:text-[32px] font-intel text-[#111111] font-normal text-center mb-6 sm:mb-8 tracking-tight">
-				Knowledge Base AI
+				Basis Pengetahuan AI
 			</h1>
 
-			<!-- Form Cards List (Bisa bertambah jika klik Add +) -->
+			<!-- Form Cards List (Bisa bertambah jika klik Tambah Topik +) -->
 			<div class="w-full max-w-lg sm:max-w-xl px-2 sm:px-0 mb-6 sm:mb-8 space-y-6">
 				{#each cards as card, index (card.id)}
 					<div
@@ -205,20 +205,25 @@
 								type="button"
 								onclick={() => handleRemoveCard(index)}
 								class="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-lg text-neutral-400 hover:text-[#EF4444] hover:bg-red-50 transition-colors cursor-pointer select-none"
-								title="Delete this topic card"
-								aria-label="Delete this topic card"
+								title="Hapus topik ini"
+								aria-label="Hapus topik ini"
 							>
-								<img src="/svg/overview/trash.svg" alt="Delete" class="w-5 h-5 object-contain" />
+								<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<polyline points="3 6 5 6 21 6" />
+									<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+									<line x1="10" y1="11" x2="10" y2="17" />
+									<line x1="14" y1="11" x2="14" y2="17" />
+								</svg>
 							</button>
 						{/if}
 
-						<!-- Field 1: Title/Topics... -->
+						<!-- Field 1: Judul / Topik -->
 						<div class="mb-5">
 							<label
 								for={`kb-title-${card.id}`}
 								class="block text-sm sm:text-base font-intel text-[#111111] mb-2 font-normal"
 							>
-								Title/Topics...
+								Judul / Topik
 							</label>
 							<div
 								class="flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-5 py-3.5 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20"
@@ -228,19 +233,19 @@
 									type="text"
 									bind:value={card.title}
 									oninput={triggerDraftSave}
-									placeholder="Type Title or Topics..."
+									placeholder="Contoh: Daftar Menu, Jam Operasional, Kebijakan Retur..."
 									class="w-full bg-transparent text-sm sm:text-base font-intel text-[#111111] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent"
 								/>
 							</div>
 						</div>
 
-						<!-- Field 2: Category... -->
+						<!-- Field 2: Kategori -->
 						<div class="mb-5">
 							<label
 								for={`kb-category-${card.id}`}
 								class="block text-sm sm:text-base font-intel text-[#111111] mb-2 font-normal"
 							>
-								Category...
+								Kategori
 							</label>
 							<div
 								class="flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-5 py-3.5 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20"
@@ -250,19 +255,19 @@
 									type="text"
 									bind:value={card.category}
 									oninput={triggerDraftSave}
-									placeholder="Type Your Category..."
+									placeholder="Contoh: Produk, Layanan, FAQ..."
 									class="w-full bg-transparent text-sm sm:text-base font-intel text-[#111111] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent"
 								/>
 							</div>
 						</div>
 
-						<!-- Field 3: Description -->
+						<!-- Field 3: Deskripsi / Informasi Lengkap -->
 						<div class="mb-6">
 							<label
 								for={`kb-description-${card.id}`}
 								class="block text-sm sm:text-base font-intel text-[#111111] mb-2 font-normal"
 							>
-								Description
+								Deskripsi / Informasi Lengkap
 							</label>
 							<div
 								class="w-full rounded-2xl border border-neutral-300 bg-white px-5 py-4 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20"
@@ -271,16 +276,15 @@
 									id={`kb-description-${card.id}`}
 									bind:value={card.description}
 									oninput={triggerDraftSave}
-									placeholder="Type Your Description..."
+									placeholder="Tuliskan detail informasi, harga, atau aturan yang perlu diketahui AI..."
 									rows="4"
 									class="w-full bg-transparent text-sm sm:text-base font-intel text-[#111111] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent resize-none"
 								></textarea>
 							</div>
 						</div>
 
-						<!-- Bottom Row Inside Card: Only Assitance Bot & Add + Button -->
-						<div class="flex items-center justify-between pt-2">
-							<!-- Verbatim typo: "Only Assitance Bot" -->
+						<!-- Bottom Row Inside Card: Khusus Asisten Internal & Tambah Topik + Button -->
+						<div class="flex items-center justify-between pt-2 gap-3">
 							<div
 								class="flex items-center gap-2 cursor-pointer text-sm sm:text-base font-intel text-[#111111]"
 								onclick={() => {
@@ -297,9 +301,9 @@
 								role="checkbox"
 								aria-checked={card.onlyAssistant}
 							>
-								<span>Only Assitance Bot</span>
+								<span>Khusus Asisten Internal (Rahasia Pemilik)</span>
 								<span
-									class="w-5 h-5 rounded-xs border border-neutral-400 flex items-center justify-center text-xs font-bold bg-white select-none"
+									class="w-5 h-5 rounded-xs border border-neutral-400 flex items-center justify-center text-xs font-bold bg-white select-none shrink-0"
 								>
 									{card.onlyAssistant ? '✓' : ''}
 								</span>
@@ -309,57 +313,57 @@
 							<button
 								type="button"
 								onclick={handleAddCard}
-								class="px-6 py-2.5 rounded-full bg-[#5FD068] hover:bg-[#52c847] text-white text-sm sm:text-base font-intel shadow-xs hover:shadow-md transition-all active:scale-95 cursor-pointer"
-								title="Add a new topic card"
+								class="px-5 py-2.5 rounded-full bg-[#5FD068] hover:bg-[#52c847] text-white text-sm sm:text-base font-intel shadow-xs hover:shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
+								title="Tambah kartu topik baru"
 							>
-								Add +
+								Tambah +
 							</button>
 						</div>
 					</div>
 				{/each}
 			</div>
 
-			<!-- Submit Button Below Card (Matching Overview-4-kb-forms.png) -->
+			<!-- Submit Button Below Card -->
 			<div class="flex flex-col items-center mb-6">
 				<button
 					type="button"
 					onclick={handleSubmit}
 					disabled={!isValid}
 					class="px-12 py-3 rounded-full text-white text-base font-intel transition-all {isValid ? 'bg-[#5FD068] hover:bg-[#52c847] shadow-xs hover:shadow-md active:scale-95 cursor-pointer' : 'bg-neutral-300 cursor-not-allowed'}"
-					title={isValid ? 'Save draft' : 'Please enter at least 1 topic and description/category'}
+					title={isValid ? 'Simpan draf' : 'Masukkan minimal 1 topik beserta deskripsi atau kategori'}
 				>
-					Submit
+					Simpan Draf
 				</button>
 				{#if submitFeedback}
 					<span class="text-xs text-[#1ED10E] mt-2 animate-in fade-in duration-150">
-						Knowledge Base draft saved ({cards.length} cards) ✓
+						Draf basis pengetahuan tersimpan ({cards.length} topik) ✓
 					</span>
 				{/if}
 			</div>
 
-			<!-- Navigation Controls (Matching Overview-4-kb-forms.png: "← Back   Next →") -->
+			<!-- Navigation Controls ("← Kembali   Lanjutkan →") -->
 			<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-intel">
 				<button
 					type="button"
 					onclick={handleBack}
 					class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
 				>
-					&larr; Back
+					&larr; Kembali
 				</button>
 				<button
 					type="button"
 					onclick={handleNext}
 					disabled={!isValid}
 					class="transition-colors select-none {isValid ? 'text-[#111111] hover:text-[#1ED10E] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
-					title={isValid ? 'Next' : 'Please enter at least 1 topic and description/category'}
+					title={isValid ? 'Lanjutkan' : 'Masukkan minimal 1 topik beserta deskripsi atau kategori'}
 				>
-					Next &rarr;
+					Lanjutkan &rarr;
 				</button>
 			</div>
 
 			{#if !isValid}
 				<p class="text-xs text-neutral-400 mt-3 text-center select-none">
-					* Enter at least 1 knowledge topic (Title & Description/Category) to continue
+					* Tambahkan minimal 1 topik pengetahuan (Judul serta Deskripsi/Kategori) untuk melanjutkan
 				</p>
 			{/if}
 		</div>

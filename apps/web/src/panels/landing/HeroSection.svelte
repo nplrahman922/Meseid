@@ -14,10 +14,14 @@
 				: 'opacity-0 translate-y-8 scale-[0.97]'}"
 		>
 			<img
-				src="/img/Phone_with_bots_transparent.png"
-				alt="Meseid AI Assistant Phone with Bots"
+				src="/img/Phone_with_bots.webp"
+				alt="Tampilan Ponsel Asisten Bisnis AI Meseid"
+				width="1145"
+				height="858"
 				class="w-full h-auto object-contain block mx-auto transition-transform duration-500 hover:scale-[1.02]"
 				loading="eager"
+				decoding="async"
+				fetchpriority="high"
 			/>
 		</div>
 	</div>

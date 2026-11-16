@@ -105,17 +105,17 @@
 				type="button"
 				onclick={onClose}
 				class="absolute top-4 right-5 text-neutral-400 hover:text-neutral-700 text-lg cursor-pointer"
-				aria-label="Close modal"
+				aria-label="Tutup modal"
 			>
 				&times;
 			</button>
 
 			<!-- Title -->
 			<h2 id="telegram-modal-title" class="text-xl sm:text-2xl text-[#111111] font-normal text-center mb-1 tracking-tight">
-				Connect Store Telegram Bot
+				Hubungkan Bot Telegram Toko
 			</h2>
 			<p class="text-xs text-neutral-500 text-center mb-3">
-				Enter your custom bot token created via Telegram @BotFather
+				Masukkan token bot kustom yang Anda buat melalui @BotFather di Telegram
 			</p>
 
 			<!-- BotFather Image -->
@@ -127,17 +127,17 @@
 				/>
 			</div>
 
-			<!-- Status Feedback Banner (in English) -->
+			<!-- Status Feedback Banner -->
 			{#if isVerifying}
 				<div class="w-full my-2.5 p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-800 text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
 					<div class="w-4 h-4 border-2 border-sky-300 border-t-sky-700 rounded-full animate-spin shrink-0"></div>
-					<span class="font-medium">Verifying bot token with Telegram...</span>
+					<span class="font-medium">Memverifikasi token bot ke Telegram...</span>
 				</div>
 			{:else if isVerified && verifiedUsername}
 				<div class="w-full my-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-2 animate-in fade-in duration-200">
 					<div class="flex items-center gap-2">
 						<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-						<span class="font-medium">Connected successfully as <strong class="text-emerald-950">@{verifiedUsername}</strong></span>
+						<span class="font-medium">Berhasil terhubung sebagai <strong class="text-emerald-950">@{verifiedUsername}</strong></span>
 					</div>
 					<svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
 						<polyline points="20 6 9 17 4 12" />
@@ -153,7 +153,7 @@
 			<!-- Input Section -->
 			<div class="w-full my-2">
 				<label for="telegram-token-input" class="block text-xs sm:text-sm text-[#111111] mb-1.5 font-normal">
-					Type Your Telegram Bot Token
+					Masukkan Token Bot Telegram Anda
 				</label>
 				<div class="flex items-center gap-2">
 					<input
@@ -176,20 +176,20 @@
 						disabled={!hasToken || isVerifying}
 						class="px-4 py-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
 					>
-						{isVerifying ? 'Checking...' : isVerified ? 'Verified' : 'Verify'}
+						{isVerifying ? 'Memeriksa...' : isVerified ? 'Terverifikasi' : 'Verifikasi'}
 					</button>
 				</div>
 			</div>
 
 			<!-- Instructions -->
 			<div class="w-full text-left text-xs sm:text-[13px] text-[#111111] leading-relaxed space-y-1 my-2">
-				<p class="font-normal mb-1">How to Connect Your Telegram Bot:</p>
-				<p>1. Open Telegram and search for the official @BotFather account (with the verified badge).</p>
-				<p>2. Send the /newbot command to initiate bot creation.</p>
-				<p>3. Enter your bot's display name (e.g., App Alert Bot).</p>
-				<p>4. Enter a unique username ending with bot (e.g., app_alert_notif_bot).</p>
-				<p>5. Copy the HTTP API Token from BotFather.</p>
-				<p>6. Paste the token above and click Verify.</p>
+				<p class="font-normal mb-1">Cara Menghubungkan Bot Telegram:</p>
+				<p>1. Buka Telegram dan cari akun resmi @BotFather (memiliki tanda centang verifikasi biru).</p>
+				<p>2. Kirim perintah /newbot untuk memulai pembuatan bot.</p>
+				<p>3. Masukkan nama tampilan bot Anda (contoh: Asisten Toko Maju).</p>
+				<p>4. Masukkan username unik yang diakhiri kata bot (contoh: toko_maju_assistant_bot).</p>
+				<p>5. Salin HTTP API Token yang diberikan oleh BotFather.</p>
+				<p>6. Tempel token tersebut pada kolom di atas lalu klik Verifikasi.</p>
 				<div class="pt-1.5">
 					<button
 						type="button"
@@ -197,8 +197,8 @@
 						class="text-xs text-[#EF4444] hover:text-[#DC2626] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer select-none"
 						aria-expanded={showSafetyDetails}
 					>
-						<span>&rarr; Read Important Safety !</span>
-						<span class="text-[11px] underline">({showSafetyDetails ? 'Hide details' : 'Click to view'})</span>
+						<span>&rarr; Baca Panduan Keamanan Penting!</span>
+						<span class="text-[11px] underline">({showSafetyDetails ? 'Sembunyikan rincian' : 'Lihat rincian'})</span>
 					</button>
 				</div>
 			</div>
@@ -209,24 +209,24 @@
 					class="w-full my-2.5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs sm:text-[13px] text-[#111111] leading-relaxed space-y-2.5 font-intel animate-in fade-in duration-200"
 				>
 					<div class="flex items-center justify-between pb-1 border-b border-amber-200/60">
-						<span class="font-semibold text-[#D97706]">Telegram Bot Best Practices</span>
+						<span class="font-semibold text-[#D97706]">Praktik Terbaik Keamanan Bot Telegram</span>
 						<button
 							type="button"
 							onclick={() => (showSafetyDetails = false)}
 							class="text-[11px] text-neutral-400 hover:text-neutral-700 cursor-pointer font-medium"
 						>
-							Close &times;
+							Tutup &times;
 						</button>
 					</div>
 
 					<div class="space-y-2 text-neutral-700 text-xs">
 						<p>
-							<strong class="text-neutral-900">• Keep Token Private:</strong>
-							Your API token grants control over the bot. Keep it safe.
+							<strong class="text-neutral-900">• Jaga Kerahasiaan Token:</strong>
+							Token API memberi kendali penuh atas bot Anda. Simpan dengan aman dan jangan bagikan ke pihak lain.
 						</p>
 						<p>
-							<strong class="text-neutral-900">• Group Privacy Setting:</strong>
-							To allow your bot to read group orders, send <code class="px-1 py-0.5 rounded bg-amber-100 text-[#B45309] font-mono">/setprivacy</code> to <span class="font-semibold text-neutral-900">Disabled</span> in @BotFather.
+							<strong class="text-neutral-900">• Pengaturan Privasi Grup:</strong>
+							Agar bot dapat membaca pesanan di dalam grup, kirim perintah <code class="px-1 py-0.5 rounded bg-amber-100 text-[#B45309] font-mono">/setprivacy</code> lalu atur menjadi <span class="font-semibold text-neutral-900">Disabled</span> di @BotFather.
 						</p>
 					</div>
 				</div>
@@ -239,13 +239,13 @@
 					onclick={handleContinue}
 					disabled={!isVerified}
 					class="text-sm font-intel transition-colors select-none {isVerified ? 'text-[#5FD068] hover:text-[#1ED10E] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
-					title={isVerified ? 'Click to continue' : 'Please verify your token to proceed'}
+					title={isVerified ? 'Klik untuk melanjutkan' : 'Harap verifikasi token Anda terlebih dahulu'}
 				>
-					&rarr; Click here to continue...
+					&rarr; Klik di sini untuk melanjutkan...
 				</button>
 				{#if !isVerified}
 					<span class="text-[11px] text-neutral-400 mt-1 select-none text-center">
-						* Please click Verify to confirm your Telegram bot token
+						* Klik Verifikasi untuk mengonfirmasi token bot Telegram Anda
 					</span>
 				{/if}
 			</div>

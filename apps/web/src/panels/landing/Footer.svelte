@@ -31,8 +31,8 @@
 					/>
 				</div>
 				<div class="font-intel text-xs sm:text-[13px] text-neutral-900 leading-snug tracking-wider">
-					<div>YOUR BUSINESS ASSISTANT</div>
-					<div>IN WHATSAPP AND</div>
+					<div>ASISTEN BISNIS ANDA</div>
+					<div>DI WHATSAPP DAN</div>
 					<div>TELEGRAM</div>
 				</div>
 			</div>
@@ -40,7 +40,7 @@
 			<!-- Right: Explore Links, Divider, and Copyright -->
 			<div class="flex flex-col items-start md:items-end space-y-2">
 				<div class="font-intel text-xs text-neutral-800 uppercase tracking-wider w-full text-left">
-					EXPLORE
+					JELAJAHI
 				</div>
 
 				<div class="w-full">
@@ -51,21 +51,21 @@
 							onclick={(e) => handleNav(e, 0)}
 							class="hover:text-black transition-colors"
 						>
-							START HERE
+							MULAI
 						</a>
 						<a
 							href="#guidance"
 							onclick={(e) => handleNav(e, 2)}
 							class="hover:text-black transition-colors"
 						>
-							GUIDANCE
+							PANDUAN
 						</a>
 						<a
 							href="#join-us"
 							onclick={(e) => handleNav(e, 'join-us')}
 							class="hover:text-black transition-colors"
 						>
-							JOIN US
+							MASUK
 						</a>
 					</div>
 
@@ -74,7 +74,7 @@
 
 					<!-- Copyright line -->
 					<div class="font-intel text-[11px] sm:text-xs text-neutral-900 pt-1">
-						&copy; 2026 MESEID. ALL RIGHT RESERVED.
+						&copy; 2026 MESEID. SELURUH HAK CIPTA DILINDUNGI.
 					</div>
 				</div>
 			</div>

@@ -22,7 +22,7 @@
 			Buat asisten yang terdengar seperti usaha Anda.
 		</p>
 		<p class="text-xs font-inter text-[#9CA3AF]">
-			Data contoh · {businessName} · {role} · {dateText}
+			{businessName} · {role} · {dateText}
 		</p>
 	</div>
 

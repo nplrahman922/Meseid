@@ -53,21 +53,21 @@
 				onclick={(e) => handleNav(e, 0)}
 				class="hover:text-[#1dd205] transition-colors duration-150"
 			>
-				Start Here
+				Mulai
 			</a>
 			<a
 				href="#guidance"
 				onclick={(e) => handleNav(e, 2)}
 				class="hover:text-[#1dd205] transition-colors duration-150"
 			>
-				Guidance
+				Panduan
 			</a>
 			<a
 				href="#join-us"
 				onclick={(e) => handleNav(e, 'join-us')}
 				class="hover:text-[#1dd205] transition-colors duration-150"
 			>
-				Join Us
+				Masuk
 			</a>
 		</div>
 
@@ -76,7 +76,7 @@
 			type="button"
 			class="md:hidden p-2 rounded-lg text-neutral-800 hover:text-black hover:bg-neutral-100 focus:outline-none"
 			onclick={toggleMenu}
-			aria-label="Toggle navigation"
+			aria-label="Buka menu navigasi"
 		>
 			{#if mobileMenuOpen}
 				<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -103,7 +103,7 @@
 				type="button"
 				class="fixed inset-0 bg-neutral-900/60 backdrop-blur-xs transition-opacity duration-200"
 				onclick={closeMenu}
-				aria-label="Close menu backdrop"
+				aria-label="Tutup latar menu"
 			></button>
 
 			<!-- Popup Card Container (matching user screenshot) -->
@@ -128,7 +128,7 @@
 						type="button"
 						class="p-2 -mr-2 text-neutral-600 hover:text-black hover:bg-neutral-100 rounded-full transition-colors focus:outline-hidden"
 						onclick={closeMenu}
-						aria-label="Close navigation"
+						aria-label="Tutup menu navigasi"
 					>
 						<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -143,21 +143,21 @@
 						class="block py-1 hover:text-[#1dd205] transition-colors"
 						onclick={(e) => handleNav(e, 0)}
 					>
-						Start Here
+						Mulai
 					</a>
 					<a
 						href="#guidance"
 						class="block py-1 hover:text-[#1dd205] transition-colors"
 						onclick={(e) => handleNav(e, 2)}
 					>
-						Guidance
+						Panduan
 					</a>
 					<a
 						href="#join-us"
 						class="block py-1 hover:text-[#1dd205] transition-colors"
 						onclick={(e) => handleNav(e, 'join-us')}
 					>
-						Join Us
+						Masuk
 					</a>
 				</div>
 			</div>

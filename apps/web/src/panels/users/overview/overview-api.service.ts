@@ -26,6 +26,13 @@ export async function submitOnboarding(
 			});
 		}
 
+		let detectedTimezone: string | undefined;
+		try {
+			detectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+		} catch {
+			detectedTimezone = undefined;
+		}
+
 		const payload = {
 			userName: data.userName,
 			businessName: data.businessName?.trim() || data.userName || 'Bisnis Saya',
@@ -34,6 +41,7 @@ export async function submitOnboarding(
 			businessDescription: data.businessDescription || undefined,
 			ownerPhone: data.ownerPhone || undefined,
 			phoneVerified: data.phoneVerified ?? false,
+			timezone: detectedTimezone,
 			connectedBots: connectedBots.length > 0 ? connectedBots : undefined,
 			personalization: {
 				botName: data.storeBotName?.trim() || 'Admin Toko',

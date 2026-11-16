@@ -145,7 +145,7 @@
 				[ QR CODE ]
 			</div>
 			<p class="text-[11px] font-inter text-[#9CA3AF] max-w-xs">
-				{channelState.status === 'connecting' ? 'Menyiapkan sesi QR Baileys...' : 'Klik "Hubungkan ulang" untuk menghasilkan QR Code baru.'}
+				{channelState.status === 'connecting' ? 'Menyiapkan kode QR WhatsApp...' : 'Klik "Hubungkan ulang" untuk menghasilkan QR Code baru.'}
 			</p>
 		</div>
 	{/if}

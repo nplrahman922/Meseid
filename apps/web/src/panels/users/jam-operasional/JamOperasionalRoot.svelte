@@ -46,6 +46,7 @@
 		isEnabled: true,
 		message: ''
 	});
+	let hasUnsavedChanges = $state(false);
 
 	// Modal State
 	let isModalOpen = $state(false);
@@ -104,6 +105,7 @@
 				scheduleExceptions = updated.business_hours.exceptions || [];
 				outOfHoursConfig = updated.business_hours.outOfHours;
 			}
+			hasUnsavedChanges = false;
 		} catch (err: any) {
 			errorMessage = err.message || 'Gagal menyimpan perubahan ke server.';
 			throw err;
@@ -189,6 +191,7 @@
 			<WeeklyScheduleCard
 				bind:schedules={weeklySchedules}
 				bind:is24Hours
+				bind:hasUnsavedChanges
 				onSave={handleSaveWeekly}
 			/>
 

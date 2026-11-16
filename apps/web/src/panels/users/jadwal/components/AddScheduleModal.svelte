@@ -1,24 +1,48 @@
 <script lang="ts">
+	import { getTzShortLabel, toLocalDateKey, zonedInputToIso } from '../jadwal-api.service';
+
 	interface Props {
 		isOpen: boolean;
+		ownerTimezone?: string;
+		defaultLeadMinutes?: number[];
 		onClose: () => void;
 		onSubmit: (data: {
 			title: string;
 			start_at: string;
 			end_at: string;
 			description?: string;
+			reminder_minutes_override?: number[] | null;
+			notify_on_start_override?: boolean | null;
 		}) => Promise<void>;
 	}
 
-	let { isOpen, onClose, onSubmit }: Props = $props();
+	let {
+		isOpen,
+		ownerTimezone = 'Asia/Jakarta',
+		defaultLeadMinutes = [10],
+		onClose,
+		onSubmit
+	}: Props = $props();
 
 	let title = $state('');
-	let dateStr = $state(new Date().toISOString().slice(0, 10));
+	let dateStr = $state(toLocalDateKey(new Date().toISOString(), 'Asia/Jakarta'));
 	let startTime = $state('10:00');
 	let endTime = $state('11:00');
 	let description = $state('');
+	let reminderMode = $state<'default' | 'custom' | 'none'>('default');
+	let customReminderMin = $state(20);
 	let errorMessage = $state('');
 	let isSubmitting = $state(false);
+	let tzLabel = $derived(getTzShortLabel(ownerTimezone));
+	let defaultLabel = $derived(
+		defaultLeadMinutes.length > 0 ? `${defaultLeadMinutes.join(', ')} menit` : 'Tanpa pra-acara'
+	);
+
+	$effect(() => {
+		if (isOpen) {
+			dateStr = toLocalDateKey(new Date().toISOString(), ownerTimezone) || new Date().toISOString().slice(0, 10);
+		}
+	});
 
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
@@ -29,25 +53,35 @@
 			return;
 		}
 
-		const startIso = `${dateStr}T${startTime}:00`;
-		const endIso = `${dateStr}T${endTime}:00`;
+		const startAtIso = zonedInputToIso(dateStr, startTime, ownerTimezone);
+		const endAtIso = zonedInputToIso(dateStr, endTime, ownerTimezone);
 
-		if (new Date(endIso) <= new Date(startIso)) {
+		if (new Date(endAtIso) <= new Date(startAtIso)) {
 			errorMessage = 'Jam selesai harus lebih lambat dari jam mulai.';
 			return;
 		}
 
 		try {
 			isSubmitting = true;
+			const reminderOverride =
+				reminderMode === 'default'
+					? null
+					: reminderMode === 'none'
+						? []
+						: [Math.max(1, Math.min(10080, Math.round(Number(customReminderMin) || 10)))];
+
 			await onSubmit({
 				title: title.trim(),
-				start_at: new Date(startIso).toISOString(),
-				end_at: new Date(endIso).toISOString(),
+				start_at: startAtIso,
+				end_at: endAtIso,
 				description: description.trim() || undefined,
+				reminder_minutes_override: reminderOverride,
+				notify_on_start_override: null,
 			});
 			// Reset
 			title = '';
 			description = '';
+			reminderMode = 'default';
 			onClose();
 		} catch (err: any) {
 			errorMessage = err.message || 'Gagal menyimpan agenda.';
@@ -113,7 +147,7 @@
 				<div class="grid grid-cols-2 gap-3">
 					<div class="space-y-1.5">
 						<label for="sched-start" class="block text-xs font-medium text-[#374151]">
-							Jam Mulai
+							Jam Mulai ({tzLabel})
 						</label>
 						<input
 							id="sched-start"
@@ -126,7 +160,7 @@
 
 					<div class="space-y-1.5">
 						<label for="sched-end" class="block text-xs font-medium text-[#374151]">
-							Jam Selesai
+							Jam Selesai ({tzLabel})
 						</label>
 						<input
 							id="sched-end"
@@ -136,6 +170,33 @@
 							class="w-full px-3.5 py-2 text-xs rounded-xl border border-[#D1D5DB] focus:outline-hidden focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
 						/>
 					</div>
+				</div>
+
+				<div class="space-y-1.5">
+					<label for="sched-reminder-mode" class="block text-xs font-medium text-[#374151]">
+						Pengingat WhatsApp / Telegram
+					</label>
+					<select
+						id="sched-reminder-mode"
+						bind:value={reminderMode}
+						class="w-full px-3.5 py-2 text-xs rounded-xl border border-[#D1D5DB] bg-white focus:outline-hidden focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+					>
+						<option value="default">Ikuti Default Global ({defaultLabel} + jam mulai)</option>
+						<option value="custom">Custom menit khusus meet ini</option>
+						<option value="none">Tanpa pra-acara (hanya notif jam mulai)</option>
+					</select>
+					{#if reminderMode === 'custom'}
+						<div class="flex items-center gap-2 pt-1">
+							<input
+								type="number"
+								min="1"
+								max="10080"
+								bind:value={customReminderMin}
+								class="w-28 px-3 py-1.5 text-xs rounded-lg border border-[#D1D5DB] focus:outline-hidden focus:border-[#16A34A]"
+							/>
+							<span class="text-xs text-[#6B7280]">menit sebelum acara (+ notif jam mulai)</span>
+						</div>
+					{/if}
 				</div>
 
 				<div class="space-y-1.5">

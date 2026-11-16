@@ -3,13 +3,13 @@
 
 	interface Props {
 		events?: ConfirmedEvent[];
+		selectedDateStr?: string | null;
 		onSelectDate?: (dateStr: string) => void;
 	}
 
-	let { events = [], onSelectDate }: Props = $props();
+	let { events = [], selectedDateStr = null, onSelectDate }: Props = $props();
 
 	let activeDate = $state(new Date());
-	let selectedDay = $state(new Date().getDate());
 
 	const dayHeaders = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
@@ -53,12 +53,8 @@
 			const monthPad = String(currentMonth + 1).padStart(2, '0');
 			const dateStr = `${currentYear}-${monthPad}-${dayPad}`;
 
-			// Check if any event falls on this date
-			const hasEvent = events.some((ev) => {
-				if (!ev.dateText) return false;
-				const evLower = ev.dateText.toLowerCase();
-				return evLower.includes(String(d)) || ev.title?.toLowerCase().includes(String(d));
-			});
+			// Check if any event falls strictly on this YYYY-MM-DD dateKey
+			const hasEvent = events.some((ev) => ev.dateKey === dateStr);
 
 			cells.push({ day: d, isToday, hasEvent, dateStr });
 		}
@@ -76,12 +72,10 @@
 
 	function resetToToday() {
 		activeDate = new Date();
-		selectedDay = today.getDate();
 		handleDayClick(today.getDate());
 	}
 
 	function handleDayClick(day: number) {
-		selectedDay = day;
 		const dayPad = String(day).padStart(2, '0');
 		const monthPad = String(currentMonth + 1).padStart(2, '0');
 		onSelectDate?.(`${currentYear}-${monthPad}-${dayPad}`);
@@ -142,11 +136,11 @@
 							class="py-1.5 text-left transition-colors flex items-center gap-1 cursor-pointer group"
 						>
 							{#if item.isToday}
-								<span class="font-semibold text-[#111111] group-hover:text-[#16A34A] {selectedDay === item.day ? 'underline' : ''}">
+								<span class="font-semibold text-[#111111] group-hover:text-[#16A34A] {selectedDateStr === item.dateStr ? 'underline text-[#16A34A]' : ''}">
 									[{item.day}]
 								</span>
 							{:else}
-								<span class="text-[#374151] group-hover:text-[#16A34A] {selectedDay === item.day ? 'font-semibold text-[#16A34A]' : ''}">
+								<span class="text-[#374151] group-hover:text-[#16A34A] {selectedDateStr === item.dateStr ? 'font-semibold text-[#16A34A] underline' : ''}">
 									{item.day}
 								</span>
 							{/if}

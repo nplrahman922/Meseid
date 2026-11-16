@@ -8,21 +8,21 @@
 	export const COUNTRIES: Country[] = [
 		{ code: 'ID', name: 'Indonesia', dialCode: '+62' },
 		{ code: 'MY', name: 'Malaysia', dialCode: '+60' },
-		{ code: 'SG', name: 'Singapore', dialCode: '+65' },
-		{ code: 'US', name: 'United States', dialCode: '+1' },
-		{ code: 'GB', name: 'United Kingdom', dialCode: '+44' },
+		{ code: 'SG', name: 'Singapura', dialCode: '+65' },
+		{ code: 'US', name: 'Amerika Serikat', dialCode: '+1' },
+		{ code: 'GB', name: 'Inggris', dialCode: '+44' },
 		{ code: 'AU', name: 'Australia', dialCode: '+61' },
-		{ code: 'PH', name: 'Philippines', dialCode: '+63' },
+		{ code: 'PH', name: 'Filipina', dialCode: '+63' },
 		{ code: 'TH', name: 'Thailand', dialCode: '+66' },
 		{ code: 'VN', name: 'Vietnam', dialCode: '+84' },
 		{ code: 'IN', name: 'India', dialCode: '+91' },
-		{ code: 'JP', name: 'Japan', dialCode: '+81' },
-		{ code: 'KR', name: 'South Korea', dialCode: '+82' },
-		{ code: 'SA', name: 'Saudi Arabia', dialCode: '+966' },
-		{ code: 'AE', name: 'United Arab Emirates', dialCode: '+971' },
-		{ code: 'DE', name: 'Germany', dialCode: '+49' },
-		{ code: 'FR', name: 'France', dialCode: '+33' },
-		{ code: 'NL', name: 'Netherlands', dialCode: '+31' }
+		{ code: 'JP', name: 'Jepang', dialCode: '+81' },
+		{ code: 'KR', name: 'Korea Selatan', dialCode: '+82' },
+		{ code: 'SA', name: 'Arab Saudi', dialCode: '+966' },
+		{ code: 'AE', name: 'Uni Emirat Arab', dialCode: '+971' },
+		{ code: 'DE', name: 'Jerman', dialCode: '+49' },
+		{ code: 'FR', name: 'Prancis', dialCode: '+33' },
+		{ code: 'NL', name: 'Belanda', dialCode: '+31' }
 	];
 </script>
 
@@ -73,17 +73,17 @@
 	<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-100 text-neutral-600 text-xs mb-4 font-medium">
 		{#if whatsappConnected}
 			<span class="w-2 h-2 rounded-full bg-[#5FD068]"></span>
-			<span>Sending OTP via connected WhatsApp Bot</span>
+			<span>Mengirim OTP melalui Bot WhatsApp yang terhubung</span>
 		{:else}
 			<span class="w-2 h-2 rounded-full bg-[#111111]"></span>
-			<span>Owner Phone Identity</span>
+			<span>Identitas Nomor Pemilik</span>
 		{/if}
 	</div>
 
 	<!-- Owner Identity Notice -->
 	<div class="w-full mb-5 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 leading-relaxed font-intel">
-		<strong class="font-semibold text-emerald-950 block mb-1">Owner Personal Identity (Not Store Bot Number)</strong>
-		<span>Please enter your personal phone number. When you message your store bot from this number, the bot recognizes you as the Store Owner (accessing Business Assistant & bookkeeping features). Customers will be handled by the Customer Service Admin.</span>
+		<strong class="font-semibold text-emerald-950 block mb-1">Nomor Pribadi Pemilik (Bukan Nomor Bot Toko)</strong>
+		<span>Masukkan nomor WhatsApp pribadi Anda. Saat Anda mengirim pesan ke bot toko dari nomor ini, sistem mengenali Anda sebagai Pemilik Bisnis (untuk mengakses Asisten Bisnis dan pembukuan). Pelanggan akan tetap dilayani oleh Admin Layanan Pelanggan.</span>
 	</div>
 
 	<!-- Phone Input Pill with Country Dropdown -->
@@ -113,7 +113,7 @@
 						<input
 							type="text"
 							bind:value={countrySearchQuery}
-							placeholder="Search country..."
+							placeholder="Cari negara..."
 							class="w-full text-xs font-intel px-2.5 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 outline-none focus:border-[#5FD068]"
 							onclick={(e) => e.stopPropagation()}
 						/>
@@ -146,7 +146,7 @@
 						{/each}
 						{#if filteredCountries.length === 0}
 							<div class="p-3 text-center text-xs text-neutral-400">
-								No country found
+								Negara tidak ditemukan
 							</div>
 						{/if}
 					</div>
@@ -192,9 +192,9 @@
 		}"
 	>
 		{#if isSendingOtp}
-			<span>Sending Code...</span>
+			<span>Mengirim Kode...</span>
 		{:else}
-			<span>Send Verification Code via Bot</span>
+			<span>Kirim Kode Verifikasi via Bot</span>
 			<span>&rarr;</span>
 		{/if}
 	</button>
@@ -205,6 +205,6 @@
 		onclick={onSwitchToBots}
 		class="text-xs text-neutral-500 hover:text-neutral-800 underline transition-colors cursor-pointer"
 	>
-		&larr; Change connected bot
+		&larr; Ubah pilihan bot
 	</button>
 </div>

@@ -3,16 +3,27 @@
 
 	interface Props {
 		events?: ConfirmedEvent[];
+		selectedDateStr?: string | null;
+		onClearDateFilter?: () => void;
 		onSelectEvent?: (event: ConfirmedEvent) => void;
 		onDeleteEvent?: (id: string) => void;
 	}
 
-	let { events = [], onSelectEvent, onDeleteEvent }: Props = $props();
+	let {
+		events = [],
+		selectedDateStr = null,
+		onClearDateFilter,
+		onSelectEvent,
+		onDeleteEvent,
+	}: Props = $props();
+
+	let filteredEvents = $derived(
+		selectedDateStr ? events.filter((ev) => ev.dateKey === selectedDateStr) : events
+	);
 
 	// Calculate dynamic 7 days for the current week (Senin..Minggu)
 	let weeklyDays = $derived.by(() => {
 		const now = new Date();
-		// Mon = 1, ..., Sun = 7
 		const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay();
 		const monday = new Date(now);
 		monday.setDate(now.getDate() - (dayOfWeek - 1));
@@ -25,13 +36,10 @@
 			d.setDate(monday.getDate() + i);
 
 			const dateNum = d.getDate();
+			const dayKeyStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(dateNum).padStart(2, '0')}`;
 			const dayName = `${dayNamesShort[i]} ${dateNum}`;
 
-			// Check if any confirmed event falls on this date
-			const matchingEvents = events.filter((ev) => {
-				const evStr = (ev.dateText || ev.title || '').toLowerCase();
-				return evStr.includes(String(dateNum));
-			});
+			const matchingEvents = events.filter((ev) => ev.dateKey === dayKeyStr);
 
 			let eventText = 'Tidak ada acara';
 			if (matchingEvents.length > 0) {
@@ -42,6 +50,7 @@
 				dayKey: `day-${i}`,
 				dayName,
 				dateNumber: dateNum,
+				dateKey: dayKeyStr,
 				eventText,
 				isOff: false
 			});
@@ -74,30 +83,43 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 	<!-- Left Card: Acara terkonfirmasi -->
 	<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
-		<div class="flex items-center justify-between">
-			<h2 class="text-base sm:text-lg font-semibold text-[#111111]">
-				Acara terkonfirmasi
-			</h2>
+		<div class="flex items-center justify-between gap-2">
+			<div class="flex items-center gap-2">
+				<h2 class="text-base sm:text-lg font-semibold text-[#111111]">
+					{selectedDateStr ? `Acara · ${selectedDateStr}` : 'Acara terkonfirmasi'}
+				</h2>
+				{#if selectedDateStr}
+					<button
+						type="button"
+						onclick={onClearDateFilter}
+						class="text-[11px] font-mono text-[#16A34A] hover:underline cursor-pointer"
+					>
+						Semua tanggal
+					</button>
+				{/if}
+			</div>
 			<span class="text-xs font-mono text-[#6B7280]">
-				{events.length} agenda
+				{filteredEvents.length} agenda
 			</span>
 		</div>
 
-		{#if events.length === 0}
+		{#if filteredEvents.length === 0}
 			<div class="py-12 text-center text-[#6B7280] space-y-2">
 				<div class="w-10 h-10 mx-auto rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
 					<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
 					</svg>
 				</div>
-				<p class="text-xs font-sans font-medium text-[#111111]">Belum ada agenda terkonfirmasi</p>
+				<p class="text-xs font-sans font-medium text-[#111111]">
+					{selectedDateStr ? `Tidak ada agenda pada ${selectedDateStr}` : 'Belum ada agenda terkonfirmasi'}
+				</p>
 				<p class="text-[11px] text-[#9CA3AF] max-w-xs mx-auto">
 					Agenda dari Google Calendar atau jadwal baru yang Anda buat akan langsung muncul di sini.
 				</p>
 			</div>
 		{:else}
 			<div class="space-y-4 pt-1 font-mono text-xs">
-				{#each events as ev (ev.id)}
+				{#each filteredEvents as ev (ev.id)}
 					<div class="space-y-1 pb-3 border-b border-[#F3F4F6] last:border-0 last:pb-0">
 						<div class="flex items-center justify-between">
 							<span class="font-semibold text-[#111111]">{ev.title}</span>

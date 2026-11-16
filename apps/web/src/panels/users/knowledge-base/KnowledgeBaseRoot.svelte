@@ -128,7 +128,7 @@
 			entries = entries.filter((e) => e.id !== deletingEntry!.id);
 			showToast('Entri berhasil dihapus dari Knowledge Base.');
 		} catch (err: any) {
-			alert(err.message || 'Gagal menghapus entri.');
+			errorMessage = err.message || 'Gagal menghapus entri.';
 		} finally {
 			deletingEntry = null;
 		}

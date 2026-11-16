@@ -8,18 +8,18 @@
 	const steps = [
 		{
 			num: '1',
-			title: 'Connect',
-			lines: ['Sign in with Google,', 'then link your WhatsApp', 'or Telegram bot.']
+			title: 'Hubungkan',
+			lines: ['Masuk dengan Google,', 'lalu tautkan bot WhatsApp', 'atau Telegram Anda.']
 		},
 		{
 			num: '2',
-			title: 'Teach',
-			lines: ['Add your products,', 'prices, hours, and FAQ', 'to the knowledge base.']
+			title: 'Ajari',
+			lines: ['Masukkan daftar produk,', 'harga, jam buka, dan FAQ', 'ke basis pengetahuan.']
 		},
 		{
 			num: '3',
-			title: 'Chat',
-			lines: ['Text your assistant.', 'Customers get instant', 'answers while you work.']
+			title: 'Mulai Chat',
+			lines: ['Kirim pesan ke asisten Anda.', 'Pelanggan pun mendapat jawaban', 'instan saat Anda fokus bekerja.']
 		}
 	];
 </script>
@@ -32,10 +32,10 @@
 			: 'opacity-0 -translate-y-6'}"
 	>
 		<h2 class="text-3xl sm:text-4xl lg:text-5xl font-intel text-neutral-900 tracking-tight">
-			How It Works
+			Cara Kerja
 		</h2>
 		<p class="font-intel font-light text-sm sm:text-base text-neutral-600">
-			Three steps. Most owners finish setup in one sitting.
+			Cukup tiga langkah sederhana. Sebagian besar pemilik bisnis menyelesaikannya dalam hitungan menit.
 		</p>
 	</div>
 

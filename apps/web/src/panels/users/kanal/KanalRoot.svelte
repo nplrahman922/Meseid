@@ -6,9 +6,19 @@
 	import GoogleIntegrationCard from './components/GoogleIntegrationCard.svelte';
 	import AllowedContactsCard from './components/AllowedContactsCard.svelte';
 	import BannedWordsCard from './components/BannedWordsCard.svelte';
+	import ModerationStrikesCard from './components/ModerationStrikesCard.svelte';
 	import ConnectionLogsCard from './components/ConnectionLogsCard.svelte';
 	import { fetchKanalStatus } from './kanal-bot.service';
-	import type { WhatsAppChannelState, TelegramChannelState } from './kanal.types';
+	import {
+		fetchGoogleStatus,
+		disconnectGoogleCalendar,
+		getTzShortLabel,
+	} from '../jadwal/jadwal-api.service';
+	import type {
+		WhatsAppChannelState,
+		TelegramChannelState,
+		GoogleIntegrationState,
+	} from './kanal.types';
 
 	interface Props {
 		businessName?: string;
@@ -23,6 +33,9 @@
 		role = 'Owner',
 		dateText = ''
 	}: Props = $props();
+
+	let accessRulesRefreshKey = $state(0);
+	let moderationBlockedRefreshKey = $state(0);
 
 	let waState = $state<WhatsAppChannelState>({
 		status: 'disconnected',
@@ -45,11 +58,26 @@
 		webhookDetail: 'Belum diuji'
 	});
 
+	let googleState = $state<GoogleIntegrationState>({
+		status: 'disconnected',
+		accountEmail: '',
+		accountType: 'Akun Google Workspace / Gmail',
+		calendarId: 'primary',
+		timezone: 'Asia/Jakarta',
+		lastSyncedAt: '-',
+		calendarEnabled: false,
+		driveEnabled: false,
+		gmailEnabled: false
+	});
+
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 	async function loadStatus() {
 		try {
-			const res = await fetchKanalStatus();
+			const [res, gStatus] = await Promise.all([
+				fetchKanalStatus(),
+				fetchGoogleStatus().catch(() => null),
+			]);
 			if (res.success && res.data) {
 				const d = res.data;
 				waState.status = d.whatsapp.status;
@@ -65,8 +93,38 @@
 				tgState.botUsername = d.telegram.botUsername || (d.telegram.status === 'connected' ? 'Bot Telegram Terdaftar' : '');
 				tgState.tokenMasked = d.telegram.tokenMasked || '';
 			}
+			if (gStatus) {
+				const tz = gStatus.timezone || 'Asia/Jakarta';
+				const tzAbbr = getTzShortLabel(tz);
+				googleState = {
+					status: gStatus.connected ? 'connected' : 'disconnected',
+					accountEmail: gStatus.accountEmail || '',
+					accountType: 'Akun Google',
+					calendarId: gStatus.calendarId || 'primary',
+					timezone: tz,
+					lastSyncedAt: gStatus.lastSyncedAt
+						? `${new Date(gStatus.lastSyncedAt).toLocaleTimeString('id-ID', { timeZone: tz, hour: '2-digit', minute: '2-digit' })} ${tzAbbr}`
+						: '-',
+					calendarEnabled: Boolean(gStatus.connected && gStatus.hasCalendarScope),
+					driveEnabled: Boolean(gStatus.connected && gStatus.scopes.some((s) => s.includes('drive'))),
+					gmailEnabled: Boolean(gStatus.connected && gStatus.scopes.some((s) => s.includes('gmail'))),
+				};
+			}
 		} catch (err) {
 			console.error('Failed to load kanal status:', err);
+		}
+	}
+
+	function handleConnectGoogle() {
+		window.location.href = '/api/auth/google?features=calendar&returnUrl=/dashboard?tab=kanal';
+	}
+
+	async function handleRevokeGoogle() {
+		try {
+			await disconnectGoogleCalendar();
+			await loadStatus();
+		} catch (err) {
+			console.error('Gagal mencabut akses Google:', err);
 		}
 	}
 
@@ -136,13 +194,28 @@
 	</div>
 
 	<!-- Full-width Google Integration Card -->
-	<GoogleIntegrationCard />
+	<GoogleIntegrationCard
+		bind:integrationState={googleState}
+		businessName={waState.businessName || businessName}
+		onConnect={handleConnectGoogle}
+		onManagePermissions={handleConnectGoogle}
+		onRevokeAccess={handleRevokeGoogle}
+	/>
 
 	<!-- Full-width Whitelist & Access Rights Card -->
-	<AllowedContactsCard />
+	<AllowedContactsCard
+		refreshTrigger={accessRulesRefreshKey}
+		onRuleStatusChanged={() => (moderationBlockedRefreshKey += 1)}
+	/>
 
 	<!-- Full-width Moderation & Banned Words Card -->
 	<BannedWordsCard />
+
+	<!-- Full-width Moderation Strikes & Violation Logs Card -->
+	<ModerationStrikesCard
+		blockedRefreshTrigger={moderationBlockedRefreshKey}
+		onSenderBlocked={() => (accessRulesRefreshKey += 1)}
+	/>
 
 	<!-- Full-width Connection Audit Logs Card -->
 	<ConnectionLogsCard />

@@ -22,21 +22,42 @@
 	}: Props = $props();
 
 	let activeReportTab = $state<FinancialReportTab>('jurnal');
+	let infoNotice = $state<string | null>(null);
+
+	function showInfoNotice(msg: string) {
+		infoNotice = msg;
+		setTimeout(() => {
+			if (infoNotice === msg) infoNotice = null;
+		}, 4000);
+	}
 
 	function handleAddTransaction() {
-		alert('Fitur Tambah Transaksi: Anda dapat mencatat pemasukan atau pengeluaran baru secara manual.');
+		showInfoNotice('Fitur Tambah Transaksi: Anda dapat mencatat pemasukan atau pengeluaran baru secara manual.');
 	}
 
 	function handleExportExcel() {
-		alert('Fitur Export Excel: Laporan Jurnal Umum dan Buku Kas akan diunduh dalam format .xlsx.');
+		showInfoNotice('Fitur Export Excel: Laporan Jurnal Umum dan Buku Kas akan diunduh dalam format .xlsx.');
 	}
 
 	function handleViewDetail(refCode: string) {
-		alert(`Detail Transaksi ${refCode}: Sumber transaksi berasal dari struk pembelanjaan (OCR).`);
+		showInfoNotice(`Detail Transaksi ${refCode}: Sumber transaksi berasal dari struk pembelanjaan (OCR).`);
 	}
 </script>
 
 <div class="w-full max-w-5xl mx-auto space-y-6 pb-12">
+	{#if infoNotice}
+		<div class="fixed bottom-6 right-6 z-50 max-w-sm flex items-start justify-between gap-3 px-4 py-3 bg-white border border-[#C6F0C2] text-[#0E6B2B] text-xs font-intel rounded-xl shadow-lg">
+			<span>{infoNotice}</span>
+			<button
+				type="button"
+				onclick={() => (infoNotice = null)}
+				class="text-[#0E6B2B]/70 hover:text-[#0E6B2B] font-bold shrink-0 cursor-pointer"
+				aria-label="Tutup notifikasi"
+			>
+				✕
+			</button>
+		</div>
+	{/if}
 	<!-- 1. Header with Breadcrumb & Divider Slider -->
 	<KeuanganHeader
 		{businessName}

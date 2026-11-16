@@ -46,8 +46,8 @@
 			type="button"
 			onclick={handleBack}
 			class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl border-2 border-[#1dd205] bg-white/70 backdrop-blur-xs flex items-center justify-center text-[#1dd205] hover:bg-[#1dd205] hover:text-white transition-all duration-200 shadow-xs hover:scale-105 active:scale-95 cursor-pointer focus:outline-hidden"
-			aria-label="Back to landing page"
-			title="Back"
+			aria-label="Kembali ke halaman utama"
+			title="Kembali"
 		>
 			<svg
 				class="w-5 h-5 sm:w-6 sm:h-6"
@@ -105,7 +105,7 @@
 
 		<!-- Tagline / Greeting (Matching Join-Us.png) -->
 		<p class="font-intel text-neutral-900 text-sm sm:text-base md:text-lg tracking-wide font-medium">
-			Welcome Back Lets otomate Together ?
+			Selamat Datang Kembali. Siap Mengotomatiskan Bisnis Anda?
 		</p>
 
 		<!-- Google Login / Sign Up Button (Matching Join-Us.png) -->
@@ -121,7 +121,7 @@
 					class="w-5 h-5 sm:w-6 sm:h-6 object-contain transition-transform duration-200 group-hover:scale-110"
 				/>
 				<span class="uppercase">
-					LOGIN OR SIGN UP WITH GOOGLE
+					MASUK ATAU DAFTAR DENGAN GOOGLE
 				</span>
 			</button>
 		</div>

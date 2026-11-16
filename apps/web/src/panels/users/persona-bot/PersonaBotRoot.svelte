@@ -5,6 +5,8 @@
 	import PersonaPreviewCard from './components/PersonaPreviewCard.svelte';
 	import AiModelSelectionCard from './components/AiModelSelectionCard.svelte';
 	import { getOverviewDraft, saveOverviewDraft } from '../overview/overview-storage.service';
+	import { fetchJamOperasional } from '../jam-operasional/jam-operasional-api.service';
+	import type { BusinessHoursData } from '../jam-operasional/jam-operasional.types';
 	import type { BotPersonaData } from './persona-bot.types';
 
 	interface Props {
@@ -27,7 +29,7 @@
 		botName: 'Asisten Bisnis',
 		language: '',
 		speakingStyles: ['Solutif', 'Sigap', 'Informatif'],
-		customRules: ['Panggil Bos dengan sebutan Raja Sang Maharaja'],
+		customRules: ['Panggil saya Kak/Pak, dan selalu beri ringkasan singkat'],
 		isCustomRulesEnabled: true
 	});
 
@@ -43,6 +45,8 @@
 	let isSaving = $state(false);
 	let assistantModelName = $state('Nemotron 3.5 Free');
 	let adminModelName = $state('Nemotron 3.5 Free');
+	let businessHours = $state<BusinessHoursData | null>(null);
+	let ownerTimezone = $state('Asia/Jakarta');
 
 	// Reference ke komponen preview card untuk trigger simulasi otomatis
 	let previewCardRef: PersonaPreviewCard | undefined = $state();
@@ -84,11 +88,26 @@
 						if (Array.isArray(cfg.admin_custom_rules) && cfg.admin_custom_rules.length > 0) {
 							adminData.customRules = [...cfg.admin_custom_rules];
 						}
+						if (cfg.business_hours && typeof cfg.business_hours === 'object') {
+							businessHours = cfg.business_hours as BusinessHoursData;
+						}
 						hasLoadedDb = true;
 					}
 				}
 			} catch {
 				// Abaikan jika gagal, lanjut fallback ke onboarding-detail
+			}
+
+			try {
+				const jamData = await fetchJamOperasional();
+				if (jamData?.business_hours) {
+					businessHours = jamData.business_hours;
+				}
+				if (jamData?.timezone) {
+					ownerTimezone = jamData.timezone;
+				}
+			} catch {
+				// Abaikan jika gagal memuat jam operasional
 			}
 
 			// Fallback ke endpoint onboarding-detail jika /personalisasi belum terisi lengkap
@@ -348,6 +367,8 @@
 				role="admin"
 				botName={adminData.botName}
 				activeModelName={adminModelName}
+				{businessHours}
+				timezone={ownerTimezone}
 				onRunSimulation={runSimulationApi}
 			/>
 		{/if}

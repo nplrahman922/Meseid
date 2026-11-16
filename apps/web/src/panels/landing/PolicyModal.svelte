@@ -29,7 +29,7 @@
 			type="button"
 			class="fixed inset-0 bg-neutral-900/60 backdrop-blur-xs transition-opacity duration-300"
 			onclick={onClose}
-			aria-label="Close modal backdrop"
+			aria-label="Tutup dialog"
 		></button>
 
 		<!-- Modal Container -->
@@ -40,15 +40,15 @@
 			<div class="px-6 sm:px-8 py-5 border-b border-neutral-100 flex items-start justify-between bg-neutral-50/70">
 				<div class="space-y-1">
 					<div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#1dd205]/15 text-[#189b05] text-[11px] font-intel font-medium border border-[#1dd205]/25">
-						<span>Official Policy</span>
+						<span>Kebijakan Resmi</span>
 						<span>&bull;</span>
-						<span>Terms of Service</span>
+						<span>Ketentuan Layanan</span>
 					</div>
 					<h3 id="policy-modal-title" class="text-xl sm:text-2xl font-intel font-semibold text-neutral-900">
-						Terms of Service
+						Ketentuan Layanan
 					</h3>
 					<p class="text-xs font-intel text-neutral-500">
-						AI Helper Bisnis, operated by Meseid.company &bull; Last updated: October 2026
+						AI Helper Bisnis, dioperasikan oleh Meseid.company &bull; Diperbarui terakhir: Oktober 2026
 					</p>
 				</div>
 
@@ -56,7 +56,7 @@
 					type="button"
 					onclick={onClose}
 					class="p-2 -mr-2 text-neutral-400 hover:text-neutral-700 hover:bg-neutral-200/60 rounded-full transition-colors focus:outline-hidden"
-					aria-label="Close dialog"
+					aria-label="Tutup dialog"
 				>
 					<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -68,71 +68,71 @@
 			<div class="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-6 text-sm text-neutral-700 font-inter leading-relaxed">
 				<!-- Preamble / Summary -->
 				<div class="p-4 rounded-2xl bg-neutral-100/70 border border-neutral-200 text-xs sm:text-sm text-neutral-700 font-intel leading-relaxed">
-					These Terms of Service ("Terms") are an agreement between you and <strong>Meseid.company</strong> ("we", "us") about your use of <strong>AI Helper Bisnis</strong> (the "Service"). Please read them together with our Privacy Policy. By creating an account or using the Service, you agree to these Terms. If you do not agree, do not use the Service.
+					Ketentuan Layanan ini (&ldquo;Ketentuan&rdquo;) merupakan perjanjian antara Anda dan <strong>Meseid.company</strong> (&ldquo;kami&rdquo;) mengenai penggunaan <strong>AI Helper Bisnis</strong> (&ldquo;Layanan&rdquo;). Harap baca dokumen ini bersama Kebijakan Privasi kami. Dengan membuat akun atau menggunakan Layanan, Anda menyetujui Ketentuan ini. Jika Anda tidak setuju, mohon untuk tidak menggunakan Layanan.
 				</div>
 
 				<!-- 1. The Service -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						1. The Service
+						1. Layanan
 					</h4>
 					<p>
-						AI Helper Bisnis is an AI assistant that works inside WhatsApp and Telegram. It helps business owners record transactions, generate reports, analyze documents, manage schedules, and answer customer questions from a knowledge base the owner provides. Features depend on your subscription plan and may change over time.
+						AI Helper Bisnis adalah asisten AI yang bekerja langsung di dalam WhatsApp dan Telegram. Layanan ini membantu pemilik bisnis mencatat transaksi, membuat laporan, menganalisis dokumen, mengelola jadwal, serta menjawab pertanyaan pelanggan berdasarkan basis pengetahuan yang disediakan pemilik. Ketersediaan fitur bergantung pada paket langganan Anda dan dapat berkembang sewaktu-waktu.
 					</p>
 				</section>
 
 				<!-- 2. Who can use it -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						2. Who can use it
+						2. Siapa yang Dapat Menggunakan Layanan
 					</h4>
 					<p>
-						You must be at least 18 years old and able to enter a binding agreement. If you use the Service for a business, you confirm that you have the authority to act for that business.
+						Anda harus berusia minimal 18 tahun dan cakap secara hukum untuk mengikatkan diri dalam perjanjian. Jika Anda menggunakan Layanan atas nama suatu badan usaha atau bisnis, Anda menyatakan memiliki wewenang sah untuk bertindak mewakili bisnis tersebut.
 					</p>
 				</section>
 
 				<!-- 3. Your account -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						3. Your account
+						3. Akun Anda
 					</h4>
 					<ul class="list-disc list-inside space-y-1.5 pl-2 text-neutral-600">
-						<li>You sign in with your Google account. You are responsible for keeping that account and the phone that runs your WhatsApp and Telegram secure.</li>
-						<li>The information you give us must be accurate and kept up to date.</li>
-						<li>You are responsible for everything that happens through your account.</li>
-						<li>You may link one number to one account.</li>
+						<li>Anda masuk menggunakan akun Google Anda. Anda bertanggung jawab penuh menjaga keamanan akun Google serta perangkat yang menjalankan WhatsApp dan Telegram Anda.</li>
+						<li>Informasi yang Anda berikan kepada kami harus akurat dan selalu diperbarui.</li>
+						<li>Anda bertanggung jawab atas seluruh aktivitas yang terjadi melalui akun Anda.</li>
+						<li>Satu nomor telepon hanya dapat ditautkan ke satu akun.</li>
 					</ul>
 				</section>
 
 				<!-- 4. Your responsibilities -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						4. Your responsibilities
+						4. Tanggung Jawab Anda
 					</h4>
-					<p class="font-medium text-neutral-800">You agree to:</p>
+					<p class="font-medium text-neutral-800">Anda setuju untuk:</p>
 					<ul class="list-disc list-inside space-y-1 pl-2 text-neutral-600">
-						<li>Use the Service only for lawful business purposes;</li>
-						<li>Tell your customers that an AI assistant handles their messages, and have a lawful basis to process their data;</li>
-						<li>Check the assistant's output before relying on it;</li>
-						<li>Keep your knowledge base accurate, so customers do not receive wrong information.</li>
+						<li>Menggunakan Layanan hanya untuk tujuan bisnis yang sah secara hukum;</li>
+						<li>Memberi tahu pelanggan bahwa asisten AI menangani pesan mereka, serta memiliki dasar hukum yang sah untuk memproses data pelanggan tersebut;</li>
+						<li>Memeriksa kembali hasil keluaran asisten sebelum menjadikannya dasar keputusan;</li>
+						<li>Menjaga keakuratan basis pengetahuan agar pelanggan tidak menerima informasi yang keliru.</li>
 					</ul>
-					<p class="font-medium text-neutral-800 pt-2">You agree not to:</p>
+					<p class="font-medium text-neutral-800 pt-2">Anda setuju untuk tidak:</p>
 					<ul class="list-disc list-inside space-y-1 pl-2 text-neutral-600">
-						<li>Send spam, unsolicited bulk messages, or deceptive, harassing, or illegal content;</li>
-						<li>Use the Service to break the terms of WhatsApp, Telegram, Google, or any other connected platform;</li>
-						<li>Attempt to access other users' data, probe or disrupt the Service, or bypass quotas and security controls;</li>
-						<li>Copy, resell, or reverse engineer the Service, except where the law allows it;</li>
-						<li>Upload content you do not have the right to use.</li>
+						<li>Mengirim spam, pesan massal tanpa izin, maupun konten yang menipu, melecehkan, atau melanggar hukum;</li>
+						<li>Menggunakan Layanan untuk melanggar ketentuan WhatsApp, Telegram, Google, atau platform terhubung lainnya;</li>
+						<li>Mencoba mengakses data pengguna lain, menguji celah keamanan atau mengganggu sistem Layanan, maupun mengakali kuota dan kontrol keamanan;</li>
+						<li>Menyalin, menjual kembali, atau melakukan rekayasa balik (<em>reverse engineer</em>) terhadap Layanan, kecuali diizinkan oleh peraturan perundang-undangan;</li>
+						<li>Mengunggah konten yang tidak Anda miliki hak penggunaannya.</li>
 					</ul>
 				</section>
 
 				<!-- 5. AI-generated output -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						5. AI-generated output
+						5. Keluaran yang Dihasilkan AI
 					</h4>
 					<p>
-						The assistant uses artificial intelligence and can be wrong, incomplete, or out of date. Reports, financial summaries, document analysis, and tax templates are working aids only. They are not accounting, tax, financial, or legal advice, and they do not replace a licensed professional or an official filing. You are solely responsible for decisions you make and filings you submit based on them.
+						Asisten menggunakan kecerdasan buatan sehingga hasilnya dapat keliru, tidak lengkap, atau belum mutakhir. Laporan, ringkasan keuangan, analisis dokumen, maupun templat pajak hanyalah alat bantu kerja. Semua keluaran tersebut bukan merupakan nasihat akuntansi, perpajakan, keuangan, atau hukum, serta tidak menggantikan profesional berlisensi maupun pelaporan resmi. Anda bertanggung jawab penuh atas setiap keputusan bisnis dan pelaporan yang Anda ajukan berdasarkan hasil tersebut.
 					</p>
 				</section>
 
@@ -140,155 +140,155 @@
 				<section class="p-5 rounded-2xl bg-amber-50/70 border-2 border-amber-300/80 space-y-4">
 					<div class="flex items-center gap-2.5 text-amber-900 font-intel font-semibold text-base">
 						<span class="text-xl">⚠️</span>
-						<span>6. WhatsApp connection and its risks</span>
+						<span>6. Koneksi WhatsApp dan Risikonya</span>
 					</div>
 					<p class="text-xs sm:text-sm text-amber-950 leading-relaxed">
-						<em>Please read this section carefully.</em> The Service connects to WhatsApp through <strong>Baileys</strong>, an open-source library that works with the WhatsApp Web protocol. It is not the official WhatsApp Business Platform, and it is not made, approved, or supported by WhatsApp or Meta.
+						<em>Harap baca bagian ini dengan saksama.</em> Layanan terhubung ke WhatsApp melalui <strong>Baileys</strong>, sebuah pustaka sumber terbuka (<em>open-source</em>) yang bekerja menggunakan protokol WhatsApp Web. Integrasi ini bukan WhatsApp Business Platform resmi, dan tidak dibuat, disetujui, maupun didukung oleh WhatsApp atau Meta.
 					</p>
 
 					<p class="text-xs font-semibold uppercase tracking-wider text-amber-900 font-intel">
-						By connecting WhatsApp, you understand and accept the following risks:
+						Dengan menghubungkan WhatsApp, Anda memahami dan menerima risiko berikut:
 					</p>
 
 					<ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-amber-950 pl-1">
-						<li><strong>Possible violation of WhatsApp's terms:</strong> Third-party and unofficial clients may go against WhatsApp's terms of service, and WhatsApp can act against accounts that use them.</li>
-						<li><strong>Number restrictions or bans:</strong> WhatsApp may restrict, temporarily suspend, or permanently ban a phone number connected this way, sometimes without warning and without a way to appeal that we can control. Precautions such as rate limits and human-like delays can reduce this risk, but they cannot remove it.</li>
-						<li><strong>Loss of access:</strong> If a number is banned, you can lose its chats, contacts, groups, and the ability to reach your customers on that number. WhatsApp's own backup features may not restore a banned number.</li>
-						<li><strong>Unstable connection:</strong> WhatsApp can change its protocol at any time. The connection may disconnect, need re-pairing, or stop working until we update the Service. Messages may be delayed, duplicated, or not delivered.</li>
-						<li><strong>Access to the linked number:</strong> A linked session lets the Service send and read messages on that number. If session credentials were exposed, someone else could act as your number. We protect them, but no system is completely secure.</li>
-						<li><strong>Customer impact:</strong> If your WhatsApp channel fails, your customers may not receive replies. Do not rely on it as your only way to serve customers.</li>
+						<li><strong>Potensi pelanggaran ketentuan WhatsApp:</strong> Penggunaan klien pihak ketiga dan integrasi tidak resmi dapat bertentangan dengan ketentuan layanan WhatsApp, dan WhatsApp berhak mengambil tindakan terhadap akun yang menggunakannya.</li>
+						<li><strong>Pembatasan atau pemblokiran nomor:</strong> WhatsApp dapat membatasi, menangguhkan sementara, atau memblokir permanen nomor telepon yang terhubung melalui cara ini, terkadang tanpa peringatan sebelumnya dan tanpa mekanisme banding yang dapat kami kendalikan. Langkah pengamanan seperti pembatasan laju pengiriman (<em>rate limit</em>) dan jeda menyerupai manusia dapat menekan risiko ini, namun tidak dapat menghilangkannya sepenuhnya.</li>
+						<li><strong>Kehilangan akses:</strong> Jika suatu nomor diblokir, Anda berisiko kehilangan riwayat percakapan, kontak, grup, serta akses menghubungi pelanggan melalui nomor tersebut. Fitur pencadangan (<em>backup</em>) bawaan WhatsApp kemungkinan tidak dapat memulihkan nomor yang sudah terblokir.</li>
+						<li><strong>Kestabilan koneksi:</strong> WhatsApp dapat mengubah protokolnya kapan saja. Koneksi dapat terputus, memerlukan penautan ulang (pindai QR kembali), atau terhenti sementara hingga kami memperbarui sistem Layanan. Pesan juga berpotensi tertunda, terkirim ganda, atau gagal terkirim.</li>
+						<li><strong>Akses terhadap nomor tertaut:</strong> Sesi yang tertaut memungkinkan Layanan mengirim dan membaca pesan pada nomor tersebut. Apabila kredensial sesi bocor, pihak lain dapat bertindak seolah-olah sebagai nomor Anda. Kami berupaya melindunginya, namun tidak ada sistem digital yang sepenuhnya kebal.</li>
+						<li><strong>Dampak bagi pelanggan:</strong> Jika kanal WhatsApp Anda mengalami gangguan, pelanggan berisiko tidak menerima balasan. Jangan jadikan WhatsApp sebagai satu-satunya saluran komunikasi dengan pelanggan Anda.</li>
 					</ol>
 
 					<div class="p-3 bg-white/80 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-1">
-						<div class="font-bold font-intel">What we recommend:</div>
+						<div class="font-bold font-intel">Saran kami:</div>
 						<ul class="list-disc list-inside space-y-0.5">
-							<li>Use a <strong>dedicated number for the assistant</strong>, not your personal number or your only business number.</li>
-							<li>Avoid sending bulk or unsolicited messages.</li>
-							<li>Keep another way for customers to reach you, such as Telegram, phone, or email.</li>
+							<li>Gunakan <strong>nomor khusus untuk asisten</strong>, bukan nomor pribadi atau satu-satunya nomor utama bisnis Anda.</li>
+							<li>Hindari mengirim pesan massal (<em>broadcast</em>) atau pesan tanpa persetujuan penerima.</li>
+							<li>Sediakan jalur komunikasi cadangan bagi pelanggan, seperti Telegram, telepon, atau email.</li>
 						</ul>
 					</div>
 
 					<p class="text-xs text-amber-900 italic">
-						<strong>What this means for liability:</strong> To the fullest extent the law allows, we are not responsible for number bans, restrictions, lost chats, missed customers, or business interruption that result from WhatsApp's actions or from your use of the WhatsApp connection. You use this connection at your own risk.
+						<strong>Dampak terhadap batasan tanggung jawab:</strong> Sejauh diizinkan oleh hukum yang berlaku, kami tidak bertanggung jawab atas pemblokiran nomor, pembatasan akun, hilangnya riwayat chat, terlewatnya pelanggan, maupun terhentinya operasional bisnis akibat tindakan WhatsApp atau penggunaan koneksi WhatsApp oleh Anda. Anda menggunakan koneksi ini sepenuhnya atas risiko Anda sendiri.
 					</p>
 				</section>
 
 				<!-- 7. Plans, quotas, and payment -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						7. Plans, quotas, and payment
+						7. Paket, Kuota, dan Pembayaran
 					</h4>
 					<ul class="list-disc list-inside space-y-1 pl-2 text-neutral-600">
-						<li>The Service is offered under plans with limits on AI usage ("tokens") and features. Current plans and prices are shown in your dashboard.</li>
-						<li>Fees are paid in advance through our official payment gateway. Prices may include taxes where required.</li>
-						<li>If you reach your quota, AI features may pause until the next period or until you upgrade.</li>
-						<li>Subscriptions renew each period unless cancelled, and fees already paid are non-refundable except where the law requires.</li>
-						<li>We may change prices or plans with reasonable notice, applying from your next billing period.</li>
+						<li>Layanan disediakan dalam beberapa paket dengan batas penggunaan AI (&ldquo;token&rdquo;) serta cakupan fitur tertentu. Daftar paket dan harga terbaru tercantum di dashboard Anda.</li>
+						<li>Biaya dibayarkan di muka melalui gerbang pembayaran (<em>payment gateway</em>) resmi kami. Harga dapat mencakup pajak sesuai ketentuan yang berlaku.</li>
+						<li>Jika kuota Anda habis, fitur AI dapat dijeda sementara hingga periode berikutnya atau hingga Anda melakukan peningkatan paket (<em>upgrade</em>).</li>
+						<li>Langganan diperpanjang setiap periode kecuali dibatalkan, dan biaya yang telah dibayarkan tidak dapat dikembalikan kecuali diwajibkan oleh hukum.</li>
+						<li>Kami dapat mengubah harga atau rincian paket dengan pemberitahuan yang wajar, dan berlaku mulai periode penagihan Anda berikutnya.</li>
 					</ul>
 				</section>
 
 				<!-- 8. Third-party services -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						8. Third-party services
+						8. Layanan Pihak Ketiga
 					</h4>
 					<p>
-						The Service relies on third parties such as Google, WhatsApp, Telegram, our AI model provider, our payment gateway, and hosting providers. Their terms also apply to you when you use them through the Service. We do not control them and are not responsible for their outages, changes, or actions.
+						Layanan ini bergantung pada pihak ketiga seperti Google, WhatsApp, Telegram, penyedia model AI, gerbang pembayaran, dan penyedia hosting. Ketentuan masing-masing pihak tersebut tetap berlaku bagi Anda saat menggunakannya melalui Layanan kami. Kami tidak mengendalikan pihak ketiga tersebut dan tidak bertanggung jawab atas gangguan, perubahan, atau tindakan mereka.
 					</p>
 				</section>
 
 				<!-- 9. Your content and our rights -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						9. Your content and our rights
+						9. Konten Anda dan Hak Kami
 					</h4>
 					<p>
-						<strong>Your content</strong> (messages, documents, knowledge base, reports) stays yours. You give us a limited permission to store, process, and display it only as needed to run the Service for you, as described in the Privacy Policy.
+						<strong>Konten Anda</strong> (pesan, dokumen, basis pengetahuan, laporan) tetap menjadi milik Anda. Anda memberikan izin terbatas kepada kami untuk menyimpan, memproses, dan menampilkannya semata-mata untuk menjalankan Layanan bagi Anda sebagaimana dijelaskan dalam Kebijakan Privasi.
 					</p>
 					<p>
-						<strong>Our Service,</strong> including its software, design, and branding, belongs to us or our licensors. These Terms give you a limited, non-exclusive, non-transferable right to use the Service, and nothing more.
+						<strong>Layanan Kami,</strong> termasuk perangkat lunak, desain, dan mereknya, adalah milik kami atau pemberi lisensi kami. Ketentuan ini hanya memberikan hak penggunaan terbatas, non-eksklusif, dan tidak dapat dipindahtangankan kepada Anda, dan tidak lebih dari itu.
 					</p>
 				</section>
 
 				<!-- 10. Availability and changes -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						10. Availability and changes
+						10. Ketersediaan dan Perubahan Layanan
 					</h4>
 					<p>
-						We aim to keep the Service running, but we do not promise it will be uninterrupted or error-free. We may perform maintenance, and we may add, change, or remove features. If we make a change that significantly reduces what you paid for, we will tell you in advance where we reasonably can.
+						Kami berupaya menjaga Layanan tetap beroperasi, namun tidak menjamin Layanan akan selalu bebas gangguan atau bebas kesalahan. Kami dapat melakukan pemeliharaan sistem serta menambah, mengubah, atau menghapus fitur. Jika kami membuat perubahan yang mengurangi manfaat utama paket berbayar Anda secara signifikan, kami akan memberi tahu Anda sebelumnya sejauh memungkinkan.
 					</p>
 				</section>
 
 				<!-- 11. Suspension and termination -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						11. Suspension and termination
+						11. Penangguhan dan Penghentian
 					</h4>
 					<p>
-						<strong>You</strong> can stop using the Service and request deletion of your account at any time.
-						<strong>We</strong> may suspend or end your account if you break these Terms, put the Service or other users at risk, do not pay, or if the law requires it. When we suspend an account, we will record the reason and, where possible, tell you why.
+						<strong>Anda</strong> dapat berhenti menggunakan Layanan dan mengajukan penghapusan akun kapan saja.
+						<strong>Kami</strong> dapat menangguhkan atau menghentikan akun Anda jika Anda melanggar Ketentuan ini, membahayakan Layanan atau pengguna lain, menunggak pembayaran, atau jika diwajibkan oleh hukum. Saat menangguhkan akun, kami akan mencatat alasannya dan, jika memungkinkan, memberi tahu Anda.
 					</p>
 				</section>
 
 				<!-- 12. Disclaimer of warranties -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						12. Disclaimer of warranties
+						12. Penyangkalan Jaminan (<em>Disclaimer</em>)
 					</h4>
 					<p class="text-xs text-neutral-600">
-						The Service is provided "as is" and "as available." To the fullest extent the law allows, we do not give any warranty, express or implied, including about accuracy of AI output, fitness for a particular purpose, uninterrupted operation, or that any connected platform will keep working.
+						Layanan disediakan &ldquo;sebagaimana adanya&rdquo; (<em>as is</em>) dan &ldquo;sebagaimana tersedia&rdquo; (<em>as available</em>). Sejauh diizinkan oleh hukum yang berlaku, kami tidak memberikan jaminan apa pun, baik tersurat maupun tersirat, termasuk mengenai keakuratan keluaran AI, kesesuaian untuk tujuan tertentu, operasional tanpa henti, maupun keberlanjutan platform pihak ketiga yang terhubung.
 					</p>
 				</section>
 
 				<!-- 13. Limitation of liability -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						13. Limitation of liability
+						13. Batasan Tanggung Jawab
 					</h4>
 					<p class="text-xs text-neutral-600">
-						To the fullest extent the law allows, we are not liable for indirect, incidental, special, or consequential losses, including lost profits, lost revenue, lost data, or loss of goodwill. Our total liability for any claim relating to the Service will not exceed the amount you paid us in the 12 months before the claim.
+						Sejauh diizinkan oleh hukum yang berlaku, kami tidak bertanggung jawab atas kerugian tidak langsung, insidental, khusus, atau konsekuensial, termasuk hilangnya keuntungan, pendapatan, data, maupun reputasi usaha (<em>goodwill</em>). Total tanggung jawab kami atas klaim apa pun terkait Layanan tidak akan melebihi jumlah biaya yang telah Anda bayarkan kepada kami dalam 12 bulan sebelum klaim diajukan.
 					</p>
 				</section>
 
 				<!-- 14. Indemnity -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						14. Indemnity
+						14. Ganti Rugi
 					</h4>
 					<p class="text-xs text-neutral-600">
-						You agree to defend and compensate us against claims and losses arising from your content, your customers' data that you provide, your breach of these Terms, or your violation of the law or a third party's rights, to the extent the law allows.
+						Anda setuju untuk membela dan mengganti kerugian kami atas segala klaim maupun kerugian yang timbul dari konten Anda, data pelanggan yang Anda sediakan, pelanggaran Anda terhadap Ketentuan ini, atau pelanggaran terhadap hukum maupun hak pihak ketiga, sejauh diizinkan oleh peraturan perundang-undangan.
 					</p>
 				</section>
 
 				<!-- 15. Changes to these Terms -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						15. Changes to these Terms
+						15. Perubahan atas Ketentuan Ini
 					</h4>
 					<p>
-						We may update these Terms. We will post the new version with a new "Last updated" date and, for significant changes, notify you in the dashboard or by email. If you keep using the Service after the changes take effect, you accept them.
+						Kami dapat memperbarui Ketentuan ini sewaktu-waktu. Versi terbaru akan ditampilkan dengan tanggal &ldquo;Diperbarui terakhir&rdquo; yang baru, dan untuk perubahan signifikan kami akan memberi tahu Anda melalui dashboard atau email. Jika Anda terus menggunakan Layanan setelah perubahan berlaku, Anda dianggap menyetujui perubahan tersebut.
 					</p>
 				</section>
 
 				<!-- 16. Governing law and disputes -->
 				<section class="space-y-2">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						16. Governing law and disputes
+						16. Hukum yang Berlaku dan Penyelesaian Sengketa
 					</h4>
 					<p>
-						These Terms are governed by the laws of the Republic of Indonesia. We will first try to resolve any dispute through good-faith discussion. If that fails, the dispute will be brought to the courts of Balikpapan / Jakarta, unless the law says otherwise.
+						Ketentuan ini diatur oleh hukum Republik Indonesia. Setiap sengketa akan diupayakan terlebih dahulu melalui musyawarah dengan iktikad baik. Apabila musyawarah tidak mencapai mufakat, sengketa akan diselesaikan melalui pengadilan di Balikpapan / Jakarta, kecuali ditentukan lain oleh hukum.
 					</p>
 				</section>
 
 				<!-- 17. Contact us -->
 				<section class="p-4 rounded-2xl bg-neutral-100/70 border border-neutral-200/80 space-y-1">
 					<h4 class="font-intel font-semibold text-neutral-900 text-base">
-						17. Contact us
+						17. Hubungi Kami
 					</h4>
 					<p class="text-xs sm:text-sm font-intel text-neutral-700">
 						<strong>Meseid.company</strong><br />
-						Email: <a href="mailto:11241071@student.itk.ac.id" class="text-[#189b05] hover:underline">11241071@student.itk.ac.id</a>
+						Email: <a href="mailto:meseid@example.com" class="text-[#189b05] hover:underline">meseid@example.com</a>
 					</p>
 				</section>
 			</div>
@@ -296,10 +296,10 @@
 			<!-- Modal Footer -->
 			<div class="px-6 sm:px-8 py-4 border-t border-neutral-100 bg-neutral-50/70 flex items-center justify-between">
 				<span class="text-xs font-intel text-neutral-400">
-					Press Esc to close
+					Tekan Esc untuk menutup
 				</span>
 				<Button variant="primary" size="sm" pill={true} onclick={onClose}>
-					I Understand
+					Saya Mengerti
 				</Button>
 			</div>
 		</div>

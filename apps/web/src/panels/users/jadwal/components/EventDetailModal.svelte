@@ -4,23 +4,72 @@
 	interface Props {
 		isOpen: boolean;
 		event: ConfirmedEvent | null;
+		defaultLeadMinutes?: number[];
 		onClose: () => void;
 		onDelete?: (id: string) => Promise<void> | void;
+		onUpdateReminder?: (
+			id: string,
+			payload: { reminder_minutes_override: number[] | null; notify_on_start_override?: boolean | null }
+		) => Promise<void>;
 	}
 
-	let { isOpen, event, onClose, onDelete }: Props = $props();
+	let {
+		isOpen,
+		event,
+		defaultLeadMinutes = [10],
+		onClose,
+		onDelete,
+		onUpdateReminder
+	}: Props = $props();
 
 	let isDeleting = $state(false);
+	let isConfirmingDelete = $state(false);
+	let isSavingReminder = $state(false);
+	let mode = $state<'default' | 'custom' | 'none'>('default');
+	let customMinutes = $state(20);
 
-	async function handleDelete() {
-		if (!event) return;
-		if (!confirm(`Apakah Anda yakin ingin membatalkan/menghapus agenda "${event.title}"?`)) {
-			return;
+	$effect(() => {
+		if (event) {
+			isConfirmingDelete = false;
+			const ovr = event.reminderMinutesOverride;
+			if (ovr === null || ovr === undefined) {
+				mode = 'default';
+				customMinutes = defaultLeadMinutes[0] ?? 10;
+			} else if (ovr.length === 0) {
+				mode = 'none';
+				customMinutes = 10;
+			} else {
+				mode = 'custom';
+				customMinutes = ovr[0] ?? 20;
+			}
 		}
+	});
 
+	async function handleSaveReminder() {
+		if (!event || !onUpdateReminder) return;
+		try {
+			isSavingReminder = true;
+			const nextOverride =
+				mode === 'default'
+					? null
+					: mode === 'none'
+						? []
+						: [Math.max(1, Math.min(10080, Math.round(Number(customMinutes) || 10)))];
+			await onUpdateReminder(event.id, {
+				reminder_minutes_override: nextOverride,
+				notify_on_start_override: null,
+			});
+		} finally {
+			isSavingReminder = false;
+		}
+	}
+
+	async function handleConfirmDelete() {
+		if (!event) return;
 		try {
 			isDeleting = true;
 			await onDelete?.(event.id);
+			isConfirmingDelete = false;
 			onClose();
 		} catch (e) {
 			console.error('Gagal menghapus agenda:', e);
@@ -104,26 +153,86 @@
 						</div>
 					</div>
 				{/if}
+
+				<!-- Pengaturan Pengingat Per-Agenda -->
+				{#if onUpdateReminder}
+					<div class="pt-2 border-t border-gray-200/60 space-y-2 font-sans">
+						<div class="text-xs font-semibold text-[#374151]">
+							🔔 Pengingat Khusus Agenda Ini:
+						</div>
+						<div class="flex flex-wrap items-center gap-2">
+							<select
+								bind:value={mode}
+								class="flex-1 min-w-44 px-2.5 py-1.5 text-xs bg-white border border-[#D1D5DB] rounded-lg"
+							>
+								<option value="default">Ikuti Default Global ({defaultLeadMinutes.join(', ') || 10}m)</option>
+								<option value="custom">Atur waktu khusus agenda ini</option>
+								<option value="none">Ingatkan hanya saat acara dimulai</option>
+							</select>
+							{#if mode === 'custom'}
+								<input
+									type="number"
+									min="1"
+									max="10080"
+									bind:value={customMinutes}
+									class="w-20 px-2.5 py-1.5 text-xs bg-white border border-[#D1D5DB] rounded-lg"
+								/>
+							{/if}
+							<button
+								type="button"
+								onclick={handleSaveReminder}
+								disabled={isSavingReminder}
+								class="px-3 py-1.5 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-lg cursor-pointer disabled:opacity-50"
+							>
+								{isSavingReminder ? '...' : 'Terapkan'}
+							</button>
+						</div>
+					</div>
+				{/if}
 			</div>
 
 			<!-- Footer Action Buttons -->
-			<div class="pt-2 flex items-center justify-between gap-3 border-t border-[#F3F4F6]">
-				<button
-					type="button"
-					onclick={handleDelete}
-					disabled={isDeleting}
-					class="px-3.5 py-2 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer border border-red-200 disabled:opacity-50"
-				>
-					{isDeleting ? 'Menghapus...' : 'Batalkan Agenda'}
-				</button>
+			<div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#F3F4F6]">
+				{#if isConfirmingDelete}
+					<div class="flex flex-wrap items-center gap-2 w-full justify-between">
+						<span class="text-xs font-medium text-red-700">Yakin batalkan agenda ini?</span>
+						<div class="flex items-center gap-2 shrink-0">
+							<button
+								type="button"
+								onclick={() => (isConfirmingDelete = false)}
+								disabled={isDeleting}
+								class="px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
+							>
+								Tidak
+							</button>
+							<button
+								type="button"
+								onclick={handleConfirmDelete}
+								disabled={isDeleting}
+								class="px-3.5 py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+							>
+								{isDeleting ? 'Menghapus...' : 'Ya, Batalkan'}
+							</button>
+						</div>
+					</div>
+				{:else}
+					<button
+						type="button"
+						onclick={() => (isConfirmingDelete = true)}
+						disabled={isDeleting}
+						class="px-3.5 py-2 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer border border-red-200 disabled:opacity-50"
+					>
+						Batalkan Agenda
+					</button>
 
-				<button
-					type="button"
-					onclick={onClose}
-					class="px-4 py-2 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
-				>
-					Tutup
-				</button>
+					<button
+						type="button"
+						onclick={onClose}
+						class="px-4 py-2 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
+					>
+						Tutup
+					</button>
+				{/if}
 			</div>
 		</div>
 	</div>

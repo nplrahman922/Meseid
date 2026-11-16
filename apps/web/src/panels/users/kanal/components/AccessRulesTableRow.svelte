@@ -5,8 +5,10 @@
 		item: AccessRuleItem;
 		isAnalyzing: boolean;
 		onToggleSelect: (id: string) => void;
+		onToggleActive: (item: AccessRuleItem) => void;
 		onToggleBlock: (item: AccessRuleItem) => void;
 		onUpdatePersona: (item: AccessRuleItem, persona: 'assistant' | 'admin') => void;
+		onUpdateTriggerMode: (item: AccessRuleItem, trigger: 'mention_or_reply' | 'always') => void;
 		onRefreshBehavior: (item: AccessRuleItem) => void;
 	}
 
@@ -14,8 +16,10 @@
 		item,
 		isAnalyzing,
 		onToggleSelect,
+		onToggleActive,
 		onToggleBlock,
 		onUpdatePersona,
+		onUpdateTriggerMode,
 		onRefreshBehavior
 	}: Props = $props();
 
@@ -66,16 +70,16 @@
 			{#if item.status === 'active'}
 				<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
 					<span>✓</span>
-					Active
+					Aktif
 				</span>
 			{:else if item.status === 'blocked'}
 				<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-red-50 text-red-700 border border-red-200">
-					<svg class="w-3 h-3 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-					Blocked
+					<svg class="w-3 h-3 text-red-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+					Diblokir
 				</span>
 			{:else}
 				<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-normal bg-gray-100 text-gray-600">
-					Disabled
+					Nonaktif
 				</span>
 			{/if}
 		</div>
@@ -95,11 +99,11 @@
 		<div class="p-2 rounded-lg bg-gray-50/80 border border-gray-100 text-[11px] text-gray-700">
 			<div class="flex items-start justify-between gap-1">
 				<p class="leading-relaxed">
-					{item.behavior_summary || 'Belum ada profil perilaku.'}
+					{item.behavior_summary || 'Belum ada ringkasan karakter kontak.'}
 				</p>
 				<button
 					type="button"
-					title="Refresh Analisis Perilaku AI"
+					title="Perbarui Ringkasan Kontak"
 					disabled={isAnalyzing}
 					onclick={() => onRefreshBehavior(item)}
 					class="p-1 text-gray-400 hover:text-[#0E6B2B] rounded cursor-pointer disabled:opacity-50 shrink-0"
@@ -138,6 +142,20 @@
 					</option>
 				</select>
 			</div>
+
+			{#if item.target_type === 'group'}
+				<div class="flex items-center gap-1">
+					<select
+						value={item.trigger_mode || 'mention_or_reply'}
+						onchange={(e) => onUpdateTriggerMode(item, (e.target as HTMLSelectElement).value as any)}
+						class="text-[11px] py-1 px-2 rounded-md border border-gray-200 bg-white text-gray-700 font-medium focus:outline-none focus:border-[#0E6B2B] cursor-pointer"
+						title="Pilih cara pemicu respons bot di dalam grup"
+					>
+						<option value="mention_or_reply">Pemicu: @Mention / Balas Bot</option>
+						<option value="always">Pemicu: Respons Semua Pesan</option>
+					</select>
+				</div>
+			{/if}
 		</div>
 	</td>
 
@@ -160,25 +178,37 @@
 				class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-not-allowed select-none"
 				title="Nomor kontak utama pemilik toko dilindungi dari pemblokiran"
 			>
-				<svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
 					<path d="M7 11V7a5 5 0 0 1 10 0v4"/>
 				</svg>
 				<span>Terlindungi</span>
 			</span>
 		{:else}
-			<button
-				type="button"
-				onclick={() => onToggleBlock(item)}
-				class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors {item.status === 'blocked' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'}"
-			>
-				{#if item.status === 'blocked'}
-					<span>✓ Buka Blokir</span>
-				{:else}
-					<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-					<span>Blokir</span>
+			<div class="inline-flex items-center justify-end gap-1.5 flex-wrap">
+				{#if item.status !== 'blocked'}
+					<button
+						type="button"
+						onclick={() => onToggleActive(item)}
+						class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors {item.status === 'active' ? 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'}"
+					>
+						<span>{item.status === 'active' ? 'Nonaktifkan' : '✓ Aktifkan'}</span>
+					</button>
 				{/if}
-			</button>
+
+				<button
+					type="button"
+					onclick={() => onToggleBlock(item)}
+					class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors {item.status === 'blocked' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' : 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100'}"
+				>
+					{#if item.status === 'blocked'}
+						<span>✓ Buka Blokir</span>
+					{:else}
+						<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+						<span>Blokir</span>
+					{/if}
+				</button>
+			</div>
 		{/if}
 	</td>
 </tr>

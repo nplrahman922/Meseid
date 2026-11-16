@@ -31,13 +31,13 @@
 	<div class="flex items-center gap-2 sm:gap-3">
 		{#if import.meta.env.DEV}
 			<span class="text-xs font-intel text-[#6B7280] hidden sm:inline">
-				Step {currentStep}/5
+				Langkah {currentStep}/5
 			</span>
 			<button
 				type="button"
 				onclick={handleResetClick}
 				class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-intel bg-neutral-100 hover:bg-neutral-200 text-[#111111] border border-neutral-300 transition-colors cursor-pointer"
-				title="Reset onboarding status and draft data for testing"
+				title="Reset status onboarding dan data draf untuk pengujian"
 			>
 				Reset (Dev)
 			</button>

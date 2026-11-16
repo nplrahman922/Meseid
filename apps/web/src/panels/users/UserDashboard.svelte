@@ -16,7 +16,8 @@
 	import LanggananRoot from './langganan/LanggananRoot.svelte';
 	import PengaturanRoot from './pengaturan/PengaturanRoot.svelte';
 	import { authState, checkAuth, logoutUser, requireAuth } from '../../auth/authStore';
-	import { formatUserDateTime } from '../../lib/dateTime';
+	import { formatUserDateTime, getTimezoneCode } from '../../lib/dateTime';
+	import { updateOwnerProfile } from './pengaturan/pengaturan-api.service';
 
 	interface Props {
 		businessName?: string;
@@ -37,9 +38,35 @@
 	let isAuthorized = $state(false);
 	let isBotUnconfigured = $state(false);
 	let isBannerDismissed = $state(false);
+	let isTzBannerDismissed = $state(false);
+	let isSyncingTz = $state(false);
+	let detectedBrowserTz = $state('');
 	// Option 1: Navbar clock consistently reflects user's local device/browser timezone (e.g. WITA)
 	let currentDateTime = $state(formatUserDateTime());
 	let clockInterval: ReturnType<typeof setInterval> | undefined;
+
+	let shouldSuggestTimezoneSync = $derived(
+		Boolean(
+			detectedBrowserTz &&
+				$authState.owner?.timezone === 'Asia/Jakarta' &&
+				detectedBrowserTz !== 'Asia/Jakarta' &&
+				!isTzBannerDismissed
+		)
+	);
+
+	async function handleSyncBrowserTimezone() {
+		if (!detectedBrowserTz || isSyncingTz) return;
+		try {
+			isSyncingTz = true;
+			await updateOwnerProfile({ timezone: detectedBrowserTz });
+			await checkAuth();
+			isTzBannerDismissed = true;
+		} catch (e) {
+			console.warn('Gagal menyinkronkan zona waktu:', e);
+		} finally {
+			isSyncingTz = false;
+		}
+	}
 
 	async function checkBotConfigStatus() {
 		try {
@@ -80,6 +107,11 @@
 
 		// 2. Synchronize activeTab from URL search params if present
 		if (typeof window !== 'undefined') {
+			try {
+				detectedBrowserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+			} catch {
+				detectedBrowserTz = '';
+			}
 			const params = new URLSearchParams(window.location.search);
 			const tabParam = params.get('tab');
 			if (tabParam && tabLabels[tabParam]) {
@@ -142,8 +174,13 @@
 		isMobileSidebarOpen = false;
 	}
 
+	let helpNotice = $state<string | null>(null);
+
 	function handleHelpClick() {
-		alert('Pusat Bantuan Meseid: Silakan hubungi support kami via email atau Telegram.');
+		helpNotice = 'Pusat Bantuan Meseid: Silakan hubungi tim dukungan kami melalui email meseid@example.com atau Telegram.';
+		setTimeout(() => {
+			if (helpNotice?.includes('Pusat Bantuan Meseid')) helpNotice = null;
+		}, 5000);
 	}
 
 	async function handleLogout() {
@@ -207,6 +244,36 @@
 							onNavigateKanal={() => handleSelectTab('kanal')}
 							onDismiss={() => (isBannerDismissed = true)}
 						/>
+					</div>
+				{/if}
+
+				<!-- Suggestion Banner: Deteksi Zona Waktu Perangkat Berbeda dari Default Asia/Jakarta -->
+				{#if shouldSuggestTimezoneSync}
+					<div class="w-full max-w-5xl mx-auto mb-6">
+						<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
+							<span>
+								Perangkat Anda terdeteksi berada di zona waktu
+								<strong>{detectedBrowserTz} ({getTimezoneCode(detectedBrowserTz)})</strong>,
+								sedangkan profil usaha masih memakai <strong>Asia/Jakarta (WIB)</strong>.
+							</span>
+							<div class="flex items-center gap-2 shrink-0">
+								<button
+									type="button"
+									disabled={isSyncingTz}
+									onclick={handleSyncBrowserTimezone}
+									class="px-3 py-1.5 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+								>
+									{isSyncingTz ? 'Menyimpan...' : `Ubah ke ${getTimezoneCode(detectedBrowserTz)}`}
+								</button>
+								<button
+									type="button"
+									onclick={() => (isTzBannerDismissed = true)}
+									class="px-2.5 py-1.5 text-xs text-amber-800 hover:bg-amber-100 rounded-lg cursor-pointer"
+								>
+									Nanti
+								</button>
+							</div>
+						</div>
 					</div>
 				{/if}
 
@@ -286,5 +353,19 @@
 			</main>
 		</div>
 	</div>
+
+	{#if helpNotice}
+		<div class="fixed bottom-6 right-6 z-50 max-w-sm flex items-start justify-between gap-3 px-4 py-3 bg-white border border-[#C6F0C2] text-[#0E6B2B] text-xs font-inter rounded-xl shadow-lg">
+			<span>{helpNotice}</span>
+			<button
+				type="button"
+				onclick={() => (helpNotice = null)}
+				class="text-[#0E6B2B]/70 hover:text-[#0E6B2B] font-bold shrink-0 cursor-pointer"
+				aria-label="Tutup bantuan"
+			>
+				✕
+			</button>
+		</div>
+	{/if}
 {/if}
 

@@ -4,25 +4,39 @@
 	interface Props {
 		schedules?: DaySchedule[];
 		is24Hours?: boolean;
+		hasUnsavedChanges?: boolean;
+		onDirty?: () => void;
 		onSave?: () => Promise<void> | void;
 	}
 
 	let {
 		schedules = $bindable([]),
 		is24Hours = $bindable(true),
+		hasUnsavedChanges = $bindable(false),
+		onDirty,
 		onSave
 	}: Props = $props();
 
 	let isSaving = $state(false);
 	let isSaved = $state(false);
 
+	function markDirty() {
+		hasUnsavedChanges = true;
+		onDirty?.();
+	}
+
 	function toggleDay(id: string) {
 		if (is24Hours) return;
 		schedules = schedules.map((s) => (s.id === id ? { ...s, isOpen: !s.isOpen } : s));
+		markDirty();
 	}
 
-	function toggle24Hours() {
+	async function toggle24Hours(autoSaveWhenOn = false) {
 		is24Hours = !is24Hours;
+		markDirty();
+		if (autoSaveWhenOn && is24Hours && onSave) {
+			await handleSave();
+		}
 	}
 
 	async function handleSave() {
@@ -30,6 +44,7 @@
 		isSaving = true;
 		try {
 			if (onSave) await onSave();
+			hasUnsavedChanges = false;
 			isSaved = true;
 			setTimeout(() => {
 				isSaved = false;
@@ -48,7 +63,7 @@
 		</h2>
 		{#if is24Hours}
 			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-intel font-medium bg-emerald-50 text-[#0E6B2B] border border-emerald-200">
-				<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+				<svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
 				</svg>
 				Buka 24 Jam Nonstop
@@ -93,19 +108,19 @@
 					{#if item.isOpen}
 						<div class="flex items-center gap-3 pt-1">
 							<input
-								type="text"
+								type="time"
 								disabled={is24Hours}
 								bind:value={item.openTime}
-								placeholder="08:00"
-								class="w-28 px-3 py-1.5 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-center text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B] disabled:bg-gray-100 disabled:text-gray-400"
+								oninput={markDirty}
+								class="w-32 px-3 py-1.5 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-center text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B] disabled:bg-gray-100 disabled:text-gray-400"
 							/>
 							<span class="text-xs font-inter text-[#6B7280]">sampai</span>
 							<input
-								type="text"
+								type="time"
 								disabled={is24Hours}
 								bind:value={item.closeTime}
-								placeholder="20:00"
-								class="w-28 px-3 py-1.5 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-center text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B] disabled:bg-gray-100 disabled:text-gray-400"
+								oninput={markDirty}
+								class="w-32 px-3 py-1.5 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-center text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B] disabled:bg-gray-100 disabled:text-gray-400"
 							/>
 						</div>
 					{:else}
@@ -133,7 +148,7 @@
 				</p>
 				<button
 					type="button"
-					onclick={toggle24Hours}
+					onclick={() => toggle24Hours(false)}
 					class="px-3.5 py-1.5 text-xs font-intel font-medium text-[#0E6B2B] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors cursor-pointer"
 				>
 					Buka Gembok & Atur Jam Khusus
@@ -164,7 +179,7 @@
 			role="switch"
 			aria-checked={is24Hours}
 			aria-label="Toggle Buka 24 Jam Nonstop"
-			onclick={toggle24Hours}
+			onclick={() => toggle24Hours(true)}
 			class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out {is24Hours ? 'bg-[#0E6B2B]' : 'bg-[#D1D5DB]'}"
 		>
 			<span
@@ -172,6 +187,12 @@
 			></span>
 		</button>
 	</div>
+
+	{#if hasUnsavedChanges}
+		<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-intel text-amber-800">
+			Perubahan jadwal belum disimpan ke server. Klik <strong>Simpan jam usaha</strong> sebelum berpindah halaman.
+		</div>
+	{/if}
 
 	<!-- Submit Button & Feedback -->
 	<div class="flex items-center gap-3 pt-1">

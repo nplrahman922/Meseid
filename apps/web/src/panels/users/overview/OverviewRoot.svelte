@@ -152,7 +152,7 @@
 </script>
 
 <svelte:head>
-	<title>Meseid — Overview</title>
+	<title>Meseid — Pengaturan Awal</title>
 </svelte:head>
 
 {#if isReady}

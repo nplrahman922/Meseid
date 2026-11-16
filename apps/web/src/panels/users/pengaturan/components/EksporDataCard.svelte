@@ -32,7 +32,7 @@
 		{#if exportStatus === 'not_requested'}
 			Permintaan belum dibuat. Setelah diajukan, status kesiapan file muncul di sini. Unduhan hanya tersedia untuk Owner yang terverifikasi.
 		{:else if exportStatus === 'processing'}
-			Sedang mengumpulkan arsip database dan berkas usaha Anda...
+			Sedang menyiapkan salinan data dan berkas usaha Anda...
 		{:else}
 			✓ Berkas arsip ekspor siap diunduh! Tautan kedaluwarsa dalam 24 jam.
 		{/if}

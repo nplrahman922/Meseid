@@ -66,7 +66,7 @@
 				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 			/>
 			<p class="text-xs text-[#6B7280]">
-				Alamat contoh, bukan akun nyata.
+				{email.endsWith('.invalid') ? 'Alamat contoh untuk akun demo.' : 'Digunakan untuk login dan informasi akun usaha.'}
 			</p>
 		</div>
 

@@ -87,8 +87,13 @@
 		checkAuth();
 	}
 
+	let helpNotice = $state<string | null>(null);
+
 	function handleHelpClick() {
-		alert('Pusat Bantuan Admin Meseid: Dokumentasi operasional dan pelaporan kendala.');
+		helpNotice = 'Pusat Bantuan Admin Meseid: Dokumentasi operasional dan pelaporan kendala.';
+		setTimeout(() => {
+			if (helpNotice?.includes('Pusat Bantuan Admin')) helpNotice = null;
+		}, 5000);
 	}
 
 	async function handleLogout() {
@@ -152,5 +157,19 @@
 			</main>
 		</div>
 	</div>
+
+	{#if helpNotice}
+		<div class="fixed bottom-6 right-6 z-50 max-w-sm flex items-start justify-between gap-3 px-4 py-3 bg-white border border-[#C6F0C2] text-[#0E6B2B] text-xs font-inter rounded-xl shadow-lg">
+			<span>{helpNotice}</span>
+			<button
+				type="button"
+				onclick={() => (helpNotice = null)}
+				class="text-[#0E6B2B]/70 hover:text-[#0E6B2B] font-bold shrink-0 cursor-pointer"
+				aria-label="Tutup bantuan"
+			>
+				✕
+			</button>
+		</div>
+	{/if}
 {/if}
 

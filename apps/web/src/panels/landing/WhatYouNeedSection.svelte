@@ -7,16 +7,16 @@
 
 	const items = [
 		{
-			title: 'A Google Account',
-			desc: 'For sign-in, Google Drive, and Google Calendar.'
+			title: 'Akun Google',
+			desc: 'Untuk masuk ke sistem serta integrasi Google Drive dan Google Calendar.'
 		},
 		{
-			title: 'A number for the bot',
-			desc: 'A WhatsApp number, or a Telegram bot token from BotFather.'
+			title: 'Nomor atau Token Bot',
+			desc: 'Satu nomor WhatsApp khusus bisnis, atau token bot Telegram dari @BotFather.'
 		},
 		{
-			title: 'A Drive folder',
-			desc: 'Where your reports and receipts will be stored.'
+			title: 'Folder Google Drive',
+			desc: 'Sebagai tempat penyimpanan laporan keuangan dan arsip struk Anda.'
 		}
 	];
 </script>
@@ -31,10 +31,10 @@
 		>
 			<div class="space-y-1">
 				<h2 class="text-3xl sm:text-4xl lg:text-5xl font-intel text-neutral-900 tracking-tight">
-					What You'll Need
+					Yang Perlu Disiapkan
 				</h2>
 				<p class="font-intel font-light text-sm sm:text-base text-neutral-600">
-					Have these ready before you begin.
+					Pastikan hal berikut sudah siap sebelum Anda memulai.
 				</p>
 			</div>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import PengaturanHeader from './components/PengaturanHeader.svelte';
 	import ProfilOwnerCard from './components/ProfilOwnerCard.svelte';
 	import ProfilUsahaCard from './components/ProfilUsahaCard.svelte';
@@ -6,6 +7,8 @@
 	import EksporDataCard from './components/EksporDataCard.svelte';
 	import HapusDataUuPdpCard from './components/HapusDataUuPdpCard.svelte';
 	import type { OwnerProfile, BusinessProfile } from './pengaturan.types';
+	import { fetchOwnerProfile, updateOwnerProfile } from './pengaturan-api.service';
+	import { authState, checkAuth } from '../../../auth/authStore';
 
 	interface Props {
 		businessName?: string;
@@ -15,18 +18,57 @@
 	}
 
 	let {
-		businessName = 'Warung Bu Rina',
-		userName = 'Bu Rina',
+		businessName = 'Bisnis Saya',
+		userName = 'Pemilik Usaha',
 		role = 'Owner',
-		dateText = '16 Oktober 2026, 10.00 WIB'
+		dateText = ''
 	}: Props = $props();
 
 	let toastMessage = $state('');
+	let isSavingBusiness = $state(false);
+	let ownerEmail = $state('');
+	let businessProfile = $state<BusinessProfile>({
+		businessName: 'Bisnis Saya',
+		businessType: 'kuliner',
+		address: '',
+		timezone: 'Asia/Jakarta'
+	});
+
+	$effect(() => {
+		if (!ownerEmail && $authState.user?.email) {
+			ownerEmail = $authState.user.email;
+		}
+		if ($authState.owner) {
+			businessProfile = {
+				businessName: $authState.owner.business_name || businessName,
+				businessType: $authState.owner.business_type || 'kuliner',
+				address: '',
+				timezone: $authState.owner.timezone || 'Asia/Jakarta'
+			};
+		}
+	});
+
+	onMount(async () => {
+		try {
+			const profile = await fetchOwnerProfile();
+			ownerEmail = profile.user?.email || ownerEmail;
+			if (profile.owner) {
+				businessProfile = {
+					businessName: profile.owner.business_name || businessName,
+					businessType: profile.owner.business_type || 'kuliner',
+					address: profile.owner.business_description || '',
+					timezone: profile.owner.timezone || 'Asia/Jakarta'
+				};
+			}
+		} catch (err: any) {
+			console.warn('Gagal memuat profil usaha:', err);
+		}
+	});
 
 	function showToast(msg: string) {
 		toastMessage = msg;
 		setTimeout(() => {
-			toastMessage = '';
+			if (toastMessage === msg) toastMessage = '';
 		}, 3500);
 	}
 
@@ -34,8 +76,28 @@
 		showToast(`Profil ${data.ownerName} berhasil diperbarui!`);
 	}
 
-	function handleSaveBusiness(data: BusinessProfile) {
-		showToast(`Informasi usaha ${data.businessName} berhasil diperbarui!`);
+	async function handleSaveBusiness(data: BusinessProfile) {
+		try {
+			isSavingBusiness = true;
+			const updated = await updateOwnerProfile({
+				business_name: data.businessName.trim(),
+				business_type: data.businessType,
+				business_description: data.address.trim(),
+				timezone: data.timezone
+			});
+			businessProfile = {
+				businessName: updated?.business_name || data.businessName,
+				businessType: updated?.business_type || data.businessType,
+				address: updated?.business_description ?? data.address,
+				timezone: updated?.timezone || data.timezone
+			};
+			await checkAuth();
+			showToast(`Informasi usaha & zona waktu (${businessProfile.timezone}) berhasil disimpan!`);
+		} catch (err: any) {
+			showToast(`Gagal menyimpan: ${err.message}`);
+		} finally {
+			isSavingBusiness = false;
+		}
 	}
 
 	function handleOpenPrivacyPolicy() {
@@ -60,18 +122,14 @@
 		<ProfilOwnerCard
 			initialData={{
 				ownerName: userName,
-				email: 'rina@contoh.invalid',
+				email: ownerEmail || 'owner@meseid.com',
 				role: `${role} · Pemilik usaha`
 			}}
 			onSave={handleSaveOwner}
 		/>
 		<ProfilUsahaCard
-			initialData={{
-				businessName,
-				businessType: 'Warung makan & minuman',
-				address: 'Jl. Melati No. 12, Bandung (contoh)',
-				timezone: 'Asia/Jakarta - WIB'
-			}}
+			initialData={businessProfile}
+			isSaving={isSavingBusiness}
 			onSave={handleSaveBusiness}
 		/>
 	</div>

@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import type { ModerationMode } from '../kanal.types';
 	import { fetchModerationSettings, updateModerationSettings } from '../moderation.service';
 
 	let bannedWords = $state<string[]>([]);
 	let groupModerationEnabled = $state(true);
+	let groupModerationMode = $state<ModerationMode>('smart_ai');
+	let groupModerationInstructions = $state('');
 	let newWordInput = $state('');
 	let isLoading = $state(true);
 	let isSaving = $state(false);
@@ -16,6 +19,8 @@
 		if (res.success) {
 			bannedWords = res.bannedWords || [];
 			groupModerationEnabled = res.groupModerationEnabled !== false;
+			groupModerationMode = res.groupModerationMode === 'strict' ? 'strict' : 'smart_ai';
+			groupModerationInstructions = res.groupModerationInstructions || '';
 		} else {
 			statusMessage = res.error || 'Gagal memuat pengaturan kata terlarang.';
 			isError = true;
@@ -49,7 +54,12 @@
 		statusMessage = null;
 		isError = false;
 
-		const res = await updateModerationSettings(bannedWords, groupModerationEnabled);
+		const res = await updateModerationSettings(
+			bannedWords,
+			groupModerationEnabled,
+			groupModerationMode,
+			groupModerationInstructions
+		);
 		if (res.success) {
 			statusMessage = 'Pengaturan kata terlarang berhasil disimpan.';
 			isError = false;
@@ -75,9 +85,9 @@
 			</div>
 			<div>
 				<h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
-					Moderasi & Sensor Kata Terlarang (Group Guard)
+					Moderasi &amp; Filter Kata di Grup
 					<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-						Aktif (&lt; 1 ms)
+						Aktif
 					</span>
 				</h3>
 				<p class="text-xs text-gray-500 mt-0.5">
@@ -111,16 +121,85 @@
 				<span class="text-purple-500">●</span> Spam Judi Online & Pinjol
 			</span>
 			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-gray-200 text-gray-700 font-medium shadow-2xs">
-				<span class="text-sky-500">●</span> Normalisasi Anti-Leetspeak (@, 3, 1, 0, spasi)
+				<span class="text-sky-500">●</span> Deteksi Kata Samaran (angka, simbol, atau spasi)
 			</span>
 		</div>
+	</div>
+
+	<!-- Pilihan Mode AI Verifier -->
+	<div class="space-y-2.5">
+		<span class="text-xs font-bold text-gray-800 block">Mode Penyaringan Moderasi</span>
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+			<label
+				class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-colors {groupModerationMode === 'smart_ai'
+					? 'border-emerald-500 bg-emerald-50/40'
+					: 'border-gray-200 hover:bg-gray-50'}"
+			>
+				<input
+					type="radio"
+					name="group_moderation_mode"
+					value="smart_ai"
+					bind:group={groupModerationMode}
+					disabled={isLoading || isSaving}
+					class="mt-0.5 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+				/>
+				<div class="text-xs">
+					<div class="font-semibold text-gray-900">Cerdas Sesuai Konteks</div>
+					<div class="text-[11px] text-gray-500 mt-0.5">
+						Kata sensitif diperiksa sesuai konteks kalimat agar obrolan wajar tidak salah ditegur.
+					</div>
+				</div>
+			</label>
+
+			<label
+				class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-colors {groupModerationMode === 'strict'
+					? 'border-rose-500 bg-rose-50/40'
+					: 'border-gray-200 hover:bg-gray-50'}"
+			>
+				<input
+					type="radio"
+					name="group_moderation_mode"
+					value="strict"
+					bind:group={groupModerationMode}
+					disabled={isLoading || isSaving}
+					class="mt-0.5 text-rose-600 focus:ring-rose-500 cursor-pointer"
+				/>
+				<div class="text-xs">
+					<div class="font-semibold text-gray-900">Ketat (Blokir Langsung)</div>
+					<div class="text-[11px] text-gray-500 mt-0.5">
+						Setiap kata terlarang yang cocok langsung ditindak otomatis tanpa pengecualian.
+					</div>
+				</div>
+			</label>
+		</div>
+	</div>
+
+	<!-- Instruksi Khusus AI Moderasi -->
+	<div class="space-y-1.5">
+		<div class="flex items-center justify-between gap-2">
+			<label for="moderation-instructions-input" class="text-xs font-bold text-gray-800">
+				Instruksi Khusus Moderasi Bisnis (Opsional)
+			</label>
+			<span class="text-[11px] text-gray-400">
+				{groupModerationInstructions.length}/1000 karakter
+			</span>
+		</div>
+		<textarea
+			id="moderation-instructions-input"
+			rows="2"
+			maxlength="1000"
+			placeholder="Contoh: Izinkan kata 'anjing' atau 'kucing' jika sedang konsultasi hewan peliharaan di petshop, tapi tindak tegas jika dipakai memaki."
+			bind:value={groupModerationInstructions}
+			disabled={isLoading || isSaving}
+			class="w-full text-xs px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+		></textarea>
 	</div>
 
 	<!-- Input Tambah Kata Terlarang Kustom -->
 	<div class="space-y-3">
 		<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
 			<label for="banned-word-input" class="text-xs font-bold text-gray-800">
-				Daftar Kata Terlarang Pilihan Owner ({bannedWords.length})
+				Daftar Kata Terlarang ({bannedWords.length})
 			</label>
 			<span class="text-[11px] text-gray-400">
 				Ketik kata lalu tekan Enter atau klik Tambah

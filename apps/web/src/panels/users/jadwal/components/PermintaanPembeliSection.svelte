@@ -11,12 +11,6 @@
 	let pendingCollisions = $derived(inquiries.filter((i) => i.hasCollision && i.status === 'pending'));
 
 	function handleActionClick(id: string, action: string) {
-		const target = inquiries.find((i) => i.id === id);
-		if (target) {
-			if (action === 'setujui' || action === 'setujui_ubah') target.status = 'approved';
-			if (action === 'tolak') target.status = 'rejected';
-			if (action === 'usul_waktu') target.status = 'negotiating';
-		}
 		onAction?.(id, action);
 	}
 </script>
@@ -94,10 +88,17 @@
 					<div class="pt-2 border-t border-[#F3F4F6] flex flex-wrap items-center gap-2">
 						{#if item.status === 'approved'}
 							<span class="text-xs font-medium text-[#16A34A] py-1">✓ Pesanan telah disetujui</span>
-						{:else if item.status === 'rejected'}
-							<span class="text-xs font-medium text-red-600 py-1">✕ Pesanan ditolak</span>
+						{:else if item.status === 'rejected' || item.status === 'cancelled'}
+							<span class="text-xs font-medium text-red-600 py-1">✕ Pesanan ditolak / dibatalkan</span>
 						{:else if item.status === 'negotiating'}
 							<span class="text-xs font-medium text-amber-600 py-1">⟳ Menunggu konfirmasi waktu pembeli</span>
+							<button
+								type="button"
+								onclick={() => handleActionClick(item.id, 'usul_waktu')}
+								class="ml-auto px-2.5 py-1 text-[11px] font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
+							>
+								Kirim ulang usulan
+							</button>
 						{:else if item.hasCollision}
 							<button
 								type="button"

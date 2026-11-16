@@ -6,12 +6,12 @@
 	let { isActive = true }: Props = $props();
 
 	const steps = [
-		'Sign in with Google',
-		'Fill in your business profile',
-		'Link your own number to your account',
-		'Connect your WhatsApp or Telegram bot',
-		'Choose your Drive folder and calendar',
-		'Set your assistant\'s style and add your knowledge base'
+		'Masuk dengan akun Google Anda',
+		'Lengkapi profil dan kategori bisnis Anda',
+		'Tautkan nomor WhatsApp pribadi ke akun pemilik',
+		'Hubungkan bot WhatsApp atau Telegram toko Anda',
+		'Pilih folder Google Drive dan kalender di dashboard',
+		'Atur gaya bicara asisten dan lengkapi basis pengetahuan bisnis'
 	];
 </script>
 
@@ -43,10 +43,10 @@
 				: 'opacity-0 translate-x-6'}"
 		>
 			<h2 class="text-3xl sm:text-4xl lg:text-5xl font-intel text-neutral-900 tracking-tight">
-				Quick Setup
+				Pengaturan Cepat
 			</h2>
 			<p class="font-intel font-light text-sm sm:text-base text-neutral-600">
-				In This Order
+				Ikuti Urutan Berikut
 			</p>
 		</div>
 	</div>

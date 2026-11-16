@@ -121,17 +121,17 @@
 	let isOtpComplete = $derived(otpDigits.every((d) => d.trim().length === 1 && !isNaN(Number(d))));
 
 	let headerTitle = $derived(
-		subStep === 'bots' ? "Let's Connect Your Bots.." :
-		subStep === 'phone' ? 'Verify Owner WhatsApp Contact..' :
-		subStep === 'whatsapp-otp' ? 'Enter WhatsApp Verification Code..' :
-		'Verify Telegram Owner Identity..'
+		subStep === 'bots' ? 'Hubungkan Bot Bisnis Anda' :
+		subStep === 'phone' ? 'Verifikasi Nomor WhatsApp Pemilik' :
+		subStep === 'whatsapp-otp' ? 'Masukkan Kode Verifikasi WhatsApp' :
+		'Verifikasi Identitas Pemilik Telegram'
 	);
 
 	let headerSubtitle = $derived(
-		subStep === 'bots' ? 'Connect at least one bot account for your store (WhatsApp or Telegram).' :
-		subStep === 'phone' ? 'Enter your personal phone number. The connected WhatsApp bot will send a verification code (OTP) directly to this number.' :
-		subStep === 'whatsapp-otp' ? `A 6-digit verification code has been sent via WhatsApp to ${selectedCountry.dialCode} ${cleanPhone}.` :
-		'Follow the instructions below to verify your personal Telegram account with your store bot.'
+		subStep === 'bots' ? 'Hubungkan minimal satu kanal bot untuk toko Anda (WhatsApp atau Telegram).' :
+		subStep === 'phone' ? 'Masukkan nomor WhatsApp pribadi Anda. Bot toko yang terhubung akan mengirimkan kode verifikasi (OTP) langsung ke nomor tersebut.' :
+		subStep === 'whatsapp-otp' ? `Kode verifikasi 6 digit telah dikirim melalui WhatsApp ke ${selectedCountry.dialCode} ${cleanPhone}.` :
+		'Ikuti panduan di bawah ini untuk memverifikasi akun Telegram pribadi Anda dengan bot toko.'
 	);
 
 	function notifyUpdate() {
@@ -369,7 +369,7 @@
 				onclick={handleBackNavigation}
 				class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
 			>
-				&larr; Back
+				&larr; Kembali
 			</button>
 
 			{#if subStep === 'bots'}
@@ -383,7 +383,7 @@
 							: 'text-neutral-300 cursor-not-allowed pointer-events-none'
 					}`}
 				>
-					Next &rarr;
+					Lanjutkan &rarr;
 				</button>
 			{:else if subStep === 'phone'}
 				<button
@@ -396,7 +396,7 @@
 							: 'text-neutral-300 cursor-not-allowed pointer-events-none'
 					}`}
 				>
-					Next &rarr;
+					Lanjutkan &rarr;
 				</button>
 			{:else if subStep === 'whatsapp-otp'}
 				<button
@@ -409,7 +409,7 @@
 							: 'text-neutral-300 cursor-not-allowed pointer-events-none'
 					}`}
 				>
-					Next &rarr;
+					Lanjutkan &rarr;
 				</button>
 			{/if}
 		</div>

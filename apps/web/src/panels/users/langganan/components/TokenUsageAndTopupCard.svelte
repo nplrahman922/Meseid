@@ -20,7 +20,7 @@
 		<div class="space-y-4">
 			<div class="flex items-center justify-between">
 				<h2 class="text-base font-semibold text-[#111111]">
-					Kuota token · ilustrasi
+					Kuota token · estimasi
 				</h2>
 				<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F0FDF4] text-[#16A34A] border border-[#DCFCE7]">
 					<span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
@@ -48,13 +48,13 @@
 			</div>
 
 			<p class="text-xs text-[#6B7280]">
-				Terpakai {usageData.used.toLocaleString('id-ID')} dari {usageData.total.toLocaleString('id-ID')} ({usageData.percent}%), sisa {usageData.remaining.toLocaleString('id-ID')}. Reset {usageData.resetDate}. Angka ilustratif, bukan batas paket.
+				Terpakai {usageData.used.toLocaleString('id-ID')} dari {usageData.total.toLocaleString('id-ID')} ({usageData.percent}%), sisa {usageData.remaining.toLocaleString('id-ID')}. Reset {usageData.resetDate}. Estimasi penggunaan, bukan batas resmi paket.
 			</p>
 		</div>
 
 		<!-- Callout -->
 		<div class="bg-[#F0FDF4] border border-[#DCFCE7] rounded-xl p-3.5 text-xs text-[#166534] leading-relaxed">
-			Angka kuota adalah ilustrasi tampilan penggunaan, bukan batas Gratis/Pro. Token dipakai saat bot membaca dan membalas. Reset contoh: 1 November 2026.
+			Angka kuota adalah estimasi penggunaan saat ini, bukan batas paket Gratis/Pro. Token digunakan saat bot membaca dan membalas pesan.
 		</div>
 	</div>
 

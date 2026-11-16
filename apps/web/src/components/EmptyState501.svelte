@@ -14,13 +14,16 @@
 
 <div class="w-full flex-1 flex flex-col items-center justify-center p-6 text-center select-none">
 	<div class="max-w-md sm:max-w-lg w-full flex flex-col items-center justify-center space-y-6 sm:space-y-8 animate-in fade-in zoom-in-95 duration-300">
-		<!-- Illustration from /img/501.png -->
+		<!-- Illustration from /img/501.webp -->
 		<div class="w-64 sm:w-80 md:w-96 max-w-full aspect-square flex items-center justify-center">
 			<img
-				src="/img/501.png"
+				src="/img/501.webp"
 				alt="501 Coming Soon Illustration"
+				width="343"
+				height="371"
 				class="w-full h-full object-contain block drop-shadow-xs transition-transform duration-300 hover:scale-[1.02]"
 				loading="eager"
+				decoding="async"
 			/>
 		</div>
 

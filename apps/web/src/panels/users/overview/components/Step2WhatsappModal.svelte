@@ -157,17 +157,17 @@
 				type="button"
 				onclick={onClose}
 				class="absolute top-4 right-5 text-neutral-400 hover:text-neutral-700 text-lg cursor-pointer"
-				aria-label="Close modal"
+				aria-label="Tutup modal"
 			>
 				&times;
 			</button>
 
 			<!-- Title -->
 			<h2 id="whatsapp-modal-title" class="text-xl sm:text-2xl text-[#111111] font-normal text-center mb-1 tracking-tight">
-				Connect Store WhatsApp Bot
+				Hubungkan Bot WhatsApp Toko
 			</h2>
 			<p class="text-xs text-neutral-500 text-center mb-3">
-				Link your dedicated store number to handle automated customer inquiries
+				Tautkan nomor WhatsApp khusus bisnis Anda untuk menangani pesan pelanggan secara otomatis
 			</p>
 
 			<!-- Live Connection & QR Code Container -->
@@ -184,13 +184,13 @@
 						</div>
 						<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
 							<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-							<span>Connected successfully</span>
+							<span>Berhasil terhubung</span>
 						</div>
 						<p class="text-base font-semibold text-neutral-900 tracking-tight">
-							+{connectedPhone || 'WhatsApp Store Bot'}
+							+{connectedPhone || 'Bot WhatsApp Toko'}
 						</p>
 						<p class="text-xs text-neutral-500 max-w-[320px]">
-							Your store bot is online. It is ready to send invoices, notifications, and answer customer chats.
+							Bot WhatsApp toko Anda telah aktif dan siap mengirim faktur, notifikasi, serta menjawab percakapan pelanggan.
 						</p>
 
 						<div class="pt-2">
@@ -200,7 +200,7 @@
 								disabled={isResetting}
 								class="text-xs text-neutral-500 hover:text-red-600 underline transition-colors cursor-pointer disabled:opacity-50"
 							>
-								{isResetting ? 'Resetting session...' : 'Link a different number (Scan new QR)'}
+								{isResetting ? 'Mereset sesi...' : 'Tautkan nomor lain (Pindai QR baru)'}
 							</button>
 						</div>
 					</div>
@@ -211,16 +211,16 @@
 						<div class="p-2 bg-white rounded-xl shadow-xs border border-neutral-100">
 							<img
 								src={qrDataUrl}
-								alt="Live WhatsApp QR Code"
+								alt="Kode QR WhatsApp Langsung"
 								class="w-44 h-44 sm:w-48 sm:h-48 object-contain"
 							/>
 						</div>
 						<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium">
 							<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-							<span>Ready for scan</span>
+							<span>Siap dipindai</span>
 						</div>
 						<p class="text-xs text-neutral-500 leading-snug max-w-[280px]">
-							Point your WhatsApp camera at this QR code. Refreshes automatically.
+							Arahkan kamera WhatsApp Anda ke kode QR ini. Kode akan diperbarui otomatis.
 						</p>
 					</div>
 
@@ -229,10 +229,10 @@
 					<div class="flex flex-col items-center text-center space-y-3 py-10 animate-in fade-in duration-200">
 						<div class="w-10 h-10 border-3 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
 						<div class="inline-flex items-center gap-1.5 text-xs text-neutral-600 font-medium">
-							<span>Connecting to WhatsApp...</span>
+							<span>Menghubungkan ke WhatsApp...</span>
 						</div>
 						<p class="text-xs text-neutral-400 max-w-[280px]">
-							Establishing secure connection with WhatsApp servers. Please wait a moment.
+							Sedang membangun koneksi aman dengan server WhatsApp, mohon tunggu sebentar.
 						</p>
 					</div>
 
@@ -279,7 +279,7 @@
 							disabled={isResetting}
 							class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium transition-colors cursor-pointer"
 						>
-							{isResetting ? 'Restarting...' : 'Restart & Generate QR'}
+							{isResetting ? 'Memulai ulang...' : 'Muat Ulang & Buat QR Baru'}
 						</button>
 					</div>
 				{/if}
@@ -287,11 +287,11 @@
 
 			<!-- Steps To Connect -->
 			<div class="w-full text-left text-xs sm:text-[13px] text-[#111111] leading-relaxed space-y-1.5 my-2">
-				<p class="font-normal mb-1">Steps To Connect :</p>
-				<p>1. Use a Dedicated Number: We strongly recommend using a secondary WhatsApp number for store bot operations rather than your personal account.</p>
-				<p>2. Open WhatsApp on your phone.</p>
-				<p>3. Tap Settings (iOS) or the three dots menu (Android) &gt; Linked Devices.</p>
-				<p>4. Tap Link a Device and point your camera at this QR code.</p>
+				<p class="font-normal mb-1">Langkah Menghubungkan:</p>
+				<p>1. Gunakan Nomor Khusus: Kami sangat menyarankan memakai nomor WhatsApp kedua khusus operasional bot toko, bukan nomor pribadi utama Anda.</p>
+				<p>2. Buka WhatsApp di ponsel Anda.</p>
+				<p>3. Ketuk Pengaturan (iOS) atau ikon titik tiga (Android) &gt; Perangkat Tertaut.</p>
+				<p>4. Ketuk Tautkan Perangkat dan arahkan kamera ke kode QR di layar ini.</p>
 				<div class="pt-1.5">
 					<button
 						type="button"
@@ -299,8 +299,8 @@
 						class="text-xs text-[#EF4444] hover:text-[#DC2626] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer select-none"
 						aria-expanded={showRiskDetails}
 					>
-						<span>&rarr; Read API Unofficial Risk!</span>
-						<span class="text-[11px] underline">({showRiskDetails ? 'Hide details' : 'Click to view'})</span>
+						<span>&rarr; Baca Risiko API Tidak Resmi!</span>
+						<span class="text-[11px] underline">({showRiskDetails ? 'Sembunyikan rincian' : 'Lihat rincian'})</span>
 					</button>
 				</div>
 			</div>
@@ -313,36 +313,36 @@
 					<div class="flex items-center justify-between pb-1.5 border-b border-red-200/60">
 						<div class="flex items-center gap-1.5 font-semibold text-[#DC2626]">
 							<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
-							<span>Unofficial Integration Risks</span>
+							<span>Risiko Integrasi Tidak Resmi</span>
 						</div>
 						<button
 							type="button"
 							onclick={() => (showRiskDetails = false)}
 							class="text-[11px] text-neutral-400 hover:text-neutral-700 cursor-pointer font-medium"
 						>
-							Close &times;
+							Tutup &times;
 						</button>
 					</div>
 
 					<p class="text-neutral-700">
-						Meseid connects to WhatsApp through an unofficial integration. Please note the following guidelines:
+						Meseid terhubung ke WhatsApp melalui integrasi tidak resmi. Harap perhatikan ketentuan berikut:
 					</p>
 
 					<div class="space-y-2 text-neutral-700">
-						<p><strong class="text-neutral-900 font-medium">• Dedicated Bot Account:</strong> Use a separate business line to prevent your personal number from disruption.</p>
-						<p><strong class="text-neutral-900 font-medium">• Anti-Spam Policy:</strong> Never use the bot for unsolicited broadcast messages or spam. Only answer customers who start conversations.</p>
+						<p><strong class="text-neutral-900 font-medium">&bull; Akun Khusus Bot:</strong> Gunakan nomor bisnis terpisah untuk mencegah gangguan atau pemblokiran pada nomor pribadi Anda.</p>
+						<p><strong class="text-neutral-900 font-medium">&bull; Kebijakan Anti-Spam:</strong> Dilarang menggunakan bot untuk mengirim pesan siaran (<em>broadcast</em>) massal tanpa izin atau <em>spam</em>. Gunakan bot hanya untuk membalas pelanggan yang memulai percakapan terlebih dahulu.</p>
 					</div>
 
 					<div class="p-2.5 rounded-xl bg-white border border-red-200/60 text-neutral-800 text-[12px] flex items-start gap-2 shadow-2xs">
-						<span class="font-bold text-neutral-600">[Note]</span>
-						<p><strong class="text-neutral-900 font-medium">Alternative:</strong> Telegram bots operate through official Telegram APIs without third-party integration constraints.</p>
+						<span class="font-bold text-neutral-600">[Catatan]</span>
+						<p><strong class="text-neutral-900 font-medium">Alternatif Resmi:</strong> Bot Telegram beroperasi melalui API resmi Telegram sehingga bebas dari kendala integrasi pihak ketiga.</p>
 					</div>
 				</div>
 			{/if}
 
 			<!-- Policy Disclaimer Statement -->
 			<p class="text-[11px] sm:text-xs text-neutral-500 text-center px-2 mt-2 mb-1 leading-normal select-none">
-				By ticking the box below, you confirm that you understand these risks and use the service at your own responsibility.
+				Dengan mencentang kotak di bawah ini, Anda menyatakan telah memahami seluruh risiko tersebut dan menggunakan layanan atas tanggung jawab Anda sendiri.
 			</p>
 
 			<!-- Risk Confirmation Banner -->
@@ -355,7 +355,7 @@
 				aria-checked={riskAccepted}
 			>
 				<span class="leading-snug font-medium flex-1">
-					Understand the risks of unofficial API integration before scanning.
+					Saya memahami risiko penggunaan integrasi API tidak resmi sebelum memindai QR.
 				</span>
 				<span
 					class="w-5 h-5 rounded-md border-2 border-white flex items-center justify-center transition-colors shrink-0 select-none {riskAccepted ? 'bg-white text-[#EF4444]' : 'bg-white/10 text-transparent'}"
@@ -375,13 +375,13 @@
 					onclick={handleContinue}
 					disabled={!riskAccepted}
 					class="text-sm font-intel transition-colors select-none {riskAccepted ? 'text-[#5FD068] hover:text-[#1ED10E] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
-					title={riskAccepted ? 'Click to continue' : 'Please tick the risk confirmation box above to continue'}
+					title={riskAccepted ? 'Klik untuk melanjutkan' : 'Harap centang kotak konfirmasi risiko di atas untuk melanjutkan'}
 				>
-					&rarr; Click here to continue...
+					&rarr; Klik di sini untuk melanjutkan...
 				</button>
 				{#if !riskAccepted}
 					<span class="text-[11px] text-neutral-400 mt-1 select-none text-center">
-						* Please tick the confirmation box above to proceed
+						* Harap centang kotak konfirmasi di atas untuk melanjutkan
 					</span>
 				{/if}
 			</div>

@@ -57,7 +57,7 @@
 						? 'border-[#5FD068] ring-2 ring-[#5FD068]/20 text-[#111111]'
 						: 'border-neutral-300 text-neutral-400 focus:border-[#5FD068] focus:ring-2 focus:ring-[#5FD068]/20'
 				}"
-				aria-label={`OTP digit ${index + 1}`}
+				aria-label={`Digit OTP ${index + 1}`}
 			/>
 		{/each}
 	</div>
@@ -78,9 +78,9 @@
 		}"
 	>
 		{#if isVerifying}
-			<span>Verifying...</span>
+			<span>Memverifikasi...</span>
 		{:else}
-			<span>Verify &amp; Continue</span>
+			<span>Verifikasi &amp; Lanjutkan</span>
 			<span>&rarr;</span>
 		{/if}
 	</button>
@@ -88,14 +88,14 @@
 	<!-- Resend Timer & Change Phone Link -->
 	<div class="flex flex-col items-center gap-1.5 text-xs text-neutral-500">
 		{#if resendCountdown > 0}
-			<p>Resend code in <span class="font-medium text-neutral-800">00:{resendCountdown < 10 ? '0' : ''}{resendCountdown}</span></p>
+			<p>Kirim ulang kode dalam <span class="font-medium text-neutral-800">00:{resendCountdown < 10 ? '0' : ''}{resendCountdown}</span></p>
 		{:else}
 			<button
 				type="button"
 				onclick={onResend}
 				class="text-[#5FD068] hover:underline font-medium cursor-pointer"
 			>
-				Resend Verification Code
+				Kirim Ulang Kode Verifikasi
 			</button>
 		{/if}
 
@@ -104,7 +104,7 @@
 			onclick={onChangePhone}
 			class="text-neutral-400 hover:text-neutral-700 underline mt-1 cursor-pointer"
 		>
-			&larr; Change phone number
+			&larr; Ubah nomor telepon
 		</button>
 	</div>
 </div>

@@ -182,10 +182,10 @@
 </script>
 
 <svelte:head>
-	<title>Meseid — Just text it. We'll do the books.</title>
+	<title>Meseid — Cukup kirim pesan. Pembukuan langsung beres.</title>
 	<meta
 		name="description"
-		content="Meseid is your intelligent business accounting assistant inside WhatsApp and Telegram."
+		content="Meseid adalah asisten bisnis dan pembukuan cerdas Anda yang hadir langsung di WhatsApp dan Telegram."
 	/>
 </svelte:head>
 
@@ -193,7 +193,7 @@
 <div
 	bind:this={containerRef}
 	role="region"
-	aria-label="Meseid presentation slides"
+	aria-label="Presentasi Meseid"
 	onwheel={handleWheel}
 	ontouchstart={handleTouchStart}
 	ontouchend={handleTouchEnd}

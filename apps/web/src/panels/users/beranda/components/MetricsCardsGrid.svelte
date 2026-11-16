@@ -93,7 +93,7 @@
 				{metrics.remainingTokens.toLocaleString('id-ID')} token
 			</div>
 			<div class="text-xs font-intel text-[#0E6B2B]">
-				{metrics.remainingTokensPercent}% tersisa · ilustrasi
+				{metrics.remainingTokensPercent}% tersisa · estimasi
 			</div>
 		</div>
 		<div class="text-[11px] font-intel text-[#9CA3AF] pt-2 border-t border-[#F3F4F6]">

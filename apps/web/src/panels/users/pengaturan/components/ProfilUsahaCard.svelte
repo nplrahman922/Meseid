@@ -1,37 +1,82 @@
 <script lang="ts">
 	import type { BusinessProfile } from '../pengaturan.types';
+	import { getTimezoneCode } from '../../../../lib/dateTime';
 
 	interface Props {
 		initialData?: BusinessProfile;
-		onSave?: (data: BusinessProfile) => void;
+		isSaving?: boolean;
+		onSave?: (data: BusinessProfile) => Promise<void> | void;
 	}
+
+	const TIMEZONE_OPTIONS = [
+		{ value: 'Asia/Jakarta', label: 'Asia/Jakarta — WIB (UTC+07:00)' },
+		{ value: 'Asia/Makassar', label: 'Asia/Makassar — WITA (UTC+08:00)' },
+		{ value: 'Asia/Jayapura', label: 'Asia/Jayapura — WIT (UTC+09:00)' },
+		{ value: 'Asia/Singapore', label: 'Asia/Singapore — SGT (UTC+08:00)' },
+		{ value: 'Asia/Kuala_Lumpur', label: 'Asia/Kuala_Lumpur — MYT (UTC+08:00)' },
+		{ value: 'Asia/Tokyo', label: 'Asia/Tokyo — JST (UTC+09:00)' },
+		{ value: 'Australia/Sydney', label: 'Australia/Sydney — AEST/AEDT' },
+		{ value: 'Europe/London', label: 'Europe/London — GMT/BST' },
+		{ value: 'America/New_York', label: 'America/New_York — EST/EDT' },
+		{ value: 'UTC', label: 'UTC (Universal Coordinated Time)' }
+	];
+
+	const BUSINESS_TYPE_OPTIONS = [
+		{ value: 'kuliner', label: 'Kuliner / F&B' },
+		{ value: 'toko', label: 'Toko / Ritel' },
+		{ value: 'jasa', label: 'Jasa / Layanan' },
+		{ value: 'lainnya', label: 'Lainnya' }
+	];
 
 	let {
 		initialData = {
-			businessName: 'Warung Bu Rina',
-			businessType: 'Warung makan & minuman',
-			address: 'Jl. Melati No. 12, Bandung (contoh)',
-			timezone: 'Asia/Jakarta - WIB'
+			businessName: 'Bisnis Saya',
+			businessType: 'kuliner',
+			address: '',
+			timezone: 'Asia/Jakarta'
 		},
+		isSaving = false,
 		onSave
 	}: Props = $props();
 
 	let businessName = $state('');
-	let businessType = $state('');
+	let businessType = $state('kuliner');
 	let address = $state('');
-	let timezone = $state('');
+	let timezone = $state('Asia/Jakarta');
 	let isSaved = $state(false);
+	let detectedMsg = $state('');
+
+	let hasCustomTimezone = $derived(
+		Boolean(timezone && !TIMEZONE_OPTIONS.some((opt) => opt.value === timezone))
+	);
 
 	$effect(() => {
 		businessName = initialData.businessName;
-		businessType = initialData.businessType;
+		businessType = ['kuliner', 'toko', 'jasa', 'lainnya'].includes(initialData.businessType)
+			? initialData.businessType
+			: 'lainnya';
 		address = initialData.address;
-		timezone = initialData.timezone;
+		timezone = initialData.timezone || 'Asia/Jakarta';
 	});
 
-	function handleSubmit(e: SubmitEvent) {
+	function detectDeviceTimezone() {
+		try {
+			const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+			if (tz) {
+				timezone = tz;
+				detectedMsg = `Terdeteksi: ${tz} (${getTimezoneCode(tz)})`;
+				setTimeout(() => {
+					detectedMsg = '';
+				}, 3500);
+			}
+		} catch {
+			// ignore
+		}
+	}
+
+	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		onSave?.({ businessName, businessType, address, timezone });
+		await onSave?.({ businessName, businessType, address, timezone });
 		isSaved = true;
 		setTimeout(() => {
 			isSaved = false;
@@ -54,6 +99,7 @@
 				id="business-name"
 				type="text"
 				bind:value={businessName}
+				required
 				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 			/>
 		</div>
@@ -63,49 +109,72 @@
 			<label for="business-type" class="block text-xs font-semibold text-[#111111]">
 				Jenis usaha
 			</label>
-			<input
+			<select
 				id="business-type"
-				type="text"
 				bind:value={businessType}
 				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
-			/>
+			>
+				{#each BUSINESS_TYPE_OPTIONS as opt}
+					<option value={opt.value}>{opt.label}</option>
+				{/each}
+			</select>
 		</div>
 
-		<!-- Alamat Usaha -->
+		<!-- Deskripsi / Alamat Usaha -->
 		<div class="space-y-1.5">
 			<label for="business-address" class="block text-xs font-semibold text-[#111111]">
-				Alamat usaha
+				Deskripsi / Alamat usaha
 			</label>
 			<input
 				id="business-address"
 				type="text"
 				bind:value={address}
+				placeholder="Contoh: Samarinda, Kalimantan Timur"
 				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 			/>
 		</div>
 
 		<!-- Zona Waktu -->
 		<div class="space-y-1.5">
-			<label for="business-timezone" class="block text-xs font-semibold text-[#111111]">
-				Zona waktu
-			</label>
-			<input
+			<div class="flex items-center justify-between gap-2">
+				<label for="business-timezone" class="block text-xs font-semibold text-[#111111]">
+					Zona waktu ({getTimezoneCode(timezone)})
+				</label>
+				<button
+					type="button"
+					onclick={detectDeviceTimezone}
+					class="text-[11px] font-medium text-[#16A34A] hover:underline cursor-pointer"
+				>
+					Deteksi Otomatis Perangkat
+				</button>
+			</div>
+			<select
 				id="business-timezone"
-				type="text"
 				bind:value={timezone}
 				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
-			/>
+			>
+				{#each TIMEZONE_OPTIONS as opt}
+					<option value={opt.value}>{opt.label}</option>
+				{/each}
+				{#if hasCustomTimezone}
+					<option value={timezone}>{timezone} ({getTimezoneCode(timezone)})</option>
+				{/if}
+			</select>
+			{#if detectedMsg}
+				<p class="text-[11px] text-[#0E6B2B]">{detectedMsg}</p>
+			{/if}
 		</div>
 
 		<!-- Action Button -->
 		<div class="pt-2 flex items-center gap-3">
 			<button
 				type="submit"
-				class="px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-lg transition-colors cursor-pointer"
+				disabled={isSaving}
+				class="px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
 			>
-				Simpan usaha
+				{isSaving ? 'Menyimpan...' : 'Simpan usaha'}
 			</button>
-			{#if isSaved}
+			{#if isSaved && !isSaving}
 				<span class="text-xs font-medium text-[#16A34A]">✓ Tersimpan</span>
 			{/if}
 		</div>

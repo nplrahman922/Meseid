@@ -51,10 +51,10 @@
 		>
 			<div class="space-y-1">
 				<h2 class="text-3xl sm:text-4xl lg:text-5xl font-intel text-neutral-900 tracking-tight">
-					Available On :
+					Tersedia Di
 				</h2>
 				<p class="font-intel font-light text-xs sm:text-sm text-neutral-600">
-					We supp our product with platform :
+					Layanan kami terintegrasi penuh melalui platform:
 				</p>
 			</div>
 
@@ -94,7 +94,7 @@
 					onclick={openPolicyModal}
 					class="inline-flex items-center gap-1.5 font-intel text-xs text-red-500 hover:text-red-600 hover:underline transition-all cursor-pointer focus:outline-hidden"
 				>
-					<span>Read Our Policy With Cautions ! policy...</span>
+					<span>Baca Ketentuan &amp; Kebijakan Layanan Kami</span>
 					<span>📋</span>
 				</button>
 			</div>

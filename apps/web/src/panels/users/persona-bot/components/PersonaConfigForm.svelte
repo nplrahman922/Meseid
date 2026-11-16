@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+
 	interface Props {
 		role: 'assistant' | 'admin';
 		botName: string;
@@ -24,6 +26,12 @@
 	let newStyleInput = $state('');
 	let newRuleInput = $state('');
 	let isSavedSuccess = $state(false);
+	let editingStyleIndex = $state<number | null>(null);
+	let editingStyleDraft = $state('');
+	let styleEditEl = $state<HTMLInputElement | null>(null);
+	let editingRuleIndex = $state<number | null>(null);
+	let editingRuleDraft = $state('');
+	let ruleEditEl = $state<HTMLTextAreaElement | null>(null);
 
 	function addSpeakingStyle() {
 		if (newStyleInput.trim()) {
@@ -33,16 +41,30 @@
 	}
 
 	function removeSpeakingStyle(index: number) {
+		if (editingStyleIndex === index) editingStyleIndex = null;
 		speakingStyles = speakingStyles.filter((_, i) => i !== index);
 	}
 
-	function editSpeakingStyle(index: number) {
-		const current = speakingStyles[index];
-		const updated = prompt('Edit gaya bicara:', current);
-		if (updated !== null && updated.trim()) {
-			speakingStyles[index] = updated.trim();
+	async function startEditSpeakingStyle(index: number) {
+		editingStyleIndex = index;
+		editingStyleDraft = speakingStyles[index];
+		await tick();
+		styleEditEl?.focus();
+	}
+
+	function saveEditSpeakingStyle() {
+		if (editingStyleIndex === null) return;
+		const trimmed = editingStyleDraft.trim();
+		if (trimmed) {
+			speakingStyles[editingStyleIndex] = trimmed;
 			speakingStyles = [...speakingStyles];
 		}
+		editingStyleIndex = null;
+	}
+
+	function cancelEditSpeakingStyle() {
+		editingStyleIndex = null;
+		editingStyleDraft = '';
 	}
 
 	function addCustomRule() {
@@ -53,16 +75,30 @@
 	}
 
 	function removeCustomRule(index: number) {
+		if (editingRuleIndex === index) editingRuleIndex = null;
 		customRules = customRules.filter((_, i) => i !== index);
 	}
 
-	function editCustomRule(index: number) {
-		const current = customRules[index];
-		const updated = prompt('Edit aturan khusus:', current);
-		if (updated !== null && updated.trim()) {
-			customRules[index] = updated.trim();
+	async function startEditCustomRule(index: number) {
+		editingRuleIndex = index;
+		editingRuleDraft = customRules[index];
+		await tick();
+		ruleEditEl?.focus();
+	}
+
+	function saveEditCustomRule() {
+		if (editingRuleIndex === null) return;
+		const trimmed = editingRuleDraft.trim();
+		if (trimmed) {
+			customRules[editingRuleIndex] = trimmed;
 			customRules = [...customRules];
 		}
+		editingRuleIndex = null;
+	}
+
+	function cancelEditCustomRule() {
+		editingRuleIndex = null;
+		editingRuleDraft = '';
 	}
 
 	function handleSaveClick() {
@@ -79,12 +115,12 @@
 	<div class="flex items-center justify-between pb-2 border-b border-[#F3F4F6]">
 		<div class="flex items-center gap-2">
 			{#if role === 'assistant'}
-				<svg class="w-5 h-5 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+				<svg class="w-5 h-5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
 				<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
 					Personalisasi Asisten Pemilik
 				</h2>
 			{:else}
-				<svg class="w-5 h-5 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+				<svg class="w-5 h-5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
 				<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
 					Personalisasi Admin Toko
 				</h2>
@@ -104,7 +140,7 @@
 			id={`bot-name-input-${role}`}
 			type="text"
 			bind:value={botName}
-			placeholder={role === 'assistant' ? 'Contoh: Asisten EnBee / Jarvis' : 'Contoh: Admin Toko EnBee'}
+			placeholder={role === 'assistant' ? 'Contoh: Asisten Toko / Sari' : 'Contoh: Admin Toko Anda'}
 			class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
 		/>
 		<p class="text-[11px] font-inter text-[#6B7280]">
@@ -140,25 +176,66 @@
 		<!-- Chips List -->
 		<div class="flex flex-wrap gap-2">
 			{#each speakingStyles as style, index}
-				<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5FD068] text-white text-xs font-intel shadow-2xs">
-					<span>{style}</span>
-					<button
-						type="button"
-						onclick={() => editSpeakingStyle(index)}
-						class="hover:opacity-75 p-0.5 cursor-pointer"
-						title="Edit gaya bicara"
-					>
-						<svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-					</button>
-					<button
-						type="button"
-						onclick={() => removeSpeakingStyle(index)}
-						class="hover:opacity-75 p-0.5 cursor-pointer"
-						title="Hapus gaya bicara"
-					>
-						<svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-					</button>
-				</div>
+				{#if editingStyleIndex === index}
+					<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border-2 border-[#5FD068] bg-white text-xs font-intel shadow-2xs">
+						<input
+							type="text"
+							bind:this={styleEditEl}
+							bind:value={editingStyleDraft}
+							onkeydown={(e) => {
+								if (e.key === 'Enter') {
+									e.preventDefault();
+									saveEditSpeakingStyle();
+								} else if (e.key === 'Escape') {
+									e.preventDefault();
+									cancelEditSpeakingStyle();
+								}
+							}}
+							class="w-28 sm:w-36 bg-transparent text-xs font-intel text-[#111111] border-0 outline-none focus:ring-0"
+							aria-label="Ubah gaya bicara"
+						/>
+						<button
+							type="button"
+							onclick={saveEditSpeakingStyle}
+							class="p-0.5 text-[#0E6B2B] hover:text-[#0c5924] cursor-pointer shrink-0"
+							title="Simpan"
+							aria-label="Simpan gaya bicara"
+						>
+							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+						</button>
+						<button
+							type="button"
+							onclick={cancelEditSpeakingStyle}
+							class="p-0.5 text-gray-500 hover:text-gray-800 cursor-pointer shrink-0"
+							title="Batal"
+							aria-label="Batal ubah gaya bicara"
+						>
+							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+						</button>
+					</div>
+				{:else}
+					<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5FD068] text-white text-xs font-intel shadow-2xs max-w-full">
+						<span class="break-words min-w-0">{style}</span>
+						<button
+							type="button"
+							onclick={() => startEditSpeakingStyle(index)}
+							class="hover:opacity-75 p-0.5 cursor-pointer shrink-0"
+							title="Ubah gaya bicara"
+							aria-label="Ubah gaya bicara"
+						>
+							<svg class="w-3 h-3 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+						</button>
+						<button
+							type="button"
+							onclick={() => removeSpeakingStyle(index)}
+							class="hover:opacity-75 p-0.5 cursor-pointer shrink-0"
+							title="Hapus gaya bicara"
+							aria-label="Hapus gaya bicara"
+						>
+							<svg class="w-3 h-3 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+						</button>
+					</div>
+				{/if}
 			{/each}
 		</div>
 
@@ -201,27 +278,70 @@
 			<!-- Chips List -->
 			<div class="flex flex-col gap-2">
 				{#each customRules as rule, index}
-					<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-intel text-gray-900">
-						<span class="flex-1 leading-relaxed">{rule}</span>
-						<div class="flex items-center gap-1 shrink-0">
-							<button
-								type="button"
-								onclick={() => editCustomRule(index)}
-								class="p-1 hover:text-gray-900 text-gray-500 cursor-pointer"
-								title="Edit aturan"
-							>
-								<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-							</button>
-							<button
-								type="button"
-								onclick={() => removeCustomRule(index)}
-								class="p-1 hover:text-red-700 text-red-500 cursor-pointer"
-								title="Hapus aturan"
-							>
-								<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-							</button>
+					{#if editingRuleIndex === index}
+						<div class="flex items-center gap-2 p-2 rounded-xl border-2 border-[#5FD068] bg-white text-xs font-intel text-gray-900">
+							<textarea
+								bind:this={ruleEditEl}
+								bind:value={editingRuleDraft}
+								rows={2}
+								onkeydown={(e) => {
+									if (e.key === 'Enter' && !e.shiftKey) {
+										e.preventDefault();
+										saveEditCustomRule();
+									} else if (e.key === 'Escape') {
+										e.preventDefault();
+										cancelEditCustomRule();
+									}
+								}}
+								class="flex-1 min-w-0 bg-transparent text-xs font-intel text-gray-900 border-0 outline-none focus:ring-0 resize-none leading-relaxed"
+								aria-label="Ubah aturan khusus"
+							></textarea>
+							<div class="flex items-center gap-1 shrink-0">
+								<button
+									type="button"
+									onclick={saveEditCustomRule}
+									class="p-1.5 rounded-lg bg-[#5FD068] text-white hover:bg-[#52c847] cursor-pointer shrink-0"
+									title="Simpan aturan"
+									aria-label="Simpan aturan"
+								>
+									<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12" /></svg>
+								</button>
+								<button
+									type="button"
+									onclick={cancelEditCustomRule}
+									class="p-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 cursor-pointer shrink-0"
+									title="Batal"
+									aria-label="Batal ubah aturan"
+								>
+									<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+								</button>
+							</div>
 						</div>
-					</div>
+					{:else}
+						<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-intel text-gray-900">
+							<span class="flex-1 min-w-0 break-words leading-relaxed">{rule}</span>
+							<div class="flex items-center gap-1 shrink-0">
+								<button
+									type="button"
+									onclick={() => startEditCustomRule(index)}
+									class="p-1 hover:text-gray-900 text-gray-500 cursor-pointer shrink-0"
+									title="Ubah aturan"
+									aria-label="Ubah aturan"
+								>
+									<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+								</button>
+								<button
+									type="button"
+									onclick={() => removeCustomRule(index)}
+									class="p-1 hover:text-red-700 text-red-500 cursor-pointer shrink-0"
+									title="Hapus aturan"
+									aria-label="Hapus aturan"
+								>
+									<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+								</button>
+							</div>
+						</div>
+					{/if}
 				{/each}
 			</div>
 
@@ -230,7 +350,7 @@
 				<input
 					type="text"
 					bind:value={newRuleInput}
-					placeholder={role === 'assistant' ? 'Contoh: Panggil Bos dengan Raja Sang Maharaja...' : 'Contoh: Jangan beri diskon tanpa konfirmasi...'}
+					placeholder={role === 'assistant' ? 'Contoh: Panggil saya Kak/Pak, dan selalu beri ringkasan singkat...' : 'Contoh: Jangan beri diskon tanpa konfirmasi...'}
 					onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomRule(); } }}
 					class="flex-1 px-3 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
 				/>
@@ -254,16 +374,16 @@
 			class="px-5 py-2.5 text-xs sm:text-sm font-intel font-medium text-white bg-[#0E6B2B] hover:bg-[#0c5924] transition-colors rounded-xl cursor-pointer shadow-xs disabled:opacity-50 inline-flex items-center gap-2"
 		>
 			{#if isSaving}
-				<svg class="animate-spin h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+				<svg class="animate-spin h-3.5 w-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
 				<span>Menyimpan &amp; Menyimulasikan...</span>
 			{:else}
-				<svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+				<svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
 				<span>Simpan Persona</span>
 			{/if}
 		</button>
 		{#if isSavedSuccess}
 			<span class="text-xs font-intel text-[#0E6B2B] inline-flex items-center gap-1.5 animate-pulse">
-				<svg class="w-3.5 h-3.5 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+				<svg class="w-3.5 h-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
 				<span>Persona berhasil disimpan &amp; pratinjau diperbarui!</span>
 			</span>
 		{/if}

@@ -11,7 +11,7 @@
 				id: '1',
 				timestamp: '10.00 WIB',
 				title: 'Semua kanal diperiksa',
-				description: 'WhatsApp tersambung · Telegram webhook sehat · Google token valid'
+				description: 'WhatsApp tersambung · Telegram aktif · Google Kalender terhubung'
 			},
 			{
 				id: '2',

@@ -8,8 +8,8 @@
 
 	let { userName = '', onFinish }: Props = $props();
 
-	// Tampilan nama pengguna: jika kosong gunakan fallback '(Users)' persis desain referensi
-	let displayName = $derived(userName && userName.trim().length > 0 ? userName.trim() : '(Users)');
+	// Tampilan nama pengguna: jika kosong gunakan fallback 'Pemilik Bisnis'
+	let displayName = $derived(userName && userName.trim().length > 0 ? userName.trim() : 'Pemilik Bisnis');
 
 	onMount(() => {
 		// Auto-redirect setelah jeda 2.5 detik sesuai spesifikasi
@@ -198,19 +198,19 @@
 			</svg>
 		</div>
 
-		<!-- Teks Sambutan Selamat Datang Dinamis Persis Prepared_to_starts.png -->
+		<!-- Teks Sambutan Selamat Datang Dinamis -->
 		<h1
 			class="mt-10 sm:mt-12 text-2xl sm:text-3xl md:text-[32px] font-intel text-black font-normal tracking-tight text-center leading-snug sm:leading-relaxed"
 		>
-			Welcome {displayName} Just Text it<br />
-			We'll do The Books...
+			Selamat Datang, {displayName}. Cukup Kirim Pesan,<br />
+			Pembukuan Bisnis Langsung Beres.
 		</h1>
 	</div>
 
-	<!-- Teks Loading di Bagian Bawah Layar -->
+	<!-- Teks Memuat di Bagian Bawah Layar -->
 	<div class="pt-8 pb-4 sm:pb-8 text-center">
 		<p class="font-intel text-black text-sm sm:text-base font-normal tracking-tight">
-			Loading...
+			Memuat...
 		</p>
 	</div>
 </section>

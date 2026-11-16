@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { getTimezoneCode } from '../../../../lib/dateTime';
+
 	interface Props {
 		businessName?: string;
 		userName?: string;
@@ -14,6 +16,8 @@
 		dateText = '16 Oktober 2026, 10.00 WIB',
 		timezone = 'Asia/Jakarta'
 	}: Props = $props();
+
+	let tzCode = $derived(getTimezoneCode(timezone));
 </script>
 
 <header class="w-full space-y-4">
@@ -26,7 +30,7 @@
 			Jam warung yang jelas, agar pelanggan tahu kapan dilayani.
 		</p>
 		<p class="text-xs font-inter text-[#9CA3AF]">
-			Data contoh · {businessName} · {role} · {dateText}
+			{businessName} · {role} · {dateText}
 		</p>
 	</div>
 
@@ -43,6 +47,6 @@
 	<div
 		class="w-full px-4 py-3 rounded-xl bg-[#E8F9E6] border border-[#C6F0C2] text-[#0E6B2B] text-xs sm:text-sm font-intel leading-relaxed"
 	>
-		Zona waktu: <span class="font-medium">{timezone} (WIB)</span> · Bot menjawab info dasar 24 jam. Pelayanan {userName} tetap mengikuti jam buka warung.
+		Zona waktu: <span class="font-medium">{timezone} ({tzCode})</span> · Bot menjawab info dasar 24 jam. Pelayanan {userName} tetap mengikuti jam buka warung.
 	</div>
 </header>
