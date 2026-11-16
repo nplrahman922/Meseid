@@ -1,5 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { AiCotCleaner } from "../src/adapters/ai/sanitizer/ai-cot-cleaner";
+import { CircuitBreakerEvaluator } from "../src/modules/chat/circuit-breaker.evaluator";
 import { guardrailService } from "../src/modules/chat/guardrail.service";
 
 describe("Circuit Breaker & Anti-CoT Protection Tests", () => {
@@ -46,11 +47,58 @@ describe("Circuit Breaker & Anti-CoT Protection Tests", () => {
 4. Laba Bersih Sementara: Rp 5.750.000 (Margin 37.2%)
 Catatan: Semua pencatatan sudah diverifikasi dengan mutasi bank terbaru.`;
 
-    // Permintaan dokumen/laporan tidak boleh dicegat oleh circuit breaker kata
     const words = longReport.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThan(30);
 
     const isMonologue = AiCotCleaner.isEnglishMonologue(longReport);
     expect(isMonologue).toBe(false);
+  });
+
+  it("4. Model dengan supportsWebSearch=true dibebaskan dari batas kata (lolos meski > 100 kata / > 700 karakter jika <= 3000 karakter)", () => {
+    const webSearchReply = Array.from({ length: 160 }, (_, idx) => `ringkasan-${idx}`).join(" ");
+    expect(webSearchReply.length).toBeGreaterThan(1100);
+    expect(webSearchReply.length).toBeLessThan(3000);
+
+    const cb = CircuitBreakerEvaluator.evaluate({
+      userMessage: "oke tolong beritahukan aku issue terbaru tentang wakil presiden gibran",
+      draftReply: webSearchReply,
+      persona: "assistant",
+      supportsWebSearch: true,
+    });
+
+    expect(cb).toBeNull();
+  });
+
+  it("5. Model dengan supportsWebSearch=true tetap dicegat jika panjang draf > 3000 karakter", async () => {
+    const over3000Reply = "berita ".repeat(450).trim();
+    expect(over3000Reply.length).toBeGreaterThan(3000);
+
+    const result = await guardrailService.validateDraftReply({
+      userMessage: "tolong carikan rangkuman berita terbaru hari ini",
+      draftReply: over3000Reply,
+      persona: "assistant",
+      supportsWebSearch: true,
+      customPersonaPrompt: 'Wajib panggil pemilik dengan sapaan hormat "Tuan Muda" secara konsisten',
+    });
+
+    expect(result.isValid).toBe(false);
+    expect(result.judgeModel).toBe("circuit-breaker-engine");
+    expect(result.correctedReply).toContain("Tuan Muda");
+  });
+
+  it("6. Model non-web-search (supportsWebSearch=false) batas panjang karakter dinaikkan ke 3000 (tidak lagi terblokir di 1100)", () => {
+    // 145 kata, masing-masing 10 char -> total ~1594 karakter (> 1100 dan <= 3000) dengan query > 12 kata (<= 180 kata)
+    const mediumReply = Array.from({ length: 145 }, (_, idx) => `informasi${String(idx).padStart(2, "0")}`).join(" ");
+    expect(mediumReply.length).toBeGreaterThan(1100);
+    expect(mediumReply.length).toBeLessThan(3000);
+
+    const cb = CircuitBreakerEvaluator.evaluate({
+      userMessage: "Tolong jelaskan secara lengkap bagaimana proses kerja sistem otomatisasi toko milik kita saat ini ya",
+      draftReply: mediumReply,
+      persona: "assistant",
+      supportsWebSearch: false,
+    });
+
+    expect(cb).toBeNull();
   });
 });

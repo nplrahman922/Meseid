@@ -26,15 +26,38 @@ export interface AiModelInfo {
   description?: string;
 }
 
+export type VercelServerToolType =
+  | 'vercel:browserbase_fetch'
+  | 'vercel:browserbase_search'
+  | 'vercel:deepseek_fetch'
+  | 'vercel:deepseek_search'
+  | 'vercel:exa_search'
+  | 'vercel:parallel_search'
+  | 'vercel:perplexity_search'
+  | 'vercel:tako_contents'
+  | 'vercel:tako_search';
+
+export interface AiToolDefinition {
+  type: VercelServerToolType;
+}
+
+export interface AiWebSearchConfig {
+  enabled: boolean;
+  extra_params?: Record<string, any>;
+}
+
 export interface AiChatOptions {
   model?: string;
   messages: AiMessage[];
   temperature?: number;
+  top_p?: number;
   max_tokens?: number;
   timeout_ms?: number;
   response_format?: {
     type: 'json_object' | 'text';
   };
+  tools?: AiToolDefinition[];
+  web_search_config?: AiWebSearchConfig;
 }
 
 export interface AiUsageStats {
@@ -61,11 +84,13 @@ export interface AiTransactionItem {
 }
 
 export interface AiScheduleItem {
-  action: 'create' | 'delete' | 'inquiry' | 'none';
+  action: 'create' | 'delete' | 'edit_reminder' | 'confirm_pending' | 'cancel_pending' | 'inquiry' | 'none';
   title?: string;
-  start_at?: string; // ISO 8601 string dalam zona waktu WIB (+07:00)
+  target_title?: string;
+  start_at?: string; // ISO 8601 string dalam zona waktu owner
   end_at?: string;
   notes?: string;
+  reminder_minutes?: number[] | null;
 }
 
 export interface AiExtractionResult {
@@ -152,11 +177,16 @@ export interface BusinessContext {
   businessName?: string;
   businessType?: string;
   ownerName?: string;
+  ownerSalutation?: string;
+  defaultReminderLabel?: string;
   botName?: string;
   knowledgeBaseContext?: string;
   memoryDigest?: string;
   customPersonaPrompt?: string;
   responseLanguage?: string;
+  timezone?: string;
+  isGroup?: boolean;
+  supportsWebSearch?: boolean;
   recentTurns?: ConversationTurn[];
 }
 

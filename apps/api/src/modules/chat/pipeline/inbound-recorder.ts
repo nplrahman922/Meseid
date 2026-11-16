@@ -78,20 +78,4 @@ export class InboundRecorder {
       return { shouldProcess: true };
     });
   }
-
-  /**
-   * Mengikat owner_id ke pesan inbound setelah owner berhasil diidentifikasi.
-   */
-  static async bindOwner(
-    payload: InboundMessageInput,
-    ownerId: string
-  ): Promise<void> {
-    await withSystemContext(async (tx) => {
-      await tx`
-        UPDATE inbound_messages
-        SET owner_id = ${ownerId}
-        WHERE channel = ${payload.channel} AND external_message_id = ${payload.external_message_id};
-      `;
-    });
-  }
 }

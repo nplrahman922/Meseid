@@ -20,6 +20,9 @@ export async function extractChatResponse(
   runtimeOptions?: {
     temperature?: number;
     maxTokens?: number;
+    supportsWebSearch?: boolean;
+    extraParams?: Record<string, any>;
+    fallbackModelId?: string | null;
     attachments?: Array<{
       file_type: string;
       mime_type?: string;
@@ -29,7 +32,11 @@ export async function extractChatResponse(
 ): Promise<AiExtractionResult> {
   const startTime = Date.now();
   const profile = modelProfilesRegistry.getProfile(model || 'google/gemini-2.5-flash');
-  const systemPrompt = PersonaPromptBuilder.buildSystemPrompt(persona, businessContext, profile);
+  const promptContext: BusinessContext | undefined =
+    runtimeOptions?.supportsWebSearch !== undefined
+      ? { ...businessContext, supportsWebSearch: runtimeOptions.supportsWebSearch }
+      : businessContext;
+  const systemPrompt = PersonaPromptBuilder.buildSystemPrompt(persona, promptContext, profile);
 
   try {
     const conversationMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string | any[] }> = [
@@ -75,7 +82,17 @@ export async function extractChatResponse(
     const hasPhoto = Boolean(photoAttachments && photoAttachments.length > 0);
     const preferredFallbacks = hasPhoto
       ? ['google/gemini-2.5-flash', 'openai/gpt-4o-mini']
+      : runtimeOptions?.fallbackModelId
+      ? [runtimeOptions.fallbackModelId]
       : undefined;
+
+    const webSearchEnabled = Boolean(runtimeOptions?.supportsWebSearch && !hasPhoto);
+    const timeoutMs =
+      profile.tier === 'free' || profile.stripThinkingTags ? 60000 : 35000;
+    const responseFormat =
+      profile.supportsJsonMode && !hasPhoto && !webSearchEnabled
+        ? ({ type: 'json_object' } as const)
+        : undefined;
 
     const chatRes = await chatWithFallback(
       {
@@ -83,7 +100,14 @@ export async function extractChatResponse(
         messages: conversationMessages as any,
         temperature: effectiveTemperature,
         max_tokens: effectiveMaxTokens,
-        timeout_ms: 35000,
+        timeout_ms: timeoutMs,
+        response_format: responseFormat,
+        web_search_config: webSearchEnabled
+          ? {
+              enabled: true,
+              extra_params: runtimeOptions?.extraParams,
+            }
+          : undefined,
       },
       preferredFallbacks
     );
@@ -190,8 +214,16 @@ export async function extractChatResponse(
     if (
       parsed.schedule &&
       typeof parsed.schedule === 'object' &&
-      ['create', 'delete', 'none'].includes(parsed.schedule.action)
+      ['create', 'delete', 'edit_reminder', 'confirm_pending', 'cancel_pending', 'none'].includes(
+        parsed.schedule.action
+      )
     ) {
+      const remMins = Array.isArray(parsed.schedule.reminder_minutes)
+        ? parsed.schedule.reminder_minutes
+            .map((n: any) => Number(n))
+            .filter((n: number) => Number.isFinite(n) && n >= 0)
+        : undefined;
+
       if (parsed.schedule.action === 'create' && parsed.schedule.start_at) {
         scheduleItem = {
           action: 'create',
@@ -199,12 +231,32 @@ export async function extractChatResponse(
           start_at: String(parsed.schedule.start_at),
           end_at: parsed.schedule.end_at ? String(parsed.schedule.end_at) : undefined,
           notes: parsed.schedule.notes ? String(parsed.schedule.notes) : undefined,
+          reminder_minutes: remMins && remMins.length > 0 ? remMins : null,
         };
       } else if (parsed.schedule.action === 'delete') {
         scheduleItem = {
           action: 'delete',
           title: parsed.schedule.title ? String(parsed.schedule.title) : undefined,
+          target_title: parsed.schedule.target_title
+            ? String(parsed.schedule.target_title)
+            : undefined,
+          start_at: parsed.schedule.start_at ? String(parsed.schedule.start_at) : undefined,
         };
+      } else if (parsed.schedule.action === 'edit_reminder') {
+        scheduleItem = {
+          action: 'edit_reminder',
+          target_title: parsed.schedule.target_title
+            ? String(parsed.schedule.target_title)
+            : parsed.schedule.title
+            ? String(parsed.schedule.title)
+            : undefined,
+          reminder_minutes: remMins ?? null,
+        };
+      } else if (
+        parsed.schedule.action === 'confirm_pending' ||
+        parsed.schedule.action === 'cancel_pending'
+      ) {
+        scheduleItem = { action: parsed.schedule.action };
       }
     }
 

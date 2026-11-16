@@ -4,6 +4,12 @@ import { createModuleLogger } from "../../../logs";
 import type { AiChatExtractionResult } from "../../../adapters/ai/types";
 import type { ChannelOwnerResolution } from "./owner-resolver";
 import type { InboundMessageInput } from "../chat.schema";
+import { resolveConversationThreadId } from "./group-thread.util";
+import { recordModerationViolationAction } from "../moderation/record-moderation-violation.action";
+import {
+  resolveInboundPersistMetadata,
+  type PersistInboundMetadataOptions,
+} from "./schedule-reply-metadata.helper";
 
 const chatLogger = createModuleLogger("chat-persister");
 
@@ -22,8 +28,7 @@ export class ChatPersister {
   }): Promise<void> {
     const { owner, payload, isOwner, persona, finalReply, aiResult } = params;
 
-    const isGroup = payload.chat_type === "group" || payload.chat_id?.endsWith("@g.us");
-    const threadId = isGroup ? payload.chat_id : payload.sender_id;
+    const threadId = resolveConversationThreadId(payload);
 
     await withSystemContext(async (tx) => {
       await saveConversationMessage(tx, {
@@ -60,16 +65,17 @@ export class ChatPersister {
   }
 
   /**
-   * Menyimpan balasan di luar jam operasional ke conversation_messages,
+   * Menyimpan balasan deterministik (di luar jam operasional / jadwal) ke conversation_messages,
    * mencatat ke chat_logs analitik, dan memperbarui status inbound_messages menjadi 'done'.
    */
   static async persistInboundSuccess(
     payload: InboundMessageInput,
     owner: ChannelOwnerResolution,
-    replyMessage: string
+    replyMessage: string,
+    options?: PersistInboundMetadataOptions
   ): Promise<void> {
-    const isGroup = payload.chat_type === "group" || payload.chat_id?.endsWith("@g.us");
-    const threadId = isGroup ? payload.chat_id : payload.sender_id;
+    const threadId = resolveConversationThreadId(payload);
+    const meta = resolveInboundPersistMetadata(options);
 
     await withSystemContext(async (tx) => {
       if (payload.text) {
@@ -77,8 +83,8 @@ export class ChatPersister {
           ownerId: owner.owner_id,
           channel: payload.channel,
           senderId: threadId,
-          isOwner: false,
-          persona: "admin",
+          isOwner: meta.isOwner,
+          persona: meta.persona,
           role: "user",
           content: payload.text,
         });
@@ -88,8 +94,8 @@ export class ChatPersister {
         ownerId: owner.owner_id,
         channel: payload.channel,
         senderId: threadId,
-        isOwner: false,
-        persona: "admin",
+        isOwner: meta.isOwner,
+        persona: meta.persona,
         role: "assistant",
         content: replyMessage,
       });
@@ -102,12 +108,78 @@ export class ChatPersister {
           ${owner.owner_id},
           ${payload.channel},
           ${payload.sender_id},
-          'Balasan otomatis di luar jam operasional',
-          'out_of_hours',
-          'neutral'
+          ${meta.summary},
+          ${meta.intent},
+          ${meta.sentiment}
         );
       `;
 
+      await tx`
+        UPDATE inbound_messages
+        SET status = 'done',
+            updated_at = now()
+        WHERE channel = ${payload.channel} AND external_message_id = ${payload.external_message_id};
+      `;
+    });
+  }
+
+  /**
+   * Mencatat pelanggaran moderasi ke moderation_sender_strikes & moderation_violation_logs per owner_id,
+   * mencatat ringkasan ke chat_logs, dan menandai pesan inbound selesai ('done') tanpa auto-block.
+   */
+  static async persistModerationViolation(params: {
+    ownerId: string;
+    payload: InboundMessageInput;
+    category?: string;
+    matchedWord?: string;
+    decisionSource?: "hard_block" | "ai_verified";
+    aiReason?: string;
+  }): Promise<void> {
+    const { ownerId, payload, category, matchedWord, decisionSource, aiReason } = params;
+    await withSystemContext(async (tx) => {
+      const { strikeNumber } = await recordModerationViolationAction(tx, {
+        ownerId,
+        channel: payload.channel,
+        chatId: payload.chat_id,
+        chatTitle: payload.chat_title,
+        senderId: payload.sender_id,
+        senderName: payload.sender_name,
+        category: category || "profanity",
+        matchedWord,
+        messageText: payload.text,
+        decisionSource,
+        aiReason,
+      });
+
+      await tx`
+        INSERT INTO chat_logs (
+          owner_id, channel, external_sender_id, summary, intent, sentiment
+        )
+        VALUES (
+          ${ownerId}::uuid,
+          ${payload.channel},
+          ${payload.sender_id},
+          ${`Pelanggaran moderasi otomatis (${category || "umum"}, strike #${strikeNumber})`},
+          'moderation_violation',
+          'negative'
+        );
+      `;
+
+      await tx`
+        UPDATE inbound_messages
+        SET status = 'done',
+            updated_at = now()
+        WHERE channel = ${payload.channel} AND external_message_id = ${payload.external_message_id};
+      `;
+    });
+  }
+
+  /**
+   * Menandai pesan inbound selesai ('done') untuk kasus diabaikan oleh AccessGate
+   * atau balasan media statis agar baris tidak tertahan di status 'processing'.
+   */
+  static async markInboundDone(payload: InboundMessageInput): Promise<void> {
+    await withSystemContext(async (tx) => {
       await tx`
         UPDATE inbound_messages
         SET status = 'done',

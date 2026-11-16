@@ -12,7 +12,12 @@ export interface ChannelOwnerResolution {
   business_name: string;
   business_type: string;
   owner_status: string;
+  owner_name?: string | null;
   owner_phone?: string | null;
+  owner_timezone?: string | null;
+  assistant_persona_prompt?: string | null;
+  schedule_reminder_config?: any;
+  customer_booking_config?: any;
   allowed_contacts?: any;
 }
 
@@ -31,7 +36,12 @@ export class OwnerResolver {
           o.business_name,
           o.business_type,
           o.status AS owner_status,
+          o.owner_name,
           o.phone AS owner_phone,
+          o.timezone AS owner_timezone,
+          bc.assistant_persona_prompt,
+          bc.schedule_reminder_config,
+          bc.customer_booking_config,
           bc.allowed_contacts
         FROM channel_connections cc
         JOIN owners o ON o.id = cc.owner_id
@@ -43,6 +53,7 @@ export class OwnerResolver {
             OR cc.external_account_id = ${"+" + payload.bot_id}
             OR cc.external_account_id LIKE ${cleanBotId + ':%'}
             OR cc.session_ref = ${`session_tg_${cleanBotId}`}
+            OR (${payload.channel === "whatsapp" && payload.bot_id.startsWith("owner_")} AND cc.session_ref = ${payload.bot_id})
             OR (${cleanBotId !== ""} AND regexp_replace(cc.external_account_id, '[^0-9]', '', 'g') = ${cleanBotId})
           )
           AND cc.status = 'connected'

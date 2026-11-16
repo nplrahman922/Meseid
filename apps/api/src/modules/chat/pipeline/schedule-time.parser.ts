@@ -1,7 +1,17 @@
 /**
  * Utility parser untuk mengekstrak tanggal, jam mulai, dan jam selesai
- * dari pesan percakapan dalam bahasa Indonesia (Zona WIB / UTC+7).
+ * dari pesan percakapan dalam bahasa Indonesia (mendukung zona waktu owner).
  */
+import {
+  getZonedDateParts,
+  normalizeOwnerTimezone,
+  zonedDateTimeToUtc,
+} from "./schedule-timezone.util";
+import { ScheduleReminderParser } from "./schedule-reminder.parser";
+import {
+  extractExplicitLabelledTitle,
+  parseRelativeScheduleTime,
+} from "./schedule-relative-time.parser";
 
 export interface ParsedTimeRange {
   startAt: string; // ISO 8601
@@ -34,16 +44,35 @@ export class ScheduleTimeParser {
    * Mengekstrak jam (HH:mm) dari teks, misalnya "jam 10", "14.30", "pukul 09:00", "06:00 AM".
    */
   static extractHourMinute(text: string): { hour: number; minute: number } | null {
-    const match =
-      text.match(/(?:jam|pukul|pkl\.?)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(pagi|siang|sore|malam|am|pm)?/i) ||
-      text.match(/\b(\d{1,2})[:.](\d{2})\s*(pagi|siang|sore|malam|am|pm)?\b/i) ||
-      text.match(/\b(\d{1,2})\s*(am|pm)\b/i);
+    const keywordMatch = text.match(
+      /(?:jam|pukul|pkl\.?)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(pagi|siang|sore|malam|am|pm)?/i
+    );
+    const colonMatch = text.match(
+      /\b(\d{1,2})[:.](\d{2})\s*(pagi|siang|sore|malam|am|pm)?\b/i
+    );
+    const amPmOnlyMatch = text.match(/\b(\d{1,2})\s*(am|pm)\b/i);
 
-    if (!match) return null;
+    let hour: number;
+    let minute = 0;
+    let period: string | undefined;
 
-    let hour = parseInt(match[1] || match[0], 10);
-    const minute = match[2] ? parseInt(match[2], 10) : 0;
-    const period = (match[3] || match[2])?.toLowerCase();
+    if (keywordMatch) {
+      hour = parseInt(keywordMatch[1]!, 10);
+      minute = keywordMatch[2] ? parseInt(keywordMatch[2], 10) : 0;
+      period = keywordMatch[3]?.toLowerCase();
+    } else if (colonMatch) {
+      hour = parseInt(colonMatch[1]!, 10);
+      minute = parseInt(colonMatch[2]!, 10);
+      period = colonMatch[3]?.toLowerCase();
+    } else if (amPmOnlyMatch) {
+      hour = parseInt(amPmOnlyMatch[1]!, 10);
+      minute = 0;
+      period = amPmOnlyMatch[2]?.toLowerCase();
+    } else {
+      return null;
+    }
+
+    if (!Number.isInteger(hour) || !Number.isInteger(minute)) return null;
 
     if ((period === "sore" || period === "malam" || period === "pm") && hour < 12) {
       hour += 12;
@@ -60,19 +89,24 @@ export class ScheduleTimeParser {
   }
 
   /**
-   * Mengekstrak target tanggal (Date) dari teks dalam zona waktu WIB (UTC+7).
+   * Mengekstrak target tanggal (Date) dari teks sesuai zona waktu owner (default Asia/Jakarta).
    */
-  static parseDateTimeRange(text: string, referenceDate: Date = new Date()): ParsedTimeRange | null {
+  static parseDateTimeRange(
+    text: string,
+    referenceDate: Date = new Date(),
+    timeZone?: string | null
+  ): ParsedTimeRange | null {
     const time = this.extractHourMinute(text);
-    if (!time) return null;
+    if (!time) {
+      return parseRelativeScheduleTime(text, referenceDate);
+    }
 
-    // Basis tanggal di WIB (UTC+7)
-    const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
-    const nowWib = new Date(referenceDate.getTime() + WIB_OFFSET_MS);
+    const tz = normalizeOwnerTimezone(timeZone);
+    const zonedNow = getZonedDateParts(referenceDate, tz);
 
-    let targetYear = nowWib.getUTCFullYear();
-    let targetMonth = nowWib.getUTCMonth();
-    let targetDay = nowWib.getUTCDate();
+    let targetYear = zonedNow.year;
+    let targetMonth = zonedNow.month;
+    let targetDay = zonedNow.day;
 
     const lower = text.toLowerCase();
     let hasExplicitDay = false;
@@ -86,11 +120,9 @@ export class ScheduleTimeParser {
     } else if (lower.includes("hari ini")) {
       hasExplicitDay = true;
     } else {
-      // Cek penyebutan nama hari (misal: "hari senin", "rabu besok")
       for (const [dayName, dayIndex] of Object.entries(DAY_OFFSETS)) {
         if (new RegExp(`\\b${dayName}\\b`, "i").test(lower)) {
-          const currentDay = nowWib.getUTCDay();
-          let diff = dayIndex - currentDay;
+          let diff = dayIndex - zonedNow.dayOfWeek;
           if (diff <= 0) diff += 7;
           targetDay += diff;
           hasExplicitDay = true;
@@ -98,42 +130,53 @@ export class ScheduleTimeParser {
         }
       }
 
-      // Cek format tanggal spesifik "15 november" atau "15 nov 2026"
       const dateMatch = lower.match(/\b(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?\b/);
       if (dateMatch && MONTH_NAMES[dateMatch[2]!] !== undefined) {
         targetDay = parseInt(dateMatch[1]!, 10);
         targetMonth = MONTH_NAMES[dateMatch[2]!]!;
         if (dateMatch[3]) {
           targetYear = parseInt(dateMatch[3]!, 10);
+        } else {
+          const candidateUtc = zonedDateTimeToUtc(targetYear, targetMonth, targetDay, 23, 59, tz);
+          if (candidateUtc.getTime() < referenceDate.getTime() - 24 * 60 * 60 * 1000) {
+            targetYear += 1;
+          }
         }
         hasExplicitDay = true;
       }
     }
 
-    // Bangun waktu UTC dari komponen tanggal & jam di WIB (UTC+7)
-    // Formula UTC: jam_UTC = jam_WIB - 7
-    let startDate = new Date(Date.UTC(targetYear, targetMonth, targetDay, time.hour - 7, time.minute, 0));
+    let startDate = zonedDateTimeToUtc(targetYear, targetMonth, targetDay, time.hour, time.minute, tz);
 
-    // Jika pengguna tidak menyebutkan hari eksplisit dan jam yang diminta sudah lewat dari waktu saat ini di WIB,
-    // asumsikan jadwal dibuat untuk besok hari
     if (!hasExplicitDay && startDate.getTime() < referenceDate.getTime()) {
-      startDate = new Date(Date.UTC(targetYear, targetMonth, targetDay + 1, time.hour - 7, time.minute, 0));
+      startDate = zonedDateTimeToUtc(targetYear, targetMonth, targetDay + 1, time.hour, time.minute, tz);
     }
 
     // Default durasi agenda adalah 1 jam
     const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
 
-    // Ekstraksi judul agenda (membersihkan kata penunjuk waktu dan konektor)
-    let extractedTitle = text
-      .replace(/(?:jadwalkan|jadwal|agendakan|bikin jadwal|atur jadwal|buat jadwal|tambah jadwal|booking\s*kan|booking|reservasi|janji temu)/gi, "")
-      .replace(/\b(?:besok|lusa|hari ini|nanti|siang|pagi|sore|malam)\b/gi, "")
-      .replace(/(?:pukul|jam|pkl\.?)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm|wib)?/gi, "")
-      .replace(/\b\d{1,2}[:.]\d{2}\s*(?:am|pm|wib)?\b/gi, "")
-      .replace(/\b(?:dengan tujuan|tujuannya|tujuan|alasan)\s*[:\-]?/gi, "")
-      .replace(/\b(?:dengan|untuk|pada|di|oke|ok|tolong|coba|bisa|juga|kan)\b/gi, "")
-      .replace(/[:\-\.]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    // Ekstraksi judul agenda (utamakan label judul eksplisit bila tersedia)
+    const explicitLabel = extractExplicitLabelledTitle(text);
+    let extractedTitle =
+      explicitLabel ||
+      ScheduleReminderParser.stripReminderClause(text)
+        .replace(
+          /(?:jadwalkan|jadwal|agendakan|bikin jadwal|atur jadwal|buat jadwal|tambah jadwal|bo+k+ing(?:\s*kan)?|boking|buking|reservasi|janji temu)/gi,
+          " "
+        )
+        .replace(
+          /\b\d{1,2}\s+(?:januari|jan|februari|feb|maret|mar|april|apr|mei|juni|jun|juli|jul|agustus|agu|ags|september|sep|oktober|okt|november|nov|desember|des)(?:\s+\d{4})?\b/gi,
+          " "
+        )
+        .replace(/\b(?:minggu|senin|selasa|rabu|kamis|jumat|sabtu)\b/gi, " ")
+        .replace(/\b(?:besok|lusa|hari ini|nanti|siang|pagi|sore|malam)\b/gi, " ")
+        .replace(/(?:pukul|jam|pkl\.?)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm|wib|wita|wit)?/gi, " ")
+        .replace(/\b\d{1,2}[:.]\d{2}\s*(?:am|pm|wib|wita|wit)?\b/gi, " ")
+        .replace(/\b(?:dengan tujuan|tujuannya|tujuan|alasan)\s*[:\-]?/gi, " ")
+        .replace(/\b(?:dengan|untuk|pada|di|oke|ok|tolong|coba|bisa|juga|kan|mau|aku|saya|kak|kakak|ya)\b/gi, " ")
+        .replace(/[,:\-\.?!]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 
     if (!extractedTitle || extractedTitle.length < 2) {
       extractedTitle = "Agenda Usaha";

@@ -74,6 +74,7 @@ export async function getRecentConversationHistory(
     senderId: string;
     isOwner: boolean;
     limit?: number;
+    includeAllAssistantTurns?: boolean;
   }
 ): Promise<HistoryMessageItem[]> {
   const limit = params.limit ?? 30;
@@ -84,7 +85,11 @@ export async function getRecentConversationHistory(
     WHERE owner_id = ${params.ownerId}::uuid
       AND channel = ${params.channel}
       AND sender_id = ${params.senderId}
-      AND is_owner = ${params.isOwner}
+      ${
+        params.includeAllAssistantTurns
+          ? tx`AND persona = 'assistant'`
+          : tx`AND is_owner = ${params.isOwner}`
+      }
     ORDER BY seq DESC
     LIMIT ${limit};
   `;

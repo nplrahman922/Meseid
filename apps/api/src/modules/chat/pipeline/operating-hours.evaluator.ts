@@ -1,6 +1,7 @@
 import { withSystemContext } from "../../../db/client";
 import { createModuleLogger } from "../../../logs";
 import { getDefaultBusinessHours, BusinessHoursData } from "../../owner/jam-operasional/jam-operasional.types";
+import { isTimeWithinOperatingWindow, normalizeTimeTo24h } from "./operating-hours-time.util";
 
 const hoursLogger = createModuleLogger("operating-hours-evaluator");
 
@@ -17,12 +18,7 @@ export class OperatingHoursEvaluator {
    * Normalisasi format jam seperti "08.00 WIB", "08:00", atau "8:00" menjadi "HH:mm" (24 jam)
    */
   static normalizeTime(timeStr?: string | null): string | null {
-    if (!timeStr) return null;
-    const match = timeStr.match(/(\d{1,2})[.:](\d{2})/);
-    if (!match) return null;
-    const hour = match[1].padStart(2, "0");
-    const minute = match[2];
-    return `${hour}:${minute}`;
+    return normalizeTimeTo24h(timeStr);
   }
 
   /**
@@ -178,7 +174,7 @@ export class OperatingHoursEvaluator {
           } else if (matchingException.openTime && matchingException.closeTime) {
             const openNorm = this.normalizeTime(matchingException.openTime);
             const closeNorm = this.normalizeTime(matchingException.closeTime);
-            if (openNorm && closeNorm && (timeStr < openNorm || timeStr > closeNorm)) {
+            if (openNorm && closeNorm && !isTimeWithinOperatingWindow(timeStr, openNorm, closeNorm)) {
               isClosed = true;
               closedReason = `Di luar jam khusus pengecualian (${matchingException.openTime} - ${matchingException.closeTime})`;
             }
@@ -192,9 +188,9 @@ export class OperatingHoursEvaluator {
           } else {
             const openNorm = this.normalizeTime(dayConfig.openTime) || "08:00";
             const closeNorm = this.normalizeTime(dayConfig.closeTime) || "20:00";
-            if (timeStr < openNorm || timeStr > closeNorm) {
+            if (!isTimeWithinOperatingWindow(timeStr, openNorm, closeNorm)) {
               isClosed = true;
-              closedReason = `Di luar jam buka operasional (${dayConfig.openTime} - ${dayConfig.closeTime}, saat ini ${timeStr})`;
+              closedReason = `Di luar jam buka operasional (${openNorm} - ${closeNorm}, saat ini ${timeStr})`;
             }
           }
         }

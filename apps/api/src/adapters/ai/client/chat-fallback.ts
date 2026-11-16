@@ -2,6 +2,7 @@ import { env } from '../../../config/env';
 import { createModuleLogger } from '../../../logs';
 import { modelCatalog } from '../catalog/model-catalog';
 import { executeChatCompletion } from './gateway-client';
+import { WebSearchToolsBuilder } from './web-search-tools.builder';
 import type { AiChatOptions, AiChatResult } from '../types';
 
 const aiLogger = createModuleLogger('ai-chat-fallback');
@@ -52,9 +53,9 @@ export async function chatWithFallback(
         `Mencoba memanggil model AI (percobaan ${attempt + 1}/${modelsToTry.length}): ${currentModel} (timeout: ${currentTimeout}ms)`
       );
 
+      const attemptOptions = WebSearchToolsBuilder.applyForModel(currentModel, options);
       const result = await executeChatCompletion({
-        ...options,
-        model: currentModel,
+        ...attemptOptions,
         timeout_ms: currentTimeout,
       });
 

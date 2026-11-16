@@ -70,6 +70,9 @@ export class AiAdapter {
     runtimeOptions?: {
       temperature?: number;
       maxTokens?: number;
+      supportsWebSearch?: boolean;
+      extraParams?: Record<string, any>;
+      fallbackModelId?: string | null;
       attachments?: any[];
     }
   ): Promise<AiExtractionResult> {

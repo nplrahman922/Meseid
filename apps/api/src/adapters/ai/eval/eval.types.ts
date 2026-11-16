@@ -59,7 +59,7 @@ export interface ModelEvalSummary {
   metricAverages: Record<EvalMetricKey, number>;
   averageLatencyMs: number;
   estimatedCostPer1kTurns: number;
-  recommendedPromptStyle: 'strict_json' | 'few_shot_markdown' | 'bilingual_cot';
+  recommendedPromptStyle: 'strict_json' | 'few_shot_markdown' | 'bilingual_cot' | 'plain_text_regex';
   results: SingleTestResult[];
 }
 
@@ -70,7 +70,7 @@ export interface ModelProfile {
   category: 'LLM' | 'LMM' | 'VLM';
   temperature: number;
   maxTokens: number;
-  promptStyle: 'strict_json' | 'few_shot_markdown' | 'bilingual_cot';
+  promptStyle: 'strict_json' | 'few_shot_markdown' | 'bilingual_cot' | 'plain_text_regex';
   systemPromptLanguage: 'id' | 'en';
   requiresFewShot: boolean;
   supportsJsonMode: boolean;

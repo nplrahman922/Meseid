@@ -1,86 +1,112 @@
-import { SARA_LEXICON, PROFANITY_LEXICON, SPAM_PROMO_LEXICON } from "./lexicons";
-import { TextNormalizer } from "./text-normalizer";
+import { DEFAULT_AI_CHECK_TERMS, getDefaultLexicons } from "./lexicons";
+import { PatternMatcher } from "./pattern-matcher";
+import { TextNormalizer, type NormalizedTextVariants } from "./text-normalizer";
 import { WarningFormatter } from "./warning-formatter";
-import type { ModerationInspectionInput, ModerationInspectionResult } from "./moderation.types";
+import type {
+  ModerationCategory,
+  ModerationInspectionInput,
+  ModerationInspectionResult,
+} from "./moderation.types";
 
 /**
- * Aksi Pemeriksaan Konten & Moderasi Teks Cepat (< 0.1 ms)
+ * Aksi Pemeriksaan Konten & Moderasi Teks Cepat (< 0.1 ms).
+ * Mengutamakan Hard-Block (kata kustom owner, spam, vulgar mutlak) sebelum Soft-Flag (kata ambigu).
  */
 export class InspectContentAction {
+  private static findCategoryMatch(
+    variants: NormalizedTextVariants,
+    words: string[],
+    category: ModerationCategory,
+    aiCheckSet: Set<string>,
+    senderName?: string
+  ): { hard?: ModerationInspectionResult; soft?: ModerationInspectionResult } {
+    let soft: ModerationInspectionResult | undefined;
+
+    for (const word of words) {
+      if (!PatternMatcher.matches(variants, word)) continue;
+
+      const isSoft = aiCheckSet.has(word.trim().toLowerCase());
+      if (!isSoft) {
+        return {
+          hard: {
+            isViolation: true,
+            category,
+            matchedWord: word,
+            warningReply: WarningFormatter.formatWarning(category, senderName),
+            requiresAiVerification: false,
+          },
+        };
+      }
+
+      if (!soft) {
+        soft = {
+          isViolation: true,
+          category,
+          matchedWord: word,
+          warningReply: WarningFormatter.formatWarning(category, senderName),
+          requiresAiVerification: true,
+        };
+      }
+    }
+
+    return { soft };
+  }
+
   static execute(input: ModerationInspectionInput): ModerationInspectionResult {
     if (!input.text || input.moderationEnabled === false) {
       return { isViolation: false };
     }
 
-    const normalized = TextNormalizer.normalize(input.text);
+    const variants = TextNormalizer.buildVariants(input.text);
+    const lexicons = input.lexicons ?? getDefaultLexicons();
+    const aiCheckSet = new Set(
+      (lexicons.aiCheckTerms ?? DEFAULT_AI_CHECK_TERMS).map((w) => w.trim().toLowerCase())
+    );
 
-    // 1. Prioritas Utama: Kata Terlarang Kustom Owner
+    // 1. Prioritas Utama: Kata Terlarang Kustom Owner (selalu Hard-Block)
     if (input.customBannedWords && input.customBannedWords.length > 0) {
       for (const banned of input.customBannedWords) {
         const cleanBanned = TextNormalizer.normalize(banned).trim();
-        if (cleanBanned && this.matchesPattern(normalized, cleanBanned)) {
+        const rawBanned = banned.trim().toLowerCase();
+        if (
+          (cleanBanned && PatternMatcher.matches(variants, cleanBanned)) ||
+          (rawBanned && PatternMatcher.matches(variants, rawBanned))
+        ) {
           return {
             isViolation: true,
             category: "custom",
             matchedWord: banned,
             warningReply: WarningFormatter.formatWarning("custom", input.senderName),
+            requiresAiVerification: false,
           };
         }
       }
     }
 
-    // 2. Cek SARA & Ujaran Kebencian
-    for (const word of SARA_LEXICON) {
-      if (this.matchesPattern(normalized, word)) {
-        return {
-          isViolation: true,
-          category: "sara",
-          matchedWord: word,
-          warningReply: WarningFormatter.formatWarning("sara", input.senderName),
-        };
-      }
+    // 2. Scan seluruh kategori global; pastikan Hard-Block selalu mengalahkan Soft-Flag
+    const checks: Array<{ category: ModerationCategory; words: string[] }> = [
+      { category: "sara", words: lexicons.sara },
+      { category: "spam", words: lexicons.spam },
+      { category: "profanity", words: lexicons.profanity },
+    ];
+
+    let firstSoftMatch: ModerationInspectionResult | undefined;
+    for (const check of checks) {
+      const { hard, soft } = this.findCategoryMatch(
+        variants,
+        check.words,
+        check.category,
+        aiCheckSet,
+        input.senderName
+      );
+      if (hard) return hard;
+      if (soft && !firstSoftMatch) firstSoftMatch = soft;
     }
 
-    // 3. Cek Spam & Judi Online
-    for (const word of SPAM_PROMO_LEXICON) {
-      if (this.matchesPattern(normalized, word)) {
-        return {
-          isViolation: true,
-          category: "spam",
-          matchedWord: word,
-          warningReply: WarningFormatter.formatWarning("spam", input.senderName),
-        };
-      }
-    }
-
-    // 4. Cek Kata Kasar & Vulgar
-    for (const word of PROFANITY_LEXICON) {
-      if (this.matchesPattern(normalized, word)) {
-        return {
-          isViolation: true,
-          category: "profanity",
-          matchedWord: word,
-          warningReply: WarningFormatter.formatWarning("profanity", input.senderName),
-        };
-      }
+    if (firstSoftMatch) {
+      return firstSoftMatch;
     }
 
     return { isViolation: false };
-  }
-
-  private static matchesPattern(text: string, pattern: string): boolean {
-    if (pattern.includes(" ")) {
-      if (text.includes(pattern)) return true;
-      const patternNoSpace = pattern.replaceAll(/\s+/g, "");
-      const textNoSpace = text.replaceAll(/\s+/g, "");
-      if (patternNoSpace.length >= 5 && textNoSpace.includes(patternNoSpace)) {
-        return true;
-      }
-    } else {
-      const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i");
-      if (regex.test(text)) return true;
-    }
-    return false;
   }
 }

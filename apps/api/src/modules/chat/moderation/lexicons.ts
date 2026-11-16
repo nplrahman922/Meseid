@@ -1,5 +1,6 @@
 /**
- * Kamus Kata Terlarang Terkategorisasi untuk Sensor Otomatis Meseid
+ * Kamus Kata Terlarang Default (Seed & Offline Fallback) untuk Sensor Otomatis Meseid.
+ * Di lingkungan produksi, sumber utama dibaca dinamis dari tabel `moderation_lexicons` PostgreSQL.
  */
 
 export const SARA_LEXICON: string[] = [
@@ -53,6 +54,25 @@ export const PROFANITY_LEXICON: string[] = [
   "jancuk",
   "dancok",
   "tempik",
+  // Slang & singkatan kasar Indonesia
+  "ajg",
+  "anj",
+  "bgst",
+  "bgsd",
+  "kntl",
+  "mmk",
+  "ngtd",
+  "peler",
+  "cok",
+  "cuk",
+  "coeg",
+  "brengsek",
+  "keparat",
+  "sialan",
+  "pecun",
+  "jablay",
+  "taik",
+  "goblog",
 ];
 
 export const SPAM_PROMO_LEXICON: string[] = [
@@ -81,3 +101,32 @@ export const SPAM_PROMO_LEXICON: string[] = [
   "link bokep",
   "video porno",
 ];
+
+/**
+ * Kata-kata bermakna ganda/homonim yang memerlukan pemeriksaan konteks AI terlebih dahulu
+ * sebelum diputuskan sebagai pelanggaran.
+ */
+export const DEFAULT_AI_CHECK_TERMS: string[] = [
+  "anjing",
+  "babi",
+  "asu",
+  "tai",
+  "sesat",
+  "kafir",
+];
+
+export interface ModerationLexiconBundle {
+  sara: string[];
+  profanity: string[];
+  spam: string[];
+  aiCheckTerms?: string[];
+}
+
+export function getDefaultLexicons(): ModerationLexiconBundle {
+  return {
+    sara: SARA_LEXICON,
+    profanity: PROFANITY_LEXICON,
+    spam: SPAM_PROMO_LEXICON,
+    aiCheckTerms: DEFAULT_AI_CHECK_TERMS,
+  };
+}

@@ -1,32 +1,12 @@
 import { executeChatCompletion } from '../client/gateway-client';
 import { PersonaPromptBuilder } from '../prompt/persona-prompt.builder';
-import { ADMIN_EVAL_DATASET, ASSISTANT_EVAL_DATASET, EVAL_DATASET } from './eval.dataset';
+import { EVAL_DATASET } from './eval.dataset';
 import { PASSING_SCORE_THRESHOLD } from './eval.matrix';
 import { EvalScorer } from './eval.scorer';
 import { modelProfilesRegistry } from './model-profiles.registry';
 import type { EvalMetricKey, EvalTestCase, ModelEvalSummary, SingleTestResult } from './eval.types';
 
 export class EvalRunner {
-  /**
-   * Menjalankan evaluasi khusus persona AI Admin Toko (Customer-Facing).
-   */
-  static evaluateAdminPersona(
-    modelId: string,
-    options?: { onProgress?: (current: number, total: number, testName: string) => void }
-  ): Promise<ModelEvalSummary> {
-    return this.evaluateModel(modelId, ADMIN_EVAL_DATASET, options);
-  }
-
-  /**
-   * Menjalankan evaluasi khusus persona AI Asisten Pemilik (Owner-Facing).
-   */
-  static evaluateAssistantPersona(
-    modelId: string,
-    options?: { onProgress?: (current: number, total: number, testName: string) => void }
-  ): Promise<ModelEvalSummary> {
-    return this.evaluateModel(modelId, ASSISTANT_EVAL_DATASET, options);
-  }
-
   /**
    * Menjalankan evaluasi terstandarisasi untuk satu model tertentu terhadap dataset evaluasi.
    */
@@ -72,7 +52,7 @@ export class EvalRunner {
           messages,
           temperature: profile.temperature,
           max_tokens: profile.maxTokens,
-          timeout_ms: profile.stripThinkingTags ? 30000 : 18000,
+          timeout_ms: profile.stripThinkingTags || profile.tier === 'free' ? 60000 : 18000,
           response_format: profile.supportsJsonMode ? { type: 'json_object' } : undefined,
         });
 

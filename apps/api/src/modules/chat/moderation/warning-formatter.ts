@@ -4,8 +4,15 @@ import type { ModerationCategory } from "./moderation.types";
  * Pembuat Teks Peringatan Moderasi Sopan & Tegas
  */
 export class WarningFormatter {
+  private static sanitizeSenderLabel(senderName?: string): string {
+    if (!senderName) return "";
+    // Hapus titik dua dan newline agar penanda @<nama>: pada OutboundMentionBuilder selalu bersih
+    return senderName.replace(/[:\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
   static formatWarning(category: ModerationCategory, senderName?: string): string {
-    const mention = senderName ? `@${senderName}` : "Kak";
+    const cleanName = this.sanitizeSenderLabel(senderName);
+    const mention = cleanName ? `@${cleanName}` : "Kak";
 
     switch (category) {
       case "sara":

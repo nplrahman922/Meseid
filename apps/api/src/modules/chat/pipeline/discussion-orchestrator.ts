@@ -3,6 +3,7 @@ import { AiCotCleaner } from "../../../adapters/ai/sanitizer/ai-cot-cleaner";
 import { guardrailService, type GuardrailValidationResult } from "../guardrail.service";
 import { createModuleLogger } from "../../../logs";
 import type { ExtractedChatResponse } from "../../../adapters/ai/types";
+import { resolveOwnerSalutation } from "./owner-salutation.resolver";
 import { withSystemContext } from "../../../db/client";
 import {
   recordUnansweredQuestionAction,
@@ -18,12 +19,16 @@ export interface DiscussionInput {
     owner_id: string;
     business_name: string;
     business_type: string;
+    owner_name?: string | null;
+    owner_timezone?: string | null;
   };
   chatContext: {
     botName: string;
     knowledgeBaseContext: string;
     customPersonaPrompt: string;
     responseLanguage?: string;
+    ownerSalutation?: string;
+    defaultReminderLabel?: string;
   };
   memory: {
     memoryDigest?: string;
@@ -31,6 +36,7 @@ export interface DiscussionInput {
   };
   effectiveModel: string;
   channel?: string;
+  isGroup?: boolean;
   preset?: {
     model_id: string;
     temperature: number;
@@ -40,6 +46,7 @@ export interface DiscussionInput {
     supports_audio: boolean;
     supports_web_search: boolean;
     fallback_model_id: string | null;
+    extra_params?: Record<string, any>;
   };
   attachments?: any[];
 }
@@ -80,9 +87,15 @@ export class DiscussionOrchestrator {
       )
     );
 
+    const assistantWebSearchEnabled =
+      input.persona === "assistant" && Boolean(input.preset?.supports_web_search);
+
     const runtimeOptions = {
       temperature: input.preset?.temperature,
       maxTokens: input.preset?.max_tokens,
+      supportsWebSearch: assistantWebSearchEnabled,
+      extraParams: input.preset?.extra_params,
+      fallbackModelId: input.preset?.fallback_model_id,
       attachments: input.attachments,
     };
 
@@ -93,11 +106,16 @@ export class DiscussionOrchestrator {
       {
         businessName: input.owner.business_name,
         businessType: input.owner.business_type,
+        ownerName: input.owner.owner_name || undefined,
+        ownerSalutation: input.chatContext.ownerSalutation,
+        defaultReminderLabel: input.chatContext.defaultReminderLabel,
         botName: input.chatContext.botName,
         knowledgeBaseContext: input.chatContext.knowledgeBaseContext,
         memoryDigest: input.memory.memoryDigest,
         customPersonaPrompt: input.chatContext.customPersonaPrompt,
         responseLanguage: input.chatContext.responseLanguage,
+        timezone: input.owner.owner_timezone || undefined,
+        isGroup: input.isGroup,
         recentTurns: input.memory.recentTurns,
       },
       input.effectiveModel,
@@ -116,6 +134,7 @@ export class DiscussionOrchestrator {
       responseLanguage: input.chatContext.responseLanguage,
       hasPhotoAttachment,
       customPersonaPrompt: input.chatContext.customPersonaPrompt,
+      supportsWebSearch: assistantWebSearchEnabled,
     });
 
     // 3. Jika Auditor Menyetujui (Valid) -> Selesai dalam 1 Putaran
@@ -199,10 +218,15 @@ export class DiscussionOrchestrator {
         {
           businessName: input.owner.business_name,
           businessType: input.owner.business_type,
+          ownerName: input.owner.owner_name || undefined,
+          ownerSalutation: input.chatContext.ownerSalutation,
+          defaultReminderLabel: input.chatContext.defaultReminderLabel,
           botName: input.chatContext.botName,
           knowledgeBaseContext: input.chatContext.knowledgeBaseContext,
           customPersonaPrompt: input.chatContext.customPersonaPrompt,
           responseLanguage: input.chatContext.responseLanguage,
+          timezone: input.owner.owner_timezone || undefined,
+          isGroup: input.isGroup,
           recentTurns: input.memory.recentTurns,
         },
         input.effectiveModel,
@@ -221,6 +245,7 @@ export class DiscussionOrchestrator {
         responseLanguage: input.chatContext.responseLanguage,
         hasPhotoAttachment,
         customPersonaPrompt: input.chatContext.customPersonaPrompt,
+        supportsWebSearch: assistantWebSearchEnabled,
       });
 
       // 4A. Jika Draf 2 Lolos Audit -> Kirim Draf 2
@@ -272,8 +297,12 @@ export class DiscussionOrchestrator {
         };
       }
 
-      const sapaanMatch = input.chatContext.customPersonaPrompt?.match(/sapaan(?:\s+hormat)?\s*["“']([^"”']+)["”']/i);
-      const ownerSalutation = sapaanMatch ? sapaanMatch[1] : "Tuan Muda";
+      const ownerSalutation =
+        input.chatContext.ownerSalutation ||
+        resolveOwnerSalutation({
+          assistantPersonaPrompt: input.chatContext.customPersonaPrompt,
+          ownerName: input.owner.owner_name,
+        });
 
       // Prioritas 2: Balasan penolakan santun / pengakuan keterbatasan sistem sesuai persona
       const gracefulFallbackReply = isCustomer
@@ -288,8 +317,12 @@ export class DiscussionOrchestrator {
       };
     } catch (refineErr: any) {
       orchestratorLogger.error(`Gagal pada putaran diskusi AI: ${refineErr.message}`, refineErr);
-      const sapaanMatch = input.chatContext.customPersonaPrompt?.match(/sapaan(?:\s+hormat)?\s*["“']([^"”']+)["”']/i);
-      const ownerSalutation = sapaanMatch ? sapaanMatch[1] : "Tuan Muda";
+      const ownerSalutation =
+        input.chatContext.ownerSalutation ||
+        resolveOwnerSalutation({
+          assistantPersonaPrompt: input.chatContext.customPersonaPrompt,
+          ownerName: input.owner.owner_name,
+        });
 
       const safeEmergencyReply = isCustomer
         ? "Mohon maaf Kak, sistem kami sedang mengalami sedikit gangguan. Silakan coba sesaat lagi ya."

@@ -3,6 +3,7 @@ import { aiAdapter } from "../../../adapters/ai";
 import { saveConversationMessage, getRecentConversationHistory } from "../conversation.model";
 import type { ConversationTurn } from "../../../adapters/ai/types";
 import type { InboundMessageInput } from "../chat.schema";
+import { isGroupTarget, resolveConversationThreadId } from "./group-thread.util";
 
 export interface MemoryWindowResult {
   recentTurns: ConversationTurn[];
@@ -25,12 +26,17 @@ export class MemoryWindowReader {
     let memoryDigest: string | undefined;
     const rawUserMessage = effectiveMessage?.trim() || payload.text?.trim() || "";
     const quoted = payload.quoted_text?.trim();
-    const userMessage = quoted
+    const isGroup = isGroupTarget({ chatType: payload.chat_type, chatId: payload.chat_id });
+    const senderName = payload.sender_name?.trim();
+    const baseText = quoted
       ? `[Membalas pesan]: "${quoted}"\n\n[Pesan]: ${rawUserMessage}`
       : rawUserMessage;
+    const userMessage =
+      isGroup && senderName && !baseText.startsWith(`[${senderName}]`)
+        ? `[${senderName}${isOwner ? " (Owner)" : ""}]: ${baseText}`
+        : baseText;
 
-    const isGroup = payload.chat_type === "group" || payload.chat_id?.endsWith("@g.us");
-    const threadId = isGroup ? payload.chat_id : payload.sender_id;
+    const threadId = resolveConversationThreadId(payload);
 
     await withSystemContext(async (tx) => {
       const history = await getRecentConversationHistory(tx, {
@@ -39,6 +45,7 @@ export class MemoryWindowReader {
         senderId: threadId,
         isOwner,
         limit: 30,
+        includeAllAssistantTurns: isGroup && persona === "assistant",
       });
 
       recentTurns = history.slice(-8).map((h) => ({

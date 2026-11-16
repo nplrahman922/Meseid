@@ -1,3 +1,5 @@
+import type { ModerationLexiconBundle } from "./lexicons";
+
 export type ModerationCategory = "sara" | "profanity" | "spam" | "custom";
 
 export interface ModerationMatch {
@@ -13,6 +15,7 @@ export interface ModerationInspectionInput {
   channel?: "whatsapp" | "telegram";
   isGroup?: boolean;
   customBannedWords?: string[];
+  lexicons?: ModerationLexiconBundle;
   moderationEnabled?: boolean;
 }
 
@@ -21,4 +24,5 @@ export interface ModerationInspectionResult {
   category?: ModerationCategory;
   matchedWord?: string;
   warningReply?: string;
+  requiresAiVerification?: boolean;
 }

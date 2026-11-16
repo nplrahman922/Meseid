@@ -1,6 +1,20 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import type { PromptEngineInput, PromptTemplateVariables } from './prompt.types';
+import { buildUpcomingCalendarGuide } from './calendar-reference.helper';
+import {
+  getTimezoneAbbr,
+  getTimezoneOffsetMinutes,
+  normalizeOwnerTimezone,
+} from '../../../modules/chat/pipeline/schedule-timezone.util';
+
+function formatUtcOffset(offsetMinutes: number): string {
+  const sign = offsetMinutes >= 0 ? '+' : '-';
+  const abs = Math.abs(offsetMinutes);
+  const hh = String(Math.floor(abs / 60)).padStart(2, '0');
+  const mm = String(abs % 60).padStart(2, '0');
+  return `${sign}${hh}:${mm}`;
+}
 
 const PROMPTS_DIR = __dirname;
 const TEMPLATES_DIR = join(PROMPTS_DIR, 'templates');
@@ -79,6 +93,17 @@ export class PromptEngine {
     // Partials Aturan Membalas Pesan Kutipan (WhatsApp / Telegram Reply)
     if (!isFreeCompact || persona === 'assistant') {
       partials.push(readMarkdown(join(PARTIALS_DIR, 'quoted-reply-rule.md')));
+      partials.push(readMarkdown(join(PARTIALS_DIR, 'group-mention-guard.md')));
+    }
+
+    if (businessContext?.isGroup) {
+      partials.push(readMarkdown(join(PARTIALS_DIR, 'group-calendar-disabled.md')));
+    } else if (modelProfile?.promptStyle !== 'plain_text_regex') {
+      partials.push(readMarkdown(join(PARTIALS_DIR, 'schedule-dialect-hints.md')));
+    }
+
+    if (persona === 'assistant' && businessContext?.supportsWebSearch) {
+      partials.push(readMarkdown(join(PARTIALS_DIR, 'web-search-grounding.md')));
     }
 
     // Partials Format & Tipografi Pesan Chat (WhatsApp / Telegram)
@@ -99,17 +124,24 @@ export class PromptEngine {
     systemPrompt += '\n\n' + partials.filter(Boolean).join('\n\n');
 
     // 3. Substitusi variabel dinamis
-    const nowWib = new Intl.DateTimeFormat('id-ID', {
-      timeZone: 'Asia/Jakarta',
+    const now = new Date();
+    const timezoneIana = normalizeOwnerTimezone(businessContext?.timezone);
+    const timezoneLabel = getTimezoneAbbr(timezoneIana);
+    const timezoneOffset = formatUtcOffset(getTimezoneOffsetMinutes(timezoneIana, now));
+    const upcomingCalendarGuide = buildUpcomingCalendarGuide(timezoneIana, now, 14);
+    const nowLocal = new Intl.DateTimeFormat('id-ID', {
+      timeZone: timezoneIana,
       dateStyle: 'full',
       timeStyle: 'medium',
-    }).format(new Date());
+    }).format(now);
 
     const defaultBotName = persona === 'assistant' ? 'Asisten Bisnis' : 'Admin Toko';
     const vars: PromptTemplateVariables = {
       businessName: businessContext?.businessName || 'Usaha Saya',
       businessType: businessContext?.businessType || 'bisnis',
       botName: businessContext?.botName || defaultBotName,
+      ownerSalutation: businessContext?.ownerSalutation || businessContext?.ownerName || 'Bos',
+      defaultReminderLabel: businessContext?.defaultReminderLabel || '10 menit sebelumnya (Default) + tepat jam mulai',
       customPersonaPrompt: businessContext?.customPersonaPrompt
         ? `INSTRUKSI GAYA KOMUNIKASI USAHA:\n${businessContext.customPersonaPrompt}`
         : '',
@@ -120,18 +152,30 @@ export class PromptEngine {
         ? `KONTEKS MEMORI:\n${businessContext.memoryDigest}`
         : '',
       languageDirective: languagePartial,
-      nowWib,
+      nowWib: nowLocal,
+      nowLocal,
+      timezoneIana,
+      timezoneLabel,
+      timezoneOffset,
+      upcomingCalendarGuide,
     };
 
     return systemPrompt
       .replace(/{{businessName}}/g, vars.businessName)
       .replace(/{{businessType}}/g, vars.businessType)
       .replace(/{{botName}}/g, vars.botName)
+      .replace(/{{ownerSalutation}}/g, vars.ownerSalutation)
+      .replace(/{{defaultReminderLabel}}/g, vars.defaultReminderLabel)
       .replace(/{{customPersonaPrompt}}/g, vars.customPersonaPrompt)
       .replace(/{{knowledgeBaseContext}}/g, vars.knowledgeBaseContext)
       .replace(/{{memoryDigest}}/g, vars.memoryDigest)
       .replace(/{{languageDirective}}/g, vars.languageDirective)
       .replace(/{{nowWib}}/g, vars.nowWib)
+      .replace(/{{nowLocal}}/g, vars.nowLocal)
+      .replace(/{{timezoneIana}}/g, vars.timezoneIana)
+      .replace(/{{timezoneLabel}}/g, vars.timezoneLabel)
+      .replace(/{{timezoneOffset}}/g, vars.timezoneOffset)
+      .replace(/{{upcomingCalendarGuide}}/g, vars.upcomingCalendarGuide)
       .trim();
   }
 

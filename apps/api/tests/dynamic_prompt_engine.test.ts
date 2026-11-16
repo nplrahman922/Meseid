@@ -3,9 +3,12 @@ import { PromptEngine } from '../src/adapters/ai/prompts/prompt-engine';
 import { modelProfilesRegistry } from '../src/adapters/ai/eval/model-profiles.registry';
 
 describe('Dynamic Prompt Engine & Context Adaptation Tests', () => {
-  it('harus melakukan context pruning (pemangkasan) untuk model gratis kecil', () => {
+  it('harus mengaktifkan mode strict_json dan panduan kalender/dialek untuk Nemotron Free', () => {
+    PromptEngine.clearCache();
     const nemotronProfile = modelProfilesRegistry.getProfile('nvidia/nemotron-3.5-lightning-free');
-    expect(nemotronProfile.promptStyle).toBe('plain_text_regex');
+    expect(nemotronProfile.promptStyle).toBe('strict_json');
+    expect(nemotronProfile.supportsJsonMode).toBe(true);
+    expect(nemotronProfile.maxTokens).toBe(64000);
 
     const prompt = PromptEngine.compileSystemPrompt({
       persona: 'admin',
@@ -16,6 +19,29 @@ describe('Dynamic Prompt Engine & Context Adaptation Tests', () => {
         knowledgeBaseContext: 'Beras Ramos Rp 14.000/kg',
       },
       modelProfile: nemotronProfile,
+    });
+
+    expect(prompt).toContain('Toko Sumber Rejeki');
+    expect(prompt).toContain('Siti');
+    expect(prompt).toContain('Beras Ramos Rp 14.000/kg');
+    expect(prompt).toContain('SATU OBJEK JSON MURNI');
+    expect(prompt).toContain('KALENDER REFERENSI 14 HARI KE DEPAN');
+    expect(prompt).toContain('PETUNJUK PEMAHAMAN JADWAL MULTIBAHASA & DIALEK DAERAH');
+  });
+
+  it('harus melakukan context pruning (pemangkasan) untuk model plain_text_regex', () => {
+    const plainProfile = modelProfilesRegistry.getProfile('perplexity/sonar');
+    expect(plainProfile.promptStyle).toBe('plain_text_regex');
+
+    const prompt = PromptEngine.compileSystemPrompt({
+      persona: 'admin',
+      businessContext: {
+        businessName: 'Toko Sumber Rejeki',
+        businessType: 'Sembako',
+        botName: 'Siti',
+        knowledgeBaseContext: 'Beras Ramos Rp 14.000/kg',
+      },
+      modelProfile: { ...plainProfile, tier: 'free' },
     });
 
     // Harus berisi informasi dasar dan teks santun

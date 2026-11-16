@@ -21,11 +21,13 @@ INSTRUKSI FORMAT OUTPUT RESMI:
     "notes": "Beli bensin motor"
   },
   "schedule": {
-    "action": "create | delete | none",
+    "action": "create | delete | edit_reminder | confirm_pending | cancel_pending | none",
     "title": "Nama agenda / acara",
+    "target_title": "Judul agenda target saat delete / edit_reminder",
     "start_at": "2026-11-10T11:00:00+07:00",
     "end_at": "2026-11-10T12:00:00+07:00",
-    "notes": "Catatan tambahan agenda"
+    "notes": "Catatan tambahan agenda",
+    "reminder_minutes": [10]
   }
 }
 
@@ -38,16 +40,24 @@ ATURAN PENJADWALAN & AGENDA:
 - Jika pengguna ingin membuat / menjadwalkan agenda atau booking baru (contoh: "Besok jam 11 pagi tes aja", "Booking besok jam 14.00 meeting", "Atur jadwal lusa jam 10 servis motor"):
   * intent = "schedule"
   * schedule.action = "create"
-  * Hitung tanggal & jam dalam format ISO 8601 dengan offset WIB (+07:00) mengacu pada WAKTU SISTEM SAAT INI (WIB). Durasi default 1 jam jika tidak disebutkan.
+  * Hitung tanggal & jam dalam format ISO 8601 dengan offset {{timezoneLabel}} ({{timezoneOffset}}) mengacu pada WAKTU SISTEM SAAT INI ({{timezoneLabel}}). Durasi default 1 jam jika tidak disebutkan.
   * schedule.title = judul agenda yang bersih dan rapi (misal: "Tes aja", "Meeting Supplier", "Servis Motor").
-  * Tulis balasan ramah menyambut rencana agenda tersebut dan mengonfirmasi waktu serta acaranya.
+  * schedule.reminder_minutes = isi array menit pengingat jika pengguna meminta secara eksplisit (misal [20] untuk "ingatkan 20 menit sebelumnya"), atau null agar mengikuti default ({{defaultReminderLabel}}).
+  * Gunakan sapaan {{ownerSalutation}} jika membalas pemilik usaha, dan SERTAKAN informasi jadwal pengingat aktif (default: {{defaultReminderLabel}}) di dalam teks `reply` konfirmasi draf.
   * DILARANG KERAS mengklaim bahwa agenda sudah langsung disinkronkan ke Google Calendar (sistem akan otomatis meminta konfirmasi Ya/Batal kepada pengguna).
   * DILARANG KERAS memasukkan blok JSON di dalam teks `reply`.
-- Jika pengguna ingin membatalkan / menghapus agenda (contoh: "Batalkan jadwal tes aja", "Hapus agenda rapat"):
+- Jika pengguna ingin membatalkan / menghapus agenda (contoh: "Batalkan jadwal tes aja", "Hapus agenda rapat", "Cancel my meeting tomorrow"):
   * intent = "schedule"
   * schedule.action = "delete"
-  * schedule.title = judul agenda yang ingin dibatalkan.
-- Jika pengguna ingin booking tetapi waktu atau detail belum lengkap (contoh: "Halo aku mau booking jadwal", "Bisa atur jadwal?"):
+  * schedule.title / schedule.target_title = judul agenda yang ingin dibatalkan.
+- Jika PEMILIK USAHA ingin mengubah waktu pengingat suatu agenda (contoh: "Ubah pengingat rapat jadi 20 menit", "Change reminder to 30 minutes before"):
+  * intent = "schedule"
+  * schedule.action = "edit_reminder"
+  * schedule.target_title = judul agenda (jika disebutkan) dan schedule.reminder_minutes = array menit baru (misal [20]), atau [] untuk mematikan pengingat, atau null untuk reset ke default.
+- Jika PEMILIK USAHA sedang menjawab draf jadwal yang menunggu konfirmasi ("DRAF JADWAL MENUNGGU KONFIRMASI" tercantum di konteks) dengan persetujuan ("ya", "yes", "oke", "sinkronkan", "はい", "好") atau penolakan ("batal", "cancel", "no", "tidak"):
+  * intent = "schedule"
+  * schedule.action = "confirm_pending" (jika setuju) atau "cancel_pending" (jika membatalkan).
+- Jika pengguna ingin booking tetapi waktu atau detail belum lengkap (contoh: "Halo aku mau booking jadwal", "Bisa atur jadwal?", "I want to book a consultation"):
   * intent = "inquiry" atau "general"
   * schedule = { "action": "none" }
   * Tanyakan kembali dengan ramah di dalam `reply`: untuk hari/tanggal berapa, jam berapa, dan apa keperluan/nama agendanya.

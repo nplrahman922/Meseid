@@ -1,47 +1,102 @@
-import { withSystemContext } from "../../../db/client";
-import { ScheduleTimeParser } from "./schedule-time.parser";
-import { formatIndoDateRange } from "./schedule-format.util";
+import { withSystemContext, type Tx } from "../../../db/client";
+import { checkScheduleAvailabilityAction } from "../../owner/jadwal/actions/check-schedule-availability.action";
+import { findAvailableSlotsAction } from "../../owner/jadwal/actions/find-available-slots.action";
+import { normalizeCustomerBookingConfig } from "../../owner/jadwal/actions/get-booking-settings.action";
+import type { AiScheduleItem } from "../../../adapters/ai/types";
+import { BookingOwnerNotifier } from "./booking-owner-notifier";
+import {
+  formatBookingConflictReply,
+  formatBookingPendingReply,
+  resolveTargetBookingLanguage,
+} from "./booking-reply-formatter.util";
 import type { InboundMessageInput } from "../chat.schema";
 import type { ChannelOwnerResolution } from "./owner-resolver";
 
+export interface CustomerBookingHandlerDeps {
+  txRunner?: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
+  availabilityChecker?: typeof checkScheduleAvailabilityAction;
+  slotFinder?: typeof findAvailableSlotsAction;
+  notifyOwner?: typeof BookingOwnerNotifier.notifyNewBooking;
+  responseLanguage?: string;
+}
+
 export class ScheduleCustomerBookingHandler {
   /**
-   * Menangani permintaan booking dari Pelanggan umum (Customer).
+   * Menangani permintaan booking pelanggan ketika AI Admin mendeteksi schedule action="create".
    */
-  static async handle(
+  static async handleAiScheduleFallback(
     owner: ChannelOwnerResolution,
     payload: InboundMessageInput,
-    userMessage: string
+    userMessage: string,
+    aiSchedule?: AiScheduleItem | null,
+    deps?: CustomerBookingHandlerDeps
   ): Promise<{ handled: boolean; replyText?: string }> {
-    const isBooking = /(booking|reservasi|janji temu|pesan slot|jadwal temu|mau buat janji)/i.test(userMessage);
-    if (!isBooking) {
+    const bookingCfg = normalizeCustomerBookingConfig(owner.customer_booking_config);
+    if (!bookingCfg.enabled || aiSchedule?.action !== "create" || !aiSchedule.start_at) {
       return { handled: false };
     }
 
-    const parsed = ScheduleTimeParser.parseDateTimeRange(userMessage);
-    if (!parsed) {
-      return {
-        handled: true,
-        replyText: `Halo kak! Untuk reservasi atau janji temu, mohon sertakan hari dan jam yang diinginkan ya (contoh: *'Mau booking konsultasi besok jam 10 pagi'*). Terima kasih! 🙏`,
-      };
+    const startDate = new Date(aiSchedule.start_at);
+    if (Number.isNaN(startDate.getTime())) {
+      return { handled: false };
     }
 
-    return await withSystemContext(async (tx) => {
-      // Periksa tabrakan jadwal
-      const conflictCheck = await tx<{ fn_check_conflict: boolean }[]>`
-        SELECT fn_check_conflict(${owner.owner_id}, ${parsed.startAt}::timestamptz, ${parsed.endAt}::timestamptz);
-      `;
+    const rawEnd = aiSchedule.end_at ? new Date(aiSchedule.end_at) : null;
+    const endDate =
+      rawEnd && !Number.isNaN(rawEnd.getTime()) && rawEnd > startDate
+        ? rawEnd
+        : new Date(startDate.getTime() + 60 * 60 * 1000);
 
-      if (conflictCheck[0]?.fn_check_conflict) {
+    const serviceName = aiSchedule.title?.trim() || "Konsultasi / Janji Temu";
+
+    return await this.persistAndNotifyBooking({
+      owner,
+      payload,
+      userMessage,
+      startAt: startDate.toISOString(),
+      endAt: endDate.toISOString(),
+      serviceName,
+      bookingCfg,
+      deps,
+    });
+  }
+
+  private static async persistAndNotifyBooking(params: {
+    owner: ChannelOwnerResolution;
+    payload: InboundMessageInput;
+    userMessage: string;
+    startAt: string;
+    endAt: string;
+    serviceName: string;
+    bookingCfg: ReturnType<typeof normalizeCustomerBookingConfig>;
+    deps?: CustomerBookingHandlerDeps;
+  }): Promise<{ handled: boolean; replyText: string }> {
+    const { owner, payload, userMessage, startAt, endAt, serviceName, bookingCfg, deps } = params;
+    const tz = owner.owner_timezone || "Asia/Jakarta";
+    const runTx = deps?.txRunner || withSystemContext;
+    const checkAvailability = deps?.availabilityChecker || checkScheduleAvailabilityAction;
+    const findSlots = deps?.slotFinder || findAvailableSlotsAction;
+    const replyLang = resolveTargetBookingLanguage({
+      responseLanguage: deps?.responseLanguage,
+      userMessage,
+    });
+
+    const txResult = await runTx(async (tx) => {
+      const avail = await checkAvailability(tx, owner.owner_id, startAt, endAt);
+      if (!avail.available) {
+        const slots = await findSlots(tx, owner.owner_id, new Date(startAt), 60, 3, tz);
         return {
-          handled: true,
-          replyText: `Halo kak! Mohon maaf sekali, slot waktu yang kakak pilih sudah terisi agenda lain. Sebagai alternatif, slot jam 13.00 - 14.00 atau 15.00 - 16.00 masih tersedia. Apakah kakak berkenan di waktu alternatif tersebut? 🙏`,
+          created: false as const,
+          replyText: formatBookingConflictReply({
+            lang: replyLang,
+            slots,
+            timeZone: tz,
+          }),
         };
       }
 
       const customerName = payload.sender_name || payload.sender_id || "Pelanggan";
       const customerPhone = payload.sender_id || "-";
-      const serviceName = parsed.extractedTitle || "Layanan Toko";
 
       await tx`
         INSERT INTO bookings (
@@ -59,18 +114,47 @@ export class ScheduleCustomerBookingHandler {
           ${customerName},
           ${customerPhone},
           ${serviceName},
-          ${parsed.startAt}::timestamptz,
-          ${parsed.endAt}::timestamptz,
+          ${startAt}::timestamptz,
+          ${endAt}::timestamptz,
           ${userMessage},
           'pending'
         );
       `;
 
-      const rangeStr = formatIndoDateRange(parsed.startAt, parsed.endAt);
       return {
-        handled: true,
-        replyText: `Halo kak ${customerName}! Permintaan janji temu kakak telah kami catat:\n• Layanan: ${serviceName}\n• Waktu: ${rangeStr}\n\nPermintaan ini sedang menunggu konfirmasi dari tim kami. Kami akan segera menghubungi kakak kembali. Terima kasih! 🙏`,
+        created: true as const,
+        bookingPayload: {
+          customerName,
+          customerPhone,
+          serviceName,
+          startAt,
+          endAt,
+          rawMessage: userMessage,
+          sourceChannel: payload.channel,
+        },
+        replyText: formatBookingPendingReply({
+          lang: replyLang,
+          customerName,
+          serviceName,
+          startAt,
+          endAt,
+          timeZone: tz,
+        }),
       };
     });
+
+    if (txResult.created) {
+      const doNotify = deps?.notifyOwner || BookingOwnerNotifier.notifyNewBooking;
+      await doNotify({
+        owner,
+        booking: txResult.bookingPayload,
+        bookingConfig: bookingCfg,
+      });
+    }
+
+    return {
+      handled: true,
+      replyText: txResult.replyText,
+    };
   }
 }

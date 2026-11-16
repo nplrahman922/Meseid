@@ -29,12 +29,20 @@ export async function executeChatCompletion(
     temperature: options.temperature ?? 0.7,
   };
 
+  if (typeof options.top_p === 'number') {
+    payload.top_p = options.top_p;
+  }
+
   if (options.max_tokens) {
     payload.max_tokens = options.max_tokens;
   }
 
   if (options.response_format) {
     payload.response_format = options.response_format;
+  }
+
+  if (Array.isArray(options.tools) && options.tools.length > 0) {
+    payload.tools = options.tools;
   }
 
   const timeoutMs = options.timeout_ms || 8000;

@@ -3,6 +3,7 @@ import { AiCotCleaner } from "../../adapters/ai/sanitizer/ai-cot-cleaner";
 import { PromptEngine } from "../../adapters/ai/prompts/prompt-engine";
 import { createModuleLogger } from "../../logs";
 import { CustomerScopeChecker } from "./customer-scope.checker";
+import { CircuitBreakerEvaluator } from "./circuit-breaker.evaluator";
 import { InspectContentAction } from "./moderation/inspect-content.action";
 import type { ActionDirective } from "../../adapters/ai/types";
 
@@ -17,6 +18,7 @@ export interface GuardrailValidationInput {
   responseLanguage?: string;
   hasPhotoAttachment?: boolean;
   customPersonaPrompt?: string;
+  supportsWebSearch?: boolean;
 }
 
 export interface GuardrailValidationResult {
@@ -75,65 +77,13 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
       trimmedDraft.includes('"reply":') ||
       trimmedDraft.includes('{\n  "reply"') ||
       trimmedDraft.includes("```json");
+    const hasCotLeakage = CircuitBreakerEvaluator.detectCotLeakage(trimmedDraft);
 
-    // 0. Deterministic Circuit Breaker: Batas Panjang Kata & Monolog CoT
-    const words = trimmedDraft.split(/\s+/).filter(Boolean);
-    const wordCount = words.length;
-    const isDocOrAnalysisRequest = /\b(?:laporan|dokumen|faktur|invoice|sop|tabel|rekap|jurnal|neraca|buku besar|analisis|ringkasan|jelaskan secara detail|rincian lengkap|daftar|list|script|kode|coding|python|buatkan|hitung)\b/i.test(input.userMessage);
-    const userWords = input.userMessage.trim().split(/\s+/).filter(Boolean).length;
-    const isCasualOrShortQuery = userWords <= 12;
-
-    const isOverthinkingMonologue =
-      !isDocOrAnalysisRequest &&
-      ((isCasualOrShortQuery && (wordCount > 100 || trimmedDraft.length > 700)) ||
-        wordCount > 180 ||
-        trimmedDraft.length > 1100);
-
-    const hasCotLeakage =
-      AiCotCleaner.isEnglishMonologue(trimmedDraft) ||
-      /The user is asking\b/i.test(trimmedDraft) ||
-      /Let me review\b/i.test(trimmedDraft) ||
-      /In my previous response\b/i.test(trimmedDraft) ||
-      /Format requirements:\b/i.test(trimmedDraft) ||
-      /Let me compose the reply:/i.test(trimmedDraft);
-
-    if (isOverthinkingMonologue || hasCotLeakage) {
-      const sapaanMatch = input.customPersonaPrompt?.match(/sapaan(?:\s+hormat)?\s*["“']([^"”']+)["”']/i);
-      const ownerSalutation = sapaanMatch ? sapaanMatch[1] : "Raja Sang Maharaja";
-
-      const defaultReply = !isCustomer
-        ? `Halo ${ownerSalutation}! 👑 EnBee siap melayani. Ada kebutuhan operasional atau pembukuan yang bisa EnBee bantu hari ini?`
-        : "Halo Kak! Ada yang bisa kami bantu seputar produk atau layanan kami hari ini?";
-
-      const cleaned = AiCotCleaner.cleanThinkingArtifacts(trimmedDraft);
-      const cleanedWords = cleaned.split(/\s+/).filter(Boolean).length;
-      const isCleanUsable =
-        cleaned.length > 5 &&
-        !AiCotCleaner.isEnglishMonologue(cleaned) &&
-        cleanedWords <= 100 &&
-        !cleaned.startsWith("{");
-
-      const finalCorrected = isCleanUsable ? cleaned : defaultReply;
-
-      guardrailLogger.warn("Circuit Breaker aktif: Mencegat monolog CoT / overthinking draf", {
-        wordCount,
-        draftLength: trimmedDraft.length,
-        isOverthinkingMonologue,
-        hasCotLeakage,
-      });
-
-      return {
-        isValid: false,
-        confidenceScore: 1.0,
-        violationType: "corrupted",
-        actionDirective: "sanitize_clean",
-        reason: isOverthinkingMonologue
-          ? `Word-count circuit breaker: Balasan melebihi batas wajar (${wordCount} kata) untuk percakapan santai`
-          : "CoT circuit breaker: Draf terdeteksi monolog proses berpikir internal model",
-        critique: "Draf balasan berupa monolog/overthinking internal dan tidak layak dikirim ke pengguna.",
-        correctedReply: finalCorrected,
-        judgeModel: "circuit-breaker-engine",
-      };
+    // 0. Deterministic Circuit Breaker: Batas Panjang Karakter/Kata & Monolog CoT
+    const circuitBreaker = CircuitBreakerEvaluator.evaluate(input);
+    if (circuitBreaker) {
+      guardrailLogger.warn("Circuit Breaker aktif: Mencegat monolog CoT / overthinking draf", circuitBreaker.meta);
+      return circuitBreaker.result;
     }
 
     // Deteksi awal: Batasan Ruang Lingkup Pelanggan (Anti Out-of-Scope: Permintaan Kode / Pantun Bebas)
@@ -174,8 +124,8 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
             { role: "user", content: userAuditPrompt },
           ],
           temperature: 0.1,
-          max_tokens: 2000,
-          timeout_ms: 12000,
+          max_tokens: 24000,
+          timeout_ms: 60000,
         },
         ["nvidia/nemotron-3.5-lightning-free"]
       );
@@ -263,8 +213,7 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
           actionDirective = "sanitize_clean";
           critique = "Draf mengandung monolog proses berpikir (CoT) dalam bahasa Inggris.";
           const cleaned = AiCotCleaner.cleanThinkingArtifacts(input.draftReply);
-          const sapaanMatch = input.customPersonaPrompt?.match(/sapaan(?:\s+hormat)?\s*["“']([^"”']+)["”']/i);
-          const ownerSalutation = sapaanMatch ? sapaanMatch[1] : "Raja Sang Maharaja";
+          const ownerSalutation = resolveOwnerSalutation({ assistantPersonaPrompt: input.customPersonaPrompt });
           correctedReply = (!cleaned || AiCotCleaner.isEnglishMonologue(cleaned))
             ? (!isCustomer
                 ? `Halo ${ownerSalutation}! 👑 EnBee siap melayani. Ada yang bisa dibantu hari ini?`
