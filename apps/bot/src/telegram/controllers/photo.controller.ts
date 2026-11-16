@@ -3,6 +3,7 @@ import { apiClient } from '../models/api.client';
 import { telegramView } from '../views/telegram.view';
 import { telegramMediaDownloader } from '../media/telegram-media.downloader';
 import { TelegramTextFormatter } from '../formatters/telegram-text.formatter';
+import { TelegramGroupContextExtractor } from '../formatters/group-context.extractor';
 import type { InboundMessagePayload } from '../models/types';
 import { logPhotoReceived, telegramLogger } from '../../logs';
 
@@ -22,11 +23,15 @@ export class PhotoController {
     const externalMsgId = ctx.message.message_id.toString();
     const senderId = ctx.from.id.toString();
     const chatId = ctx.chat.id.toString();
+    const isGroup = ctx.chat.type === 'group' || ctx.chat.type === 'supergroup';
+    const groupCtx = TelegramGroupContextExtractor.extract(ctx);
 
     logPhotoReceived(botId, externalMsgId, senderId, highestResPhoto.file_id, chatId);
 
-    // Tampilkan indikator aksi bot sedang mengunggah/memproses foto
-    await ctx.replyWithChatAction('upload_photo').catch(() => {});
+    // Tampilkan indikator upload foto hanya di DM; di grup tunggu keputusan AccessGate
+    if (!isGroup) {
+      await ctx.replyWithChatAction('upload_photo').catch(() => {});
+    }
 
     // Unduh dan optimalkan foto HP menjadi JPEG terkompresi & Base64
     const optimized = await telegramMediaDownloader.downloadAndOptimizePhoto(
@@ -37,14 +42,19 @@ export class PhotoController {
     const payload: InboundMessagePayload = {
       channel: 'telegram',
       bot_id: botId,
+      bot_username: groupCtx.botUsername,
       external_message_id: externalMsgId,
       sender_id: senderId,
       sender_name: senderName,
       sender_username: ctx.from.username,
       chat_id: chatId,
       chat_type: ctx.chat.type as any,
+      chat_title: groupCtx.chatTitle,
+      is_bot_mentioned: groupCtx.isBotMentioned,
+      is_reply_to_bot: groupCtx.isReplyToBot,
       message_type: 'photo',
       text: ctx.message.caption || '',
+      quoted_text: groupCtx.quotedText,
       attachments: [
         {
           file_id: highestResPhoto.file_id,
@@ -64,6 +74,7 @@ export class PhotoController {
         const keyboard = telegramView.renderInlineKeyboard(response.action_buttons);
         await TelegramTextFormatter.replyWithHtmlOrFallback(ctx, response.reply_text, {
           reply_markup: keyboard,
+          reply_to_message_id: isGroup ? ctx.message.message_id : undefined,
         });
       }
     } catch (err: any) {
@@ -73,9 +84,12 @@ export class PhotoController {
         fileId: highestResPhoto.file_id,
       });
 
-      await ctx.reply(
-        'Mohon maaf, terjadi kendala saat memproses gambar/nota Anda. Silakan coba kirim ulang ya.'
-      ).catch(() => {});
+      if (!isGroup || groupCtx.isBotMentioned || groupCtx.isReplyToBot) {
+        await ctx.reply(
+          'Mohon maaf, terjadi kendala saat memproses gambar/nota Anda. Silakan coba kirim ulang ya.',
+          isGroup ? { reply_parameters: { message_id: ctx.message.message_id } } : undefined
+        ).catch(() => {});
+      }
     }
   }
 }

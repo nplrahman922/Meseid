@@ -284,7 +284,24 @@ app.post('/telegram/verify', async (c) => {
   }
 });
 
-// 6b. Telegram Bot Stop / Disconnect Endpoint
+// 6b. Telegram Bot Runtime Status Endpoint (Cek apakah bot aktif di pool)
+app.get('/telegram/status/:botId', (c) => {
+  const secret = c.req.header('x-internal-secret');
+  const expectedSecret = process.env.INTERNAL_API_SECRET;
+  if (expectedSecret && secret !== expectedSecret) {
+    return c.json({ error: 'unauthorized' }, 401);
+  }
+
+  const botId = c.req.param('botId');
+  const active = Boolean(telegramBotManager.getBot(botId));
+  return c.json({
+    botId,
+    active,
+    mode: process.env.TELEGRAM_MODE || 'polling',
+  });
+});
+
+// 6c. Telegram Bot Stop / Disconnect Endpoint
 app.post('/telegram/stop/:botId', async (c) => {
   const secret = c.req.header('x-internal-secret');
   const expectedSecret = process.env.INTERNAL_API_SECRET;

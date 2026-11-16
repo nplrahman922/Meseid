@@ -1,6 +1,7 @@
 import { whatsAppView } from '../views/whatsapp.view';
 import { whatsappLogger } from '../../logs';
 import { sessionRegistry } from '../session/session.registry';
+import { JidPhoneResolver } from '../resolvers/jid-phone.resolver';
 import type { OutboundMessagePayload, OutboundApiResponse } from '../models/types';
 
 export class OutboundSender {
@@ -32,11 +33,10 @@ export class OutboundSender {
     }
 
     try {
-      let recipientJid = payload.recipient_id.trim();
-      if (!recipientJid.includes('@')) {
-        const cleanNumber = recipientJid.replace(/[^0-9]/g, '');
-        recipientJid = `${cleanNumber}@s.whatsapp.net`;
-      }
+      const recipientJid = await JidPhoneResolver.resolveOutboundRecipient(
+        entry.sock,
+        payload.recipient_id
+      );
 
       const formattedMessage = whatsAppView.formatReplyWithActions(
         payload.message,

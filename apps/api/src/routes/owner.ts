@@ -1,6 +1,10 @@
 import { Elysia, t } from "elysia";
 import { requireOwner } from "../middleware/auth";
 import {
+  updateJamOperasionalBodySchema,
+  updatePersonalisasiBodySchema,
+} from "./owner.schemas";
+import {
   getOwnerProfileController,
   updateOwnerProfileController,
   deleteOwnerAccountController,
@@ -23,6 +27,9 @@ import {
   toggleGlobalAccessController,
   analyzeContactBehaviorController,
   getKanalStatusController,
+  listModerationStrikesController,
+  listModerationLogsController,
+  resetModerationStrikeController,
   getJamOperasionalController,
   updateJamOperasionalController,
   jadwalRoutes,
@@ -74,34 +81,9 @@ export const ownerRoutes = new Elysia()
   .get("/personalisasi", getPersonalisasiController)
 
   // PUT /api/owner/personalisasi
-  .put(
-    "/personalisasi",
-    updatePersonalisasiController,
-    {
-      body: t.Object({
-        admin_bot_name: t.Optional(t.String()),
-        assistant_bot_name: t.Optional(t.String()),
-        admin_persona_prompt: t.Optional(t.String()),
-        assistant_persona_prompt: t.Optional(t.String()),
-        speaking_styles: t.Optional(t.Array(t.String())),
-        custom_rules: t.Optional(t.Array(t.String())),
-        assistant_speaking_styles: t.Optional(t.Array(t.String())),
-        assistant_custom_rules: t.Optional(t.Array(t.String())),
-        admin_language: t.Optional(t.String()),
-        assistant_language: t.Optional(t.String()),
-        selected_model_id: t.Optional(t.String()),
-        assistant_model_id: t.Optional(t.String()),
-        admin_model_id: t.Optional(t.String()),
-        customer_access_mode: t.Optional(t.Union([t.Literal("open"), t.Literal("whitelist")])),
-        allowed_contacts: t.Optional(t.Any()),
-        allowed_groups: t.Optional(t.Any()),
-        auto_reply_enabled: t.Optional(t.Boolean()),
-        business_hours: t.Optional(t.Any()),
-        banned_words: t.Optional(t.Array(t.String())),
-        group_moderation_enabled: t.Optional(t.Boolean()),
-      }),
-    }
-  )
+  .put("/personalisasi", updatePersonalisasiController, {
+    body: updatePersonalisasiBodySchema,
+  })
 
   // POST /api/owner/personalisasi/simulate
   .post(
@@ -238,6 +220,7 @@ export const ownerRoutes = new Elysia()
         businessDescription: t.Optional(t.String()),
         ownerPhone: t.Optional(t.String()),
         phoneVerified: t.Optional(t.Boolean()),
+        timezone: t.Optional(t.String()),
         connectedBots: t.Optional(
           t.Array(
             t.Object({
@@ -335,6 +318,15 @@ export const ownerRoutes = new Elysia()
     }
   )
 
+  // GET /api/owner/kanal/moderation/strikes
+  .get("/kanal/moderation/strikes", listModerationStrikesController)
+
+  // GET /api/owner/kanal/moderation/logs
+  .get("/kanal/moderation/logs", listModerationLogsController)
+
+  // DELETE /api/owner/kanal/moderation/strikes/:id
+  .delete("/kanal/moderation/strikes/:id", resetModerationStrikeController)
+
   // ==========================================
   // 6. Jam Operasional Sub-Module
   // ==========================================
@@ -342,45 +334,11 @@ export const ownerRoutes = new Elysia()
   .get("/jam-operasional", getJamOperasionalController)
 
   // PUT /api/owner/jam-operasional
-  .put(
-    "/jam-operasional",
-    updateJamOperasionalController,
-    {
-      body: t.Object({
-        business_hours: t.Object({
-          weekly: t.Array(
-            t.Object({
-              id: t.String(),
-              dayName: t.String(),
-              isOpen: t.Boolean(),
-              openTime: t.String(),
-              closeTime: t.String(),
-            })
-          ),
-          exceptions: t.Array(
-            t.Object({
-              id: t.String(),
-              date: t.String(),
-              dateLabel: t.Optional(t.String()),
-              reason: t.String(),
-              isClosedAllDay: t.Boolean(),
-              openTime: t.Optional(t.Nullable(t.String())),
-              closeTime: t.Optional(t.Nullable(t.String())),
-            })
-          ),
-          outOfHours: t.Object({
-            isEnabled: t.Boolean(),
-            message: t.String(),
-          }),
-        }),
-        auto_reply_enabled: t.Optional(t.Boolean()),
-      }),
-    }
-  )
+  .put("/jam-operasional", updateJamOperasionalController, {
+    body: updateJamOperasionalBodySchema,
+  })
 
   // ==========================================
   // 7. Jadwal & Scheduling Sub-Module
   // ==========================================
   .use(jadwalRoutes);
-
-export const ownerProfileRoutes = ownerRoutes;

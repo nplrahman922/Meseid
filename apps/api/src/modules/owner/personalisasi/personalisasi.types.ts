@@ -28,6 +28,8 @@ export interface BotConfigRecord {
   auto_reply_enabled: boolean;
   banned_words?: string[];
   group_moderation_enabled?: boolean;
+  group_moderation_mode?: "smart_ai" | "strict";
+  group_moderation_instructions?: string | null;
   business_hours: any;
   created_at: Date;
   updated_at: Date;
@@ -57,5 +59,7 @@ export interface UpdatePersonalisasiInput {
   auto_reply_enabled?: boolean;
   banned_words?: string[];
   group_moderation_enabled?: boolean;
+  group_moderation_mode?: "smart_ai" | "strict";
+  group_moderation_instructions?: string | null;
   business_hours?: any;
 }

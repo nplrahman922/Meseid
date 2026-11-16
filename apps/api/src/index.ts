@@ -3,6 +3,7 @@ import { env } from "./config/env";
 import { apiRoutes } from "./routes";
 import { createModuleLogger, errorResponse } from "./logs";
 import { startAiModelSyncScheduler } from "./lib/scheduler";
+import { startScheduleReminderScheduler } from "./lib/schedule-reminder.scheduler";
 
 export const app = new Elysia()
   .onError(({ code, error, set, request }) => {
@@ -50,5 +51,6 @@ if (import.meta.main) {
     `🦊 Elysia is running at http://${app.server?.hostname}:${app.server?.port}`
   );
   startAiModelSyncScheduler(24);
+  startScheduleReminderScheduler(30, 5);
 }
 

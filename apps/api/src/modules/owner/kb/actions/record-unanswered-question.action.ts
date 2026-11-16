@@ -6,7 +6,8 @@ export type RejectionReason =
   | "leakage"
   | "out_of_scope"
   | "fallback"
-  | "ambiguous";
+  | "ambiguous"
+  | "moderation_violation";
 
 export interface RecordUnansweredQuestionOptions {
   channel?: "whatsapp" | "telegram" | string;

@@ -10,10 +10,18 @@ export async function upsertAccessRuleAction(
   input: UpsertAccessRuleInput
 ): Promise<ChannelAccessRule> {
   const cleanTargetId = input.target_id.trim();
-  const targetName = input.target_name?.trim() || cleanTargetId;
-  const status = input.status || "active";
-  const targetPersona = input.persona_mode || "admin";
-  const triggerMode = input.trigger_mode || "mention_or_reply";
+  const explicitTargetName = input.target_name?.trim() || "";
+  const targetName = explicitTargetName || cleanTargetId;
+
+  const hasStatus = input.status !== undefined;
+  const hasPersona = input.persona_mode !== undefined;
+  const hasTrigger = input.trigger_mode !== undefined;
+  const hasCustomLabel = input.custom_label !== undefined;
+
+  const insertStatus = input.status ?? "active";
+  const insertPersona = input.persona_mode ?? "admin";
+  const insertTrigger = input.trigger_mode ?? "mention_or_reply";
+  const cleanCustomLabel = input.custom_label?.trim() || null;
 
   // Validasi Proteksi: Dilarang memblokir kontak owner utama (WhatsApp & Telegram)
   const [ownerRow] = await tx<{ phone: string | null }[]>`
@@ -49,12 +57,12 @@ export async function upsertAccessRuleAction(
     input.target_type === "number" && (isOwnerPhone || isAllowedContact)
   );
 
-  if (isOwner && status === "blocked") {
+  if (isOwner && input.status === "blocked") {
     throw new Error("Kontak utama pemilik toko dilindungi dan tidak dapat diblokir.");
   }
 
   // Jika target adalah owner terverifikasi, kunci persona paten sebagai 'assistant'
-  const personaMode = isOwner ? "assistant" : targetPersona;
+  const personaMode = isOwner ? "assistant" : insertPersona;
 
   const [row] = await tx<ChannelAccessRule[]>`
     INSERT INTO channel_access_rules (
@@ -67,18 +75,22 @@ export async function upsertAccessRuleAction(
       ${input.target_type},
       ${cleanTargetId},
       ${targetName},
-      ${input.custom_label?.trim() || null},
-      ${status},
+      ${cleanCustomLabel},
+      ${insertStatus},
       ${personaMode},
-      ${triggerMode},
+      ${insertTrigger},
       now()
     )
     ON CONFLICT (owner_id, channel, target_id) DO UPDATE
-    SET target_name = COALESCE(NULLIF(EXCLUDED.target_name, ''), channel_access_rules.target_name),
-        custom_label = COALESCE(EXCLUDED.custom_label, channel_access_rules.custom_label),
-        status = EXCLUDED.status,
-        persona_mode = EXCLUDED.persona_mode,
-        trigger_mode = EXCLUDED.trigger_mode,
+    SET target_name = COALESCE(NULLIF(${explicitTargetName}, ''), channel_access_rules.target_name),
+        custom_label = CASE WHEN ${hasCustomLabel} THEN ${cleanCustomLabel} ELSE channel_access_rules.custom_label END,
+        status = CASE WHEN ${hasStatus} THEN ${insertStatus} ELSE channel_access_rules.status END,
+        persona_mode = CASE
+          WHEN ${isOwner} THEN 'assistant'
+          WHEN ${hasPersona} THEN ${personaMode}
+          ELSE channel_access_rules.persona_mode
+        END,
+        trigger_mode = CASE WHEN ${hasTrigger} THEN ${insertTrigger} ELSE channel_access_rules.trigger_mode END,
         updated_at = now()
     RETURNING id, owner_id, channel, target_type, target_id, target_name,
               custom_label, status, persona_mode, trigger_mode,

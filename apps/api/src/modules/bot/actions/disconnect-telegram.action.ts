@@ -1,5 +1,6 @@
 import { Tx } from "../../../db/client";
 import { stopTelegramBot } from "../bot.gateway.client";
+import { resolveTelegramBotId } from "../helpers/telegram-token.crypto";
 import { createModuleLogger } from "../../../logs/logger";
 
 const logger = createModuleLogger("disconnect-telegram");
@@ -38,13 +39,7 @@ export async function disconnectTelegramAction(
 
   // 3. Stop bot instance in Bot Gateway
   if (rows.length > 0) {
-    const sessionRef = rows[0].session_ref;
-    let botId = "";
-    if (sessionRef && sessionRef.startsWith("session_tg_")) {
-      botId = sessionRef.replace("session_tg_", "");
-    } else if (rows[0].external_account_id.includes(":")) {
-      botId = rows[0].external_account_id.split(":")[0];
-    }
+    const botId = resolveTelegramBotId(rows[0]) || "";
 
     if (botId) {
       try {

@@ -2,11 +2,11 @@ import { telegramBotManager } from './bot.manager';
 import type { OutboundMessagePayload, OutboundApiResponse, BotInstanceConfig } from './models/types';
 
 /**
- * Memulai layanan modul Telegram (menginisialisasi bot default dari .env jika ada).
+ * Memulai layanan modul Telegram dan memulihkan seluruh bot produksi aktif dari database.
  */
 export async function startTelegramBot(): Promise<void> {
-  console.log('[Telegram Module] Memulai modul Telegram Bot...');
-  await telegramBotManager.initFromEnv();
+  console.log('[Telegram Module] Memulai modul Telegram Bot (Database Production Mode)...');
+  await telegramBotManager.restoreFromDatabase();
 }
 
 /**

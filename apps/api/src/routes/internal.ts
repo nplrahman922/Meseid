@@ -3,6 +3,7 @@ import {
   generateTelegramOtpController,
   checkChannelConflictController,
   handleWhatsAppLoggedOutController,
+  listActiveChannelsController,
 } from "../modules/bot";
 
 /**
@@ -10,6 +11,13 @@ import {
  * Terproteksi dengan header x-internal-secret.
  */
 export const internalRoutes = new Elysia({ prefix: "/internal" })
+  .get("/channels/active", listActiveChannelsController, {
+    query: t.Optional(
+      t.Object({
+        channel: t.Optional(t.Union([t.Literal("whatsapp"), t.Literal("telegram")])),
+      })
+    ),
+  })
   .post("/telegram/generate-otp", generateTelegramOtpController, {
     body: t.Object({
       bot_id: t.String(),

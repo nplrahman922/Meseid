@@ -27,6 +27,7 @@ export interface SubmitOnboardingInput {
   businessDescription?: string;
   ownerPhone?: string;
   phoneVerified?: boolean;
+  timezone?: string;
   connectedBots?: ConnectedBotInput[];
   personalization?: PersonalizationInput;
   knowledgeBase?: CreateKnowledgeBaseInput[];

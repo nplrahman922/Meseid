@@ -3,6 +3,7 @@ import { executeChatCompletion } from "../../../../adapters/ai/client/gateway-cl
 import { PromptEngine } from "../../../../adapters/ai/prompts/prompt-engine";
 import { AiCotCleaner } from "../../../../adapters/ai/sanitizer/ai-cot-cleaner";
 import { getOwnerSubscriptionTierAction } from "../../personalisasi/presets/actions/get-owner-subscription-tier.action";
+import { isGroupTarget as isGroupChatTarget } from "../../../chat/pipeline/group-thread.util";
 import { AnalyzeBehaviorInput } from "../kanal-access.types";
 
 /**
@@ -20,7 +21,10 @@ export async function analyzeContactBehaviorAction(
   model_used: string;
 }> {
   const cleanTargetId = input.target_id.trim();
-  const isGroupTarget = input.target_type === "group" || cleanTargetId.endsWith("@g.us");
+  const isGroupTarget = isGroupChatTarget({
+    targetType: input.target_type,
+    chatId: cleanTargetId,
+  });
 
   // 1. Validasi tier langganan: jika akun free, kunci ke Nemotron Free
   const sub = await getOwnerSubscriptionTierAction(tx, ownerId);

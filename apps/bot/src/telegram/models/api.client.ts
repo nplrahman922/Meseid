@@ -11,7 +11,7 @@ export class ApiClient {
   constructor() {
     this.apiUrl = (process.env.API_INTERNAL_URL || 'http://localhost:3000').replace(/\/+$/, '');
     this.internalSecret = process.env.INTERNAL_API_SECRET || '';
-    this.timeoutMs = 75000; // 75 detik timeout (cukup untuk multi-turn distillation + code/text generation + secondary guardrail)
+    this.timeoutMs = 95000; // 95 detik timeout (cukup untuk reasoning 60 detik free-tier + guardrail)
   }
 
   /**

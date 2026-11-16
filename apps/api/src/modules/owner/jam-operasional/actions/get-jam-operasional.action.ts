@@ -5,6 +5,7 @@ import {
   getDefaultBusinessHours,
   DEFAULT_WEEKLY_SCHEDULE,
 } from "../jam-operasional.types";
+import { normalizeTimeTo24h } from "../../../chat/pipeline/operating-hours-time.util";
 
 /**
  * Mengambil data jam operasional, zona waktu, dan preferensi balasan otomatis
@@ -56,8 +57,8 @@ export async function getJamOperasional(
         id: String(d.id || DEFAULT_WEEKLY_SCHEDULE[idx]?.id || `day_${idx}`),
         dayName: String(d.dayName || DEFAULT_WEEKLY_SCHEDULE[idx]?.dayName || `Hari ${idx + 1}`),
         isOpen: Boolean(d.isOpen),
-        openTime: String(d.openTime || "08:00"),
-        closeTime: String(d.closeTime || "20:00"),
+        openTime: normalizeTimeTo24h(d.openTime) || "08:00",
+        closeTime: normalizeTimeTo24h(d.closeTime) || "20:00",
       })),
       exceptions: Array.isArray(rawHours.exceptions)
         ? rawHours.exceptions.map((e: any) => ({
@@ -66,8 +67,8 @@ export async function getJamOperasional(
             dateLabel: String(e.dateLabel || e.date || ""),
             reason: String(e.reason || "Libur operasional"),
             isClosedAllDay: Boolean(e.isClosedAllDay ?? true),
-            openTime: e.openTime ? String(e.openTime) : null,
-            closeTime: e.closeTime ? String(e.closeTime) : null,
+            openTime: e.openTime ? normalizeTimeTo24h(e.openTime) || String(e.openTime) : null,
+            closeTime: e.closeTime ? normalizeTimeTo24h(e.closeTime) || String(e.closeTime) : null,
           }))
         : [],
       outOfHours: {

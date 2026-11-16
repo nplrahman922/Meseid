@@ -35,6 +35,8 @@ export async function updatePersonalisasiController({
     business_hours?: any;
     banned_words?: string[];
     group_moderation_enabled?: boolean;
+    group_moderation_mode?: "smart_ai" | "strict";
+    group_moderation_instructions?: string | null;
   };
   owner: { id: string; businessName: string; businessType: string };
   runOwnerTx: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
@@ -98,6 +100,8 @@ export async function updatePersonalisasiController({
         business_hours: body.business_hours,
         banned_words: body.banned_words,
         group_moderation_enabled: body.group_moderation_enabled,
+        group_moderation_mode: body.group_moderation_mode,
+        group_moderation_instructions: body.group_moderation_instructions,
       });
     });
 

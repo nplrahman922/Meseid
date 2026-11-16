@@ -2,6 +2,7 @@ import { Tx } from "../../../../db/client";
 import { compilePersonaPrompt } from "../../personalisasi/personalisasi.model";
 import { batchInsertKnowledgeBase } from "../../kb/kb.model";
 import { SubmitOnboardingInput } from "../onboarding.types";
+import { normalizeOwnerTimezone } from "../../../chat/pipeline/schedule-timezone.util";
 
 /**
  * Operasi Transaksi Eksekusi Onboarding lengkap:
@@ -18,6 +19,10 @@ export async function executeOnboardingTransaction(
   onboardingCompleted: boolean;
   kbCount: number;
 }> {
+  const normalizedTimezone = input.timezone?.trim()
+    ? normalizeOwnerTimezone(input.timezone.trim())
+    : null;
+
   // 1. Update owner identity
   const [updatedOwner] = await tx`
     UPDATE owners
@@ -27,6 +32,7 @@ export async function executeOnboardingTransaction(
         custom_business_type = ${input.customCategory?.trim() || null},
         business_description = ${input.businessDescription?.trim() || null},
         phone = ${input.ownerPhone?.trim() || null},
+        timezone = COALESCE(${normalizedTimezone}, timezone),
         onboarding_completed = true,
         updated_at = now()
     WHERE id = ${ownerId}::uuid

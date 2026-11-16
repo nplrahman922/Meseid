@@ -2,6 +2,7 @@ import type { Context } from 'grammy';
 import { apiClient } from '../models/api.client';
 import { telegramView } from '../views/telegram.view';
 import { TelegramTextFormatter } from '../formatters/telegram-text.formatter';
+import { TelegramGroupContextExtractor } from '../formatters/group-context.extractor';
 import type { InboundMessagePayload } from '../models/types';
 import { logCallbackReceived, telegramLogger } from '../../logs';
 
@@ -18,6 +19,8 @@ export class CallbackController {
     const senderName = [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(' ');
     const botId = ctx.me.id.toString();
     const senderId = ctx.from.id.toString();
+    const isGroup = ctx.chat?.type === 'group' || ctx.chat?.type === 'supergroup';
+    const groupCtx = TelegramGroupContextExtractor.extract(ctx);
 
     logCallbackReceived(botId, callbackData, senderId);
 
@@ -27,12 +30,16 @@ export class CallbackController {
     const payload: InboundMessagePayload = {
       channel: 'telegram',
       bot_id: botId,
+      bot_username: groupCtx.botUsername,
       external_message_id: ctx.callbackQuery.id,
       sender_id: senderId,
       sender_name: senderName,
       sender_username: ctx.from.username,
       chat_id: ctx.chat?.id.toString() || senderId,
       chat_type: (ctx.chat?.type as any) || 'private',
+      chat_title: groupCtx.chatTitle,
+      is_bot_mentioned: groupCtx.isBotMentioned,
+      is_reply_to_bot: groupCtx.isReplyToBot,
       message_type: 'callback',
       callback_data: callbackData,
       timestamp: Math.floor(Date.now() / 1000),
@@ -45,6 +52,7 @@ export class CallbackController {
         const keyboard = telegramView.renderInlineKeyboard(response.action_buttons);
         await TelegramTextFormatter.replyWithHtmlOrFallback(ctx, response.reply_text, {
           reply_markup: keyboard,
+          reply_to_message_id: isGroup ? ctx.callbackQuery.message?.message_id : undefined,
         });
       }
     } catch (err: any) {

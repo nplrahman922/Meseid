@@ -4,9 +4,22 @@ import { telegramLogger } from '../../logs';
 
 export class CommandController {
   /**
+   * Di dalam grup, abaikan command generik (/start, /help, /status) kecuali menyebut @username bot ini
+   * agar tidak membanjiri obrolan atau bentrok dengan bot lain.
+   */
+  private shouldHandleGroupCommand(ctx: Context): boolean {
+    if (!ctx.chat || ctx.chat.type === 'private') return true;
+    const text = (ctx.message?.text || '').trim().toLowerCase();
+    const botUsername = ctx.me?.username?.toLowerCase();
+    return Boolean(botUsername && text.includes(`@${botUsername}`));
+  }
+
+  /**
    * Menangani perintah /start
    */
   async handleStart(ctx: Context): Promise<void> {
+    if (!this.shouldHandleGroupCommand(ctx)) return;
+
     const firstName = ctx.from?.first_name;
     const botName = ctx.me?.first_name || 'Asisten Bisnis';
     telegramLogger.info(`Perintah /start diterima dari user ${ctx.from?.id} (@${ctx.from?.username || firstName})`, {
@@ -16,26 +29,38 @@ export class CommandController {
     });
 
     const message = telegramView.renderWelcome(firstName, botName);
-    await ctx.reply(message, { parse_mode: 'Markdown' });
+    const replyParameters =
+      ctx.chat && ctx.chat.type !== 'private' && ctx.message?.message_id
+        ? { message_id: ctx.message.message_id }
+        : undefined;
+    await ctx.reply(message, { parse_mode: 'Markdown', reply_parameters: replyParameters });
   }
 
   /**
    * Menangani perintah /help
    */
   async handleHelp(ctx: Context): Promise<void> {
+    if (!this.shouldHandleGroupCommand(ctx)) return;
+
     telegramLogger.info(`Perintah /help diterima dari user ${ctx.from?.id}`, {
       action: 'command_help',
       senderId: ctx.from?.id.toString(),
     });
 
     const message = telegramView.renderHelp();
-    await ctx.reply(message, { parse_mode: 'Markdown' });
+    const replyParameters =
+      ctx.chat && ctx.chat.type !== 'private' && ctx.message?.message_id
+        ? { message_id: ctx.message.message_id }
+        : undefined;
+    await ctx.reply(message, { parse_mode: 'Markdown', reply_parameters: replyParameters });
   }
 
   /**
    * Menangani perintah /status
    */
   async handleStatus(ctx: Context): Promise<void> {
+    if (!this.shouldHandleGroupCommand(ctx)) return;
+
     const botName = ctx.me?.first_name || 'Meseid Bot';
     const botId = ctx.me?.id.toString() || 'Unknown';
     const mode = process.env.TELEGRAM_MODE || 'polling';
@@ -47,7 +72,11 @@ export class CommandController {
     });
 
     const message = telegramView.renderStatus(botName, botId, mode, true);
-    await ctx.reply(message, { parse_mode: 'Markdown' });
+    const replyParameters =
+      ctx.chat && ctx.chat.type !== 'private' && ctx.message?.message_id
+        ? { message_id: ctx.message.message_id }
+        : undefined;
+    await ctx.reply(message, { parse_mode: 'Markdown', reply_parameters: replyParameters });
   }
 
   /**
@@ -55,6 +84,14 @@ export class CommandController {
    */
   async handleOtp(ctx: Context): Promise<void> {
     if (!ctx.from || !ctx.me) return;
+
+    if (ctx.chat && ctx.chat.type !== 'private') {
+      await ctx.reply(
+        '🔒 Demi keamanan akun toko, perintah /otp hanya dapat digunakan melalui chat pribadi (DM) dengan bot ini.',
+        ctx.message?.message_id ? { reply_parameters: { message_id: ctx.message.message_id } } : undefined
+      );
+      return;
+    }
 
     const botId = ctx.me.id.toString();
     const chatId = ctx.from.id.toString();

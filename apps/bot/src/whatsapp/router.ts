@@ -145,7 +145,11 @@ export class WhatsAppRouter {
 
     const lower = cleanText.toLowerCase();
 
-    // Rute Perintah Bot (/start, /help, /status atau teks natural)
+    // Di dalam grup WhatsApp, jangan membajak pesan umum ("halo", "hai", "/start", "status")
+    // dengan menu command langsung — teruskan ke chatController agar melewati AccessGate API.
+    const isGroup = remoteJid.endsWith('@g.us');
+
+    // Rute Perintah Bot (/start, /help, /status atau teks natural — khusus DM)
     const isStart =
       lower === '/start' ||
       lower === '!start' ||
@@ -156,7 +160,7 @@ export class WhatsAppRouter {
       lower === 'hai' ||
       lower.startsWith('/start ');
 
-    if (isStart) {
+    if (!isGroup && isStart) {
       await commandController.handleStart(sock, remoteJid, sessionId, msg.pushName || undefined);
       return;
     }
@@ -170,7 +174,7 @@ export class WhatsAppRouter {
       lower === 'panduan' ||
       lower.startsWith('/help ');
 
-    if (isHelp) {
+    if (!isGroup && isHelp) {
       await commandController.handleHelp(sock, remoteJid, sessionId);
       return;
     }
@@ -183,7 +187,7 @@ export class WhatsAppRouter {
       lower === 'cek status' ||
       lower.startsWith('/status ');
 
-    if (isStatus) {
+    if (!isGroup && isStatus) {
       await commandController.handleStatus(
         sock,
         remoteJid,

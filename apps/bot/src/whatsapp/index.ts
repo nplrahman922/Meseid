@@ -6,11 +6,11 @@ import type {
 } from './models/types';
 
 /**
- * Memulai layanan modul WhatsApp Baileys (mode multi-tenant per-tenant).
+ * Memulai layanan modul WhatsApp Baileys dan memulihkan sesi tenant aktif dari database.
  */
 export async function startWhatsAppBot(): Promise<void> {
-  console.log('[WhatsApp Module] Memulai modul WhatsApp Baileys (multi-tenant on-demand)...');
-  await whatsAppBotManager.initFromEnv();
+  console.log('[WhatsApp Module] Memulai modul WhatsApp Baileys (Database Production Mode)...');
+  await whatsAppBotManager.restoreActiveSessions();
 }
 
 /**

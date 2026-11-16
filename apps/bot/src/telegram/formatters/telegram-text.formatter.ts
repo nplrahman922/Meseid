@@ -98,7 +98,7 @@ export class TelegramTextFormatter {
   static async replyWithHtmlOrFallback(
     ctx: Context,
     rawText: string,
-    options?: { reply_markup?: InlineKeyboard }
+    options?: { reply_markup?: InlineKeyboard; reply_to_message_id?: number }
   ): Promise<void> {
     const htmlText = this.formatToTelegramHtml(rawText);
     const chunks = this.splitIntoChunks(htmlText);
@@ -106,11 +106,16 @@ export class TelegramTextFormatter {
     for (let i = 0; i < chunks.length; i++) {
       const isLastChunk = i === chunks.length - 1;
       const keyboard = isLastChunk ? options?.reply_markup : undefined;
+      const replyParameters =
+        i === 0 && options?.reply_to_message_id
+          ? { message_id: options.reply_to_message_id }
+          : undefined;
 
       try {
         await ctx.reply(chunks[i], {
           parse_mode: 'HTML',
           reply_markup: keyboard,
+          reply_parameters: replyParameters,
           link_preview_options: { is_disabled: false },
         });
       } catch (err: any) {
@@ -119,6 +124,7 @@ export class TelegramTextFormatter {
         const plainChunks = this.splitIntoChunks(rawText);
         await ctx.reply(plainChunks[i] || rawText, {
           reply_markup: keyboard,
+          reply_parameters: replyParameters,
         }).catch((fallbackErr) => {
           telegramLogger.error(`Gagal mengirim balasan fallback Telegram: ${fallbackErr.message}`, fallbackErr);
         });

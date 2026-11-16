@@ -6,15 +6,19 @@ export interface ActionButton {
 export interface InboundMessagePayload {
   channel: 'telegram';
   bot_id: string;
+  bot_username?: string;
   external_message_id: string;
   sender_id: string;
   sender_name: string;
   sender_username?: string;
   chat_id: string;
+  chat_title?: string;
   chat_type: 'private' | 'group' | 'supergroup' | 'channel';
   message_type: 'text' | 'photo' | 'document' | 'callback' | 'audio';
   text?: string;
   quoted_text?: string;
+  is_bot_mentioned?: boolean;
+  is_reply_to_bot?: boolean;
   callback_data?: string;
   attachments?: Array<{
     file_id: string;

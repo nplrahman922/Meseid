@@ -7,6 +7,7 @@ import type {
 } from './models/types';
 import { telegramView } from './views/telegram.view';
 import { telegramLogger, logBotRegistered, logBotError } from '../logs';
+import { restoreTelegramBotsFromDb } from './session/restore-telegram-bots';
 
 export class TelegramBotManager {
   private bots: Map<string, Bot> = new Map();
@@ -70,13 +71,12 @@ export class TelegramBotManager {
   }
 
   /**
-   * Mengambil instance bot berdasarkan bot ID (atau default pertama jika botId tidak disebutkan).
+   * Mengambil instance bot berdasarkan bot ID (fail-closed jika botId diminta namun belum terdaftar).
    */
   getBot(botId?: string): Bot | undefined {
-    if (botId && this.bots.has(botId)) {
+    if (botId) {
       return this.bots.get(botId);
     }
-    // Jika hanya ada 1 bot terdaftar, kembalikan bot tersebut
     if (this.bots.size === 1) {
       return this.bots.values().next().value;
     }
@@ -137,25 +137,21 @@ export class TelegramBotManager {
   }
 
   /**
-   * Inisialisasi bot dari file .env (Master System Bot).
+   * Inisialisasi seluruh bot Telegram produksi dari tabel channel_connections PostgreSQL
+   * (Mode Produksi Database Murni sesuai AGENTS.md, tanpa ketergantungan .env fallback).
+   */
+  async restoreFromDatabase(): Promise<void> {
+    await restoreTelegramBotsFromDb({
+      hasBot: (botId) => this.bots.has(botId),
+      registerBot: (cfg) => this.registerBot(cfg),
+    });
+  }
+
+  /**
+   * Alias backward-compatible untuk memicu restore dari database produksi.
    */
   async initFromEnv(): Promise<void> {
-    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-    if (!token) {
-      telegramLogger.info('TELEGRAM_BOT_TOKEN belum diset di .env. Menunggu registrasi bot tenant dinamis.');
-      return;
-    }
-
-    try {
-      await this.registerBot({
-        botId: 'env_master',
-        token,
-        mode: process.env.TELEGRAM_MODE === 'webhook' ? 'webhook' : 'polling',
-        webhookUrl: process.env.TELEGRAM_WEBHOOK_URL,
-      });
-    } catch (err: any) {
-      telegramLogger.error(`Gagal menginisialisasi bot dari .env: ${err.message}`, err);
-    }
+    await this.restoreFromDatabase();
   }
 
   /**
@@ -202,12 +198,15 @@ export class TelegramBotManager {
       const username = data.result.username || '';
       const firstName = data.result.first_name || '';
 
-      // Daftarkan bot ke pool aktif jika belum terdaftar
+      // Daftarkan bot ke pool aktif jika belum terdaftar (ikuti TELEGRAM_MODE & TELEGRAM_WEBHOOK_URL)
       if (!this.bots.has(botId)) {
+        const mode: 'polling' | 'webhook' =
+          process.env.TELEGRAM_MODE === 'webhook' ? 'webhook' : 'polling';
         await this.registerBot({
           botId,
           token: cleanToken,
-          mode: 'polling',
+          mode,
+          webhookUrl: process.env.TELEGRAM_WEBHOOK_URL?.trim() || undefined,
         });
       }
 

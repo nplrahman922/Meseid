@@ -1,39 +1,39 @@
-import {
-  getBaileys,
-  type WASocket,
-  type WAMessage,
-} from '../baileys.loader';
+import type { WASocket, WAMessage } from '../baileys.loader';
 import { apiClient } from '../models/api.client';
-import { whatsAppView } from '../views/whatsapp.view';
 import type { InboundMessagePayload } from '../models/types';
 import { chatPacer } from '../../common/chat.pacer';
 import { ImageOptimizer } from '../media/image-optimizer';
 import {
+  InboundMetaExtractor,
+  type InboundWhatsAppMeta,
+} from '../resolvers/inbound-meta.extractor';
+import { InboundReplyDispatcher } from '../dispatch/inbound-reply.dispatcher';
+import {
   logWhatsAppMessageReceived,
   logWhatsAppMediaReceived,
   logWhatsAppCallbackReceived,
-  whatsappLogger,
 } from '../../logs';
 
 export class ChatController {
-  /**
-   * Menyelesaikan sender ID dari WhatsApp JID.
-   * Jika berupa WhatsApp LID (Linked Device Identifier, misal: 45273518715014@lid),
-   * coba selesaikan ke nomor telepon asli via Baileys Signal Repository reverse mapping.
-   */
-  private async resolveSenderId(sock: WASocket, senderJid: string): Promise<string> {
-    let senderId = senderJid.replace(/@.*$/, '');
-    if (senderJid.endsWith('@lid') && (sock as any).signalRepository?.lidMapping?.getPNForLID) {
-      try {
-        const resolvedPn = await (sock as any).signalRepository.lidMapping.getPNForLID(senderJid);
-        if (resolvedPn) {
-          senderId = resolvedPn.replace(/:\d+@.*$/, '').replace(/@.*$/, '');
-        }
-      } catch {
-        // Fallback jika belum ter-cache
-      }
-    }
-    return senderId;
+  private buildBasePayload(
+    meta: InboundWhatsAppMeta,
+    sessionId: string,
+    botPhoneNumber: string,
+    msg: WAMessage
+  ): Omit<InboundMessagePayload, 'message_type'> {
+    return {
+      channel: 'whatsapp',
+      bot_id: botPhoneNumber || sessionId,
+      external_message_id: meta.externalMsgId,
+      sender_id: meta.senderId,
+      sender_name: meta.senderName,
+      chat_id: meta.remoteJid,
+      chat_type: meta.isGroup ? 'group' : 'private',
+      chat_title: meta.groupCtx.chatTitle,
+      is_bot_mentioned: meta.groupCtx.isBotMentioned,
+      is_reply_to_bot: meta.groupCtx.isReplyToBot,
+      timestamp: Number(msg.messageTimestamp) || Math.floor(Date.now() / 1000),
+    };
   }
 
   /**
@@ -47,52 +47,57 @@ export class ChatController {
     botPhoneNumber: string,
     quotedText?: string
   ): Promise<void> {
-    const remoteJid = msg.key.remoteJid;
-    if (!remoteJid || !msg.key.id) return;
+    const meta = await InboundMetaExtractor.extract(sock, msg, botPhoneNumber);
+    if (!meta) return;
 
-    // Nomor pengirim (jika di grup, ambil participant)
-    const senderJid = msg.key.participant || remoteJid;
-    const senderId = await this.resolveSenderId(sock, senderJid);
-    const senderName = msg.pushName || senderId;
-    const isGroup = remoteJid.endsWith('@g.us');
-    const externalMsgId = msg.key.id;
+    const normalizedText = await InboundMetaExtractor.normalizeInboundText(
+      sock,
+      text.trim(),
+      meta,
+      botPhoneNumber
+    );
 
-    logWhatsAppMessageReceived(sessionId, externalMsgId, senderId, text, remoteJid);
+    logWhatsAppMessageReceived(
+      sessionId,
+      meta.externalMsgId,
+      meta.senderId,
+      normalizedText,
+      meta.remoteJid
+    );
 
-    // Kirim acknowledgment tanda terima (centang dua diterima di WhatsApp pengirim)
-    await sock.readMessages([msg.key]).catch(() => {});
-
-    const payload: InboundMessagePayload = {
-      channel: 'whatsapp',
-      bot_id: botPhoneNumber || sessionId,
-      external_message_id: externalMsgId,
-      sender_id: senderId,
-      sender_name: senderName,
-      chat_id: remoteJid,
-      chat_type: isGroup ? 'group' : 'private',
-      message_type: 'text',
-      text: text.trim(),
-      quoted_text: quotedText,
-      is_from_me: Boolean(msg.key.fromMe),
-      timestamp: Number(msg.messageTimestamp) || Math.floor(Date.now() / 1000),
-    };
+    if (!meta.isGroup) {
+      await sock.readMessages([msg.key]).catch(() => {});
+    }
 
     const botId = botPhoneNumber || sessionId;
+    const payload: InboundMessagePayload = {
+      ...this.buildBasePayload(meta, sessionId, botPhoneNumber, msg),
+      message_type: 'text',
+      text: normalizedText,
+      quoted_text: quotedText,
+      is_from_me: Boolean(msg.key.fromMe),
+    };
 
     chatPacer.enqueueMessage({
       channel: 'whatsapp',
       botId,
-      senderId,
-      chatId: remoteJid,
-      messageId: externalMsgId,
-      text: text.trim(),
+      senderId: meta.senderId,
+      chatId: meta.remoteJid,
+      messageId: meta.externalMsgId,
+      text: normalizedText,
       payload,
       sendPresence: async () => {
-        await sock.sendPresenceUpdate('composing', remoteJid).catch(() => {});
+        if (!meta.isGroup) {
+          await sock.sendPresenceUpdate('composing', meta.remoteJid).catch(() => {});
+        }
       },
       onFlush: async (mergedText, latestPayload) => {
         const startTime = Date.now();
-        await sock.sendPresenceUpdate('composing', remoteJid).catch(() => {});
+        let didCompose = !meta.isGroup;
+        if (!meta.isGroup) {
+          await sock.sendPresenceUpdate('composing', meta.remoteJid).catch(() => {});
+        }
+
         try {
           const response = await apiClient.sendInboundMessage({
             ...latestPayload,
@@ -100,23 +105,33 @@ export class ChatController {
           });
 
           if (response.reply_text) {
-            // Hitung delay manusiawi dinamis (7 - 15 detik)
-            const targetDelay = chatPacer.calculateDynamicDelay('whatsapp', response.reply_text.length);
-            const elapsed = Date.now() - startTime;
-            const remainingDelay = Math.max(targetDelay - elapsed, 1000);
+            if (meta.isGroup) {
+              await sock.readMessages([msg.key]).catch(() => {});
+            }
 
-            // Pertahankan status composing selama sisa waktu mengetik
-            await sock.sendPresenceUpdate('composing', remoteJid).catch(() => {});
+            const targetDelay = chatPacer.calculateDynamicDelay(
+              'whatsapp',
+              response.reply_text.length
+            );
+            const remainingDelay = Math.max(targetDelay - (Date.now() - startTime), 1000);
+
+            await sock.sendPresenceUpdate('composing', meta.remoteJid).catch(() => {});
+            didCompose = true;
             await new Promise((resolve) => setTimeout(resolve, remainingDelay));
 
-            const fullMessage = whatsAppView.formatReplyWithActions(
-              response.reply_text,
-              response.action_buttons
-            );
-            await sock.sendMessage(remoteJid, { text: fullMessage });
+            await InboundReplyDispatcher.sendFormattedReply({
+              sock,
+              msg,
+              replyText: response.reply_text,
+              actionButtons: response.action_buttons,
+              meta,
+              botPhoneNumber,
+            });
           }
         } finally {
-          await sock.sendPresenceUpdate('paused', remoteJid).catch(() => {});
+          if (didCompose) {
+            await sock.sendPresenceUpdate('paused', meta.remoteJid).catch(() => {});
+          }
         }
       },
     });
@@ -132,82 +147,54 @@ export class ChatController {
     sessionId: string,
     botPhoneNumber: string
   ): Promise<void> {
-    const remoteJid = msg.key.remoteJid;
-    if (!remoteJid || !msg.key.id) return;
+    const meta = await InboundMetaExtractor.extract(sock, msg, botPhoneNumber);
+    if (!meta) return;
 
-    const senderJid = msg.key.participant || remoteJid;
-    const senderId = await this.resolveSenderId(sock, senderJid);
-    const senderName = msg.pushName || senderId;
-    const isGroup = remoteJid.endsWith('@g.us');
-    const externalMsgId = msg.key.id;
+    logWhatsAppMediaReceived(sessionId, meta.externalMsgId, meta.senderId, 'photo', meta.remoteJid);
 
-    logWhatsAppMediaReceived(sessionId, externalMsgId, senderId, 'photo', remoteJid);
-
-    // Kirim acknowledgment tanda terima
-    await sock.readMessages([msg.key]).catch(() => {});
-
-    // Tampilkan indikator sedang memproses/mengetik
-    await sock.sendPresenceUpdate('composing', remoteJid).catch(() => {});
+    if (!meta.isGroup) {
+      await sock.readMessages([msg.key]).catch(() => {});
+      await sock.sendPresenceUpdate('composing', meta.remoteJid).catch(() => {});
+    }
 
     let base64Data: string | undefined;
     let photoMimeType = 'image/jpeg';
-    try {
-      const { downloadMediaMessage } = await getBaileys();
-      const buffer = await downloadMediaMessage(
-        msg,
-        'buffer',
-        {},
-        {
-          logger: whatsappLogger as any,
-          reuploadRequest: sock.updateMediaMessage,
-        }
-      );
-      if (Buffer.isBuffer(buffer)) {
-        const optimized = await ImageOptimizer.optimize(buffer, 'image/jpeg');
-        base64Data = optimized.base64;
-        photoMimeType = optimized.mimeType;
-      }
-    } catch (err: any) {
-      whatsappLogger.warn(`Gagal mengunduh atau mengoptimasi buffer media WhatsApp: ${err.message}`, {
-        externalMsgId,
-        sessionId,
-      });
+    const buffer = await InboundReplyDispatcher.downloadMediaBuffer(
+      sock,
+      msg,
+      sessionId,
+      meta.externalMsgId,
+      'media foto'
+    );
+    if (buffer) {
+      const optimized = await ImageOptimizer.optimize(buffer, 'image/jpeg');
+      base64Data = optimized.base64;
+      photoMimeType = optimized.mimeType;
     }
 
+    const normalizedCaption = await InboundMetaExtractor.normalizeInboundText(
+      sock,
+      caption,
+      meta,
+      botPhoneNumber
+    );
+
     const payload: InboundMessagePayload = {
-      channel: 'whatsapp',
-      bot_id: botPhoneNumber || sessionId,
-      external_message_id: externalMsgId,
-      sender_id: senderId,
-      sender_name: senderName,
-      chat_id: remoteJid,
-      chat_type: isGroup ? 'group' : 'private',
+      ...this.buildBasePayload(meta, sessionId, botPhoneNumber, msg),
       message_type: 'photo',
-      text: caption,
+      text: normalizedCaption,
+      quoted_text: InboundMetaExtractor.extractQuotedText(msg),
       attachments: [
         {
-          file_id: externalMsgId,
+          file_id: meta.externalMsgId,
           file_type: 'photo',
           mime_type: photoMimeType,
           data_base64: base64Data,
         },
       ],
-      timestamp: Number(msg.messageTimestamp) || Math.floor(Date.now() / 1000),
     };
 
-    try {
-      const response = await apiClient.sendInboundMessage(payload);
-
-      if (response.reply_text) {
-        const fullMessage = whatsAppView.formatReplyWithActions(
-          response.reply_text,
-          response.action_buttons
-        );
-        await sock.sendMessage(remoteJid, { text: fullMessage });
-      }
-    } finally {
-      await sock.sendPresenceUpdate('paused', remoteJid).catch(() => {});
-    }
+    await InboundReplyDispatcher.dispatchAndReply(sock, msg, payload, meta, botPhoneNumber);
   }
 
   /**
@@ -219,82 +206,44 @@ export class ChatController {
     sessionId: string,
     botPhoneNumber: string
   ): Promise<void> {
-    const remoteJid = msg.key.remoteJid;
-    if (!remoteJid || !msg.key.id) return;
+    const meta = await InboundMetaExtractor.extract(sock, msg, botPhoneNumber);
+    if (!meta) return;
 
-    const senderJid = msg.key.participant || remoteJid;
-    const senderId = await this.resolveSenderId(sock, senderJid);
-    const senderName = msg.pushName || senderId;
-    const isGroup = remoteJid.endsWith('@g.us');
-    const externalMsgId = msg.key.id;
+    logWhatsAppMediaReceived(sessionId, meta.externalMsgId, meta.senderId, 'audio', meta.remoteJid);
 
-    logWhatsAppMediaReceived(sessionId, externalMsgId, senderId, 'audio', remoteJid);
-
-    // Kirim acknowledgment tanda terima
-    await sock.readMessages([msg.key]).catch(() => {});
-
-    await sock.sendPresenceUpdate('composing', remoteJid).catch(() => {});
-
-    let base64Data: string | undefined;
-    try {
-      const { downloadMediaMessage } = await getBaileys();
-      const buffer = await downloadMediaMessage(
-        msg,
-        'buffer',
-        {},
-        {
-          logger: whatsappLogger as any,
-          reuploadRequest: sock.updateMediaMessage,
-        }
-      );
-      if (Buffer.isBuffer(buffer)) {
-        base64Data = buffer.toString('base64');
-      }
-    } catch (err: any) {
-      whatsappLogger.warn(`Gagal mengunduh buffer audio WhatsApp: ${err.message}`, {
-        externalMsgId,
-        sessionId,
-      });
+    if (!meta.isGroup) {
+      await sock.readMessages([msg.key]).catch(() => {});
+      await sock.sendPresenceUpdate('composing', meta.remoteJid).catch(() => {});
     }
+
+    const buffer = await InboundReplyDispatcher.downloadMediaBuffer(
+      sock,
+      msg,
+      sessionId,
+      meta.externalMsgId,
+      'audio'
+    );
 
     const payload: InboundMessagePayload = {
-      channel: 'whatsapp',
-      bot_id: botPhoneNumber || sessionId,
-      external_message_id: externalMsgId,
-      sender_id: senderId,
-      sender_name: senderName,
-      chat_id: remoteJid,
-      chat_type: isGroup ? 'group' : 'private',
+      ...this.buildBasePayload(meta, sessionId, botPhoneNumber, msg),
       message_type: 'audio',
       text: '',
+      quoted_text: InboundMetaExtractor.extractQuotedText(msg),
       attachments: [
         {
-          file_id: externalMsgId,
+          file_id: meta.externalMsgId,
           file_type: 'audio',
           mime_type: 'audio/ogg; codecs=opus',
-          data_base64: base64Data,
+          data_base64: buffer ? buffer.toString('base64') : undefined,
         },
       ],
-      timestamp: Number(msg.messageTimestamp) || Math.floor(Date.now() / 1000),
     };
 
-    try {
-      const response = await apiClient.sendInboundMessage(payload);
-
-      if (response.reply_text) {
-        const fullMessage = whatsAppView.formatReplyWithActions(
-          response.reply_text,
-          response.action_buttons
-        );
-        await sock.sendMessage(remoteJid, { text: fullMessage });
-      }
-    } finally {
-      await sock.sendPresenceUpdate('paused', remoteJid).catch(() => {});
-    }
+    await InboundReplyDispatcher.dispatchAndReply(sock, msg, payload, meta, botPhoneNumber);
   }
 
   /**
-   * Menangani interaksi tombol callback atau pemilihan opsi respon
+   * Menangani interaksi tombol callback atau pemilihan opsi respon.
    */
   async handleCallbackAction(
     sock: WASocket,
@@ -303,45 +252,22 @@ export class ChatController {
     sessionId: string,
     botPhoneNumber: string
   ): Promise<void> {
-    const remoteJid = msg.key.remoteJid;
-    if (!remoteJid || !msg.key.id) return;
+    const meta = await InboundMetaExtractor.extract(sock, msg, botPhoneNumber);
+    if (!meta) return;
 
-    const senderJid = msg.key.participant || remoteJid;
-    const senderId = await this.resolveSenderId(sock, senderJid);
-    const senderName = msg.pushName || senderId;
-    const isGroup = remoteJid.endsWith('@g.us');
-    const externalMsgId = msg.key.id;
+    logWhatsAppCallbackReceived(sessionId, callbackData, meta.senderId);
 
-    logWhatsAppCallbackReceived(sessionId, callbackData, senderId);
+    if (!meta.isGroup) {
+      await sock.sendPresenceUpdate('composing', meta.remoteJid).catch(() => {});
+    }
 
     const payload: InboundMessagePayload = {
-      channel: 'whatsapp',
-      bot_id: botPhoneNumber || sessionId,
-      external_message_id: externalMsgId,
-      sender_id: senderId,
-      sender_name: senderName,
-      chat_id: remoteJid,
-      chat_type: isGroup ? 'group' : 'private',
+      ...this.buildBasePayload(meta, sessionId, botPhoneNumber, msg),
       message_type: 'callback',
       callback_data: callbackData,
-      timestamp: Number(msg.messageTimestamp) || Math.floor(Date.now() / 1000),
     };
 
-    await sock.sendPresenceUpdate('composing', remoteJid).catch(() => {});
-
-    try {
-      const response = await apiClient.sendInboundMessage(payload);
-
-      if (response.reply_text) {
-        const fullMessage = whatsAppView.formatReplyWithActions(
-          response.reply_text,
-          response.action_buttons
-        );
-        await sock.sendMessage(remoteJid, { text: fullMessage });
-      }
-    } finally {
-      await sock.sendPresenceUpdate('paused', remoteJid).catch(() => {});
-    }
+    await InboundReplyDispatcher.dispatchAndReply(sock, msg, payload, meta, botPhoneNumber);
   }
 }
 

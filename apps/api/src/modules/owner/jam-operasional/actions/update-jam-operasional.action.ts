@@ -6,6 +6,17 @@ import {
   DEFAULT_WEEKLY_SCHEDULE,
 } from "../jam-operasional.types";
 import { getJamOperasional } from "./get-jam-operasional.action";
+import { normalizeTimeTo24h } from "../../../chat/pipeline/operating-hours-time.util";
+
+function normalizeOrThrowTime(value: unknown, fallback: string, label: string): string {
+  const raw = String(value ?? "").trim();
+  if (!raw) return fallback;
+  const normalized = normalizeTimeTo24h(raw);
+  if (!normalized) {
+    throw new Error(`Format jam tidak valid pada ${label}: "${raw}". Gunakan format 24 jam HH:mm (00:00-23:59).`);
+  }
+  return normalized;
+}
 
 /**
  * Memvalidasi dan menyimpan konfigurasi jam operasional serta balasan otomatis ke bot_configs.
@@ -17,25 +28,32 @@ export async function updateJamOperasional(
   input: UpdateJamOperasionalInput
 ): Promise<JamOperasionalResponse> {
   const weekly = Array.isArray(input.business_hours?.weekly)
-    ? input.business_hours.weekly.map((d, idx) => ({
-        id: String(d.id || DEFAULT_WEEKLY_SCHEDULE[idx]?.id || `day_${idx}`),
-        dayName: String(d.dayName || DEFAULT_WEEKLY_SCHEDULE[idx]?.dayName || `Hari ${idx + 1}`),
-        isOpen: Boolean(d.isOpen),
-        openTime: String(d.openTime || "08:00").trim(),
-        closeTime: String(d.closeTime || "20:00").trim(),
-      }))
+    ? input.business_hours.weekly.map((d, idx) => {
+        const dayName = String(d.dayName || DEFAULT_WEEKLY_SCHEDULE[idx]?.dayName || `Hari ${idx + 1}`);
+        return {
+          id: String(d.id || DEFAULT_WEEKLY_SCHEDULE[idx]?.id || `day_${idx}`),
+          dayName,
+          isOpen: Boolean(d.isOpen),
+          openTime: normalizeOrThrowTime(d.openTime, "08:00", `jam buka ${dayName}`),
+          closeTime: normalizeOrThrowTime(d.closeTime, "20:00", `jam tutup ${dayName}`),
+        };
+      })
     : DEFAULT_WEEKLY_SCHEDULE;
 
   const exceptions = Array.isArray(input.business_hours?.exceptions)
-    ? input.business_hours.exceptions.map((e, idx) => ({
-        id: String(e.id || `exc_${Date.now()}_${idx}`),
-        date: String(e.date || "").trim(),
-        dateLabel: String(e.dateLabel || e.date || "").trim(),
-        reason: String(e.reason || "Libur khusus").trim(),
-        isClosedAllDay: Boolean(e.isClosedAllDay ?? true),
-        openTime: e.openTime ? String(e.openTime).trim() : null,
-        closeTime: e.closeTime ? String(e.closeTime).trim() : null,
-      }))
+    ? input.business_hours.exceptions.map((e, idx) => {
+        const isClosedAllDay = Boolean(e.isClosedAllDay ?? true);
+        const dateLabel = String(e.dateLabel || e.date || `pengecualian #${idx + 1}`).trim();
+        return {
+          id: String(e.id || `exc_${Date.now()}_${idx}`),
+          date: String(e.date || "").trim(),
+          dateLabel,
+          reason: String(e.reason || "Libur khusus").trim(),
+          isClosedAllDay,
+          openTime: !isClosedAllDay && e.openTime ? normalizeOrThrowTime(e.openTime, "08:00", `jam buka ${dateLabel}`) : null,
+          closeTime: !isClosedAllDay && e.closeTime ? normalizeOrThrowTime(e.closeTime, "20:00", `jam tutup ${dateLabel}`) : null,
+        };
+      })
     : [];
 
   const outOfHours = {

@@ -1,4 +1,5 @@
 import { Tx } from "../../db/client";
+import { encryptBytes } from "../../lib/crypto";
 import { successResponse, handleOwnerValidationError } from "../../logs";
 import { sendOtp, verifyOtp } from "./bot.otp.service";
 import {
@@ -126,16 +127,19 @@ export async function verifyTelegramTokenController({
     };
   }
 
-  // Ikat token Telegram lengkap & botId ke owner di channel_connections
+  // Ikat botId & token Telegram terenkripsi ke owner di channel_connections
   if (result.botId && owner?.id) {
     const cleanToken = body.token.trim();
+    const encryptedToken = encryptBytes(cleanToken);
+    const botIdStr = String(result.botId).trim();
+
     await runOwnerTx(async (tx) => {
-      // Bersihkan entri duplikat lama (misal yang hanya nomor botId) untuk owner ini
+      // Bersihkan entri Telegram lama milik owner ini selain botId aktif
       await tx`
         DELETE FROM channel_connections
         WHERE owner_id = ${owner.id}::uuid
           AND channel = 'telegram'
-          AND external_account_id != ${cleanToken};
+          AND external_account_id != ${botIdStr};
       `;
 
       await tx`
@@ -144,19 +148,22 @@ export async function verifyTelegramTokenController({
           channel,
           external_account_id,
           status,
-          session_ref
+          session_ref,
+          credentials_enc
         )
         VALUES (
           ${owner.id}::uuid,
           'telegram',
-          ${cleanToken},
+          ${botIdStr},
           'connected',
-          ${`session_tg_${result.botId}`}
+          ${`session_tg_${botIdStr}`},
+          ${encryptedToken}
         )
         ON CONFLICT (channel, external_account_id)
         DO UPDATE SET
           owner_id = ${owner.id}::uuid,
-          session_ref = ${`session_tg_${result.botId}`},
+          session_ref = ${`session_tg_${botIdStr}`},
+          credentials_enc = ${encryptedToken},
           status = 'connected',
           updated_at = now();
       `;

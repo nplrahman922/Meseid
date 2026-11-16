@@ -2,6 +2,7 @@ import type { Context } from 'grammy';
 import { apiClient } from '../models/api.client';
 import { telegramView } from '../views/telegram.view';
 import { TelegramTextFormatter } from '../formatters/telegram-text.formatter';
+import { TelegramGroupContextExtractor } from '../formatters/group-context.extractor';
 import { photoController } from './photo.controller';
 import { callbackController } from './callback.controller';
 import type { InboundMessagePayload } from '../models/types';
@@ -22,30 +23,34 @@ export class ChatController {
     const externalMsgId = ctx.message.message_id.toString();
     const senderId = ctx.from.id.toString();
     const chatId = ctx.chat.id.toString();
-    const quotedText =
-      ctx.message.reply_to_message?.text ||
-      (ctx.message.reply_to_message as any)?.caption ||
-      undefined;
+    const isGroup = ctx.chat.type === 'group' || ctx.chat.type === 'supergroup';
+    const groupCtx = TelegramGroupContextExtractor.extract(ctx);
 
     logMessageReceived(botId, externalMsgId, senderId, ctx.message.text, chatId);
 
     const payload: InboundMessagePayload = {
       channel: 'telegram',
       bot_id: botId,
+      bot_username: groupCtx.botUsername,
       external_message_id: externalMsgId,
       sender_id: senderId,
       sender_name: senderName,
       sender_username: ctx.from.username,
       chat_id: chatId,
       chat_type: ctx.chat.type as any,
+      chat_title: groupCtx.chatTitle,
+      is_bot_mentioned: groupCtx.isBotMentioned,
+      is_reply_to_bot: groupCtx.isReplyToBot,
       message_type: 'text',
       text: ctx.message.text,
-      quoted_text: quotedText,
+      quoted_text: groupCtx.quotedText,
       timestamp: ctx.message.date,
     };
 
-    // Kirim indikator awal bahwa bot sedang mengetik...
-    await ctx.replyWithChatAction('typing').catch(() => {});
+    // Di chat pribadi, beri indikator mengetik sejak awal; di grup, tunda sampai API membalas.
+    if (!isGroup) {
+      await ctx.replyWithChatAction('typing').catch(() => {});
+    }
 
     chatPacer.enqueueMessage({
       channel: 'telegram',
@@ -56,11 +61,15 @@ export class ChatController {
       text: ctx.message.text.trim(),
       payload,
       sendPresence: async () => {
-        await ctx.replyWithChatAction('typing').catch(() => {});
+        if (!isGroup) {
+          await ctx.replyWithChatAction('typing').catch(() => {});
+        }
       },
       onFlush: async (mergedText, latestPayload) => {
         const startTime = Date.now();
-        await ctx.replyWithChatAction('typing').catch(() => {});
+        if (!isGroup) {
+          await ctx.replyWithChatAction('typing').catch(() => {});
+        }
         try {
           const response = await apiClient.sendInboundMessage({
             ...latestPayload,
@@ -73,13 +82,14 @@ export class ChatController {
             const elapsed = Date.now() - startTime;
             const remainingDelay = Math.max(targetDelay - elapsed, 500);
 
-            // Tampilkan typing action selama jeda
+            // Tampilkan typing action selama jeda sebelum mengirim balasan
             await ctx.replyWithChatAction('typing').catch(() => {});
             await new Promise((resolve) => setTimeout(resolve, remainingDelay));
 
             const keyboard = telegramView.renderInlineKeyboard(response.action_buttons);
             await TelegramTextFormatter.replyWithHtmlOrFallback(ctx, response.reply_text, {
               reply_markup: keyboard,
+              reply_to_message_id: isGroup ? ctx.message!.message_id : undefined,
             });
           }
         } catch (err: any) {
@@ -88,7 +98,12 @@ export class ChatController {
             senderId,
           });
 
-          await ctx.reply('Mohon maaf, terjadi kendala saat memproses pesan Anda. Silakan coba kembali.').catch(() => {});
+          if (!isGroup || groupCtx.isBotMentioned || groupCtx.isReplyToBot) {
+            await ctx.reply(
+              'Mohon maaf, terjadi kendala saat memproses pesan Anda. Silakan coba kembali.',
+              isGroup ? { reply_parameters: { message_id: ctx.message!.message_id } } : undefined
+            ).catch(() => {});
+          }
         }
       },
     });
@@ -104,6 +119,7 @@ export class ChatController {
 
     const botId = ctx.me.id.toString();
     const senderId = ctx.from.id.toString();
+    const chatId = ctx.chat?.id.toString();
     const messageId = ctx.editedMessage.message_id.toString();
     const newText = ctx.editedMessage.text.trim();
 
@@ -112,10 +128,11 @@ export class ChatController {
       botId,
       senderId,
       messageId,
-      newText
+      newText,
+      chatId
     );
 
-    if (updated) {
+    if (updated && ctx.chat?.type === 'private') {
       await ctx.replyWithChatAction('typing').catch(() => {});
     }
   }

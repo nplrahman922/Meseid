@@ -16,6 +16,7 @@ import { sessionRegistry } from './session/session.registry';
 import type { WhatsAppSessionEntry } from './session/session.types';
 import { OutboundSender } from './dispatch/outbound.sender';
 import { ConnectionEventHandler } from './events/connection.handler';
+import { restoreWhatsAppSessionsFromDb } from './session/restore-whatsapp-sessions';
 
 export type { WhatsAppSessionEntry };
 
@@ -221,8 +222,16 @@ export class WhatsAppBotManager {
     return OutboundSender.sendMessage(payload);
   }
 
+  async restoreActiveSessions(): Promise<void> {
+    await restoreWhatsAppSessionsFromDb({
+      baseSessionPath: this.baseSessionPath,
+      getOrCreateSession: (sessionId, ownerId) => this.getOrCreateSession(sessionId, ownerId),
+    });
+  }
+
   async initFromEnv(): Promise<void> {
-    whatsappLogger.info('Mode produksi murni aktif: WhatsApp sessions hanya dimuat per-tenant (tidak ada sesi default).');
+    whatsappLogger.info('Mode produksi murni aktif: memulihkan sesi WhatsApp berstatus connected per-tenant dari database...');
+    await this.restoreActiveSessions();
   }
 
   async stopSession(sessionId: string, purge: boolean = false): Promise<void> {

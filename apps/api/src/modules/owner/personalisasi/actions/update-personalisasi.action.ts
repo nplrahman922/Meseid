@@ -19,6 +19,15 @@ export async function updatePersonalisasi(
   const allowedGroups = input.allowed_groups ? JSON.stringify(input.allowed_groups) : null;
   const businessHours = input.business_hours ? JSON.stringify(input.business_hours) : null;
   const bannedWords = input.banned_words ? JSON.stringify(input.banned_words) : null;
+  const hasGroupModerationMode = input.group_moderation_mode !== undefined;
+  const groupModerationMode = input.group_moderation_mode ?? null;
+  const hasGroupModerationInstructions = input.group_moderation_instructions !== undefined;
+  const trimmedInstructions =
+    typeof input.group_moderation_instructions === "string"
+      ? input.group_moderation_instructions.trim()
+      : null;
+  const groupModerationInstructions =
+    trimmedInstructions && trimmedInstructions.length > 0 ? trimmedInstructions : null;
 
   const [row] = await tx<BotConfigRecord[]>`
     INSERT INTO bot_configs (
@@ -39,7 +48,9 @@ export async function updatePersonalisasi(
       auto_reply_enabled,
       business_hours,
       banned_words,
-      group_moderation_enabled
+      group_moderation_enabled,
+      group_moderation_mode,
+      group_moderation_instructions
     )
     VALUES (
       ${ownerId}::uuid,
@@ -59,7 +70,9 @@ export async function updatePersonalisasi(
       COALESCE(${input.auto_reply_enabled !== undefined ? input.auto_reply_enabled : null}, true),
       COALESCE(${businessHours}::jsonb, '{}'::jsonb),
       COALESCE(${bannedWords}::jsonb, '[]'::jsonb),
-      COALESCE(${input.group_moderation_enabled !== undefined ? input.group_moderation_enabled : null}, true)
+      COALESCE(${input.group_moderation_enabled !== undefined ? input.group_moderation_enabled : null}, true),
+      COALESCE(${groupModerationMode}, 'smart_ai'),
+      ${groupModerationInstructions}
     )
     ON CONFLICT (owner_id) DO UPDATE
     SET assistant_bot_name = COALESCE(${input.assistant_bot_name || null}, bot_configs.assistant_bot_name),
@@ -79,6 +92,8 @@ export async function updatePersonalisasi(
         business_hours = CASE WHEN ${input.business_hours !== undefined} THEN ${businessHours}::jsonb ELSE bot_configs.business_hours END,
         banned_words = CASE WHEN ${input.banned_words !== undefined} THEN ${bannedWords}::jsonb ELSE bot_configs.banned_words END,
         group_moderation_enabled = COALESCE(${input.group_moderation_enabled !== undefined ? input.group_moderation_enabled : null}, bot_configs.group_moderation_enabled),
+        group_moderation_mode = CASE WHEN ${hasGroupModerationMode} THEN COALESCE(${groupModerationMode}, 'smart_ai') ELSE bot_configs.group_moderation_mode END,
+        group_moderation_instructions = CASE WHEN ${hasGroupModerationInstructions} THEN ${groupModerationInstructions} ELSE bot_configs.group_moderation_instructions END,
         updated_at = now()
     RETURNING id, owner_id, assistant_bot_name, assistant_persona_prompt, assistant_language,
               admin_bot_name, admin_persona_prompt, admin_language, persona_prompt,
@@ -86,6 +101,7 @@ export async function updatePersonalisasi(
               customer_access_mode, allowed_contacts,
               allowed_groups, auto_reply_enabled, business_hours,
               banned_words, group_moderation_enabled,
+              group_moderation_mode, group_moderation_instructions,
               created_at, updated_at;
   `;
 

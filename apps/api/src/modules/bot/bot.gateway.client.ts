@@ -213,3 +213,38 @@ export async function stopTelegramBot(botId: string): Promise<{
   }
 }
 
+/**
+ * Checks whether a Telegram bot instance is actively registered in Bot Gateway's runtime pool.
+ */
+export async function checkTelegramBotRuntime(botId: string): Promise<{
+  active: boolean;
+  mode?: string;
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${env.BOT_INTERNAL_URL}/telegram/status/${encodeURIComponent(botId)}`, {
+      method: "GET",
+      headers: {
+        "x-internal-secret": env.INTERNAL_API_SECRET,
+      },
+      signal: AbortSignal.timeout(3000),
+    });
+
+    if (!res.ok) {
+      return { active: false, error: `HTTP ${res.status}` };
+    }
+
+    const data = (await res.json()) as any;
+    return {
+      active: Boolean(data.active),
+      mode: data.mode,
+    };
+  } catch (err: any) {
+    return {
+      active: false,
+      error: err.message,
+    };
+  }
+}
+
+

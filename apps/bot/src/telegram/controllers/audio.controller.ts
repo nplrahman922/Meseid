@@ -3,6 +3,7 @@ import { apiClient } from '../models/api.client';
 import { telegramView } from '../views/telegram.view';
 import { telegramMediaDownloader } from '../media/telegram-media.downloader';
 import { TelegramTextFormatter } from '../formatters/telegram-text.formatter';
+import { TelegramGroupContextExtractor } from '../formatters/group-context.extractor';
 import type { InboundMessagePayload } from '../models/types';
 import { telegramLogger } from '../../logs';
 
@@ -58,11 +59,15 @@ export class AudioController {
     const externalMsgId = ctx.message?.message_id.toString() || '';
     const senderId = ctx.from?.id.toString() || '';
     const chatId = ctx.chat?.id.toString() || '';
+    const isGroup = ctx.chat?.type === 'group' || ctx.chat?.type === 'supergroup';
+    const groupCtx = TelegramGroupContextExtractor.extract(ctx);
 
     telegramLogger.info(`[Audio Controller] Menerima pesan suara (${audioType}) dari ${senderId} [file: ${fileId}]`);
 
-    // Tampilkan indikator aksi bot sedang merekam/memproses suara
-    await ctx.replyWithChatAction('record_voice').catch(() => {});
+    // Tampilkan indikator record voice hanya di DM; di grup tunggu keputusan AccessGate
+    if (!isGroup) {
+      await ctx.replyWithChatAction('record_voice').catch(() => {});
+    }
 
     // Unduh berkas audio dari server Telegram Cloud
     const downloaded = await telegramMediaDownloader.downloadAudio(ctx, fileId, mimeType);
@@ -70,14 +75,19 @@ export class AudioController {
     const payload: InboundMessagePayload = {
       channel: 'telegram',
       bot_id: botId,
+      bot_username: groupCtx.botUsername,
       external_message_id: externalMsgId,
       sender_id: senderId,
       sender_name: senderName,
       sender_username: ctx.from?.username,
       chat_id: chatId,
       chat_type: ctx.chat?.type as any,
+      chat_title: groupCtx.chatTitle,
+      is_bot_mentioned: groupCtx.isBotMentioned,
+      is_reply_to_bot: groupCtx.isReplyToBot,
       message_type: 'audio',
       text: ctx.message?.caption || '',
+      quoted_text: groupCtx.quotedText,
       attachments: [
         {
           file_id: fileId,
@@ -97,6 +107,7 @@ export class AudioController {
         const keyboard = telegramView.renderInlineKeyboard(response.action_buttons);
         await TelegramTextFormatter.replyWithHtmlOrFallback(ctx, response.reply_text, {
           reply_markup: keyboard,
+          reply_to_message_id: isGroup ? ctx.message?.message_id : undefined,
         });
       }
     } catch (err: any) {
@@ -106,9 +117,14 @@ export class AudioController {
         fileId,
       });
 
-      await ctx.reply(
-        'Mohon maaf, terjadi kendala saat memproses rekaman suara Anda. Silakan coba kembali atau ketik via teks ya.'
-      ).catch(() => {});
+      if (!isGroup || groupCtx.isBotMentioned || groupCtx.isReplyToBot) {
+        await ctx.reply(
+          'Mohon maaf, terjadi kendala saat memproses rekaman suara Anda. Silakan coba kembali atau ketik via teks ya.',
+          isGroup && ctx.message?.message_id
+            ? { reply_parameters: { message_id: ctx.message.message_id } }
+            : undefined
+        ).catch(() => {});
+      }
     }
   }
 }

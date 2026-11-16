@@ -28,11 +28,12 @@ export async function updateJamOperasionalController({
 
     return successResponse({ data: updated }, "Berhasil memperbarui konfigurasi jam operasional");
   } catch (err: any) {
+    const isValidationError = String(err?.message || "").includes("Format jam tidak valid");
     return errorResponse(
       set,
-      "UPDATE_FAILED",
-      `Gagal memperbarui jam operasional: ${err.message}`,
-      500
+      isValidationError ? "BAD_REQUEST" : "UPDATE_FAILED",
+      isValidationError ? err.message : `Gagal memperbarui jam operasional: ${err.message}`,
+      isValidationError ? 400 : 500
     );
   }
 }

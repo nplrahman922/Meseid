@@ -50,10 +50,16 @@ export class ChatPacer {
   }
 
   /**
-   * Membuat key sesi unik berdasarkan channel, botId, dan senderId.
+   * Membuat key sesi unik berdasarkan channel, botId, chatId (ruang obrolan), dan senderId.
+   * Mencegah tabrakan buffer antara chat pribadi (DM) dan grup dari pengirim yang sama.
    */
-  public getSessionKey(channel: string, botId: string, senderId: string): string {
-    return `${channel}:${botId}:${senderId}`;
+  public getSessionKey(
+    channel: string,
+    botId: string,
+    senderId: string,
+    chatId?: string
+  ): string {
+    return `${channel}:${botId}:${chatId || senderId}:${senderId}`;
   }
 
   /**
@@ -92,7 +98,12 @@ export class ChatPacer {
     sendPresence: () => Promise<void>;
     onFlush: (mergedText: string, latestPayload: any) => Promise<void>;
   }): void {
-    const sessionKey = this.getSessionKey(params.channel, params.botId, params.senderId);
+    const sessionKey = this.getSessionKey(
+      params.channel,
+      params.botId,
+      params.senderId,
+      params.chatId
+    );
     let session = this.sessions.get(sessionKey);
     const now = Date.now();
 
@@ -112,10 +123,10 @@ export class ChatPacer {
       };
       this.sessions.set(sessionKey, session);
     } else {
-      // Perbarui referensi callback & payload terbaru
+      // Perbarui referensi callback & gabungkan metadata trigger burst terbaru
       session.sendPresence = params.sendPresence;
       session.onFlush = params.onFlush;
-      session.latestPayload = params.payload;
+      session.latestPayload = this.mergeBurstPayload(session.latestPayload, params.payload);
     }
 
     // Tambahkan pesan ke buffer jika belum ada
@@ -167,10 +178,22 @@ export class ChatPacer {
     botId: string,
     senderId: string,
     messageId: string,
-    newText: string
+    newText: string,
+    chatId?: string
   ): boolean {
-    const sessionKey = this.getSessionKey(channel, botId, senderId);
-    const session = this.sessions.get(sessionKey);
+    let sessionKey = this.getSessionKey(channel, botId, senderId, chatId);
+    let session = this.sessions.get(sessionKey);
+    if (!session && !chatId) {
+      const prefix = `${channel}:${botId}:`;
+      const suffix = `:${senderId}`;
+      for (const [key, candidate] of this.sessions.entries()) {
+        if (key.startsWith(prefix) && key.endsWith(suffix)) {
+          session = candidate;
+          sessionKey = key;
+          break;
+        }
+      }
+    }
     if (!session) return false;
 
     const targetItem = session.items.find((item) => item.messageId === messageId);
@@ -208,6 +231,28 @@ export class ChatPacer {
     } catch (err: any) {
       pacerLogger.error(`Error saat eksekusi onFlush [${sessionKey}]: ${err.message}`, err);
     }
+  }
+
+  /**
+   * Menggabungkan metadata payload selama burst debounce agar sinyal mention/reply/quote
+   * dari pesan awal tidak hilang ketika disusul pesan lanjutan dari pengirim yang sama.
+   */
+  private mergeBurstPayload(prev: any, next: any): any {
+    if (!prev || typeof prev !== 'object') return next;
+    if (!next || typeof next !== 'object') return prev;
+
+    const mergedQuoted =
+      typeof next.quoted_text === 'string' && next.quoted_text.trim().length > 0
+        ? next.quoted_text
+        : prev.quoted_text;
+
+    return {
+      ...next,
+      is_bot_mentioned: Boolean(prev.is_bot_mentioned || next.is_bot_mentioned),
+      is_reply_to_bot: Boolean(prev.is_reply_to_bot || next.is_reply_to_bot),
+      quoted_text: mergedQuoted,
+      is_from_me: Boolean(prev.is_from_me && next.is_from_me),
+    };
   }
 
   /**

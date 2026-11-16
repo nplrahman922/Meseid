@@ -1,5 +1,10 @@
 import { Tx } from "../../../../db/client";
 import { getWhatsappStatus } from "../../../bot/bot.gateway.client";
+import {
+  maskTelegramToken,
+  resolveStoredTelegramToken,
+  resolveTelegramBotId,
+} from "../../../bot/helpers/telegram-token.crypto";
 
 export interface KanalStatusResult {
   businessName: string;
@@ -43,8 +48,9 @@ export async function getKanalStatusAction(
     external_account_id: string;
     status: string;
     session_ref: string | null;
+    credentials_enc: Uint8Array | Buffer | null;
   }[]>`
-    SELECT channel, external_account_id, status, session_ref
+    SELECT channel, external_account_id, status, session_ref, credentials_enc
     FROM channel_connections
     WHERE owner_id = ${ownerId}::uuid;
   `;
@@ -88,20 +94,11 @@ export async function getKanalStatusAction(
   let tgBotUsername: string | null = null;
   let tgTokenMasked: string | null = null;
 
-  if (tgConn && tgConn.status === "connected" && tgConn.external_account_id) {
+  if (tgConn && tgConn.status === "connected") {
     tgStatus = "connected";
-    const rawToken = tgConn.external_account_id;
-    if (rawToken.includes(":")) {
-      const parts = rawToken.split(":");
-      tgBotId = parts[0];
-      tgTokenMasked = `${parts[0]}:${parts[1].slice(0, 4)}••••••••••••••••••••`;
-    } else {
-      tgTokenMasked = "••••••••••••••••••••";
-    }
-
-    if (tgConn.session_ref?.startsWith("session_tg_")) {
-      tgBotId = tgConn.session_ref.replace("session_tg_", "");
-    }
+    const rawToken = resolveStoredTelegramToken(tgConn);
+    tgBotId = resolveTelegramBotId(tgConn, rawToken);
+    tgTokenMasked = maskTelegramToken(tgBotId, rawToken);
 
     if (rawToken) {
       try {
