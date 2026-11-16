@@ -5,8 +5,17 @@ import {
   deleteScheduleController,
   listBookingsController,
   respondBookingController,
+  proposeBookingTimeController,
   getGoogleStatusController,
   syncGoogleCalendarController,
+  listGoogleCalendarsController,
+  selectGoogleCalendarController,
+  disconnectGoogleController,
+  getReminderSettingsController,
+  updateReminderSettingsController,
+  updateScheduleReminderController,
+  getBookingSettingsController,
+  updateBookingSettingsController,
 } from "./index";
 
 export const jadwalRoutes = new Elysia({ prefix: "/jadwal" })
@@ -28,6 +37,8 @@ export const jadwalRoutes = new Elysia({ prefix: "/jadwal" })
       end_at: t.String(),
       source: t.Optional(t.Union([t.Literal("dashboard"), t.Literal("chat"), t.Literal("booking")])),
       description: t.Optional(t.String()),
+      reminder_minutes_override: t.Optional(t.Union([t.Array(t.Number()), t.Null()])),
+      notify_on_start_override: t.Optional(t.Union([t.Boolean(), t.Null()])),
     }),
   })
 
@@ -44,6 +55,7 @@ export const jadwalRoutes = new Elysia({ prefix: "/jadwal" })
             t.Literal("approved"),
             t.Literal("rejected"),
             t.Literal("cancelled"),
+            t.Literal("negotiating"),
           ])
         ),
       })
@@ -58,8 +70,80 @@ export const jadwalRoutes = new Elysia({ prefix: "/jadwal" })
     }),
   })
 
-  // 6. GET /api/owner/jadwal/google-status
+  // 6. POST /api/owner/jadwal/bookings/:id/propose-time
+  .post("/bookings/:id/propose-time", proposeBookingTimeController as any, {
+    body: t.Object({
+      proposedStartAt: t.String(),
+      proposedEndAt: t.String(),
+      note: t.Optional(t.String()),
+    }),
+  })
+
+  // 7. GET /api/owner/jadwal/google-status
   .get("/google-status", getGoogleStatusController as any)
 
-  // 7. POST /api/owner/jadwal/sync-google
-  .post("/sync-google", syncGoogleCalendarController as any);
+  // 8. POST /api/owner/jadwal/sync-google
+  .post("/sync-google", syncGoogleCalendarController as any)
+
+  // 9. GET /api/owner/jadwal/google-calendars
+  .get("/google-calendars", listGoogleCalendarsController as any)
+
+  // 10. PUT /api/owner/jadwal/google-calendar
+  .put("/google-calendar", selectGoogleCalendarController as any, {
+    body: t.Object({
+      calendarId: t.String({ minLength: 1 }),
+    }),
+  })
+
+  // 11. DELETE /api/owner/jadwal/google-disconnect
+  .delete("/google-disconnect", disconnectGoogleController as any)
+
+  // 12. GET /api/owner/jadwal/reminder-settings
+  .get("/reminder-settings", getReminderSettingsController as any)
+
+  // 13. PUT /api/owner/jadwal/reminder-settings
+  .put("/reminder-settings", updateReminderSettingsController as any, {
+    body: t.Object({
+      enabled: t.Optional(t.Boolean()),
+      lead_minutes: t.Optional(t.Array(t.Number())),
+      notify_on_start: t.Optional(t.Boolean()),
+      preferred_channel: t.Optional(
+        t.Union([
+          t.Literal("auto"),
+          t.Literal("whatsapp"),
+          t.Literal("telegram"),
+          t.Literal("both"),
+        ])
+      ),
+      custom_recipient: t.Optional(t.Union([t.String(), t.Null()])),
+    }),
+  })
+
+  // 14. PUT /api/owner/jadwal/schedules/:id/reminder
+  .put("/schedules/:id/reminder", updateScheduleReminderController as any, {
+    body: t.Object({
+      reminder_minutes_override: t.Union([t.Array(t.Number()), t.Null()]),
+      notify_on_start_override: t.Optional(t.Union([t.Boolean(), t.Null()])),
+    }),
+  })
+
+  // 15. GET /api/owner/jadwal/booking-settings
+  .get("/booking-settings", getBookingSettingsController as any)
+
+  // 16. PUT /api/owner/jadwal/booking-settings
+  .put("/booking-settings", updateBookingSettingsController as any, {
+    body: t.Object({
+      enabled: t.Optional(t.Boolean()),
+      notify_owner: t.Optional(t.Boolean()),
+      notify_channel: t.Optional(
+        t.Union([
+          t.Literal("auto"),
+          t.Literal("whatsapp"),
+          t.Literal("telegram"),
+          t.Literal("both"),
+        ])
+      ),
+      notify_customer_on_decision: t.Optional(t.Boolean()),
+      custom_recipient: t.Optional(t.Union([t.String(), t.Null()])),
+    }),
+  });

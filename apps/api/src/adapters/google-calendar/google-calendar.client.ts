@@ -1,10 +1,18 @@
 import { Tx } from "../../db/client";
-import { env } from "../../config/env";
-import { decryptBytes, encryptBytes } from "../../lib/crypto";
 import { createModuleLogger } from "../../logs";
+import {
+  classifyGoogleCalendarHttpError,
+  stripStaleCalendarScopes,
+} from "../../modules/auth/actions/verify-calendar-scope.helper";
+import {
+  resolveOwnerCalendarAuth,
+  revokeOwnerGoogleConnection,
+} from "./google-calendar-auth.helper";
 import type {
+  GoogleCalendarApiResult,
   GoogleCalendarEvent,
   GoogleCalendarEventInput,
+  GoogleCalendarListItem,
   GoogleFreeBusySlot,
 } from "./google-calendar.types";
 
@@ -12,118 +20,39 @@ const calLogger = createModuleLogger("google-calendar-client");
 const CALENDAR_API_BASE = "https://www.googleapis.com/calendar/v3";
 
 export class GoogleCalendarClient {
-  /**
-   * Mengambil access token aktif. Jika token kedaluwarsa, lakukan refresh otomatis via OAuth.
-   */
-  static async getValidAccessToken(tx: Tx, ownerId: string): Promise<string | null> {
-    const connRows = await tx<{
-      access_token_enc: Buffer | null;
-      refresh_token_enc: Buffer | null;
-      token_expires_at: Date | null;
-      scopes: string[];
-      status: string;
-    }[]>`
-      SELECT access_token_enc, refresh_token_enc, token_expires_at, scopes, status
-      FROM google_connections
-      WHERE owner_id = ${ownerId}
-      LIMIT 1;
-    `;
-
-    const conn = connRows[0];
-    if (!conn || conn.status === "revoked") {
-      return null;
+  private static async handleHttpFailure<T>(
+    tx: Tx,
+    ownerId: string,
+    statusCode: number,
+    errText: string,
+    fallbackData?: T
+  ): Promise<GoogleCalendarApiResult<T>> {
+    const errorCode = classifyGoogleCalendarHttpError(statusCode, errText);
+    if (errorCode === "NO_SCOPE") {
+      await stripStaleCalendarScopes(ownerId, tx).catch(() => {});
     }
-
-    const hasCalendarScope = conn.scopes?.some((s) => s.includes("calendar"));
-    if (!hasCalendarScope) {
-      return null;
-    }
-
-    const now = new Date();
-    const expiry = conn.token_expires_at ? new Date(conn.token_expires_at) : null;
-    const isStillValid = expiry && expiry.getTime() - now.getTime() > 120_000;
-
-    if (isStillValid && conn.access_token_enc) {
-      try {
-        return decryptBytes(conn.access_token_enc);
-      } catch (err: any) {
-        calLogger.warn("Gagal mendekripsi access_token_enc, mencoba refresh token", { error: err.message });
-      }
-    }
-
-    if (!conn.refresh_token_enc) {
-      return null;
-    }
-
-    let refreshToken: string;
-    try {
-      refreshToken = decryptBytes(conn.refresh_token_enc);
-    } catch (err: any) {
-      calLogger.error("Gagal mendekripsi refresh_token_enc", err);
-      return null;
-    }
-
-    try {
-      const res = await fetch("https://oauth2.googleapis.com/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_id: env.GOOGLE_CLIENT_ID,
-          client_secret: env.GOOGLE_CLIENT_SECRET,
-          refresh_token: refreshToken,
-          grant_type: "refresh_token",
-        }),
-      });
-
-      if (!res.ok) {
-        const errorText = await res.text();
-        calLogger.error(`Gagal refresh token Google: ${errorText}`);
-        if (res.status === 400 || res.status === 401) {
-          await tx`
-            UPDATE google_connections
-            SET status = 'revoked', updated_at = now()
-            WHERE owner_id = ${ownerId};
-          `;
-        }
-        return null;
-      }
-
-      const tokenData = (await res.json()) as { access_token: string; expires_in: number };
-      const newAccessEnc = encryptBytes(tokenData.access_token);
-      const newExpiry = new Date(Date.now() + (tokenData.expires_in - 60) * 1000);
-
-      await tx`
-        UPDATE google_connections
-        SET access_token_enc = ${newAccessEnc},
-            token_expires_at = ${newExpiry},
-            status = 'connected',
-            updated_at = now()
-        WHERE owner_id = ${ownerId};
-      `;
-
-      return tokenData.access_token;
-    } catch (err: any) {
-      calLogger.error(`Koneksi refresh token gagal: ${err.message}`, err);
-      return null;
-    }
+    return { ok: false, errorCode, errorMessage: errText, statusCode, data: fallbackData };
   }
 
-  /**
-   * Menambahkan event baru ke kalender primary pemilik.
-   */
-  static async createCalendarEvent(
+  static async getValidAccessToken(tx: Tx, ownerId: string): Promise<string | null> {
+    const auth = await resolveOwnerCalendarAuth(tx, ownerId);
+    return auth.ok ? auth.data!.accessToken : null;
+  }
+
+  static async createCalendarEventDetailed(
     tx: Tx,
     ownerId: string,
     event: GoogleCalendarEventInput
-  ): Promise<GoogleCalendarEvent | null> {
-    const accessToken = await this.getValidAccessToken(tx, ownerId);
-    if (!accessToken) return null;
+  ): Promise<GoogleCalendarApiResult<GoogleCalendarEvent>> {
+    const auth = await resolveOwnerCalendarAuth(tx, ownerId);
+    if (!auth.ok || !auth.data) return { ...auth, data: undefined };
 
+    const encodedCal = encodeURIComponent(auth.data.calendarId);
     try {
-      const res = await fetch(`${CALENDAR_API_BASE}/calendars/primary/events`, {
+      const res = await fetch(`${CALENDAR_API_BASE}/calendars/${encodedCal}/events`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${auth.data.accessToken}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(event),
@@ -132,102 +61,167 @@ export class GoogleCalendarClient {
       if (!res.ok) {
         const errText = await res.text();
         calLogger.error(`Gagal membuat event di Google Calendar: ${errText}`);
-        return null;
+        return await this.handleHttpFailure(tx, ownerId, res.status, errText);
       }
 
-      return (await res.json()) as GoogleCalendarEvent;
+      return { ok: true, data: (await res.json()) as GoogleCalendarEvent };
     } catch (err: any) {
       calLogger.error(`Exception saat createCalendarEvent: ${err.message}`, err);
-      return null;
+      return { ok: false, errorCode: "API_ERROR", errorMessage: err.message };
     }
   }
 
-  /**
-   * Menghapus event dari kalender Google.
-   */
-  static async deleteCalendarEvent(tx: Tx, ownerId: string, googleEventId: string): Promise<boolean> {
-    const accessToken = await this.getValidAccessToken(tx, ownerId);
-    if (!accessToken) return false;
+  static async deleteCalendarEventDetailed(
+    tx: Tx,
+    ownerId: string,
+    googleEventId: string
+  ): Promise<GoogleCalendarApiResult<boolean>> {
+    const auth = await resolveOwnerCalendarAuth(tx, ownerId);
+    if (!auth.ok || !auth.data) return { ...auth, data: false };
 
+    const encodedCal = encodeURIComponent(auth.data.calendarId);
     try {
-      const res = await fetch(`${CALENDAR_API_BASE}/calendars/primary/events/${googleEventId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
+      const res = await fetch(
+        `${CALENDAR_API_BASE}/calendars/${encodedCal}/events/${encodeURIComponent(googleEventId)}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${auth.data.accessToken}` },
+        }
+      );
 
-      return res.status === 204 || res.status === 404;
+      if (res.status === 204 || res.status === 404 || res.status === 410) {
+        return { ok: true, data: true };
+      }
+      const errText = await res.text();
+      return await this.handleHttpFailure(tx, ownerId, res.status, errText, false);
     } catch (err: any) {
       calLogger.error(`Exception saat deleteCalendarEvent: ${err.message}`, err);
-      return false;
+      return { ok: false, errorCode: "API_ERROR", errorMessage: err.message, data: false };
     }
   }
 
-  /**
-   * Mengambil daftar event dari Google Calendar pada rentang waktu tertentu.
-   */
-  static async listCalendarEvents(
+  static async deleteCalendarEvent(tx: Tx, ownerId: string, googleEventId: string): Promise<boolean> {
+    const res = await this.deleteCalendarEventDetailed(tx, ownerId, googleEventId);
+    return Boolean(res.ok && res.data);
+  }
+
+  static async listCalendarEventsDetailed(
     tx: Tx,
     ownerId: string,
     timeMin: string,
     timeMax: string
-  ): Promise<GoogleCalendarEvent[]> {
-    const accessToken = await this.getValidAccessToken(tx, ownerId);
-    if (!accessToken) return [];
+  ): Promise<GoogleCalendarApiResult<GoogleCalendarEvent[]>> {
+    const auth = await resolveOwnerCalendarAuth(tx, ownerId);
+    if (!auth.ok || !auth.data) return { ...auth, data: undefined };
 
+    const encodedCal = encodeURIComponent(auth.data.calendarId);
     try {
       const params = new URLSearchParams({
         timeMin,
         timeMax,
         singleEvents: "true",
         orderBy: "startTime",
-        maxResults: "100",
+        maxResults: "250",
       });
 
-      const res = await fetch(`${CALENDAR_API_BASE}/calendars/primary/events?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
+      const res = await fetch(`${CALENDAR_API_BASE}/calendars/${encodedCal}/events?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${auth.data.accessToken}` },
       });
 
-      if (!res.ok) return [];
+      if (!res.ok) {
+        const errText = await res.text();
+        calLogger.error(`Google Calendar list events HTTP ${res.status}: ${errText}`);
+        return await this.handleHttpFailure(tx, ownerId, res.status, errText);
+      }
       const data = (await res.json()) as { items?: GoogleCalendarEvent[] };
-      return data.items || [];
+      return { ok: true, data: data.items || [] };
     } catch (err: any) {
       calLogger.error(`Exception saat listCalendarEvents: ${err.message}`, err);
-      return [];
+      return { ok: false, errorCode: "API_ERROR", errorMessage: err.message };
     }
   }
 
-  /**
-   * Mengecek slot sibuk (FreeBusy query) langsung ke Google Calendar.
-   */
+  static async listCalendarEvents(
+    tx: Tx,
+    ownerId: string,
+    timeMin: string,
+    timeMax: string
+  ): Promise<GoogleCalendarEvent[]> {
+    const res = await this.listCalendarEventsDetailed(tx, ownerId, timeMin, timeMax);
+    return res.ok ? res.data ?? [] : [];
+  }
+
+  static async queryFreeBusyDetailed(
+    tx: Tx,
+    ownerId: string,
+    timeMin: string,
+    timeMax: string
+  ): Promise<GoogleCalendarApiResult<GoogleFreeBusySlot[]>> {
+    const auth = await resolveOwnerCalendarAuth(tx, ownerId);
+    if (!auth.ok || !auth.data) return { ...auth, data: undefined };
+
+    const calId = auth.data.calendarId;
+    try {
+      const res = await fetch(`${CALENDAR_API_BASE}/freeBusy`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${auth.data.accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          timeMin,
+          timeMax,
+          items: [{ id: calId }],
+        }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        return await this.handleHttpFailure(tx, ownerId, res.status, errText);
+      }
+      const data = (await res.json()) as {
+        calendars?: Record<string, { busy?: GoogleFreeBusySlot[] }>;
+      };
+      return { ok: true, data: data.calendars?.[calId]?.busy || [] };
+    } catch (err: any) {
+      calLogger.error(`Exception saat queryFreeBusy: ${err.message}`, err);
+      return { ok: false, errorCode: "API_ERROR", errorMessage: err.message };
+    }
+  }
+
   static async queryFreeBusy(
     tx: Tx,
     ownerId: string,
     timeMin: string,
     timeMax: string
   ): Promise<GoogleFreeBusySlot[]> {
-    const accessToken = await this.getValidAccessToken(tx, ownerId);
-    if (!accessToken) return [];
+    const res = await this.queryFreeBusyDetailed(tx, ownerId, timeMin, timeMax);
+    return res.ok ? res.data ?? [] : [];
+  }
+
+  static async listOwnerCalendars(
+    tx: Tx,
+    ownerId: string
+  ): Promise<GoogleCalendarApiResult<GoogleCalendarListItem[]>> {
+    const auth = await resolveOwnerCalendarAuth(tx, ownerId);
+    if (!auth.ok || !auth.data) return { ...auth, data: undefined };
 
     try {
-      const res = await fetch(`${CALENDAR_API_BASE}/freeBusy`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          timeMin,
-          timeMax,
-          items: [{ id: "primary" }],
-        }),
+      const res = await fetch(`${CALENDAR_API_BASE}/users/me/calendarList`, {
+        headers: { Authorization: `Bearer ${auth.data.accessToken}` },
       });
-
-      if (!res.ok) return [];
-      const data = (await res.json()) as { calendars?: { primary?: { busy?: GoogleFreeBusySlot[] } } };
-      return data.calendars?.primary?.busy || [];
+      if (!res.ok) {
+        const errText = await res.text();
+        return await this.handleHttpFailure(tx, ownerId, res.status, errText);
+      }
+      const data = (await res.json()) as { items?: GoogleCalendarListItem[] };
+      return { ok: true, data: data.items || [] };
     } catch (err: any) {
-      calLogger.error(`Exception saat queryFreeBusy: ${err.message}`, err);
-      return [];
+      return { ok: false, errorCode: "API_ERROR", errorMessage: err.message };
     }
+  }
+
+  static async revokeConnection(tx: Tx, ownerId: string): Promise<void> {
+    await revokeOwnerGoogleConnection(tx, ownerId);
   }
 }

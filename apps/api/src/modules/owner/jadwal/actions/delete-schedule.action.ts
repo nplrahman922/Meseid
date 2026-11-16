@@ -39,5 +39,14 @@ export async function deleteScheduleAction(
     WHERE id = ${scheduleId} AND owner_id = ${ownerId};
   `;
 
+  // 3. Batalkan semua antrean pengingat yang masih pending
+  await tx`
+    UPDATE reminders
+    SET status = 'cancelled', updated_at = now()
+    WHERE schedule_id = ${scheduleId}::uuid
+      AND owner_id = ${ownerId}::uuid
+      AND status = 'pending';
+  `;
+
   return { success: true, id: scheduleId };
 }

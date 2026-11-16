@@ -12,7 +12,8 @@ export async function getSchedulesAction(
 ): Promise<ScheduleRecord[]> {
   if (filter?.timeMin && filter?.timeMax) {
     return await tx<ScheduleRecord[]>`
-      SELECT id, owner_id, google_event_id, title, start_at, end_at, status, source, created_at, updated_at
+      SELECT id, owner_id, google_event_id, title, start_at, end_at, status, source,
+             reminder_minutes_override, notify_on_start_override, created_at, updated_at
       FROM schedules
       WHERE owner_id = ${ownerId}
         AND status = 'confirmed'
@@ -22,7 +23,8 @@ export async function getSchedulesAction(
   }
 
   return await tx<ScheduleRecord[]>`
-    SELECT id, owner_id, google_event_id, title, start_at, end_at, status, source, created_at, updated_at
+    SELECT id, owner_id, google_event_id, title, start_at, end_at, status, source,
+           reminder_minutes_override, notify_on_start_override, created_at, updated_at
     FROM schedules
     WHERE owner_id = ${ownerId}
       AND status = 'confirmed'

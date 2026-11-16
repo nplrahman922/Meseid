@@ -50,7 +50,20 @@ export async function googleAuthRedirectController({
   const requestOrigin = host ? `${proto}://${host}` : undefined;
 
   let effectiveRedirectUri = env.GOOGLE_REDIRECT_URI;
-  if (host && (host.includes("tailf714eb.ts.net") || host.includes("100.100.229.39") || host === "localhost" || host.startsWith("localhost:"))) {
+  let allowedFrontendHost = "";
+  try {
+    allowedFrontendHost = new URL(env.FRONTEND_URL).host;
+  } catch {
+    allowedFrontendHost = "";
+  }
+  const hostHostname = host.split(":")[0] || "";
+  if (
+    host &&
+    (host.includes("tailf714eb.ts.net") ||
+      hostHostname === "100.100.229.39" ||
+      hostHostname === "localhost" ||
+      (allowedFrontendHost && host === allowedFrontendHost))
+  ) {
     effectiveRedirectUri = `${proto}://${host}/api/auth/google/callback`;
   }
 
@@ -153,6 +166,7 @@ export async function googleAuthCallbackController({
   let isNewTenant = false;
   let existingOwner: OwnerRecord | null = null;
 
+  let tokenUpsertError = false;
   if (existingUser) {
     if (existingUser.status === "suspended") {
       return handleSuspendedLogin(set, existingUser.id, existingUser.email);
@@ -195,7 +209,8 @@ export async function googleAuthCallbackController({
               await upsertGoogleConnectionTokens(tx, existingOwner!.id, tokens);
             });
           } catch (e: any) {
-            // Non-fatal if upsert fails
+            tokenUpsertError = true;
+            console.error("[AUTH] Gagal menyimpan Google connection tokens:", e?.message || e);
           }
         }
       }
@@ -247,6 +262,10 @@ export async function googleAuthCallbackController({
       redirectTo = stateReturnUrl === "/jadwal" ? "/dashboard?tab=jadwal" : stateReturnUrl;
     } else if (!isCompleted && isBrowserHtmlRequest) {
       redirectTo = "/overview";
+    }
+    if (tokenUpsertError) {
+      const sep = redirectTo.includes("?") ? "&" : "?";
+      redirectTo = `${redirectTo}${sep}google_error=token_save_failed`;
     }
   }
 

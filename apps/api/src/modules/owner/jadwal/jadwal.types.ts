@@ -1,5 +1,48 @@
 export type ScheduleStatus = "confirmed" | "cancelled" | "tentative";
 export type ScheduleSource = "chat" | "booking" | "dashboard";
+export type ReminderPreferredChannel = "auto" | "whatsapp" | "telegram" | "both";
+export type ReminderStatus = "pending" | "sending" | "sent" | "failed" | "cancelled";
+
+export type CustomerBookingPreferredChannel = "auto" | "whatsapp" | "telegram" | "both";
+
+export interface CustomerBookingConfig {
+  enabled: boolean;
+  notify_owner: boolean;
+  notify_channel: CustomerBookingPreferredChannel;
+  notify_customer_on_decision: boolean;
+  custom_recipient: string | null;
+}
+
+export interface BookingSettingsPayload extends CustomerBookingConfig {
+  channels: {
+    whatsappConnected: boolean;
+    ownerPhone: string | null;
+    telegramConnected: boolean;
+    telegramRecipient: string | null;
+  };
+}
+
+export interface ScheduleReminderConfig {
+  enabled: boolean;
+  lead_minutes: number[];
+  notify_on_start: boolean;
+  preferred_channel: ReminderPreferredChannel;
+  custom_recipient: string | null;
+}
+
+export interface ReminderSettingsPayload extends ScheduleReminderConfig {
+  channels: {
+    whatsappConnected: boolean;
+    ownerPhone: string | null;
+    telegramConnected: boolean;
+    telegramRecipient: string | null;
+  };
+}
+
+export interface UpdateScheduleReminderInput {
+  reminder_minutes_override: number[] | null;
+  notify_on_start_override?: boolean | null;
+}
 
 export interface ScheduleRecord {
   id: string;
@@ -10,6 +53,8 @@ export interface ScheduleRecord {
   end_at: Date | string;
   status: ScheduleStatus;
   source: ScheduleSource;
+  reminder_minutes_override?: number[] | null;
+  notify_on_start_override?: boolean | null;
   created_at: Date | string;
   updated_at: Date | string;
 }
@@ -20,9 +65,11 @@ export interface CreateScheduleInput {
   end_at: string; // ISO 8601
   source?: ScheduleSource;
   description?: string;
+  reminder_minutes_override?: number[] | null;
+  notify_on_start_override?: boolean | null;
 }
 
-export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled";
+export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled" | "negotiating";
 
 export interface BookingRecord {
   id: string;
@@ -46,10 +93,33 @@ export interface RespondBookingInput {
   notes?: string;
 }
 
+export interface ProposeBookingTimeInput {
+  proposedStartAt: string;
+  proposedEndAt: string;
+  note?: string;
+}
+
 export interface GoogleCalendarStatusPayload {
   connected: boolean;
   calendarId: string;
+  accountEmail?: string | null;
+  timezone?: string;
   scopes: string[];
   hasCalendarScope: boolean;
   lastSyncedAt: string | null;
+}
+
+export interface GoogleCalendarSyncResult {
+  syncedCount: number;
+  createdCount: number;
+  updatedCount: number;
+  cancelledCount: number;
+  conflictsSkipped: number;
+  message: string;
+}
+
+export interface AvailableSlotSuggestion {
+  startAt: string;
+  endAt: string;
+  label: string;
 }
