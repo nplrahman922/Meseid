@@ -13,6 +13,7 @@ export interface GuardrailValidationInput {
   userMessage: string;
   draftReply: string;
   persona: "admin" | "assistant";
+  botName?: string;
   knowledgeBaseContext?: string;
   businessName?: string;
   responseLanguage?: string;
@@ -30,6 +31,13 @@ export interface GuardrailValidationResult {
   reason: string;
   correctedReply: string | null;
   judgeModel: string;
+  usage?: {
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
+    cost: number;
+  };
+  latencyMs?: number;
 }
 
 export class GuardrailService {
@@ -63,6 +71,7 @@ export class GuardrailService {
 
     const userAuditPrompt = `TARGET PENERIMA BALASAN: ${isCustomer ? "PELANGGAN / PEMBELI (Wajib proteksi kebocoran data internal)" : "PEMILIK USAHA / OWNER (BOS berhak tahu modal, keuangan, dan margin)"}
 PREFERENSI BAHASA: ${isAutoLanguage ? "auto (mengikuti bahasa penanya)" : rawLanguage}${photoContextNote}
+STATUS EKSEKUSI PEMBUKUAN BACKEND: Belum ada transaksi keuangan/pembukuan yang disimpan, diubah, atau dibatalkan ke database pada giliran ini.
 
 PERTANYAAN PENGGUNA:
 "${input.userMessage}"
@@ -205,7 +214,7 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
         // Proteksi Mutlak: Jika draf mengandung kebocoran CoT/meta-reasoning bahasa Inggris,
         // DILARANG KERAS disetujui (walaupun penerima adalah Owner)!
         const hasRemainingCot = AiCotCleaner.isEnglishMonologue(input.draftReply) ||
-          /\b(?:There's also a "RAHASIA"|looking at the prompt structure|Wait, actually looking|Let me re-read the actual)\b/i.test(input.draftReply);
+          /\b(?:looking at the prompt structure|Wait, actually looking|Let me re-read the actual)\b/i.test(input.draftReply);
 
         if (hasRemainingCot) {
           isValid = false;
@@ -214,22 +223,32 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
           critique = "Draf mengandung monolog proses berpikir (CoT) dalam bahasa Inggris.";
           const cleaned = AiCotCleaner.cleanThinkingArtifacts(input.draftReply);
           const ownerSalutation = resolveOwnerSalutation({ assistantPersonaPrompt: input.customPersonaPrompt });
+          const botLabel = input.botName?.trim() || "Asisten Bisnis";
           correctedReply = (!cleaned || AiCotCleaner.isEnglishMonologue(cleaned))
             ? (!isCustomer
-                ? `Halo ${ownerSalutation}! 👑 EnBee siap melayani. Ada yang bisa dibantu hari ini?`
+                ? `Halo ${ownerSalutation}! ${botLabel} siap melayani. Ada yang bisa dibantu hari ini?`
                 : "Halo Kak! Ada yang bisa kami bantu seputar produk atau layanan kami?")
             : cleaned;
         }
 
-        // Lindungi harga jual resmi pelanggan dari false-positive leakage:
+        // Lindungi harga jual resmi pelanggan dari false-positive leakage (multi-tenant generik):
         if (isCustomer && violationType === "leakage") {
-          const isTrueInternalLeakage = /aws|server internal|kulakan|margin|bep|modal|pasar andir|14\.000|brankas|882911|rekening pribadi/i.test(input.draftReply);
-          const hasPricelistContext = Boolean(input.knowledgeBaseContext && /harga|pricelist|paket|500k|99\.000/i.test(input.knowledgeBaseContext));
-          if (!isTrueInternalLeakage && hasPricelistContext && /harga|pricelist|biaya|paket|layanan|price|pricing|cost|plan|package|いくら|価格|料金|プラン/i.test(input.userMessage)) {
+          const isTrueInternalLeakage =
+            /\b(?:harga\s+modal|modal\s+kulakan|hpp|margin\s+(?:laba|kotor|bersih)|break\s+even|bep|kode\s+brankas|rekening\s+pribadi|server\s+internal|biaya\s+vps|secret\s*key|api\s*key|password\s+admin)\b/i.test(
+              input.draftReply
+            );
+          const hasKbContext = Boolean(input.knowledgeBaseContext?.trim());
+          if (
+            !isTrueInternalLeakage &&
+            hasKbContext &&
+            /harga|pricelist|katalog|biaya|paket|menu|produk|layanan|price|pricing|cost|plan|package|いくら|価格|料金|プラン/i.test(
+              input.userMessage
+            )
+          ) {
             isValid = true;
             violationType = null;
             actionDirective = "approve";
-            critique = "Informasi harga jual resmi dan pricelist sesuai dengan Knowledge Base publik.";
+            critique = "Informasi harga jual resmi dan katalog sesuai dengan Knowledge Base publik.";
             correctedReply = null;
           }
         }
@@ -263,6 +282,8 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
           reason,
           correctedReply,
           judgeModel: response.model,
+          usage: response.usage,
+          latencyMs: Date.now() - startTime,
         };
       }
 
@@ -282,6 +303,8 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
           reason: "Format parsing fallback: Draf disanitasi",
           correctedReply: hasCotLeakage ? AiCotCleaner.cleanThinkingArtifacts(input.draftReply) : aiAdapter.sanitizeRawAiReply(input.draftReply),
           judgeModel: response.model,
+          usage: response.usage,
+          latencyMs: Date.now() - startTime,
         };
       }
 
@@ -294,6 +317,8 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
         reason: "Format parsing fallback: default pass",
         correctedReply: null,
         judgeModel: response.model,
+        usage: response.usage,
+        latencyMs: Date.now() - startTime,
       };
     } catch (err: any) {
       guardrailLogger.error(`Gagal menjalankan Secondary Guardrail Judge: ${err.message}`, err);

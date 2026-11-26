@@ -1,54 +1,33 @@
-# Rancangan Arsitektur & Implementasi UI: Halaman Langganan
+# Rancangan Arsitektur & Implementasi UI: Halaman Langganan & Top-Up Kredit USD
 
-Dokumen ini mendefinisikan cetak biru teknis (*technical blueprint*) untuk implementasi antarmuka pengguna **Langganan & Penagihan (Billing)** pada dashboard pemilik usaha (`apps/web`), mematuhi standar arsitektur baku proyek Meseid (`AGENTS.md`) dan kaidah reaktivitas Svelte 5 Runes.
+Dokumen ini mendefinisikan cetak biru teknis (*technical blueprint*) antarmuka pengguna **Langganan, Kredit AI Dolar (USD), & Penagihan Midtrans** pada dashboard pemilik usaha (`apps/web`), diselaraskan dengan [rancangan-pembayaran-dan-kredit-usd.md](../../../../../api/src/modules/billing/rancangan-pembayaran-dan-kredit-usd.md) serta kaidah `AGENTS.md` dan Svelte 5 Runes.
 
 ---
 
-## 1. Analisis Kebutuhan & Fitur Utama
+## 1. Analisis Kebutuhan & Aturan Menu Langganan + Top-Up (Revisi Terbaru)
 
-Halaman Langganan berfungsi sebagai pusat pengelolaan paket komersial akun, pemantauan konsumsi token AI, riwayat transaksi pembayaran (Midtrans), dan program rujukan sesama UMKM:
-
-1. **Header & Metadata Usaha (`LanggananHeader.svelte`)**:
-   - Judul berkarakter monospace retro-modern: `Langganan`.
-   - Subjudul transparan: *"Pilih paket sesuai kebutuhan usaha. Pembayaran lewat Midtrans."*
-   - Metadata label dinamis: Nama usaha, peran, tanggal & waktu sistem.
-   - Garis aksen hijau khas Meseid dengan titik di kedua ujungnya.
-
-2. **Status Paket & Sakelar Tagihan Tahunan (`StatusAndToggleCard.svelte`)**:
-   - Penanda status paket aktif: `🟢 Paket saat ini · Gratis` | *Belum ada langganan Pro aktif pada contoh utama ini.*
-   - Sakelar interaktif **Tagihan tahunan** (Aktif/Nonaktif) yang secara dinamis memperbarui harga paket Pro dan menghitung penghematan tahunan (setara diskon 2 bulan).
-
-3. **Perbandingan Paket Usaha (`PaketPricingCards.svelte`)**:
-   - **Kartu Gratis (Rp 0)**:
-     - Deskripsi: *"Untuk mulai merapikan catatan usaha."*
-     - Fitur: *Catat lewat chat* dan *Ringkasan usaha*.
-     - Badge status: `🟢 Paket Anda`.
-   - **Kartu Pro (Highlight Hijau Lembut `bg-[#F0FDF4]`)**:
-     - Harga dinamis: `Rp 49.000/bulan` (atau `Rp 490.000/tahun`).
-     - Fitur: *Kebutuhan usaha rutin* dan *Tinjau sebelum membayar*.
-     - Tombol aksi adaptif: `Pilih Pro bulanan` / `Pilih Pro tahunan`.
-     - Catatan transparansi: *"Ringkasan checkout: Rp 49.000 · sekali untuk periode bulanan, bukan top-up token."*
-
-4. **Konsumsi Token AI & Pembelian Top-Up (`TokenUsageAndTopupCard.svelte`)**:
-   - **Kolom Kiri (Kuota Token · Ilustrasi)**:
-     - Badge status ketersediaan: `🟢 Masih cukup`.
-     - Meteran penggunaan: `3.600 / 10.000` (`36%`) dengan progress bar hijau.
-     - Callout edukatif: Pengurangan token saat bot membaca dan membalas chat, serta jadwal reset periode berikutnya (1 November 2026).
-   - **Kolom Kanan (Tambah Token)**:
-     - Nominal terjangkau: `Rp 20.000`.
-     - Penjelasan: Pembelian top-up terpisah dan tidak mengaktifkan/memperpanjang status Pro.
-     - Tombol aksi: `Tinjau top-up`.
-
-5. **Log Audit Riwayat Pembayaran (`RiwayatPembayaranCard.svelte`)**:
-   - Tabel riwayat transaksi dengan font monospace:
-     - Kolom: `Pesanan`, `Produk`, `Tanggal`, `Jumlah`, `Status`.
-     - Data spesimen: `TOP-DEMO-0920 · Top-up token (bukan Pro) · 20 Sep 2026 · Rp 20.000 · Berhasil · Bukti ↗`.
-   - Keterangan independensi: Transaksi langganan terpisah dari jurnal pembukuan penjualan operasional.
-
-6. **Program Rujukan UMKM (`ReferralBannerCard.svelte`)**:
-   - Ajakan berbagi: *"Bagikan Meseid ke sesama pemilik usaha."*
-   - Kode rujukan unik pemilik usaha: `MESEID-RINA-DEMO` (font monospace).
-   - Tombol aksi: `Salin kode` (dengan feedback toast tersalin) dan `Lihat ketentuan`.
+1. **Header & Metadata Usaha (`LanggananHeader.svelte`):**
+   - Judul `Langganan`, subjudul *"Pilih paket sesuai kebutuhan usaha. Harga menyesuaikan kurs USD/IDR terkini dan pembayaran melalui Midtrans."*
+2. **Status Paket & Sakelar Tagihan Tahunan (`StatusAndToggleCard.svelte`):**
+   - Menampilkan status paket nyata dari API (`/api/billing/summary`): **Gratis**, **Pro Aktif**, atau **Pro Kedaluwarsa** (beserta info jika saldo `$0.00` sedang terkunci ke `nemotron-free` atau jika ada saldo top-up berstatus *frozen*).
+   - Sakelar **Tagihan tahunan** (`$5.00/bln` vs `$50.00/thn`, hemat 2 bulan) yang menampilkan harga IDR live hasil `FX Oracle + 2% FX Buffer` + keterangan kurs acuan USD.
+3. **Perbandingan Paket Usaha (`PaketPricingCards.svelte`):**
+   - **Gratis (`$0.00`):** 2 kanal (1 WA + 1 Telegram), `nemotron-free` + Guardrail dalam batas **Kredit Mingguan Gratis** dari `free_quota_policies` (default `$0.035/minggu` reset tiap Senin 00:00, atau badge **Promo Unlimited** jika sedang masa promo).
+   - **Pro (`$5.00/bln` atau `$50.00/thn`):** 2 kanal (WA + Telegram aktif bersamaan, siap ekspansi), seluruh model Pro (OCR nota, Voice Note, Web Search), MCP Dokumen & Pembukuan Google Sheets/PDF/Excel, serta **Included Kredit AI `$2.00/bulan`** (termasuk *lazy reset* tiap 30 hari untuk pelanggan Pro Tahunan).
+4. **Kredit AI Dolar (USD) & Menu Top-Up (`TokenUsageAndTopupCard.svelte` → akan diselaraskan ke Kredit USD):**
+   - **Kolom Kiri (Saldo Kredit AI USD):**
+     - Untuk **Gratis**: jika promo `is_unlimited = true`, tampilkan badge **Promo Unlimited Aktif** beserta tanggal berakhir promo (dan total pemakaian minggu ini untuk transparansi); jika reguler, tampilkan persentase + presisi 4 desimal **Kredit Mingguan Gratis** (mis. `68% tersisa · $0.0238 / $0.0350`, reset Senin 00:00 zona waktu usaha).
+     - Untuk **Pro**: tampilkan sisa **`Included Credit ($2.00)`** + tanggal reset siklus 30 hari berikutnya, serta **`Top-Up Credit`** aktif (beserta estimasi ekuivalen IDR).
+     - Jika **Pro aktif & saldo `$0.00`**: tampilkan banner peringatan bahwa model Pro sementara dialihkan & dikunci ke `nemotron-free` sampai top-up/pengisian dana oleh owner atau admin.
+     - Jika **Pro kedaluwarsa tapi masih ada `topup_balance_usd > 0`**: tampilkan badge **Saldo Tersimpan (Beku)** beserta info masa berlaku dan ajakan perpanjang Pro untuk memakainya lagi.
+     - Catatan transparansi tarif: pemotongan saldo dihitung dari biaya riil model AI × `1.25` (sudah termasuk biaya layanan platform & gateway).
+   - **Kolom Kanan (Menu Top-Up Kredit Dolar):**
+     - **Akses Eksklusif Pro Aktif:** Jika akun masih **Gratis**, opsi beli top-up dikunci dan diganti tombol CTA *"Upgrade ke Pro untuk Top-Up"* (mencegah user Gratis membayar top-up tanpa bisa memakai fitur Pro).
+     - Pilihan 4 paket resmi (`$3.00` Hemat 90 hari [QRIS/E-Wallet only untuk proteksi fee VA], `$5.00` Populer 90 hari, `$10.00 -> $10.50` 90 hari, `$25.00 -> $27.00` 180 hari) dalam **IDR live** + *Quote Lock* Midtrans (expiry 30 menit).
+5. **Riwayat Pembayaran Midtrans & Mutasi Kredit (`RiwayatPembayaranCard.svelte`):**
+   - Mengambil data riil `payment_history` + `credit_ledger` via API (bukan lagi data dummy `TOP-DEMO-0920`), lengkap dengan status *Quote Lock*, transaksi top-up admin, dan pemakaian kredit AI (terpisah mutlak dari jurnal pembukuan toko).
+6. **Program Rujukan UMKM (`ReferralBannerCard.svelte`):**
+   - Placeholder UI referral sampai modul referral diimplementasikan.
 
 ---
 

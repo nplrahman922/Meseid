@@ -1,12 +1,14 @@
 import { Elysia, t } from "elysia";
 import { requireOwner } from "../middleware/auth";
 import {
+  submitOnboardingBodySchema,
   updateJamOperasionalBodySchema,
   updatePersonalisasiBodySchema,
 } from "./owner.schemas";
 import {
   getOwnerProfileController,
   updateOwnerProfileController,
+  exportOwnerAccountController,
   deleteOwnerAccountController,
   getPersonalisasiController,
   updatePersonalisasiController,
@@ -17,11 +19,15 @@ import {
   batchCreateKnowledgeBaseController,
   updateKnowledgeBaseController,
   deleteKnowledgeBaseController,
+  uploadKbMediaController,
+  serveKbMediaController,
+  deleteKbMediaController,
   listUnansweredQuestionsController,
   resolveUnansweredQuestionController,
   submitOnboardingController,
   getOnboardingStatusController,
   getOnboardingDetailController,
+  dismissOnboardingController,
   listAccessRulesController,
   upsertAccessRuleController,
   toggleGlobalAccessController,
@@ -33,7 +39,10 @@ import {
   getJamOperasionalController,
   updateJamOperasionalController,
   jadwalRoutes,
+  berandaRoutes,
 } from "../modules/owner";
+import { dokumenRoutes } from "../modules/documents";
+import { keuanganRoutes } from "../modules/finance";
 
 export const ownerRoutes = new Elysia()
   .use(requireOwner)
@@ -50,6 +59,7 @@ export const ownerRoutes = new Elysia()
     updateOwnerProfileController,
     {
       body: t.Object({
+        owner_name: t.Optional(t.String()),
         business_name: t.Optional(t.String()),
         business_type: t.Optional(t.String()),
         custom_business_type: t.Optional(t.String()),
@@ -59,6 +69,9 @@ export const ownerRoutes = new Elysia()
       }),
     }
   )
+
+  // GET /api/owner/account/export (UU PDP Data Portability)
+  .get("/account/export", exportOwnerAccountController)
 
   // DELETE /api/owner/account (UU PDP Right to Erasure)
   .delete(
@@ -199,6 +212,42 @@ export const ownerRoutes = new Elysia()
     }
   )
 
+  // POST /api/owner/kb/:id/media (upload foto lampiran KB)
+  .post(
+    "/kb/:id/media",
+    uploadKbMediaController,
+    {
+      params: t.Object({
+        id: t.String(),
+      }),
+      body: t.Any(),
+    }
+  )
+
+  // GET /api/owner/kb/:id/media/:mediaId (preview gambar terautentikasi)
+  .get(
+    "/kb/:id/media/:mediaId",
+    serveKbMediaController,
+    {
+      params: t.Object({
+        id: t.String(),
+        mediaId: t.String(),
+      }),
+    }
+  )
+
+  // DELETE /api/owner/kb/:id/media/:mediaId (hapus foto lampiran KB)
+  .delete(
+    "/kb/:id/media/:mediaId",
+    deleteKbMediaController,
+    {
+      params: t.Object({
+        id: t.String(),
+        mediaId: t.String(),
+      }),
+    }
+  )
+
   // ==========================================
   // 4. Onboarding Sub-Module
   // ==========================================
@@ -207,54 +256,7 @@ export const ownerRoutes = new Elysia()
     "/onboarding",
     submitOnboardingController,
     {
-      body: t.Object({
-        userName: t.Optional(t.String()),
-        businessName: t.String(),
-        businessType: t.Union([
-          t.Literal("kuliner"),
-          t.Literal("toko"),
-          t.Literal("jasa"),
-          t.Literal("lainnya"),
-        ]),
-        customCategory: t.Optional(t.String()),
-        businessDescription: t.Optional(t.String()),
-        ownerPhone: t.Optional(t.String()),
-        phoneVerified: t.Optional(t.Boolean()),
-        timezone: t.Optional(t.String()),
-        connectedBots: t.Optional(
-          t.Array(
-            t.Object({
-              channel: t.Union([t.Literal("whatsapp"), t.Literal("telegram")]),
-              externalAccountId: t.String(),
-              sessionRef: t.Optional(t.String()),
-            })
-          )
-        ),
-        personalization: t.Optional(
-          t.Object({
-            botName: t.Optional(t.String()),
-            assistantBotName: t.Optional(t.String()),
-            speakingStyles: t.Optional(t.Array(t.String())),
-            customRules: t.Optional(t.Array(t.String())),
-            assistantSpeakingStyles: t.Optional(t.Array(t.String())),
-            assistantCustomRules: t.Optional(t.Array(t.String())),
-            storeLanguage: t.Optional(t.String()),
-            assistantLanguage: t.Optional(t.String()),
-            adminPersonaPrompt: t.Optional(t.String()),
-            assistantPersonaPrompt: t.Optional(t.String()),
-          })
-        ),
-        knowledgeBase: t.Optional(
-          t.Array(
-            t.Object({
-              category: t.String(),
-              title: t.String(),
-              content: t.String(),
-              is_internal: t.Optional(t.Boolean()),
-            })
-          )
-        ),
-      }),
+      body: submitOnboardingBodySchema,
     }
   )
 
@@ -265,6 +267,9 @@ export const ownerRoutes = new Elysia()
   .get("/onboarding-detail", getOnboardingDetailController)
   // GET /api/owner/onboarding/detail (Alias URL)
   .get("/onboarding/detail", getOnboardingDetailController)
+
+  // POST /api/owner/onboarding/dismiss (Tutup tawaran onboarding pertama kali)
+  .post("/onboarding/dismiss", dismissOnboardingController)
 
   // ==========================================
   // 5. Kanal & Access Control Sub-Module
@@ -341,4 +346,16 @@ export const ownerRoutes = new Elysia()
   // ==========================================
   // 7. Jadwal & Scheduling Sub-Module
   // ==========================================
-  .use(jadwalRoutes);
+  .use(jadwalRoutes)
+  // ==========================================
+  // 8. Dokumen & Pembukuan Workspace Sub-Module
+  // ==========================================
+  .use(dokumenRoutes)
+  // ==========================================
+  // 9. Keuangan, Subledger & Aset Tetap Sub-Module
+  // ==========================================
+  .use(keuanganRoutes)
+  // ==========================================
+  // 10. Ringkasan Beranda Dashboard
+  // ==========================================
+  .use(berandaRoutes);

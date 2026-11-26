@@ -20,35 +20,50 @@ export interface ClaimedDueReminderRow {
   owner_name: string | null;
   owner_timezone: string | null;
   assistant_persona_prompt: string | null;
+  origin_chat_type?: string | null;
+  created_by_name?: string | null;
+}
+
+function isGroupReminderRow(row: ClaimedDueReminderRow): boolean {
+  if (row.origin_chat_type === "group") return true;
+  const r = row.recipient?.trim() || "";
+  return r.endsWith("@g.us") || /^-100\d+$/.test(r) || /^-\d{6,}$/.test(r);
 }
 
 export function buildReminderDispatchText(row: ClaimedDueReminderRow): string {
-  const salutation = resolveOwnerSalutation({
-    assistantPersonaPrompt: row.assistant_persona_prompt,
-    ownerName: row.owner_name,
-  });
+  const isGroup = isGroupReminderRow(row);
+  const salutation = isGroup
+    ? "Tim"
+    : resolveOwnerSalutation({
+        assistantPersonaPrompt: row.assistant_persona_prompt,
+        ownerName: row.owner_name,
+      });
   const tz = row.owner_timezone || "Asia/Jakarta";
   const rangeStr = formatIndoDateRange(
     new Date(row.start_at).toISOString(),
     new Date(row.end_at).toISOString(),
     tz
   );
+  const creatorLine =
+    isGroup && row.created_by_name?.trim()
+      ? `\n• Dijadwalkan oleh: ${row.created_by_name.trim()}`
+      : "";
 
   if (row.lead_minutes <= 0) {
     return (
       `🚀 *Jadwal Dimulai Sekarang*\n\n` +
       `Halo ${salutation}, agenda berikut sudah tepat waktunya dimulai:\n` +
       `• Acara: ${row.title}\n` +
-      `• Waktu: ${rangeStr}`
+      `• Waktu: ${rangeStr}${creatorLine}`
     );
   }
 
   const label = formatLeadDurationLabel(row.lead_minutes).replace(/\s+sebelumnya$/i, " lagi");
   return (
     `⏰ *Pengingat Jadwal (${label})*\n\n` +
-    `Halo ${salutation}, agenda Anda sebentar lagi dimulai:\n` +
+    `Halo ${salutation}, ${isGroup ? "agenda tim" : "agenda Anda"} sebentar lagi dimulai:\n` +
     `• Acara: ${row.title}\n` +
-    `• Waktu: ${rangeStr}`
+    `• Waktu: ${rangeStr}${creatorLine}`
   );
 }
 
@@ -91,6 +106,8 @@ export async function dispatchDueRemindersTx(
       s.title,
       s.start_at,
       s.end_at,
+      s.origin_chat_type,
+      s.created_by_name,
       o.owner_name,
       o.timezone AS owner_timezone,
       bc.assistant_persona_prompt
@@ -115,6 +132,7 @@ export async function dispatchDueRemindersTx(
         WHERE owner_id = ${row.owner_id}::uuid
           AND channel = ${row.channel}
           AND status = 'connected'
+        ORDER BY updated_at DESC
         LIMIT 1;
       `;
 

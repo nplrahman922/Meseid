@@ -1,14 +1,27 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import BerandaHeader from './components/BerandaHeader.svelte';
+	import FirstTimeOnboardingBanner from './components/FirstTimeOnboardingBanner.svelte';
 	import MetricsCardsGrid from './components/MetricsCardsGrid.svelte';
 	import ChannelSummaryGrid from './components/ChannelSummaryGrid.svelte';
 	import WeeklyFinanceCard from './components/WeeklyFinanceCard.svelte';
 	import RecentActivityCard from './components/RecentActivityCard.svelte';
 	import UpcomingSchedulesCard from './components/UpcomingSchedulesCard.svelte';
+	import ActionQueueCard from './components/ActionQueueCard.svelte';
+	import { authState, checkAuth } from '../../../auth/authStore';
+	import { dismissOnboardingOffer } from '../overview/overview-api.service';
 	import { fetchSchedules, fetchBookings, fetchGoogleStatus } from '../jadwal/jadwal-api.service';
 	import { fetchKanalStatus } from '../kanal/kanal-bot.service';
-	import type { ChannelMiniStatus, UpcomingScheduleItem } from './beranda.types';
+	import { fetchBillingSummary } from '../langganan/langganan-api.service';
+	import { fetchBerandaSummary } from './beranda-api.service';
+	import type {
+		BerandaBillingSnapshot,
+		BerandaMetrics,
+		BerandaSummaryResponse,
+		ChannelMiniStatus,
+		UpcomingScheduleItem
+	} from './beranda.types';
 
 	interface Props {
 		businessName?: string;
@@ -26,100 +39,214 @@
 		onNavigateTab
 	}: Props = $props();
 
+	let loading = $state(true);
+	let loadError = $state('');
+	let dismissingOnboarding = $state(false);
+	let onboardingOfferDismissed = $state(false);
+	let showFirstTimeOnboarding = $derived(
+		Boolean($authState.owner?.onboarding_offer_pending) && !onboardingOfferDismissed
+	);
+	let summary = $state<BerandaSummaryResponse | null>(null);
+	let billing = $state<BerandaBillingSnapshot | null>(null);
 	let upcomingSchedules = $state<UpcomingScheduleItem[]>([]);
 	let conflictWarning = $state('');
 	let channels = $state<ChannelMiniStatus[]>([
 		{ channel: 'whatsapp', name: 'WhatsApp', status: 'disconnected', detail: 'Memeriksa status...' },
 		{ channel: 'telegram', name: 'Telegram', status: 'disconnected', detail: 'Memeriksa status...' },
-		{ channel: 'google', name: 'Google', status: 'disconnected', detail: 'Memeriksa status...' },
+		{ channel: 'google', name: 'Google & Jam Layanan', status: 'disconnected', detail: 'Memeriksa status...' }
 	]);
 
-	onMount(async () => {
-		const [gStatus, kanalRes] = await Promise.all([
-			fetchGoogleStatus().catch(() => null),
-			fetchKanalStatus().catch(() => null),
-		]);
+	const metrics = $derived<BerandaMetrics | null>(
+		summary
+			? {
+					...summary.metrics,
+					monthLabel: summary.period.monthLabel,
+					timezone: summary.timezone
+				}
+			: null
+	);
 
-		const tz = gStatus?.timezone || 'Asia/Jakarta';
-		const [scheds, bookings] = await Promise.all([
-			fetchSchedules(new Date().toISOString(), undefined, tz).catch(() => []),
-			fetchBookings('pending', tz).catch(() => []),
-		]);
+	const disconnectedChannelsCount = $derived(
+		channels.filter((c) => c.channel !== 'google' && c.status === 'disconnected').length
+	);
 
-		upcomingSchedules = scheds.slice(0, 4).map((s) => ({
-			id: s.id,
-			title: s.title,
-			timeRange: `${s.dateText} · ${s.timeRange}`,
-			statusOrType: s.source === 'booking' ? 'Booking Pelanggan' : 'Terkonfirmasi',
-		}));
+	async function loadBeranda() {
+		loading = true;
+		loadError = '';
+		try {
+			const [berandaRes, billingRes, gStatus, kanalRes] = await Promise.all([
+				fetchBerandaSummary().catch((err) => {
+					loadError = err?.message || 'Sebagian ringkasan gagal dimuat.';
+					return null;
+				}),
+				fetchBillingSummary().catch(() => null),
+				fetchGoogleStatus().catch(() => null),
+				fetchKanalStatus().catch(() => null)
+			]);
 
-		const collisionCount = bookings.filter((b) => b.hasCollision).length;
-		if (collisionCount > 0) {
-			conflictWarning = `${collisionCount} permintaan bentrok perlu ditinjau.`;
-		} else if (bookings.length > 0) {
-			conflictWarning = `${bookings.length} permintaan baru menunggu konfirmasi.`;
-		} else {
-			conflictWarning = '';
+			summary = berandaRes;
+			billing = billingRes;
+
+			const tz = berandaRes?.timezone || gStatus?.timezone || 'Asia/Jakarta';
+			const [scheds, bookings] = await Promise.all([
+				fetchSchedules(new Date().toISOString(), undefined, tz).catch(() => []),
+				fetchBookings('pending', tz).catch(() => [])
+			]);
+
+			upcomingSchedules = scheds.slice(0, 4).map((s) => ({
+				id: s.id,
+				title: s.title,
+				timeRange: `${s.dateText} · ${s.timeRange}`,
+				statusOrType: s.source === 'booking' ? 'Booking Pelanggan' : 'Terkonfirmasi'
+			}));
+
+			const collisionCount = bookings.filter((b) => b.hasCollision).length;
+			if (collisionCount > 0) {
+				conflictWarning = `${collisionCount} pengajuan reservasi bentrok perlu ditinjau.`;
+			} else if (bookings.length > 0) {
+				conflictWarning = `${bookings.length} pengajuan reservasi menunggu persetujuan.`;
+			} else {
+				conflictWarning = '';
+			}
+
+			if (summary) {
+				summary = {
+					...summary,
+					actionQueue: {
+						...summary.actionQueue,
+						pendingBookingsCount: bookings.length,
+						collisionBookingsCount: collisionCount
+					}
+				};
+			}
+
+			const wa = kanalRes?.data?.whatsapp;
+			const tg = kanalRes?.data?.telegram;
+			const hoursDetail = berandaRes?.storeStatus
+				? `${berandaRes.storeStatus.hoursLabel} · Reservasi: ${berandaRes.storeStatus.customerBookingEnabled ? 'Aktif' : 'Nonaktif'}`
+				: undefined;
+
+			channels = [
+				{
+					channel: 'whatsapp',
+					name: 'WhatsApp Bot',
+					status: wa?.status === 'connected' ? 'connected' : 'disconnected',
+					detail: wa?.status === 'connected' ? `${wa.phoneNumber || 'Terhubung'} · Siap melayani` : 'Belum terhubung'
+				},
+				{
+					channel: 'telegram',
+					name: 'Telegram Bot',
+					status: tg?.status === 'connected' ? 'connected' : 'disconnected',
+					detail: tg?.status === 'connected' ? `${tg.botUsername || 'Terhubung'} · Polling aktif` : 'Belum terhubung'
+				},
+				{
+					channel: 'google',
+					name: 'Google & Jam Layanan',
+					status: gStatus?.connected ? 'connected' : 'disconnected',
+					detail: gStatus?.connected
+						? `Calendar (${gStatus.calendarId || 'primary'})`
+						: 'Google Calendar belum terhubung',
+					badgeText: hoursDetail
+				}
+			];
+		} finally {
+			loading = false;
 		}
+	}
 
-		const wa = kanalRes?.data?.whatsapp;
-		const tg = kanalRes?.data?.telegram;
-		channels = [
-			{
-				channel: 'whatsapp',
-				name: 'WhatsApp',
-				status: wa?.status === 'connected' ? 'connected' : 'disconnected',
-				detail: wa?.status === 'connected' ? (wa.phoneNumber || 'Terhubung') : 'Belum terhubung',
-			},
-			{
-				channel: 'telegram',
-				name: 'Telegram',
-				status: tg?.status === 'connected' ? 'connected' : 'disconnected',
-				detail: tg?.status === 'connected' ? (tg.botUsername || 'Terhubung') : 'Belum terhubung',
-			},
-			{
-				channel: 'google',
-				name: 'Google',
-				status: gStatus?.connected ? 'connected' : 'disconnected',
-				detail: gStatus?.connected
-					? `Calendar (${gStatus.calendarId || 'primary'})`
-					: 'Belum terhubung',
-			},
-		];
+	onMount(() => {
+		loadBeranda();
 	});
 
 	function handleNavigate(tabId: string) {
-		if (onNavigateTab) {
-			onNavigateTab(tabId);
+		onNavigateTab?.(tabId);
+	}
+
+	function handleStartOnboarding() {
+		goto('/overview');
+	}
+
+	async function handleDismissOnboarding() {
+		if (dismissingOnboarding) return;
+		dismissingOnboarding = true;
+		try {
+			await dismissOnboardingOffer();
+			onboardingOfferDismissed = true;
+			await checkAuth({ silent: true });
+		} finally {
+			dismissingOnboarding = false;
 		}
 	}
 </script>
 
 <div class="w-full max-w-5xl mx-auto space-y-6 pb-12">
-	<!-- 1. Header with Greeting and Decorative Slider Line -->
 	<BerandaHeader
 		{businessName}
 		{userName}
 		{role}
 		{dateText}
+		{loading}
+		onOpenFinance={() => handleNavigate('keuangan')}
+		onOpenKanal={() => handleNavigate('kanal')}
+		onRefresh={loadBeranda}
 	/>
 
-	<!-- 2. Four Metrics Cards Grid (Transaksi, Kas, Pesan, Token) -->
-	<MetricsCardsGrid />
+	{#if showFirstTimeOnboarding}
+		<FirstTimeOnboardingBanner
+			dismissing={dismissingOnboarding}
+			onStart={handleStartOnboarding}
+			onDismiss={handleDismissOnboarding}
+		/>
+	{/if}
 
-	<!-- 3. Three Channel Summary Mini Cards (WhatsApp, Telegram, Google) -->
-	<ChannelSummaryGrid {channels} />
+	{#if loadError}
+		<div class="px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+			{loadError}
+		</div>
+	{/if}
 
-	<!-- 4. Two-Column Middle Section: Laporan Minggu Ini & Aktivitas Terbaru -->
+	<MetricsCardsGrid
+		{metrics}
+		{billing}
+		unresolvedKbCount={summary?.actionQueue?.unresolvedKbCount ?? 0}
+		{loading}
+		onOpenFinance={() => handleNavigate('keuangan')}
+		onOpenKanal={() => handleNavigate('kanal')}
+		onOpenBilling={() => handleNavigate('langganan')}
+	/>
+
+	<ChannelSummaryGrid
+		{channels}
+		onOpenChannel={(ch) => handleNavigate(ch === 'google' ? 'jadwal' : 'kanal')}
+	/>
+
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-		<WeeklyFinanceCard onViewFinance={() => handleNavigate('keuangan')} />
-		<RecentActivityCard />
+		<WeeklyFinanceCard
+			summary={summary?.weeklyFinance ?? null}
+			{loading}
+			onViewFinance={() => handleNavigate('keuangan')}
+		/>
+		<RecentActivityCard
+			activities={summary?.recentActivities ?? []}
+			timezone={summary?.timezone || 'Asia/Jakarta'}
+			{loading}
+			onOpenTab={handleNavigate}
+		/>
 	</div>
 
-	<!-- 5. Bottom Section: Jadwal Mendatang & Conflict Warning -->
-	<UpcomingSchedulesCard
-		schedules={upcomingSchedules}
-		{conflictWarning}
-		onOpenSchedules={() => handleNavigate('jadwal')}
-	/>
+	<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+		<div class="lg:col-span-2">
+			<UpcomingSchedulesCard
+				schedules={upcomingSchedules}
+				{conflictWarning}
+				{loading}
+				onOpenSchedules={() => handleNavigate('jadwal')}
+			/>
+		</div>
+		<ActionQueueCard
+			queue={summary?.actionQueue ?? null}
+			{disconnectedChannelsCount}
+			onOpenTab={handleNavigate}
+		/>
+	</div>
 </div>

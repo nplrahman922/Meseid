@@ -18,19 +18,19 @@
 		return ch.toLowerCase() === 'whatsapp' ? 'WhatsApp' : 'Telegram';
 	}
 
-	function getReasonBadge(reason?: string): { label: string; color: string } {
+	function getReasonBadge(reason?: string): { icon: 'shield' | 'warn' | 'chat' | 'help'; label: string; color: string } {
 		switch (reason) {
 			case 'leakage':
 			case 'jailbreak':
-				return { label: '🛡️ Ditolak Keamanan', color: 'bg-red-50 text-red-700 border-red-200' };
+				return { icon: 'shield', label: 'Ditolak Keamanan', color: 'bg-red-50 text-red-700 border-red-200' };
 			case 'out_of_scope':
-				return { label: '⚠️ Di Luar Toko', color: 'bg-amber-50 text-amber-700 border-amber-200' };
+				return { icon: 'warn', label: 'Di Luar Toko', color: 'bg-amber-50 text-amber-700 border-amber-200' };
 			case 'ambiguous':
-				return { label: '💬 Perlu Klarifikasi', color: 'bg-blue-50 text-blue-700 border-blue-200' };
+				return { icon: 'chat', label: 'Perlu Klarifikasi', color: 'bg-blue-50 text-blue-700 border-blue-200' };
 			case 'missing_kb':
 			case 'fallback':
 			default:
-				return { label: '❓ Belum Ada di KB', color: 'bg-purple-50 text-purple-700 border-purple-200' };
+				return { icon: 'help', label: 'Belum Ada di KB', color: 'bg-purple-50 text-purple-700 border-purple-200' };
 		}
 	}
 
@@ -64,7 +64,7 @@
 
 	<!-- Callout Notice -->
 	<div class="p-3.5 rounded-xl bg-[#E8F9E6] border border-[#C6F0C2] text-xs font-inter text-[#0E6B2B] leading-relaxed">
-		Pertanyaan di bawah ini diajukan oleh pelanggan tetapi bot belum memiliki informasi atau menolak menjawabnya. Klik <strong>"Buat entri ↗"</strong> untuk menambahkan jawaban ke Knowledge Base.
+		Pertanyaan di bawah ini diajukan oleh pelanggan tetapi bot belum memiliki informasi atau menolak menjawabnya. Klik <strong>"Buat entri"</strong> untuk menambahkan jawaban ke Knowledge Base.
 	</div>
 
 	<!-- Questions List -->
@@ -90,16 +90,42 @@
 						<button
 							type="button"
 							onclick={() => onCreateEntry?.(q)}
-							class="text-[#111111] hover:text-[#0E6B2B] hover:underline font-medium inline-flex items-center gap-0.5 cursor-pointer"
+							class="text-[#0E6B2B] hover:underline font-medium inline-flex items-center gap-1 cursor-pointer"
 						>
-							Buat entri ↗
+							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="10" />
+								<line x1="12" y1="8" x2="12" y2="16" />
+								<line x1="8" y1="12" x2="16" y2="12" />
+							</svg>
+							<span>Buat entri</span>
 						</button>
 					</div>
 
 					<!-- Metadata & Reason Pill -->
 					<div class="flex flex-wrap items-center gap-2 text-xs font-inter text-[#6B7280]">
-						<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium border {badge.color}">
-							{badge.label}
+						<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border {badge.color}">
+							{#if badge.icon === 'shield'}
+								<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+								</svg>
+							{:else if badge.icon === 'warn'}
+								<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+									<line x1="12" y1="9" x2="12" y2="13" />
+									<line x1="12" y1="17" x2="12.01" y2="17" />
+								</svg>
+							{:else if badge.icon === 'chat'}
+								<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+								</svg>
+							{:else}
+								<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<circle cx="12" cy="12" r="10" />
+									<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+									<line x1="12" y1="17" x2="12.01" y2="17" />
+								</svg>
+							{/if}
+							<span>{badge.label}</span>
 						</span>
 						<span>·</span>
 						<span>{getChannelName(q.channel)}</span>

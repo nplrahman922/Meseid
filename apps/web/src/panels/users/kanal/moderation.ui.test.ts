@@ -102,9 +102,11 @@ describe('Kanal Moderation UI Services & Utils', () => {
 		expect(fetchMock.mock.calls[0][0]).toContain('channel=whatsapp');
 		expect(fetchMock.mock.calls[0][0]).toContain('min_warnings=3');
 
-		const logsRes = await fetchModerationLogs({ senderId: '628111' });
+		const logsRes = await fetchModerationLogs({ senderId: '628111', chatId: '120363@g.us' });
 		expect(logsRes.success).toBe(true);
+		expect(logsRes.logs).toHaveLength(1);
 		expect(fetchMock.mock.calls[1][0]).toContain('sender_id=628111');
+		expect(fetchMock.mock.calls[1][0]).toContain('chat_id=120363%40g.us');
 
 		const blockRes = await blockModerationSender({
 			channel: 'whatsapp',

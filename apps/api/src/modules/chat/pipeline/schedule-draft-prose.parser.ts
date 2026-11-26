@@ -50,8 +50,6 @@ export function extractScheduleFromAiProse(
   if (timeLineMatch?.[1]) {
     const cleanTimeLine = timeLineMatch[1]
       .replace(/[*_`]/g, "")
-      // Ubah "17.00–18.00" -> ambil jam mulai agar tidak mengganggu parser jam
-      .replace(/(\d{1,2})[.:](\d{2})\s*[–\-—]\s*\d{1,2}[.:]\d{2}/g, "$1:$2")
       .trim();
     const parsedFromProse = ScheduleTimeParser.parseDateTimeRange(
       cleanTimeLine,

@@ -20,7 +20,7 @@ export async function listModerationLogsController({
   });
 
   return successResponse(
-    { logs, total: logs.length },
+    { data: { logs, total: logs.length } },
     "Riwayat detail pelanggaran moderasi berhasil diambil."
   );
 }

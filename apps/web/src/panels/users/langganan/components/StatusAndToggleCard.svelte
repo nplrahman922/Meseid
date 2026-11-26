@@ -1,61 +1,78 @@
 <script lang="ts">
+	import type { BillingSummaryData } from '../langganan.types';
+
 	interface Props {
-		isYearly?: boolean;
-		onToggle?: (yearly: boolean) => void;
+		summary?: BillingSummaryData | null;
 	}
 
-	let { isYearly = $bindable(false), onToggle }: Props = $props();
+	let { summary = null }: Props = $props();
 
-	function handleSwitch() {
-		isYearly = !isYearly;
-		onToggle?.(isYearly);
-	}
+	let statusBadgeText = $derived.by(() => {
+		if (!summary) return 'Paket saat ini · Memuat...';
+		if (summary.wallet.isPro && summary.wallet.proIsUnlimited) return 'Paket saat ini · Pro Unlimited';
+		if (summary.wallet.isPro) return 'Paket saat ini · Pro Saldo';
+		if (summary.wallet.isProExpired) return 'Paket saat ini · Pro Kedaluwarsa';
+		return 'Paket saat ini · Gratis';
+	});
+
+	let statusDescription = $derived.by(() => {
+		if (!summary) return 'Mengambil status langganan dan dompet kredit AI...';
+		if (summary.wallet.isPro && summary.wallet.proIsUnlimited) {
+			return 'Akses penuh seluruh model AI Pro, multimodal, MCP Pembukuan & Dokumen tanpa pemotongan saldo.';
+		}
+		if (summary.wallet.isPro && summary.subscription.currentPeriodEnd) {
+			const endStr = new Date(summary.subscription.currentPeriodEnd).toLocaleDateString('id-ID', {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric'
+			});
+			return `Aktif hingga ${endStr} · Termasuk jatah $2.00/bln + Pembukuan SAK EMKM & Dokumen.`;
+		}
+		if (summary.wallet.isPro) {
+			return 'Pro Aktif · Termasuk jatah $2.00/bln + Pembukuan SAK EMKM & Dokumen.';
+		}
+		if (summary.wallet.freeIsUnlimited) {
+			return summary.wallet.freePromoLabel || 'Promo Unlimited kuota AI sedang aktif untuk akun Gratis.';
+		}
+		return 'Berlaku selamanya · Kuota harian reset 00:00 & mingguan reset Senin 00:00.';
+	});
 </script>
 
-<div class="space-y-4">
-	<!-- Active Plan Badge Callout -->
-	<div class="flex flex-wrap items-center gap-2 text-xs font-mono text-[#374151]">
-		<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D1D5DB] font-medium text-[#111111]">
-			<span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
-			Paket saat ini · Gratis
-		</span>
-		<span class="text-[#6B7280]">
-			Belum ada langganan Pro aktif pada contoh utama ini.
-		</span>
-	</div>
-
-	<!-- Annual Billing Switch Card -->
-	<div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-5 space-y-3">
-		<div class="flex items-center gap-3">
-			<button
-				type="button"
-				role="switch"
-				aria-checked={isYearly}
-				aria-label="Alihkan tagihan tahunan"
-				onclick={handleSwitch}
-				class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none {isYearly
-					? 'bg-[#16A34A]'
-					: 'bg-gray-300'}"
-			>
+<div class="space-y-3">
+	<div class="flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono text-[#374151]">
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D1D5DB] font-medium text-[#111111]">
 				<span
-					class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out {isYearly
-						? 'translate-x-5'
-						: 'translate-x-0'}"
+					class="w-2 h-2 rounded-full {summary?.wallet.isPro
+						? 'bg-[#16A34A]'
+						: summary?.wallet.isProExpired
+							? 'bg-amber-500'
+							: 'bg-gray-400'}"
 				></span>
-			</button>
-
-			<div class="flex flex-col">
-				<span class="text-xs font-semibold text-[#111111]">Tagihan tahunan</span>
-				<span class="text-xs text-[#6B7280]">{isYearly ? 'Aktif' : 'Nonaktif'}</span>
-			</div>
+				{statusBadgeText}
+			</span>
+			{#if summary?.wallet.freeIsUnlimited && !summary?.wallet.isPro}
+				<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold">
+					Promo Unlimited Aktif
+				</span>
+			{/if}
+			<span class="text-[#6B7280] font-inter">{statusDescription}</span>
 		</div>
 
-		<p class="text-xs text-[#6B7280] font-mono">
-			{#if isYearly}
-				Pilihan saat ini: tahunan · Tahunan: Pro Rp 490.000/tahun (setara Rp 40.833/bln, hemat Rp 98.000).
-			{:else}
-				Pilihan saat ini: bulanan · Tahunan: Pro Rp 490.000/tahun.
-			{/if}
-		</p>
+		{#if summary?.fx}
+			<span class="px-2.5 py-1 rounded-full bg-white border border-[#E5E7EB] text-[11px] text-[#6B7280]">
+				1 USD ≈ Rp {summary.fx.appliedRateIdr.toLocaleString('id-ID')}
+			</span>
+		{/if}
 	</div>
+
+	{#if summary?.wallet.isPro && summary.wallet.creditExhausted && !summary.wallet.proIsUnlimited}
+		<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
+			<strong>Saldo Kredit AI Pro $0.00:</strong> Model bot sementara dialihkan &amp; dikunci ke <strong>Nemotron Free</strong> agar tidak terjadi tagihan tambahan. <strong>Fitur MCP Pembukuan &amp; Dokumen Pro tetap berjalan normal</strong>; lakukan Top-Up di kanan untuk membuka kembali model Pro &amp; multimodal.
+		</div>
+	{:else if !summary?.wallet.isPro && (summary?.wallet.topupFrozenUsd ?? 0) > 0}
+		<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
+			<strong>Saldo Top-Up Tersimpan (Beku):</strong> Anda memiliki saldo top-up sebesar <strong>${summary?.wallet.topupFrozenUsd.toFixed(4)}</strong> yang dibekukan karena Paket Pro kedaluwarsa. Perpanjang Pro di bawah untuk langsung memakainya kembali.
+		</div>
+	{/if}
 </div>

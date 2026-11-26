@@ -1,162 +1,160 @@
 <script lang="ts">
-	import type { ConfirmedEvent } from '../jadwal.types';
+	import type {
+		CalendarFilterMode,
+		CalendarViewMode,
+		ConfirmedEvent,
+		OrderInquiry,
+		UnifiedCalendarItem
+	} from '../jadwal.types';
+	import { toLocalDateKey } from '../jadwal-api.service';
+	import {
+		MONTH_NAMES_ID,
+		buildMonthGridCells,
+		buildUnifiedCalendarItems,
+		buildWeekGridCells,
+		formatMonthHeading,
+		formatWeekRangeHeading,
+		parseDateKey,
+		shiftDateKeyDays,
+		shiftMonthKey
+	} from '../jadwal-calendar.util';
+	import CalendarToolbar from './CalendarToolbar.svelte';
+	import CalendarMonthGrid from './CalendarMonthGrid.svelte';
+	import CalendarWeekGrid from './CalendarWeekGrid.svelte';
+	import SelectedDayInspector from './SelectedDayInspector.svelte';
 
 	interface Props {
 		events?: ConfirmedEvent[];
+		inquiries?: OrderInquiry[];
+		ownerTimezone?: string;
+		viewMode?: CalendarViewMode;
 		selectedDateStr?: string | null;
+		onChangeViewMode?: (mode: CalendarViewMode) => void;
 		onSelectDate?: (dateStr: string) => void;
+		onAddScheduleAtDate?: (dateStr: string) => void;
+		onSelectEvent?: (event: ConfirmedEvent) => void;
+		onDeleteEvent?: (id: string) => void;
+		onInquiryAction?: (inquiryId: string, action: string) => void;
 	}
 
-	let { events = [], selectedDateStr = null, onSelectDate }: Props = $props();
+	let {
+		events = [],
+		inquiries = [],
+		ownerTimezone = 'Asia/Jakarta',
+		viewMode = $bindable('bulan'),
+		selectedDateStr = null,
+		onChangeViewMode,
+		onSelectDate,
+		onAddScheduleAtDate,
+		onSelectEvent,
+		onDeleteEvent,
+		onInquiryAction
+	}: Props = $props();
 
-	let activeDate = $state(new Date());
+	let todayKey = $derived(toLocalDateKey(new Date().toISOString(), ownerTimezone));
+	let cursorDateKey = $state<string>('');
+	let filterMode = $state<CalendarFilterMode>('all');
 
-	const dayHeaders = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
-	const monthNames = [
-		'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-		'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-	];
-
-	let currentYear = $derived(activeDate.getFullYear());
-	let currentMonth = $derived(activeDate.getMonth());
-	let currentMonthYearText = $derived(`${monthNames[currentMonth]} ${currentYear}`);
-
-	const today = new Date();
-	let isCurrentMonthActual = $derived(
-		today.getFullYear() === currentYear && today.getMonth() === currentMonth
-	);
-
-	let calendarCells = $derived.by(() => {
-		const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
-		// Day of week in JS: 0=Sun, 1=Mon, ..., 6=Sat
-		// Convert to Mon=0, Tue=1, ..., Sun=6
-		const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
-		const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-		const cells: {
-			day: number | null;
-			isToday?: boolean;
-			hasEvent?: boolean;
-			dateStr?: string;
-		}[] = [];
-
-		// Leading empty offsets
-		for (let i = 0; i < startOffset; i++) {
-			cells.push({ day: null });
+	$effect(() => {
+		if (!cursorDateKey && todayKey) {
+			cursorDateKey = todayKey;
 		}
-
-		// Days of month
-		for (let d = 1; d <= totalDays; d++) {
-			const isToday = isCurrentMonthActual && d === today.getDate();
-			const dayPad = String(d).padStart(2, '0');
-			const monthPad = String(currentMonth + 1).padStart(2, '0');
-			const dateStr = `${currentYear}-${monthPad}-${dayPad}`;
-
-			// Check if any event falls strictly on this YYYY-MM-DD dateKey
-			const hasEvent = events.some((ev) => ev.dateKey === dateStr);
-
-			cells.push({ day: d, isToday, hasEvent, dateStr });
-		}
-
-		return cells;
 	});
 
-	function prevMonth() {
-		activeDate = new Date(currentYear, currentMonth - 1, 1);
+	let effectiveSelectedKey = $derived(selectedDateStr || todayKey);
+	let effectiveCursorKey = $derived(cursorDateKey || effectiveSelectedKey);
+
+	let todayLabel = $derived.by(() => {
+		const { monthIndex0, day } = parseDateKey(todayKey);
+		return `${day} ${MONTH_NAMES_ID[monthIndex0].slice(0, 3)}`;
+	});
+
+	let unifiedItems = $derived(buildUnifiedCalendarItems(events, inquiries, ownerTimezone, filterMode));
+	let periodHeading = $derived(
+		viewMode === 'bulan' ? formatMonthHeading(effectiveCursorKey) : formatWeekRangeHeading(effectiveCursorKey)
+	);
+	let gridCells = $derived(
+		viewMode === 'bulan'
+			? buildMonthGridCells(effectiveCursorKey, todayKey, unifiedItems)
+			: buildWeekGridCells(effectiveCursorKey, todayKey, unifiedItems)
+	);
+	let inspectorItems = $derived(unifiedItems.filter((item) => item.dateKey === effectiveSelectedKey));
+
+	function handleSelectDate(key: string) {
+		cursorDateKey = key;
+		onSelectDate?.(key);
 	}
 
-	function nextMonth() {
-		activeDate = new Date(currentYear, currentMonth + 1, 1);
-	}
-
-	function resetToToday() {
-		activeDate = new Date();
-		handleDayClick(today.getDate());
-	}
-
-	function handleDayClick(day: number) {
-		const dayPad = String(day).padStart(2, '0');
-		const monthPad = String(currentMonth + 1).padStart(2, '0');
-		onSelectDate?.(`${currentYear}-${monthPad}-${dayPad}`);
+	function handleItemClick(item: UnifiedCalendarItem) {
+		if (item.rawEvent) {
+			onSelectEvent?.(item.rawEvent);
+		}
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-6">
-	<!-- Month Title & Navigation Buttons -->
-	<div class="space-y-4">
-		<h2 class="text-base sm:text-lg font-semibold text-[#111111] font-sans">
-			{currentMonthYearText}
-		</h2>
+<section class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5">
+	<CalendarToolbar
+		{viewMode}
+		{filterMode}
+		{periodHeading}
+		{todayLabel}
+		onPrev={() => {
+			cursorDateKey = viewMode === 'bulan' ? shiftMonthKey(effectiveCursorKey, -1) : shiftDateKeyDays(effectiveCursorKey, -7);
+		}}
+		onToday={() => {
+			cursorDateKey = todayKey;
+			onSelectDate?.(todayKey);
+		}}
+		onNext={() => {
+			cursorDateKey = viewMode === 'bulan' ? shiftMonthKey(effectiveCursorKey, 1) : shiftDateKeyDays(effectiveCursorKey, 7);
+		}}
+		onSelectViewMode={(mode) => {
+			viewMode = mode;
+			onChangeViewMode?.(mode);
+		}}
+		onSelectFilterMode={(f) => (filterMode = f)}
+		onAddSchedule={() => onAddScheduleAtDate?.(effectiveSelectedKey)}
+	/>
 
-		<div class="flex flex-wrap items-center gap-2">
-			<button
-				type="button"
-				onclick={prevMonth}
-				class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
-			>
-				‹ Bulan lalu
-			</button>
-			<button
-				type="button"
-				onclick={resetToToday}
-				class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
-			>
-				Hari ini - {today.getDate()} {monthNames[today.getMonth()].slice(0, 3)}
-			</button>
-			<button
-				type="button"
-				onclick={nextMonth}
-				class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
-			>
-				Bulan depan ›
-			</button>
-		</div>
-	</div>
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+		<div class="lg:col-span-8 space-y-3">
+			{#if viewMode === 'bulan'}
+				<CalendarMonthGrid
+					cells={gridCells}
+					selectedDateKey={effectiveSelectedKey}
+					onSelectDate={handleSelectDate}
+					onQuickAddDate={(dateKey) => onAddScheduleAtDate?.(dateKey)}
+				/>
+			{:else}
+				<CalendarWeekGrid
+					cells={gridCells}
+					selectedDateKey={effectiveSelectedKey}
+					onSelectDate={handleSelectDate}
+					onQuickAddDate={(dateKey) => onAddScheduleAtDate?.(dateKey)}
+					onSelectItem={handleItemClick}
+				/>
+			{/if}
 
-	<!-- 7-Column Days Table / Grid -->
-	<div class="overflow-x-auto">
-		<div class="min-w-[420px] font-mono text-sm">
-			<!-- Day Names Header -->
-			<div class="grid grid-cols-7 text-left text-xs text-[#374151] pb-3 border-b border-[#F3F4F6]">
-				{#each dayHeaders as d}
-					<div class="py-1">{d}</div>
-				{/each}
-			</div>
-
-			<!-- Dates Grid -->
-			<div class="grid grid-cols-7 gap-y-3 pt-3 text-left">
-				{#each calendarCells as item, idx (idx)}
-					{#if item.day === null}
-						<div class="py-1.5 text-gray-300"></div>
-					{:else}
-						<button
-							type="button"
-							onclick={() => item.day && handleDayClick(item.day)}
-							class="py-1.5 text-left transition-colors flex items-center gap-1 cursor-pointer group"
-						>
-							{#if item.isToday}
-								<span class="font-semibold text-[#111111] group-hover:text-[#16A34A] {selectedDateStr === item.dateStr ? 'underline text-[#16A34A]' : ''}">
-									[{item.day}]
-								</span>
-							{:else}
-								<span class="text-[#374151] group-hover:text-[#16A34A] {selectedDateStr === item.dateStr ? 'font-semibold text-[#16A34A] underline' : ''}">
-									{item.day}
-								</span>
-							{/if}
-
-							{#if item.hasEvent}
-								<span class="w-1.5 h-1.5 rounded-full bg-[#111111]"></span>
-							{/if}
-						</button>
-					{/if}
-				{/each}
+			<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono text-[#6B7280]">
+				<div class="flex flex-wrap items-center gap-4">
+					<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-[#16A34A]"></span> Terkonfirmasi</span>
+					<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-sky-500"></span> Pengingat Internal</span>
+					<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-amber-500"></span> Menunggu Konfirmasi</span>
+				</div>
+				<span>Pilih tanggal untuk meninjau rincian atau menambah agenda</span>
 			</div>
 		</div>
-	</div>
 
-	<!-- Legend / Footnote -->
-	<div class="pt-2 border-t border-[#F3F4F6] text-xs font-mono text-[#6B7280]">
-		[{today.getDate()}] = Hari ini • Titik hitam = Ada agenda terkonfirmasi.
+		<div class="lg:col-span-4">
+			<SelectedDayInspector
+				selectedDateKey={effectiveSelectedKey}
+				{todayKey}
+				items={inspectorItems}
+				onAddAtDate={(dateKey) => onAddScheduleAtDate?.(dateKey)}
+				onSelectEvent={(ev) => onSelectEvent?.(ev)}
+				onDeleteEvent={(id) => onDeleteEvent?.(id)}
+				{onInquiryAction}
+			/>
+		</div>
 	</div>
-</div>
+</section>

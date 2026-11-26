@@ -1,4 +1,5 @@
 import { aiAdapter } from "../../../adapters/ai";
+import { modelProfilesRegistry } from "../../../adapters/ai/eval/model-profiles.registry";
 import { PromptEngine } from "../../../adapters/ai/prompts/prompt-engine";
 import type { AiChatOptions, AiChatResult } from "../../../adapters/ai/types";
 import { createModuleLogger } from "../../../logs";
@@ -75,6 +76,9 @@ export class AiContextVerifier {
       `Audit isi pesan berikut:\n<message_to_audit>\n${escapeAuditFence(input.text)}\n</message_to_audit>`;
 
     const callAi = input.aiCaller ?? aiAdapter.chatWithFallback.bind(aiAdapter);
+    const effectiveModel = input.model || "nvidia/nemotron-3.5-lightning-free";
+    const profile = modelProfilesRegistry.getProfile(effectiveModel);
+    const effectiveMaxTokens = Math.min(Math.max(profile.maxTokens || 1500, 4096), 8192);
 
     try {
       const response = await callAi(
@@ -85,8 +89,8 @@ export class AiContextVerifier {
             { role: "user", content: userPrompt },
           ],
           temperature: 0.0,
-          max_tokens: 1500,
-          timeout_ms: 12000,
+          max_tokens: effectiveMaxTokens,
+          timeout_ms: 15000,
           response_format: { type: "json_object" },
         },
         ["nvidia/nemotron-3.5-lightning-free"]

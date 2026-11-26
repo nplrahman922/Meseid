@@ -18,8 +18,12 @@ export async function listActivePresetsAction(tx: Tx): Promise<AiModelPresetReco
       fallback_model_id: string | null;
       temperature: string | number;
       max_tokens: number;
+      max_input_tokens?: number;
+      timeout_ms?: number;
+      allowed_personas?: "both" | "assistant" | "admin";
+      provider_id?: string | null;
       confidence_threshold: string | number;
-      system_prompt_style: "strict_json" | "plain_text_regex";
+      system_prompt_style: "strict_json" | "plain_text_regex" | "few_shot_markdown";
       strip_thinking_tags: boolean;
       supports_vision: boolean;
       supports_audio: boolean;
@@ -32,11 +36,13 @@ export async function listActivePresetsAction(tx: Tx): Promise<AiModelPresetReco
     }[]
   >`
     SELECT id, preset_code, display_name, badge, description, tier_required,
-           model_id, fallback_model_id, temperature, max_tokens, confidence_threshold,
+           model_id, fallback_model_id, temperature, max_tokens, max_input_tokens,
+           timeout_ms, allowed_personas, provider_id, confidence_threshold,
            system_prompt_style, strip_thinking_tags, supports_vision, supports_audio,
            supports_web_search, supports_reasoning, score, extra_params, is_active, priority_order
     FROM ai_model_presets
     WHERE is_active = true
+      AND fn_is_ai_provider_active(provider_id) = true
     ORDER BY priority_order ASC;
   `;
 

@@ -28,7 +28,18 @@ export async function createScheduleAction(
     throw new Error("Waktu selesai jadwal harus lebih lambat dari waktu mulai.");
   }
 
-  const avail = await checkScheduleAvailabilityAction(tx, ownerId, input.start_at, input.end_at);
+  const viewerGroupChatId =
+    input.origin_chat_type === "group" && input.origin_chat_id?.trim()
+      ? input.origin_chat_id.trim()
+      : null;
+
+  const avail = await checkScheduleAvailabilityAction(
+    tx,
+    ownerId,
+    input.start_at,
+    input.end_at,
+    viewerGroupChatId ? { viewerGroupChatId } : undefined
+  );
   if (!avail.available) {
     throw new Error(
       `Slot waktu yang dipilih bertabrakan dengan ${avail.conflictTitle || "agenda yang sudah terkonfirmasi"}.`
@@ -77,6 +88,12 @@ export async function createScheduleAction(
   const notifyOverride =
     input.notify_on_start_override === undefined ? null : input.notify_on_start_override;
 
+  const originChannel = input.origin_channel ?? null;
+  const originChatId = input.origin_chat_id?.trim() || null;
+  const originChatType = input.origin_chat_type ?? null;
+  const createdBySenderId = input.created_by_sender_id?.trim() || null;
+  const createdByName = input.created_by_name?.trim() || null;
+
   const inserted = await tx<ScheduleRecord[]>`
     INSERT INTO schedules (
       owner_id,
@@ -87,7 +104,12 @@ export async function createScheduleAction(
       status,
       source,
       reminder_minutes_override,
-      notify_on_start_override
+      notify_on_start_override,
+      origin_channel,
+      origin_chat_id,
+      origin_chat_type,
+      created_by_sender_id,
+      created_by_name
     )
     VALUES (
       ${ownerId},
@@ -98,10 +120,17 @@ export async function createScheduleAction(
       'confirmed',
       ${input.source || "dashboard"},
       ${overridePgLiteral}::integer[],
-      ${notifyOverride}::boolean
+      ${notifyOverride}::boolean,
+      ${originChannel},
+      ${originChatId},
+      ${originChatType},
+      ${createdBySenderId},
+      ${createdByName}
     )
     RETURNING id, owner_id, google_event_id, title, start_at, end_at, status, source,
-              reminder_minutes_override, notify_on_start_override, created_at, updated_at;
+              reminder_minutes_override, notify_on_start_override,
+              origin_channel, origin_chat_id, origin_chat_type, created_by_sender_id, created_by_name,
+              created_at, updated_at;
   `;
 
   const created = inserted[0]!;

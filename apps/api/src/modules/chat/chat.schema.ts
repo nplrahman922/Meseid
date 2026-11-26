@@ -22,6 +22,7 @@ export const InboundMessageSchema = t.Object({
     t.Array(
       t.Object({
         file_id: t.Optional(t.String()),
+        file_name: t.Optional(t.String()),
         file_type: t.String(),
         mime_type: t.Optional(t.String()),
         file_size: t.Optional(t.Number()),
@@ -34,6 +35,18 @@ export const InboundMessageSchema = t.Object({
 
 export type InboundMessageInput = typeof InboundMessageSchema.static;
 
+export interface OutboundChatAttachment {
+  file_name: string;
+  mime_type: string;
+  data_base64: string;
+  kind?: "document" | "image";
+  caption?: string;
+  document_id?: string;
+  version_no?: number;
+  kb_id?: string;
+  media_id?: string;
+}
+
 export interface InboundChatResult {
   status: "success" | "error" | "ignored";
   reply_text?: string;
@@ -41,5 +54,8 @@ export interface InboundChatResult {
     label: string;
     callback_data: string;
   }>;
+  attachments?: OutboundChatAttachment[];
   error?: string;
 }
+
+export type ProcessInboundResponse = InboundChatResult;

@@ -127,7 +127,12 @@
 			<div class="bg-[#F9FAFB] rounded-xl p-4 space-y-3 text-xs font-mono border border-gray-100">
 				<!-- Tanggal -->
 				<div class="flex items-start gap-2.5">
-					<span class="text-gray-400 font-sans text-sm">📅</span>
+					<svg class="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+						<line x1="16" y1="2" x2="16" y2="6" />
+						<line x1="8" y1="2" x2="8" y2="6" />
+						<line x1="3" y1="10" x2="21" y2="10" />
+					</svg>
 					<div>
 						<div class="text-[#6B7280]">Tanggal:</div>
 						<div class="font-semibold text-[#111111]">{event.dateText || '-'}</div>
@@ -136,7 +141,10 @@
 
 				<!-- Waktu -->
 				<div class="flex items-start gap-2.5">
-					<span class="text-gray-400 font-sans text-sm">⏰</span>
+					<svg class="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="10" />
+						<polyline points="12 6 12 12 16 14" />
+					</svg>
 					<div>
 						<div class="text-[#6B7280]">Waktu:</div>
 						<div class="font-semibold text-[#111111]">{event.timeRange || 'Sepanjang hari'}</div>
@@ -146,7 +154,12 @@
 				<!-- Keterangan -->
 				{#if event.note}
 					<div class="flex items-start gap-2.5 pt-1 border-t border-gray-200/60">
-						<span class="text-gray-400 font-sans text-sm">📝</span>
+						<svg class="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+							<polyline points="14 2 14 8 20 8" />
+							<line x1="16" y1="13" x2="8" y2="13" />
+							<line x1="16" y1="17" x2="8" y2="17" />
+						</svg>
 						<div>
 							<div class="text-[#6B7280]">Keterangan:</div>
 							<div class="text-[#374151]">{event.note}</div>
@@ -157,8 +170,12 @@
 				<!-- Pengaturan Pengingat Per-Agenda -->
 				{#if onUpdateReminder}
 					<div class="pt-2 border-t border-gray-200/60 space-y-2 font-sans">
-						<div class="text-xs font-semibold text-[#374151]">
-							🔔 Pengingat Khusus Agenda Ini:
+						<div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#374151]">
+							<svg class="w-3.5 h-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+								<path d="M13.73 21a2 2 0 0 1-3.46 0" />
+							</svg>
+							<span>Pengingat Khusus Agenda Ini:</span>
 						</div>
 						<div class="flex flex-wrap items-center gap-2">
 							<select

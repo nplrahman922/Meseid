@@ -1,5 +1,9 @@
 import qrcode from 'qrcode-terminal';
 import type { WhatsAppSessionEntry } from '../session/session.types';
+import {
+  ReconnectCoordinator,
+  classifyDisconnectDecision,
+} from '../session/reconnect-coordinator';
 import { validateConnectionConflict } from './connection-conflict.validator';
 import { sendWhatsAppSecurityAlert } from '../dispatch/security-alert.sender';
 import { apiClient } from '../models/api.client';
@@ -14,6 +18,16 @@ import {
 export interface ConnectionHandlerOptions {
   onReconnect: (sessionId: string) => Promise<void>;
   isShuttingDown: () => boolean;
+  reconnectCoordinator?: ReconnectCoordinator;
+}
+
+function resolveOwnerIdFromSession(sessionId: string, configOwnerId?: string): string | undefined {
+  return (
+    configOwnerId ||
+    (sessionId.startsWith('owner_')
+      ? sessionId.replace(/^owner_/, '').replace(/_/g, '-')
+      : undefined)
+  );
 }
 
 export class ConnectionEventHandler {
@@ -26,6 +40,7 @@ export class ConnectionEventHandler {
     options: ConnectionHandlerOptions
   ): void {
     const { sock, sessionId, config } = entry;
+    const coordinator = options.reconnectCoordinator ?? new ReconnectCoordinator();
 
     sock.ev.on('connection.update', (update) => {
       if (entry.isDestroyed) return;
@@ -33,9 +48,27 @@ export class ConnectionEventHandler {
       const { connection, lastDisconnect, qr } = update;
 
       if (qr) {
+        const wasRegistered = Boolean(entry.isRegistered || entry.phoneNumber);
         entry.qr = qr;
         entry.status = 'qr_ready';
+        entry.isRegistered = false;
+        entry.phoneNumber = undefined;
+        if (entry.reconnectTimer) {
+          clearTimeout(entry.reconnectTimer);
+          entry.reconnectTimer = undefined;
+        }
         logWhatsAppQrGenerated(sessionId);
+
+        if (wasRegistered) {
+          whatsappLogger.warn(
+            `Sesi terdaftar '${sessionId}' menerima event QR baru dari server WhatsApp (kemungkinan unpair dari HP). Sinkronkan status disconnected tanpa menghapus kunci soket QR.`
+          );
+          apiClient
+            .notifyWhatsAppLoggedOut(sessionId, resolveOwnerIdFromSession(sessionId, config.ownerId))
+            .catch((err) => {
+              whatsappLogger.warn(`Peringatan sinkronisasi QR revoke ke API: ${err.message}`);
+            });
+        }
 
         if (config.printQRInTerminal) {
           console.log('\n======================================================');
@@ -92,8 +125,11 @@ export class ConnectionEventHandler {
 
               // Jika bukan konflik, aktifkan status open secara normal
               entry.status = 'open';
+              entry.isRegistered = true;
               entry.qr = undefined;
               entry.reconnectAttempts = 0;
+              entry.lastConnectedAt = Date.now();
+              entry.lastDisconnectReason = undefined;
               logWhatsAppConnected(sessionId, phone);
             })
             .catch((err) => {
@@ -102,95 +138,61 @@ export class ConnectionEventHandler {
                 err
               );
               entry.status = 'open';
+              entry.isRegistered = true;
               entry.qr = undefined;
               entry.reconnectAttempts = 0;
+              entry.lastConnectedAt = Date.now();
+              entry.lastDisconnectReason = undefined;
               logWhatsAppConnected(sessionId, phone);
             });
         } else {
           entry.status = 'open';
+          entry.isRegistered = true;
           entry.qr = undefined;
           entry.reconnectAttempts = 0;
+          entry.lastConnectedAt = Date.now();
+          entry.lastDisconnectReason = undefined;
           logWhatsAppConnected(sessionId, phone);
         }
       } else if (connection === 'close') {
         if (entry.isDestroyed) return;
 
-        // Jika sesi sedang dalam status conflict, jangan ditimpa menjadi close atau auto-reconnect
-        if (entry.status === 'conflict') {
+        const err = lastDisconnect?.error as any;
+        const statusCode = err?.output?.statusCode || err?.status || err?.code;
+        const decision = classifyDisconnectDecision(entry, statusCode, disconnectReason);
+        entry.lastDisconnectReason = decision.reasonText;
+
+        if (decision.action === 'halt_conflict') {
           whatsappLogger.info(`Koneksi sesi '${sessionId}' ditutup karena terdeteksi konflik.`);
           return;
         }
 
-        const err = lastDisconnect?.error as any;
-        const statusCode = err?.output?.statusCode || err?.status || err?.code;
-        const isLoggedOut =
-          statusCode === disconnectReason.loggedOut ||
-          statusCode === 401 ||
-          statusCode === 403;
-
-        if (isLoggedOut) {
+        if (decision.action === 'logged_out') {
           entry.status = 'logged_out';
+          entry.isRegistered = false;
           entry.qr = undefined;
           if (entry.reconnectTimer) {
             clearTimeout(entry.reconnectTimer);
             entry.reconnectTimer = undefined;
           }
 
-          logWhatsAppDisconnected(
-            sessionId,
-            `Sesi WhatsApp telah logout permanen (${statusCode || 401}).`
-          );
+          logWhatsAppDisconnected(sessionId, decision.reasonText);
 
           if (entry.clearSession) {
-            entry.clearSession().catch((err) => {
-              whatsappLogger.warn(`Gagal membersihkan sesi saat logout: ${err.message}`);
+            entry.clearSession().catch((clearErr) => {
+              whatsappLogger.warn(`Gagal membersihkan sesi saat logout: ${clearErr.message}`);
             });
           }
-
-          // Kirim notifikasi ke Backend API agar status di PostgreSQL disinkronkan menjadi 'disconnected'
-          const resolvedOwnerId =
-            config.ownerId ||
-            (sessionId.startsWith('owner_')
-              ? sessionId.replace(/^owner_/, '').replace(/_/g, '-')
-              : undefined);
 
           apiClient
-            .notifyWhatsAppLoggedOut(sessionId, resolvedOwnerId)
-            .catch((err) => {
-              whatsappLogger.warn(`Peringatan saat sinkronisasi logout ke API: ${err.message}`);
+            .notifyWhatsAppLoggedOut(sessionId, resolveOwnerIdFromSession(sessionId, config.ownerId))
+            .catch((notifyErr) => {
+              whatsappLogger.warn(`Peringatan saat sinkronisasi logout ke API: ${notifyErr.message}`);
             });
-
           return;
         }
 
-        // Jika Baileys meminta restart (kode 515) setelah scan QR, SEGERA reconnect agar handshake otentikasi selesai
-        const isRestartRequired =
-          statusCode === disconnectReason.restartRequired || statusCode === 515;
-
-        if (isRestartRequired) {
-          whatsappLogger.info(
-            `Sesi '${sessionId}' meminta restart setelah pemindaian QR (kode 515). Menghubungkan ulang segera untuk menyelesaikan otentikasi...`
-          );
-          if (!options.isShuttingDown() && !entry.isDestroyed) {
-            if (entry.reconnectTimer) clearTimeout(entry.reconnectTimer);
-            entry.reconnectTimer = setTimeout(() => {
-              if (entry.isDestroyed) return;
-              options.onReconnect(sessionId).catch((err) => {
-                logWhatsAppError(sessionId, `Gagal reconnect setelah scan: ${err.message}`, err);
-              });
-            }, 500);
-          }
-          return;
-        }
-
-        // Jika sesi sedang dalam mode QR / belum terotentikasi, JANGAN melakukan auto-reconnect berkala!
-        // Biarkan Baileys mengelola rotasi QR internalnya sendiri sampai pengguna berhasil scan atau klik reset manual.
-        const isQrOrUnauthenticated =
-          entry.status === 'qr_ready' ||
-          !entry.phoneNumber ||
-          entry.status === 'connecting';
-
-        if (isQrOrUnauthenticated) {
+        if (decision.action === 'hold_qr') {
           entry.status = 'close';
           entry.qr = undefined;
           whatsappLogger.info(
@@ -199,27 +201,27 @@ export class ConnectionEventHandler {
           return;
         }
 
-        entry.status = 'close';
-        logWhatsAppDisconnected(
-          sessionId,
-          `Koneksi terputus (${statusCode || 'Unknown'}). Menjadwalkan auto-reconnect...`
-        );
-
-        if (!options.isShuttingDown() && !entry.isDestroyed) {
-          const delayMs = Math.min(
-            30000,
-            3000 * Math.pow(2, Math.min(entry.reconnectAttempts, 4))
+        if (decision.action === 'immediate_reconnect') {
+          whatsappLogger.info(
+            `Sesi '${sessionId}' meminta restart setelah pemindaian QR (kode 515). Menghubungkan ulang segera untuk menyelesaikan otentikasi...`
           );
-          entry.reconnectAttempts++;
-
-          if (entry.reconnectTimer) clearTimeout(entry.reconnectTimer);
-          entry.reconnectTimer = setTimeout(() => {
-            if (entry.isDestroyed) return;
-            options.onReconnect(sessionId).catch((err) => {
-              logWhatsAppError(sessionId, `Gagal reconnect: ${err.message}`, err);
-            });
-          }, delayMs);
+          coordinator.schedule(entry, 'immediate_reconnect', {
+            isShuttingDown: options.isShuttingDown,
+            onReconnect: options.onReconnect,
+            onError: (sId, recErr) =>
+              logWhatsAppError(sId, `Gagal reconnect setelah scan: ${recErr.message}`, recErr),
+          });
+          return;
         }
+
+        entry.status = 'close';
+        logWhatsAppDisconnected(sessionId, decision.reasonText);
+        coordinator.schedule(entry, decision.action, {
+          isShuttingDown: options.isShuttingDown,
+          onReconnect: options.onReconnect,
+          onError: (sId, recErr) =>
+            logWhatsAppError(sId, `Gagal reconnect: ${recErr.message}`, recErr),
+        });
       }
     });
   }

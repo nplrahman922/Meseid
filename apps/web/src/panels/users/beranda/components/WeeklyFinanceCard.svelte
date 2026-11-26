@@ -2,90 +2,108 @@
 	import type { WeeklyFinanceSummary } from '../beranda.types';
 
 	interface Props {
-		summary?: WeeklyFinanceSummary;
+		summary?: WeeklyFinanceSummary | null;
+		loading?: boolean;
 		onViewFinance?: () => void;
 	}
 
 	let {
-		summary = {
-			periodLabel: '12–16 Oktober 2026 · minggu berjalan',
-			surplus: 1575000,
-			totalIncome: 1700000,
-			totalExpense: 125000,
-			days: [
-				{ dayCode: 'Sen', income: 0, expense: 0 },
-				{ dayCode: 'Sel', income: 0, expense: 0 },
-				{ dayCode: 'Rab', income: 0, expense: 0 },
-				{ dayCode: 'Kam', income: 1250000, expense: 0 },
-				{ dayCode: 'Jum', income: 450000, expense: 125000 }
-			],
-			breakdownText: 'Pemasukan: Sen-Rab Rp 0 · Kam Rp 1.250.000 · Jum Rp 450.000'
-		},
+		summary = null,
+		loading = false,
 		onViewFinance
 	}: Props = $props();
 
 	function formatRupiah(val: number): string {
-		return `Rp ${val.toLocaleString('id-ID')}`;
+		const abs = Math.abs(Math.round(val));
+		return `${val < 0 ? '-Rp ' : 'Rp '}${abs.toLocaleString('id-ID')}`;
 	}
 
-	// Hitung tinggi proporsional bar terhadap nilai pemasukan tertinggi (Kamis = 1.250.000)
-	const maxVal = 1250000;
+	const days = $derived(
+		summary?.days || [
+			{ date: '', dayCode: 'Sen', income: 0, expense: 0 },
+			{ date: '', dayCode: 'Sel', income: 0, expense: 0 },
+			{ date: '', dayCode: 'Rab', income: 0, expense: 0 },
+			{ date: '', dayCode: 'Kam', income: 0, expense: 0 },
+			{ date: '', dayCode: 'Jum', income: 0, expense: 0 },
+			{ date: '', dayCode: 'Sab', income: 0, expense: 0 },
+			{ date: '', dayCode: 'Min', income: 0, expense: 0 }
+		]
+	);
+
+	const maxPeak = $derived(
+		Math.max(
+			1,
+			...days.map((d) => Math.max(d.income || 0, d.expense || 0))
+		)
+	);
+
+	const hasAnyFlow = $derived(
+		days.some((d) => (d.income || 0) > 0 || (d.expense || 0) > 0)
+	);
+
 	function getBarHeight(val: number): string {
-		if (val <= 0) return '2px';
-		const pct = Math.max(10, Math.round((val / maxVal) * 100));
+		if (!val || val <= 0) return '4px';
+		const pct = Math.max(12, Math.round((val / maxPeak) * 100));
 		return `${pct}%`;
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-6 shadow-xs flex flex-col justify-between">
-	<!-- Header Section -->
-	<div class="space-y-1">
-		<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
-			Laporan minggu ini
-		</h2>
-		<p class="text-xs font-inter text-[#6B7280]">
-			{summary.periodLabel}
-		</p>
+<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs flex flex-col justify-between">
+	<div class="flex items-start justify-between gap-2">
+		<div class="space-y-1">
+			<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+				Arus kas minggu ini
+			</h2>
+			<p class="text-xs font-inter text-[#6B7280]">
+				{summary?.periodLabel || 'Senin–Minggu berjalan'}
+			</p>
+		</div>
+		{#if summary}
+			<span class="text-[11px] font-intel font-medium px-2.5 py-0.5 rounded-full {summary.surplus >= 0 ? 'bg-[#E8F9E6] text-[#0E6B2B]' : 'bg-[#FEF2F2] text-[#DC2626]'}">
+				{summary.surplus >= 0 ? 'Surplus' : 'Defisit'}
+			</span>
+		{/if}
 	</div>
 
-	<!-- Surplus Figure -->
-	<div class="space-y-1">
-		<div class="text-2xl sm:text-3xl font-intel font-normal text-[#111111]">
-			{formatRupiah(summary.surplus)}
-		</div>
-		<p class="text-xs font-inter text-[#6B7280]">
-			Surplus kas · masuk {formatRupiah(summary.totalIncome)} - keluar {formatRupiah(summary.totalExpense)}
-		</p>
-	</div>
-
-	<!-- Bar Chart Area (Sen s.d. Jum) -->
-	<div class="space-y-2 pt-2">
-		<div class="h-28 w-full flex items-end justify-between gap-3 px-2 border-b border-[#E5E7EB]">
-			{#each summary.days as d}
-				<div class="flex-1 h-full flex flex-col justify-end items-center">
-					<div
-						class="w-full rounded-t-sm transition-all duration-300 {d.income > 0 ? 'bg-[#5FD068]' : 'bg-[#5FD068]/80'}"
-						style="height: {getBarHeight(d.income)};"
-						title="{d.dayCode}: {formatRupiah(d.income)}"
-					></div>
-				</div>
-			{/each}
+	{#if loading && !summary}
+		<div class="h-44 rounded-xl bg-[#F3F4F6] animate-pulse"></div>
+	{:else}
+		<div class="space-y-1">
+			<div class="text-2xl sm:text-3xl font-intel font-normal text-[#111111]">
+				{formatRupiah(summary?.surplus ?? 0)}
+			</div>
+			<p class="text-xs font-inter text-[#6B7280]">
+				Masuk {formatRupiah(summary?.totalIncome ?? 0)} · Keluar {formatRupiah(summary?.totalExpense ?? 0)}
+			</p>
 		</div>
 
-		<!-- Day Labels -->
-		<div class="w-full flex justify-between gap-3 px-2 text-center text-xs font-inter text-[#6B7280]">
-			{#each summary.days as d}
-				<div class="flex-1">{d.dayCode}</div>
-			{/each}
+		<div class="space-y-2 pt-1">
+			<div class="h-24 w-full flex items-end justify-between gap-2 px-1 border-b border-[#E5E7EB]">
+				{#each days as d (d.dayCode)}
+					<div class="flex-1 h-full flex flex-col justify-end items-center">
+						<div
+							class="w-full max-w-[26px] rounded-t-sm transition-all duration-300 {d.income > 0 ? 'bg-[#5FD068]' : d.expense > 0 ? 'bg-[#FCA5A5]' : 'bg-[#E5E7EB]'}"
+							style="height: {getBarHeight(d.income > 0 ? d.income : d.expense)};"
+							title="{d.dayCode}: Masuk {formatRupiah(d.income)} · Keluar {formatRupiah(d.expense)}"
+						></div>
+					</div>
+				{/each}
+			</div>
+
+			<div class="w-full flex justify-between gap-2 px-1 text-center text-xs font-inter text-[#6B7280]">
+				{#each days as d (d.dayCode)}
+					<div class="flex-1">{d.dayCode}</div>
+				{/each}
+			</div>
 		</div>
-	</div>
 
-	<!-- Breakdown Text -->
-	<p class="text-xs font-inter text-[#6B7280] leading-relaxed">
-		{summary.breakdownText}
-	</p>
+		{#if !hasAnyFlow}
+			<p class="text-xs font-inter text-[#6B7280]">
+				Belum ada mutasi kas tercatat pada minggu ini. Catat lewat chat WhatsApp/Telegram atau menu Keuangan.
+			</p>
+		{/if}
+	{/if}
 
-	<!-- Action Button -->
 	<div>
 		<button
 			type="button"

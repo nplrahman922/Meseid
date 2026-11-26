@@ -50,7 +50,18 @@ export class WebSearchToolsBuilder {
 
   static applyForModel(modelId: string, options: AiChatOptions): AiChatOptions {
     const extraParams = options.web_search_config?.extra_params;
-    const tools = this.buildToolsForModel(modelId, options.web_search_config);
+    const isVercelProvider =
+      !options.providerConfig?.driverType ||
+      options.providerConfig.driverType === 'vercel_gateway';
+    const searchTools = isVercelProvider
+      ? this.buildToolsForModel(modelId, options.web_search_config)
+      : undefined;
+    const mergedTools =
+      searchTools && searchTools.length > 0
+        ? [...(Array.isArray(options.tools) ? options.tools : []), ...searchTools]
+        : Array.isArray(options.tools) && options.tools.length > 0
+        ? options.tools
+        : undefined;
     const topP =
       typeof options.top_p === 'number'
         ? options.top_p
@@ -62,7 +73,7 @@ export class WebSearchToolsBuilder {
       ...options,
       model: modelId,
       top_p: topP,
-      tools,
+      tools: mergedTools,
     };
   }
 }

@@ -3,31 +3,34 @@
 
 	interface Props {
 		initialData?: OwnerProfile;
-		onSave?: (data: OwnerProfile) => void;
+		isSaving?: boolean;
+		onSave?: (data: OwnerProfile) => Promise<void> | void;
 	}
 
 	let {
 		initialData = {
-			ownerName: 'Bu Rina',
-			email: 'rina@contoh.invalid',
+			ownerName: '',
+			email: '',
 			role: 'Owner · Pemilik usaha'
 		},
+		isSaving = false,
 		onSave
 	}: Props = $props();
 
 	let ownerName = $state('');
-	let email = $state('');
+	let email = $derived(initialData.email);
 	let role = $derived(initialData.role);
 	let isSaved = $state(false);
 
 	$effect(() => {
 		ownerName = initialData.ownerName;
-		email = initialData.email;
 	});
 
-	function handleSubmit(e: SubmitEvent) {
+	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		onSave?.({ ownerName, email, role });
+		const trimmedName = ownerName.trim();
+		if (!trimmedName || isSaving) return;
+		await onSave?.({ ownerName: trimmedName, email, role });
 		isSaved = true;
 		setTimeout(() => {
 			isSaved = false;
@@ -49,12 +52,14 @@
 			<input
 				id="owner-name"
 				type="text"
+				required
+				placeholder="Nama panggilan / pemilik usaha"
 				bind:value={ownerName}
 				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 			/>
 		</div>
 
-		<!-- Email Akun -->
+		<!-- Email Akun (Read-only terikat Google OAuth) -->
 		<div class="space-y-1.5">
 			<label for="owner-email" class="block text-xs font-semibold text-[#111111]">
 				Email akun
@@ -62,11 +67,12 @@
 			<input
 				id="owner-email"
 				type="email"
-				bind:value={email}
-				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+				value={email}
+				readonly
+				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#F9FAFB] border border-[#E5E7EB] rounded-lg text-[#4B5563] cursor-not-allowed select-none"
 			/>
 			<p class="text-xs text-[#6B7280]">
-				{email.endsWith('.invalid') ? 'Alamat contoh untuk akun demo.' : 'Digunakan untuk login dan informasi akun usaha.'}
+				Email terikat dengan akun login Google Anda dan tidak dapat diubah di sini.
 			</p>
 		</div>
 
@@ -91,11 +97,12 @@
 		<div class="pt-2 flex items-center gap-3">
 			<button
 				type="submit"
-				class="px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-lg transition-colors cursor-pointer"
+				disabled={isSaving || !ownerName.trim()}
+				class="px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
 			>
-				Simpan profil
+				{isSaving ? 'Menyimpan...' : 'Simpan profil'}
 			</button>
-			{#if isSaved}
+			{#if isSaved && !isSaving}
 				<span class="text-xs font-medium text-[#16A34A]">✓ Tersimpan</span>
 			{/if}
 		</div>

@@ -27,10 +27,14 @@
 	// Model yang dipilih untuk masing-masing bot
 	let assistantModelId = $state<string>('nemotron-free');
 	let adminModelId = $state<string>('nemotron-free');
+	let creditExhausted = $state<boolean>(false);
+	let walletBalanceUsd = $state<number | null>(null);
 
 	// Helper menentukan apakah model dapat diakses oleh user saat ini
 	function isModelAvailable(model: AiModelItem): boolean {
-		return isUserPro || model.tier === 'free' || Boolean(model.isAccessible);
+		if (creditExhausted && model.tier !== 'free') return false;
+		if (typeof model.isAccessible === 'boolean') return model.isAccessible;
+		return isUserPro || model.tier === 'free';
 	}
 
 	let models = $state<AiModelItem[]>(DEFAULT_TESTED_MODELS);
@@ -99,7 +103,11 @@
 					}
 				}
 
-				// Ambil model aktif untuk masing-masing bot
+				// Ambil model aktif + status saldo Pro
+				creditExhausted = Boolean(json.credit_exhausted ?? json.data?.credit_exhausted);
+				const balRaw = json.wallet_balance_usd ?? json.data?.wallet_balance_usd;
+				walletBalanceUsd = balRaw !== undefined && balRaw !== null ? Number(balRaw) : null;
+
 				const activeAssistant = json.current_assistant_model_id || json.data?.current_assistant_model_id;
 				const activeAdmin = json.current_admin_model_id || json.data?.current_admin_model_id;
 
@@ -114,7 +122,9 @@
 	async function handleSelectModel(model: AiModelItem) {
 		if (!isModelAvailable(model)) {
 			showToast(
-				`🔒 Model "${model.name}" adalah fitur eksklusif Akun Pro. Silakan upgrade paket langganan Anda di tab Billing!`,
+				creditExhausted && isUserPro
+					? `Saldo kredit AI Paket Pro Anda $0.00. Model dikunci sementara ke Nemotron Free — silakan Top-Up di menu Langganan untuk mengaktifkan kembali "${model.name}".`
+					: `Model "${model.name}" adalah fitur eksklusif Akun Pro. Silakan upgrade paket langganan Anda di tab Langganan.`,
 				'warning'
 			);
 			return;
@@ -153,7 +163,7 @@
 
 			if (res.ok) {
 				const botLabel = isAssistantTarget ? 'AI Asisten Pemilik' : 'AI Admin Toko';
-				showToast(`✓ Model ${botLabel} berhasil diatur ke: ${model.name}`, 'success');
+				showToast(`Model ${botLabel} berhasil diatur ke: ${model.name}`, 'success');
 			} else {
 				const errData = await res.json().catch(() => ({}));
 				showToast(errData.message || 'Gagal mengubah model bot.', 'error');
@@ -247,6 +257,12 @@
 			</p>
 		{/if}
 	</div>
+
+	{#if isUserPro && creditExhausted}
+		<div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900 leading-relaxed">
+			<strong>Saldo Kredit AI Pro $0.00{walletBalanceUsd !== null ? ` ($${walletBalanceUsd.toFixed(4)})` : ''}:</strong> Model AI berbayar dikunci sementara dan bot berjalan dengan <strong>Nemotron 3.5 Free</strong>. Fitur MCP Pembukuan &amp; Dokumen tetap aktif normal; lakukan Top-Up di tab Langganan untuk membuka kembali pilihan model Pro.
+		</div>
+	{/if}
 
 	<!-- Models Grid -->
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-4">

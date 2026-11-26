@@ -20,9 +20,9 @@
 
 	let {
 		activeTab = 'beranda',
-		businessName = 'Warung Bu Rina',
+		businessName = 'Bisnis Saya',
 		businessRole = 'Owner · Pemilik usaha',
-		userName = 'Bu Rina',
+		userName = 'Pemilik Usaha',
 		userRole = 'Owner',
 		isOpen = false,
 		onSelectTab,

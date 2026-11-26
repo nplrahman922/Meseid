@@ -34,6 +34,7 @@ export async function executeOnboardingTransaction(
         phone = ${input.ownerPhone?.trim() || null},
         timezone = COALESCE(${normalizedTimezone}, timezone),
         onboarding_completed = true,
+        onboarding_offer_pending = false,
         updated_at = now()
     WHERE id = ${ownerId}::uuid
     RETURNING id, business_name, business_type;

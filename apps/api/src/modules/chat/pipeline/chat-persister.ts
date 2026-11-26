@@ -134,8 +134,17 @@ export class ChatPersister {
     matchedWord?: string;
     decisionSource?: "hard_block" | "ai_verified";
     aiReason?: string;
+    moderatedMessageText?: string;
   }): Promise<void> {
-    const { ownerId, payload, category, matchedWord, decisionSource, aiReason } = params;
+    const {
+      ownerId,
+      payload,
+      category,
+      matchedWord,
+      decisionSource,
+      aiReason,
+      moderatedMessageText,
+    } = params;
     await withSystemContext(async (tx) => {
       const { strikeNumber } = await recordModerationViolationAction(tx, {
         ownerId,
@@ -146,7 +155,7 @@ export class ChatPersister {
         senderName: payload.sender_name,
         category: category || "profanity",
         matchedWord,
-        messageText: payload.text,
+        messageText: moderatedMessageText || payload.text,
         decisionSource,
         aiReason,
       });

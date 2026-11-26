@@ -1,4 +1,5 @@
 import { appendErrorLog } from "./file.appender";
+import { enqueueSystemLogToDb } from "./db-log-sink";
 
 export type LogLevel = "DEBUG" | "INFO" | "WARN" | "ERROR";
 
@@ -64,11 +65,21 @@ export class ModuleLogger {
   warn(message: string, context?: LogContext): void {
     console.warn(formatConsoleMessage("WARN", this.moduleName, message, context));
     appendErrorLog("WARN", this.moduleName, message, context);
+    try {
+      enqueueSystemLogToDb("warn", this.moduleName, message, context);
+    } catch {
+      // non-blocking
+    }
   }
 
   error(message: string, error?: any, context?: LogContext): void {
     console.error(formatConsoleMessage("ERROR", this.moduleName, message, context, error));
     appendErrorLog("ERROR", this.moduleName, message, context, error);
+    try {
+      enqueueSystemLogToDb("error", this.moduleName, message, context, error);
+    } catch {
+      // non-blocking
+    }
   }
 }
 

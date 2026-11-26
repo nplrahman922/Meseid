@@ -3,6 +3,13 @@
 	import AdminNavbar from '../../components/AdminNavbar.svelte';
 	import AdminSidebar from '../../components/AdminSidebar.svelte';
 	import EmptyState501 from '../../components/EmptyState501.svelte';
+	import RingkasanRoot from './ringkasan/RingkasanRoot.svelte';
+	import DaftarOwnerRoot from './daftar-owner/DaftarOwnerRoot.svelte';
+	import TokenBiayaRoot from './token-biaya/TokenBiayaRoot.svelte';
+	import ProviderModelAiRoot from './provider-model-ai/ProviderModelAiRoot.svelte';
+	import KuotaPaketRoot from './kuota-paket/KuotaPaketRoot.svelte';
+	import LogErrorRoot from './log-error/LogErrorRoot.svelte';
+	import PenangguhanAkunRoot from './penangguhan-akun/PenangguhanAkunRoot.svelte';
 	import { authState, checkAuth, logoutUser, requireAuth } from '../../auth/authStore';
 	import { formatAdminDateTime } from '../../lib/dateTime';
 
@@ -47,11 +54,13 @@
 
 	let activeTab = $state('ringkasan');
 	let isMobileSidebarOpen = $state(false);
+	let overviewRefreshSignal = $state(0);
 
 	const tabLabels: Record<string, string> = {
 		ringkasan: 'Ringkasan',
 		'daftar-owner': 'Daftar Owner',
 		'token-biaya': 'Token & Biaya',
+		'provider-model-ai': 'Provider & Model AI',
 		'kuota-paket': 'Kuota & Paket',
 		'log-error': 'Log Error & Alert',
 		'penangguhan-akun': 'Penangguhan Akun'
@@ -62,7 +71,7 @@
 	// Dynamic admin info from authenticated user session
 	let currentEmail = $derived($authState.user?.email);
 	let displayName = $derived(
-		propAdminName || (currentEmail ? currentEmail.split('@')[0] : 'Dewi')
+		propAdminName || (currentEmail ? currentEmail.split('@')[0] : 'Admin')
 	);
 	let navbarAdminLabel = $derived(`System Admin · ${displayName}`);
 	let sidebarAdminLabel = $derived(`${displayName} · Admin Meseid`);
@@ -84,7 +93,8 @@
 
 	function handleRefresh() {
 		currentDateTime = formatAdminDateTime();
-		checkAuth();
+		checkAuth({ silent: true });
+		overviewRefreshSignal += 1;
 	}
 
 	let helpNotice = $state<string | null>(null);
@@ -148,12 +158,45 @@
 				onLogout={handleLogout}
 			/>
 
-			<!-- Central Canvas Area with 501 Coming Soon State -->
-			<main class="flex-1 flex flex-col items-center justify-center p-2 sm:p-6 min-h-[calc(100vh-140px)]">
-				<EmptyState501
-					title="Coming Soon"
-					code="501"
-				/>
+			<!-- Main Admin Canvas Area -->
+			<main class="flex-1 w-full min-w-0 {activeTab === 'ringkasan' || activeTab === 'daftar-owner' || activeTab === 'token-biaya' || activeTab === 'provider-model-ai' || activeTab === 'kuota-paket' || activeTab === 'log-error' || activeTab === 'penangguhan-akun' ? 'py-1' : 'flex flex-col items-center justify-center p-2 sm:p-6 min-h-[calc(100vh-140px)]'}">
+				{#if activeTab === 'ringkasan'}
+					<RingkasanRoot
+						refreshSignal={overviewRefreshSignal}
+						onNavigateTab={handleSelectTab}
+					/>
+				{:else if activeTab === 'daftar-owner'}
+					<DaftarOwnerRoot
+						refreshSignal={overviewRefreshSignal}
+						onNavigateTab={handleSelectTab}
+					/>
+				{:else if activeTab === 'token-biaya'}
+					<TokenBiayaRoot
+						refreshSignal={overviewRefreshSignal}
+						onNavigateTab={handleSelectTab}
+					/>
+				{:else if activeTab === 'provider-model-ai'}
+					<ProviderModelAiRoot
+						refreshSignal={overviewRefreshSignal}
+					/>
+				{:else if activeTab === 'kuota-paket'}
+					<KuotaPaketRoot
+						refreshSignal={overviewRefreshSignal}
+					/>
+				{:else if activeTab === 'log-error'}
+					<LogErrorRoot
+						refreshSignal={overviewRefreshSignal}
+					/>
+				{:else if activeTab === 'penangguhan-akun'}
+					<PenangguhanAkunRoot
+						refreshSignal={overviewRefreshSignal}
+					/>
+				{:else}
+					<EmptyState501
+						title="Coming Soon"
+						code="501"
+					/>
+				{/if}
 			</main>
 		</div>
 	</div>
@@ -164,10 +207,11 @@
 			<button
 				type="button"
 				onclick={() => (helpNotice = null)}
-				class="text-[#0E6B2B]/70 hover:text-[#0E6B2B] font-bold shrink-0 cursor-pointer"
+				class="p-1 rounded-lg text-[#0E6B2B]/70 hover:bg-[#E8F9E6] hover:text-[#0E6B2B] shrink-0 cursor-pointer"
+				title="Tutup bantuan"
 				aria-label="Tutup bantuan"
 			>
-				✕
+				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
 			</button>
 		</div>
 	{/if}

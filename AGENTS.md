@@ -52,3 +52,13 @@ Terutama pada kode backend (`apps/api` dan `apps/bot`), **DILARANG KERAS** mengg
    - Satu nomor WhatsApp hanya boleh terhubung ke satu akun pemilik bisnis. Login ulang oleh akun Gmail yang sama harus dikenali sebagai *seamless reconnect*, sedangkan upaya klaim oleh akun bisnis berbeda wajib ditolak dan memicu proteksi keamanan.
 2. **Multi-Tenant RLS Compliance:** Setiap query mutlak memfilter data berdasarkan `owner_id`.
 3. **100% Free-Tier AI Models:** Menggunakan model gratis dari Vercel AI Gateway / OpenRouter dengan fallback dinamis dan Guardrail Validator sekunder.
+
+---
+
+## 4. Standar Antarmuka UI, Ikon SVG pada Tombol, & Larangan Emoji (`apps/web`)
+1. **Larangan Emoji & Simbol Mentah di UI:**
+   - **DILARANG** menggunakan emoji (`🚀`, `⚠️`, `🛡️`, `📬`, `📅`, `🔄`, `❌`, `✅`, `🔒`, `💬`, `❓`, dll.) maupun karakter simbol mentah yang dirender berbeda antar-OS (seperti `↗`, `⚙`, `★`, `✕`, `✓`) sebagai pengganti ikon UI.
+   - Seluruh indikator visual wajib menggunakan **inline SVG** dengan gaya *stroke* seragam (`stroke-width="2"`, `stroke-linecap="round"`, `stroke-linejoin="round"`) yang menyatu dengan palet desain Meseid.
+2. **Aturan Wajib Ikon SVG pada Tombol & Tautan Aksi:**
+   - Setiap kali membuat atau memodifikasi tombol dengan label teks (misalnya *Unduh*, *Ekspor Data*, *Hapus*, *Baca Kebijakan Privasi*, *Tautkan Bot*, *Sinkronkan*, *Edit*, *Tambah*, *Pengaturan*, dll.), jika tersedia ikon SVG yang cocok dengan konteksnya, **WAJIB** menyandingkan ikon SVG di samping teks (atau mengganti teks dengan tombol ikon SVG yang bersih dilengkapi `title` dan `aria-label` untuk aksi tabel yang padat seperti *Edit*, *Hapus*, *Unduh*, *Ubah Isi*, *Riwayat*, dan *Muat Ulang*).
+   - Tautan eksternal (seperti Google Drive, Google Sheets, Midtrans, WhatsApp) wajib menggunakan ikon SVG kontekstual (`Folder` / `Table` / `ExternalLink` / panah diagonal SVG) dan tidak memakai karakter teks `↗`.

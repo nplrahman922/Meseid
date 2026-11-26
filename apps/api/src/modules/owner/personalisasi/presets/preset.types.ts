@@ -1,3 +1,5 @@
+import type { AiProviderRuntimeConfig } from "../../../../adapters/ai/types";
+
 export interface AiModelPresetRecord {
   id: string;
   preset_code: string;
@@ -9,8 +11,13 @@ export interface AiModelPresetRecord {
   fallback_model_id: string | null;
   temperature: number;
   max_tokens: number;
+  max_input_tokens?: number;
+  timeout_ms?: number;
+  allowed_personas?: "both" | "assistant" | "admin";
+  provider_id?: string | null;
+  provider_config?: AiProviderRuntimeConfig;
   confidence_threshold: number;
-  system_prompt_style: "strict_json" | "plain_text_regex";
+  system_prompt_style: "strict_json" | "plain_text_regex" | "few_shot_markdown";
   strip_thinking_tags: boolean;
   supports_vision: boolean;
   supports_audio: boolean;
@@ -42,6 +49,7 @@ export interface OwnerAccessiblePresetCard {
   jenis: "Gratis" | "Berbayar";
   tipe: "LLM" | "LMM" | "VLM";
   score: number;
+  allowed_personas?: "both" | "assistant" | "admin";
   supports_vision: boolean;
   supports_audio: boolean;
   supports_web_search: boolean;

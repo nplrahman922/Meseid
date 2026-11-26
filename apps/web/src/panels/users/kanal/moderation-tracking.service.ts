@@ -16,6 +16,7 @@ export interface StrikeFilterParams {
 export interface LogFilterParams {
 	channel?: 'all' | 'whatsapp' | 'telegram';
 	senderId?: string | null;
+	chatId?: string | null;
 	category?: string | null;
 	limit?: number;
 }
@@ -60,6 +61,7 @@ export async function fetchModerationLogs(filter?: LogFilterParams): Promise<{
 		const params = new URLSearchParams();
 		if (filter?.channel && filter.channel !== 'all') params.set('channel', filter.channel);
 		if (filter?.senderId) params.set('sender_id', filter.senderId);
+		if (filter?.chatId) params.set('chat_id', filter.chatId);
 		if (filter?.category && filter.category !== 'all') params.set('category', filter.category);
 		params.set('limit', String(filter?.limit ?? 50));
 		const res = await fetch(`/api/owner/kanal/moderation/logs?${params.toString()}`, {
@@ -70,9 +72,14 @@ export async function fetchModerationLogs(filter?: LogFilterParams): Promise<{
 		if (!res.ok || json.status !== 'ok') {
 			return { success: false, error: json.message || 'Gagal memuat log pelanggaran.' };
 		}
+		const resolvedLogs = Array.isArray(json.data?.logs)
+			? json.data.logs
+			: Array.isArray(json.logs)
+				? json.logs
+				: [];
 		return {
 			success: true,
-			logs: Array.isArray(json.data?.logs) ? json.data.logs : []
+			logs: resolvedLogs
 		};
 	} catch (err: any) {
 		return { success: false, error: err.message || 'Network error' };

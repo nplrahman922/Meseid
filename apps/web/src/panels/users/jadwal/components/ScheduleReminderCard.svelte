@@ -17,6 +17,13 @@
 
 	const presets = [5, 10, 15, 30, 60];
 
+	const channelOptions: { id: ReminderPreferredChannel; title: string; desc: string }[] = [
+		{ id: 'auto', title: 'Otomatis', desc: 'Utamakan WhatsApp, cadangan Telegram' },
+		{ id: 'whatsapp', title: 'WhatsApp Saja', desc: 'Kirim khusus ke WA Pemilik' },
+		{ id: 'telegram', title: 'Telegram Saja', desc: 'Kirim khusus ke Telegram Pemilik' },
+		{ id: 'both', title: 'Keduanya', desc: 'Kirim serentak ke WA & Telegram' }
+	];
+
 	$effect(() => {
 		enabled = settings.enabled;
 		leadMinutes = [...(settings.lead_minutes ?? [10])];
@@ -48,123 +55,153 @@
 				enabled,
 				lead_minutes: leadMinutes,
 				notify_on_start: notifyOnStart,
-				preferred_channel: preferredChannel,
+				preferred_channel: preferredChannel
 			});
 		} finally {
 			isSaving = false;
 		}
 	}
+
+	let allDisplayMinutes = $derived(
+		Array.from(new Set([...presets, ...leadMinutes])).sort((a, b) => a - b)
+	);
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
-	<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-		<div>
-			<h2 class="text-sm sm:text-base font-semibold text-[#111111]">
-				Pengingat Jadwal Otomatis (Default Global)
-			</h2>
-			<p class="text-xs text-[#6B7280] mt-0.5">
-				Berlaku sama untuk WhatsApp & Telegram pada semua agenda yang tidak dikustomisasi per-meet.
+<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5">
+	<div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#F3F4F6] pb-4">
+		<div class="space-y-1">
+			<div class="flex flex-wrap items-center gap-2">
+				<h2 class="text-sm sm:text-base font-semibold text-[#111111]">
+					Pengingat Agenda Otomatis
+				</h2>
+				<span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]">
+					Pengaturan Bawaan
+				</span>
+			</div>
+			<p class="text-xs text-[#6B7280]">
+				Berlaku secara otomatis untuk seluruh agenda yang tidak memiliki pengaturan waktu pengingat khusus.
 			</p>
 		</div>
 
-		<label class="inline-flex items-center gap-2 cursor-pointer select-none">
-			<input type="checkbox" bind:checked={enabled} class="w-4 h-4 accent-[#16A34A] rounded" />
-			<span class="text-xs font-medium text-[#111111]">{enabled ? 'Aktif' : 'Nonaktif'}</span>
-		</label>
+		<button
+			type="button"
+			role="switch"
+			aria-checked={enabled}
+			aria-label="Aktifkan pengingat agenda otomatis"
+			onclick={() => (enabled = !enabled)}
+			class="inline-flex items-center gap-2.5 cursor-pointer select-none shrink-0"
+		>
+			<span
+				class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 {enabled
+					? 'bg-[#16A34A]'
+					: 'bg-gray-300'}"
+			>
+				<span
+					class="inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform duration-200 {enabled
+						? 'translate-x-5'
+						: 'translate-x-0'}"
+				></span>
+			</span>
+			<span class="text-xs font-semibold text-[#111111]">{enabled ? 'Aktif' : 'Nonaktif'}</span>
+		</button>
 	</div>
 
 	{#if enabled}
-		<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
-			<!-- Pilihan Menit Default -->
-			<div class="space-y-2.5 bg-[#F9FAFB] rounded-xl p-4 border border-gray-100">
-				<div class="text-xs font-medium text-[#374151]">
-					Ingatkan sebelum acara (menit):
+		<div class="space-y-4">
+			<!-- Waktu Pengingat Sebelum Acara -->
+			<div class="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-3">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<span class="text-xs font-semibold text-[#111111]">Waktu Pengingat Sebelum Acara</span>
+					<span class="text-[11px] font-mono text-[#6B7280]">Pilih satu atau lebih jadwal kirim</span>
 				</div>
-				<div class="flex flex-wrap gap-1.5">
-					{#each presets as p}
+
+				<div class="flex flex-wrap items-center gap-2">
+					{#each allDisplayMinutes as minVal (minVal)}
+						{@const isSelected = leadMinutes.includes(minVal)}
+						{@const isCustom = !presets.includes(minVal)}
 						<button
 							type="button"
-							onclick={() => togglePreset(p)}
-							class={`px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
-								leadMinutes.includes(p)
-									? 'bg-[#16A34A] text-white border-[#16A34A] font-medium'
-									: 'bg-white text-[#374151] border-[#D1D5DB] hover:bg-gray-50'
-							}`}
+							onclick={() => togglePreset(minVal)}
+							class="px-3 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer whitespace-nowrap {isSelected
+								? 'bg-[#16A34A] text-white border-[#16A34A] font-semibold'
+								: 'bg-white text-[#374151] border-[#D1D5DB] hover:border-[#16A34A]/60'}"
 						>
-							{p} mnt
-						</button>
-					{/each}
-					{#each leadMinutes.filter((m) => !presets.includes(m)) as customM}
-						<button
-							type="button"
-							onclick={() => togglePreset(customM)}
-							class="px-2.5 py-1 text-xs rounded-lg border bg-[#16A34A] text-white border-[#16A34A] font-medium cursor-pointer"
-						>
-							{customM} mnt ✕
+							{minVal} menit{isCustom && isSelected ? ' ✕' : ''}
 						</button>
 					{/each}
 				</div>
 
-				<div class="flex items-center gap-2 pt-1">
-					<input
-						type="number"
-						min="1"
-						max="10080"
-						bind:value={customMinutesInput}
-						placeholder="Menit bebas (mis. 20)"
-						class="w-44 px-3 py-1.5 text-xs bg-white border border-[#D1D5DB] rounded-lg focus:outline-hidden focus:border-[#16A34A]"
-					/>
-					<button
-						type="button"
-						onclick={addCustomMinute}
-						class="px-3 py-1.5 text-xs font-medium text-[#16A34A] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg cursor-pointer"
-					>
-						+ Tambah
-					</button>
-				</div>
+				<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+					<div class="flex items-center gap-2">
+						<input
+							type="number"
+							min="1"
+							max="10080"
+							bind:value={customMinutesInput}
+							placeholder="Durasi lain (menit)"
+							class="w-44 px-3 py-1.5 text-xs bg-white border border-[#D1D5DB] rounded-lg focus:outline-hidden focus:border-[#16A34A]"
+						/>
+						<button
+							type="button"
+							onclick={addCustomMinute}
+							class="shrink-0 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#BBF7D0] rounded-lg cursor-pointer transition-colors"
+						>
+							+ Tambah
+						</button>
+					</div>
 
-				<label class="flex items-center gap-2 pt-1 text-xs text-[#374151] cursor-pointer">
-					<input type="checkbox" bind:checked={notifyOnStart} class="w-3.5 h-3.5 accent-[#16A34A]" />
-					<span>Wajib kirim pesan tepat saat jadwal dimulai (0 menit)</span>
-				</label>
+					<label class="inline-flex items-center gap-2 text-xs text-[#374151] cursor-pointer select-none">
+						<input type="checkbox" bind:checked={notifyOnStart} class="w-4 h-4 accent-[#16A34A] rounded" />
+						<span>Kirim notifikasi tambahan tepat saat agenda dimulai (0 menit)</span>
+					</label>
+				</div>
 			</div>
 
-			<!-- Target Kanal Pengiriman -->
-			<div class="space-y-2.5 bg-[#F9FAFB] rounded-xl p-4 border border-gray-100">
-				<label for="reminder-channel-select" class="block text-xs font-medium text-[#374151]">
-					Kanal Pengiriman ke Owner:
-				</label>
-				<select
-					id="reminder-channel-select"
-					bind:value={preferredChannel}
-					class="w-full px-3 py-2 text-xs bg-white border border-[#D1D5DB] rounded-lg focus:outline-hidden focus:border-[#16A34A]"
-				>
-					<option value="auto">Otomatis (Utamakan WhatsApp, lalu Telegram)</option>
-					<option value="whatsapp">WhatsApp Owner saja</option>
-					<option value="telegram">Telegram Owner saja</option>
-					<option value="both">Keduanya (WhatsApp & Telegram)</option>
-				</select>
+			<!-- Kanal Tujuan Pengiriman -->
+			<div class="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-3">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<span class="text-xs font-semibold text-[#111111]">Kanal Tujuan Pengiriman ke Pemilik Usaha</span>
+					<div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+						<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border {settings.channels?.whatsappConnected ? 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]' : 'bg-gray-100 text-gray-500 border-gray-200'}">
+							WhatsApp: {settings.channels?.whatsappConnected ? (settings.channels.ownerPhone || 'Terhubung') : 'Belum terhubung'}
+						</span>
+						<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border {settings.channels?.telegramConnected ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-gray-100 text-gray-500 border-gray-200'}">
+							Telegram: {settings.channels?.telegramConnected ? (settings.channels.telegramRecipient || 'Terhubung') : 'Belum terhubung'}
+						</span>
+					</div>
+				</div>
 
-				<div class="flex flex-wrap gap-2 pt-1 text-[11px] text-[#6B7280]">
-					<span class={`px-2 py-0.5 rounded-full border ${settings.channels?.whatsappConnected ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-500 border-gray-200'}`}>
-						WA: {settings.channels?.whatsappConnected ? (settings.channels.ownerPhone || 'Terhubung') : 'Belum terhubung'}
-					</span>
-					<span class={`px-2 py-0.5 rounded-full border ${settings.channels?.telegramConnected ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-gray-100 text-gray-500 border-gray-200'}`}>
-						Telegram: {settings.channels?.telegramConnected ? (settings.channels.telegramRecipient || 'Terhubung') : 'Belum terhubung'}
-					</span>
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+					{#each channelOptions as ch (ch.id)}
+						<button
+							type="button"
+							onclick={() => (preferredChannel = ch.id)}
+							class="text-left p-3 rounded-xl border transition-all cursor-pointer {preferredChannel === ch.id
+								? 'border-[#16A34A] bg-[#F0FDF4] ring-1 ring-[#16A34A]'
+								: 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'}"
+						>
+							<div class="font-semibold text-[#111111]">{ch.title}</div>
+							<div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">{ch.desc}</div>
+						</button>
+					{/each}
 				</div>
 			</div>
 		</div>
+	{:else}
+		<div class="text-xs text-[#6B7280] bg-[#F9FAFB] rounded-xl px-4 py-3 border border-[#E5E7EB]">
+			Pengingat otomatis bawaan sedang dinonaktifkan. Anda tetap dapat mengatur pengingat secara manual pada masing-masing agenda.
+		</div>
 	{/if}
 
-	<div class="flex justify-end">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<span class="text-[11px] text-[#6B7280]">Perubahan berlaku pada agenda baru maupun agenda mendatang yang belum memiliki pengingat khusus.</span>
 		<button
 			type="button"
 			onclick={handleSave}
 			disabled={isSaving}
-			class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+			class="px-4 py-2 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
 		>
-			{isSaving ? 'Menyimpan...' : 'Simpan Default Pengingat'}
+			{isSaving ? 'Menyimpan...' : 'Simpan Pengaturan Pengingat'}
 		</button>
 	</div>
 </div>

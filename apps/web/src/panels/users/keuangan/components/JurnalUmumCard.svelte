@@ -1,138 +1,184 @@
 <script lang="ts">
-	import type { JournalEntryItem } from '../keuangan.types';
+	import type { JournalRecord } from '../keuangan.types';
+	import { formatJournalBusinessDisplay } from '../helpers/journal-display.helper';
 
 	interface Props {
-		entries?: JournalEntryItem[];
-		onViewDetail?: (refCode: string) => void;
+		journals: JournalRecord[];
+		loading?: boolean;
+		onEdit: (journal: JournalRecord) => void;
+		onReverse: (journal: JournalRecord) => void;
+		onVerifyEvidence: (evidenceId: string) => void;
 	}
 
-	let {
-		entries = [
-			{
-				id: '1',
-				date: '01 Okt',
-				refCode: 'JU-001',
-				debitAccount: 'Kas',
-				creditAccount: 'Modal Owner',
-				debitAmount: 1000000,
-				creditAmount: 1000000
-			},
-			{
-				id: '2',
-				date: '15 Okt',
-				refCode: 'JU-002',
-				debitAccount: 'Kas',
-				creditAccount: 'Pendapatan katering',
-				debitAmount: 1250000,
-				creditAmount: 1250000
-			},
-			{
-				id: '3',
-				date: '16 Okt',
-				refCode: 'JU-003',
-				debitAccount: 'Beban bahan',
-				creditAccount: 'Kas',
-				debitAmount: 125000,
-				creditAmount: 125000
-			},
-			{
-				id: '4',
-				date: '16 Okt',
-				refCode: 'JU-004',
-				debitAccount: 'Kas',
-				creditAccount: 'Pendapatan teh',
-				debitAmount: 450000,
-				creditAmount: 450000
-			}
-		],
-		onViewDetail
-	}: Props = $props();
+	let { journals = [], loading = false, onEdit, onReverse, onVerifyEvidence }: Props = $props();
+	let hideCancelled = $state(false);
+
+	let activeCount = $derived(journals.filter((j) => j.kind !== 'reversal' && !j.is_reversed).length);
+	let cancelledPairCount = $derived(journals.filter((j) => j.is_reversed).length);
+	let visibleJournals = $derived(
+		hideCancelled ? journals.filter((j) => j.kind !== 'reversal' && !j.is_reversed) : journals
+	);
 
 	function formatRupiah(val: number): string {
-		return `Rp ${val.toLocaleString('id-ID')}`;
+		return `Rp ${Math.round(val).toLocaleString('id-ID')}`;
 	}
 
-	let totalDebit = $derived(entries.reduce((sum, e) => sum + e.debitAmount, 0));
-	let totalCredit = $derived(entries.reduce((sum, e) => sum + e.creditAmount, 0));
-	let isBalanced = $derived(totalDebit === totalCredit);
+	function getBadgeClass(tone: 'slate' | 'amber' | 'rose' | 'indigo' | null): string {
+		if (tone === 'amber') return 'bg-amber-50 text-amber-800 border border-amber-200';
+		if (tone === 'indigo') return 'bg-indigo-50 text-indigo-800 border border-indigo-200';
+		if (tone === 'rose') return 'bg-red-50 text-red-700 border border-red-200';
+		return 'bg-slate-100 text-slate-700 border border-slate-200';
+	}
 </script>
 
 <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs">
-	<!-- Card Title & Balance Badge -->
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
-			Jurnal Umum
-		</h2>
-		{#if isBalanced}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
-				<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
-				Debit = Kredit
-			</span>
-		{:else}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#FEF2F2] text-[#EF4444] border border-[#FCA5A5]">
-				<span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
-				Tidak Seimbang
-			</span>
-		{/if}
+		<div class="flex flex-wrap items-center gap-2.5">
+			<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+				Jurnal Umum
+			</h2>
+			{#if journals.length > 0 && (cancelledPairCount > 0 || journals.some((j) => j.kind === 'reversal'))}
+				<button
+					type="button"
+					onclick={() => (hideCancelled = !hideCancelled)}
+					title={hideCancelled ? 'Tampilkan transaksi batal' : 'Sembunyikan transaksi batal'}
+					aria-label={hideCancelled ? 'Tampilkan transaksi batal' : 'Sembunyikan transaksi batal'}
+					class="inline-flex items-center justify-center p-1.5 rounded-full border transition-colors cursor-pointer {hideCancelled
+						? 'bg-[#111111] text-white border-[#111111]'
+						: 'bg-white text-[#4B5563] border-[#D1D5DB] hover:bg-[#F9FAFB] hover:text-[#111111]'}"
+				>
+					{#if hideCancelled}
+						<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+							<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+							<path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+							<line x1="1" y1="1" x2="23" y2="23" />
+						</svg>
+					{:else}
+						<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+							<circle cx="12" cy="12" r="3" />
+						</svg>
+					{/if}
+				</button>
+			{/if}
+		</div>
+		<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-intel font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
+			<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
+			{#if cancelledPairCount > 0}
+				{activeCount} aktif · {cancelledPairCount} dibatalkan · Seimbang
+			{:else}
+				{journals.length} transaksi · Debit &amp; Kredit Seimbang
+			{/if}
+		</span>
 	</div>
 
-	<!-- Subtitle -->
-	<p class="text-xs font-inter text-[#6B7280]">
-		Periode: 1–16 Oktober 2026 · {entries.length} transaksi · Saldo awal 1 Okt: sebelum mencatat Rp 0
-	</p>
-
-	<!-- Journal Table -->
-	<div class="overflow-x-auto border-t border-[#E5E7EB] pt-2">
-		<table class="w-full text-left text-xs font-intel">
-			<thead class="text-[#6B7280] border-b border-[#E5E7EB]">
-				<tr>
-					<th class="py-2.5 px-3 font-normal">Tanggal</th>
-					<th class="py-2.5 px-3 font-normal">Referensi</th>
-					<th class="py-2.5 px-3 font-normal">Akun debit / Akun kredit</th>
-					<th class="py-2.5 px-3 font-normal text-right">Debit</th>
-					<th class="py-2.5 px-3 font-normal text-right">Kredit</th>
-				</tr>
-			</thead>
-			<tbody class="divide-y divide-[#F3F4F6]">
-				{#each entries as item (item.id)}
-					<tr class="hover:bg-[#F9FAFB] transition-colors">
-						<td class="py-3 px-3 text-[#6B7280]">{item.date}</td>
-						<td class="py-3 px-3 font-medium text-[#111111]">{item.refCode}</td>
-						<td class="py-3 px-3 text-[#111111]">
-							<span class="font-medium">{item.debitAccount}</span>
-							<span class="text-[#9CA3AF] mx-1">/</span>
-							<span>{item.creditAccount}</span>
-						</td>
-						<td class="py-3 px-3 text-right font-medium text-[#111111]">{formatRupiah(item.debitAmount)}</td>
-						<td class="py-3 px-3 text-right font-medium text-[#111111]">{formatRupiah(item.creditAmount)}</td>
+	{#if loading}
+		<div class="py-6 text-center text-xs text-[#6B7280]">Memuat Jurnal Umum...</div>
+	{:else if visibleJournals.length === 0}
+		<div class="py-6 text-center text-xs text-[#6B7280]">
+			{#if journals.length > 0 && hideCancelled}
+				Semua transaksi pada rentang ini dibatalkan. Klik ikon mata di atas untuk menampilkannya.
+			{:else}
+				Belum ada transaksi pada rentang tanggal ini. Klik "+ Tambah Transaksi" atau catat langsung lewat bot WhatsApp/Telegram.
+			{/if}
+		</div>
+	{:else}
+		<div class="overflow-x-auto border-t border-[#E5E7EB] pt-2">
+			<table class="w-full text-left text-xs font-intel">
+				<thead class="text-[#6B7280] border-b border-[#E5E7EB]">
+					<tr>
+						<th class="py-2.5 px-2 font-normal">Tanggal &amp; Ref</th>
+						<th class="py-2.5 px-2 font-normal">Keterangan</th>
+						<th class="py-2.5 px-2 font-normal">Akun Debit</th>
+						<th class="py-2.5 px-2 font-normal">Akun Kredit</th>
+						<th class="py-2.5 px-2 font-normal text-right">Nominal</th>
+						<th class="py-2.5 px-2 font-normal text-right">Aksi</th>
 					</tr>
-				{/each}
-			</tbody>
-			<!-- Table Summary -->
-			<tfoot class="border-t-2 border-[#E5E7EB] bg-[#FAFAFA] font-medium text-[#111111]">
-				<tr>
-					<td class="py-3 px-3 font-intel text-[#6B7280]">Total jurnal</td>
-					<td class="py-3 px-3 font-intel" colspan="2">
-						{entries.length} transaksi · <span class="text-[#0E6B2B]">Debit = Kredit: Rp 0</span>
-					</td>
-					<td class="py-3 px-3 text-right">{formatRupiah(totalDebit)}</td>
-					<td class="py-3 px-3 text-right">{formatRupiah(totalCredit)}</td>
-				</tr>
-			</tfoot>
-		</table>
-	</div>
-
-	<!-- Inspector Callout Note & Action -->
-	<div class="pt-2 border-t border-[#F3F4F6] space-y-2.5">
-		<p class="text-xs font-inter text-[#6B7280] leading-relaxed">
-			JU-003: beban bahan dicatat, kas dikredit. Pilih Detail transaksi untuk sumber chat, struk, dan rincian akun.
-		</p>
-		<button
-			type="button"
-			onclick={() => onViewDetail?.('JU-003')}
-			class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer"
-		>
-			Detail JU-003
-		</button>
-	</div>
+				</thead>
+				<tbody class="divide-y divide-[#F3F4F6]">
+					{#each visibleJournals as j (j.id)}
+						{@const debitLine = j.lines?.find((l) => l.debit > 0)}
+						{@const creditLine = j.lines?.find((l) => l.credit > 0)}
+						{@const isReversal = j.kind === 'reversal'}
+						{@const isReversed = Boolean(j.is_reversed)}
+						{@const display = formatJournalBusinessDisplay(j, journals)}
+						<tr class="{isReversal || isReversed ? 'bg-[#FAFAFA] opacity-80' : 'hover:bg-[#F9FAFB]'}">
+							<td class="py-3 px-2 whitespace-nowrap">
+								<div class="font-medium {isReversed ? 'text-[#6B7280] line-through' : 'text-[#111111]'}">{j.tx_date}</div>
+								<div class="text-[11px] font-mono text-[#6B7280] flex flex-wrap items-center gap-1 mt-0.5">
+									<span>{j.journal_number}</span>
+									{#if display.badgeLabel}
+										<span class="px-1.5 py-0.5 rounded font-sans font-medium text-[10px] {getBadgeClass(display.badgeTone)}">
+											{display.badgeLabel}
+										</span>
+									{/if}
+								</div>
+							</td>
+							<td class="py-3 px-2 max-w-xs">
+								<div class="font-medium {isReversed ? 'line-through text-[#6B7280]' : 'text-[#111111]'}">
+									{display.title}
+								</div>
+								<div class="text-[11px] text-[#6B7280]">
+									via {j.channel}{#if display.subNote} · {display.subNote}{/if}
+									{#if j.evidence_status === 'mismatch' && j.evidence_id && !isReversed && !isReversal}
+										<button
+											type="button"
+											onclick={() => onVerifyEvidence(j.evidence_id!)}
+											class="ml-1.5 text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded cursor-pointer hover:bg-amber-100"
+										>
+											Bukti Mismatch · Verifikasi
+										</button>
+									{/if}
+								</div>
+							</td>
+							<td class="py-3 px-2 {isReversed ? 'text-[#9CA3AF]' : 'text-[#111111]'}">
+								{debitLine ? `${debitLine.account_code} ${debitLine.account_name}` : '-'}
+							</td>
+							<td class="py-3 px-2 {isReversed ? 'text-[#9CA3AF]' : 'text-[#6B7280]'}">
+								{creditLine ? `${creditLine.account_code} ${creditLine.account_name}` : '-'}
+							</td>
+							<td class="py-3 px-2 text-right font-mono font-medium {isReversed ? 'line-through text-[#9CA3AF]' : isReversal ? 'text-slate-600' : 'text-[#111111]'}">
+								{isReversal ? `-${formatRupiah(j.total_amount)}` : formatRupiah(j.total_amount)}
+							</td>
+							<td class="py-3 px-2 text-right whitespace-nowrap">
+								{#if !isReversal && !isReversed}
+									<div class="inline-flex items-center justify-end gap-1">
+										<button
+											type="button"
+											onclick={() => onEdit(j)}
+											title="Edit transaksi"
+											aria-label="Edit transaksi"
+											class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+										>
+											<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+												<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+												<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+											</svg>
+										</button>
+										<button
+											type="button"
+											onclick={() => onReverse(j)}
+											title="Batalkan transaksi"
+											aria-label="Batalkan transaksi"
+											class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+										>
+											<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+												<polyline points="3 6 5 6 21 6" />
+												<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+											</svg>
+										</button>
+									</div>
+								{:else if isReversed}
+									<span class="text-[11px] text-red-600/80 font-medium">Dibatalkan</span>
+								{:else}
+									<span class="text-[11px] text-slate-500">Jejak Audit</span>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
 </div>

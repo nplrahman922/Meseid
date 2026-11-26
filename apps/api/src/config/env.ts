@@ -27,6 +27,12 @@ export interface EnvConfig {
   DEV_OWNER_WHATSAPP_LID: string;
   INTERNAL_API_SECRET: string;
   BOT_INTERNAL_URL: string;
+  MIDTRANS_SERVER_KEY: string;
+  MIDTRANS_CLIENT_KEY: string;
+  MIDTRANS_SIGNATURE_KEY: string;
+  MIDTRANS_IS_PRODUCTION: boolean;
+  FX_BUFFER_PCT: number;
+  FX_ROUNDING_STEP_IDR: number;
 }
 
 import path from "node:path";
@@ -67,7 +73,7 @@ const rawAppDbUrl =
 const rawAdminEmails =
   process.env.ADMIN_EMAILS ||
   process.env.ADMIN_EMAIL ||
-  "admin@meseid.id,nplrahman922@gmail.com";
+  "admin@meseid.id";
 
 export const env: EnvConfig = {
   DATABASE_URL: rawDbUrl.replace("@localhost:", "@127.0.0.1:"),
@@ -92,11 +98,11 @@ export const env: EnvConfig = {
   NODE_ENV: process.env.NODE_ENV || "development",
   PORT: Number(process.env.PORT || process.env.API_PORT || 3000),
   AI_PROVIDER_API_KEY: process.env.AI_PROVIDER_API_KEY || "",
-  AI_DEFAULT_MODEL_FREE: process.env.AI_DEFAULT_MODEL_FREE || "minimax/minimax-m3.1-flash",
+  AI_DEFAULT_MODEL_FREE: process.env.AI_DEFAULT_MODEL_FREE || "",
   AI_FALLBACK_MODELS_FREE: process.env.AI_FALLBACK_MODELS_FREE
     ? process.env.AI_FALLBACK_MODELS_FREE.split(",").map((m) => m.trim()).filter(Boolean)
     : [],
-  AI_DEFAULT_MODEL_PRO: process.env.AI_DEFAULT_MODEL_PRO || "alibaba/qwen3.5-flash",
+  AI_DEFAULT_MODEL_PRO: process.env.AI_DEFAULT_MODEL_PRO || "",
   AI_GATEWAY_URL: (process.env.AI_GATEWAY_URL || "https://ai-gateway.vercel.sh/v1").replace(/\/+$/, ""),
   DEV_AUTO_BIND_OWNER: process.env.DEV_AUTO_BIND_OWNER === "true" || process.env.DEV_AUTO_BIND_OWNER === "1",
   DEV_OWNER_TELEGRAM_ID: process.env.DEV_OWNER_TELEGRAM_ID?.trim() || "",
@@ -104,4 +110,15 @@ export const env: EnvConfig = {
   DEV_OWNER_WHATSAPP_LID: process.env.DEV_OWNER_WHATSAPP_LID?.trim() || "",
   INTERNAL_API_SECRET: process.env.INTERNAL_API_SECRET || "meseid_internal_secret_change_in_production_key_32c",
   BOT_INTERNAL_URL: process.env.BOT_INTERNAL_URL || "http://127.0.0.1:3001",
+  MIDTRANS_SERVER_KEY: (process.env.MIDTRANS_SERVER_KEY || "").trim(),
+  MIDTRANS_CLIENT_KEY: (process.env.MIDTRANS_CLIENT_KEY || "").trim(),
+  MIDTRANS_SIGNATURE_KEY: (process.env.MIDTRANS_SIGNATURE_KEY || "").trim(),
+  MIDTRANS_IS_PRODUCTION: process.env.MIDTRANS_IS_PRODUCTION === "true" || process.env.MIDTRANS_IS_PRODUCTION === "1",
+  FX_BUFFER_PCT: (() => {
+    const raw = process.env.FX_BUFFER_PCT?.trim();
+    if (!raw) return 0;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  })(),
+  FX_ROUNDING_STEP_IDR: Math.max(100, Number(process.env.FX_ROUNDING_STEP_IDR || 500)),
 };

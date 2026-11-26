@@ -4,7 +4,13 @@ import { checkScheduleAvailabilityAction } from "../../owner/jadwal/actions/chec
 import { getReminderSettingsAction } from "../../owner/jadwal/actions/get-reminder-settings.action";
 import { ScheduleTimeParser } from "./schedule-time.parser";
 import { ScheduleReminderParser } from "./schedule-reminder.parser";
+import { parseExplicitDurationMinutes } from "./schedule-duration.parser";
+import { inspectRecurringOrLongRangeSchedule } from "./schedule-recurrence-guard.helper";
 import { resolveOwnerSalutation } from "./owner-salutation.resolver";
+import {
+  replaceScopedPendingScheduleAction,
+  type ScheduleDraftScope,
+} from "./schedule-draft-scope.helper";
 import {
   detectAiScheduleHallucinationText,
   extractScheduleFromAiProse,
@@ -30,6 +36,88 @@ export interface HallucinationCheckResult {
   hasHallucination: boolean;
   sanitizedReply: string;
   candidate?: InterceptedScheduleCandidate;
+}
+
+export function reconcileScheduleCandidate(params: {
+  proseCandidate?: InterceptedScheduleCandidate;
+  hasHallucination?: boolean;
+  aiSchedule?: AiScheduleItem | null;
+  userMessage: string;
+  timeZone?: string;
+  referenceDate?: Date;
+}): InterceptedScheduleCandidate | undefined {
+  const {
+    proseCandidate,
+    hasHallucination = false,
+    aiSchedule,
+    userMessage,
+    timeZone = "Asia/Jakarta",
+    referenceDate = new Date(),
+  } = params;
+  const userParsed = ScheduleTimeParser.parseDateTimeRange(userMessage, referenceDate, timeZone);
+  const explicitDurationOnly = parseExplicitDurationMinutes(userMessage);
+
+  let aiCandidate: InterceptedScheduleCandidate | undefined;
+  if (aiSchedule?.action === "create" && aiSchedule.start_at && aiSchedule.title) {
+    const startDate = new Date(aiSchedule.start_at);
+    const parsedEnd = aiSchedule.end_at ? new Date(aiSchedule.end_at) : null;
+    const endDate =
+      parsedEnd && !Number.isNaN(parsedEnd.getTime()) && parsedEnd > startDate
+        ? parsedEnd
+        : new Date(startDate.getTime() + 60 * 60_000);
+    if (!Number.isNaN(startDate.getTime()) && !Number.isNaN(endDate.getTime()) && endDate > startDate) {
+      aiCandidate = {
+        title: aiSchedule.title,
+        startAt: startDate.toISOString(),
+        endAt: endDate.toISOString(),
+      };
+    }
+  }
+
+  const chosen =
+    aiCandidate ||
+    proseCandidate ||
+    (hasHallucination && userParsed
+      ? {
+          title: userParsed.extractedTitle || "Agenda Usaha",
+          startAt: userParsed.startAt,
+          endAt: userParsed.endAt,
+        }
+      : undefined);
+
+  if (!chosen) return undefined;
+
+  // Jika LLM atau prose jatuh ke default 60 menit padahal user menyebut rentang/durasi eksplisit, koreksi endAt
+  const chosenStartMs = new Date(chosen.startAt).getTime();
+  const chosenEndMs = new Date(chosen.endAt).getTime();
+  const chosenDurMin = Math.round((chosenEndMs - chosenStartMs) / 60_000);
+
+  if (userParsed?.hasExplicitDurationOrRange && userParsed.durationMinutes && chosenDurMin === 60 && userParsed.durationMinutes !== 60) {
+    return {
+      ...chosen,
+      endAt: new Date(chosenStartMs + userParsed.durationMinutes * 60_000).toISOString(),
+    };
+  }
+  if (!userParsed && explicitDurationOnly !== null && chosenDurMin === 60 && explicitDurationOnly !== 60) {
+    return {
+      ...chosen,
+      endAt: new Date(chosenStartMs + explicitDurationOnly * 60_000).toISOString(),
+    };
+  }
+  // Jika proseCandidate punya durasi eksplisit > atau != 60 (dari draf LLM) sementara aiCandidate terkunci 60m, hormati proseCandidate
+  if (aiCandidate && proseCandidate) {
+    const proseDurMin = Math.round(
+      (new Date(proseCandidate.endAt).getTime() - new Date(proseCandidate.startAt).getTime()) / 60_000
+    );
+    if (chosenDurMin === 60 && proseDurMin !== 60 && proseDurMin > 0) {
+      return {
+        ...chosen,
+        endAt: new Date(chosenStartMs + proseDurMin * 60_000).toISOString(),
+      };
+    }
+  }
+
+  return chosen;
 }
 
 export class ScheduleHallucinationInterceptor {
@@ -103,25 +191,38 @@ export class ScheduleHallucinationInterceptor {
     owner: ChannelOwnerResolution,
     aiReply: string,
     userMessage: string,
-    aiSchedule?: AiScheduleItem | null
+    aiSchedule?: AiScheduleItem | null,
+    draftScope?: ScheduleDraftScope
   ): Promise<{ intercepted: boolean; replyText: string }> {
     const tz = owner.owner_timezone || "Asia/Jakarta";
-    const salutation = resolveOwnerSalutation({
-      assistantPersonaPrompt: owner.assistant_persona_prompt,
-      ownerName: owner.owner_name,
-    });
+    const salutation =
+      draftScope?.isGroup && !draftScope.isVerifiedOwnerSender && draftScope.senderName?.trim()
+        ? draftScope.senderName.trim()
+        : resolveOwnerSalutation({
+            assistantPersonaPrompt: owner.assistant_persona_prompt,
+            ownerName: owner.owner_name,
+            senderName: draftScope?.senderName,
+          });
     const check = this.inspectAndRecover(aiReply, userMessage, tz);
 
-    let candidate = check.candidate;
-    if (!candidate && aiSchedule?.action === "create" && aiSchedule.start_at && aiSchedule.title) {
-      const startDate = new Date(aiSchedule.start_at);
-      const endDate = aiSchedule.end_at ? new Date(aiSchedule.end_at) : new Date(startDate.getTime() + 60 * 60_000);
-      if (!Number.isNaN(startDate.getTime()) && !Number.isNaN(endDate.getTime()) && endDate > startDate) {
-        candidate = {
-          title: aiSchedule.title,
-          startAt: startDate.toISOString(),
-          endAt: endDate.toISOString(),
-        };
+    const candidate = reconcileScheduleCandidate({
+      proseCandidate: check.candidate,
+      hasHallucination: check.hasHallucination,
+      aiSchedule,
+      userMessage,
+      timeZone: tz,
+    });
+
+    if (check.hasHallucination || candidate || aiSchedule?.action === "create") {
+      const recurrenceGuard = inspectRecurringOrLongRangeSchedule({
+        userMessage,
+        startAt: candidate?.startAt,
+        endAt: candidate?.endAt,
+        salutation,
+        isCustomerMode: false,
+      });
+      if (recurrenceGuard.blocked && recurrenceGuard.replyText) {
+        return { intercepted: true, replyText: recurrenceGuard.replyText };
       }
     }
 
@@ -139,11 +240,14 @@ export class ScheduleHallucinationInterceptor {
       }
 
       if (candidate) {
+        const viewerGroupChatId =
+          draftScope?.isGroup && draftScope.chatId?.trim() ? draftScope.chatId.trim() : null;
         const avail = await checkScheduleAvailabilityAction(
           tx,
           owner.owner_id,
           candidate.startAt,
-          candidate.endAt
+          candidate.endAt,
+          viewerGroupChatId ? { viewerGroupChatId } : undefined
         );
 
         if (!avail.available) {
@@ -163,23 +267,19 @@ export class ScheduleHallucinationInterceptor {
             ? remFromText.leadMinutes ?? []
             : aiLeads;
 
-        await tx`
-          INSERT INTO pending_actions (owner_id, type, payload, status, expires_at)
-          VALUES (
-            ${owner.owner_id},
-            'create_schedule',
-            ${JSON.stringify({
-              title: candidate.title,
-              start_at: candidate.startAt,
-              end_at: candidate.endAt,
-              source: "chat",
-              reminder_minutes_override: isCustom ? overrideLeads : null,
-              notify_on_start_override: null,
-            })},
-            'pending',
-            now() + interval '15 minutes'
-          );
-        `;
+        await replaceScopedPendingScheduleAction(tx, {
+          ownerId: owner.owner_id,
+          type: "create_schedule",
+          payload: {
+            title: candidate.title,
+            start_at: candidate.startAt,
+            end_at: candidate.endAt,
+            source: "chat",
+            reminder_minutes_override: isCustom ? overrideLeads : null,
+            notify_on_start_override: null,
+          },
+          scope: draftScope,
+        });
 
         const settings = await getReminderSettingsAction(tx, owner.owner_id);
         const reminderSummary = formatReminderSummaryLine({

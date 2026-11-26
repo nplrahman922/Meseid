@@ -218,15 +218,16 @@ describe("Group Pipeline End-to-End Verification (Isolated Test DB)", () => {
     expect(logs.some((l) => l.intent === "moderation_violation")).toBe(true);
   });
 
-  it("harus membatasi hak mutasi pembukuan/jadwal hanya untuk owner terverifikasi di grup mode assistant", async () => {
-    const groupId = `120363${Date.now()}33@g.us`;
+  it("harus memberikan hak asisten Opsi B pada grup mode assistant dan membatasi grup mode admin", async () => {
+    const assistantGroupId = `120363${Date.now()}33@g.us`;
+    const adminGroupId = `120363${Date.now()}34@g.us`;
     await adminSql`
       INSERT INTO channel_access_rules (
         owner_id, channel, target_type, target_id, target_name, status, persona_mode, trigger_mode
       )
-      VALUES (
-        ${fixture.ownerId}::uuid, 'whatsapp', 'group', ${groupId}, 'Grup Internal Owner', 'active', 'assistant', 'always'
-      );
+      VALUES
+        (${fixture.ownerId}::uuid, 'whatsapp', 'group', ${assistantGroupId}, 'Grup Internal Owner', 'active', 'assistant', 'always'),
+        (${fixture.ownerId}::uuid, 'whatsapp', 'group', ${adminGroupId}, 'Grup Pelanggan Umum', 'active', 'admin', 'always');
     `;
 
     const discussionSpy = spyOn(DiscussionOrchestrator, "executeDiscussionLoop").mockResolvedValue({
@@ -254,14 +255,14 @@ describe("Group Pipeline End-to-End Verification (Isolated Test DB)", () => {
     const bookkeepingSpy = spyOn(BookkeepingPersister, "persistTransactions").mockResolvedValue(0);
 
     try {
-      // A. Orang asing di grup assistant tidak boleh memiliki hak mutasi (bookkeeping harus dipanggil sbg 'admin')
+      // A. Anggota grup mode assistant mendapatkan full role 'assistant' (Opsi B)
       await chatService.processInboundMessage({
         channel: "whatsapp",
         bot_id: fixture.waBotId,
-        external_message_id: `guard_stranger_${Date.now()}`,
+        external_message_id: `opb_member_${Date.now()}`,
         sender_id: "62888800001",
-        sender_name: "Orang Asing",
-        chat_id: groupId,
+        sender_name: "Anggota Tim",
+        chat_id: assistantGroupId,
         chat_type: "group",
         message_type: "text",
         text: "Catat pengeluaran 50000 beli kardus",
@@ -269,18 +270,16 @@ describe("Group Pipeline End-to-End Verification (Isolated Test DB)", () => {
       });
 
       expect(bookkeepingSpy).toHaveBeenCalledTimes(1);
-      expect(bookkeepingSpy.mock.calls[0][2]).toBe("admin");
-      expect(ownerIntentSpy).not.toHaveBeenCalled();
-      expect(schedInterceptSpy).not.toHaveBeenCalled();
+      expect(bookkeepingSpy.mock.calls[0][2]).toBe("assistant");
 
-      // B. Nomor owner terverifikasi di grup assistant berhak menjalankan mutasi 'assistant'
+      // B. Anggota grup mode admin tetap terkunci ke role 'admin'
       await chatService.processInboundMessage({
         channel: "whatsapp",
         bot_id: fixture.waBotId,
-        external_message_id: `guard_owner_${Date.now()}`,
-        sender_id: fixture.ownerPhone,
-        sender_name: "Bos Toko",
-        chat_id: groupId,
+        external_message_id: `admin_member_${Date.now()}`,
+        sender_id: "62888800001",
+        sender_name: "Pelanggan Grup",
+        chat_id: adminGroupId,
         chat_type: "group",
         message_type: "text",
         text: "Catat pengeluaran 50000 beli kardus",
@@ -288,7 +287,7 @@ describe("Group Pipeline End-to-End Verification (Isolated Test DB)", () => {
       });
 
       expect(bookkeepingSpy).toHaveBeenCalledTimes(2);
-      expect(bookkeepingSpy.mock.calls[1][2]).toBe("assistant");
+      expect(bookkeepingSpy.mock.calls[1][2]).toBe("admin");
     } finally {
       discussionSpy.mockRestore();
       bookkeepingSpy.mockRestore();

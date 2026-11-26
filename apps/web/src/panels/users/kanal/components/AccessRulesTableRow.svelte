@@ -69,7 +69,7 @@
 			/>
 			{#if item.status === 'active'}
 				<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
-					<span>✓</span>
+					<svg class="w-3 h-3 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
 					Aktif
 				</span>
 			{:else if item.status === 'blocked'}

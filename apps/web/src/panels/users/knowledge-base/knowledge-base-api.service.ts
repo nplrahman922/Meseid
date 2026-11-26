@@ -1,4 +1,10 @@
-import type { KnowledgeBaseEntry, NewEntryPayload, UnansweredQuestion, CsvKnowledgeBaseItem } from './knowledge-base.types';
+import type {
+	KnowledgeBaseEntry,
+	KnowledgeBaseMedia,
+	NewEntryPayload,
+	UnansweredQuestion,
+	CsvKnowledgeBaseItem
+} from './knowledge-base.types';
 
 export interface ApiResponse<T> {
 	status: 'ok' | 'error';
@@ -194,4 +200,52 @@ export async function resolveUnansweredQuestion(
 		console.error('[KB_API] resolveUnansweredQuestion error:', err);
 		throw err;
 	}
+}
+
+export function getKnowledgeBaseMediaUrl(kbId: string, mediaId: string): string {
+	return `/api/owner/kb/${kbId}/media/${mediaId}`;
+}
+
+/**
+ * Mengunggah foto lampiran ke satu entri Knowledge Base (opsional).
+ */
+export async function uploadKnowledgeBaseMedia(
+	kbId: string,
+	file: File,
+	altDescription?: string
+): Promise<KnowledgeBaseMedia> {
+	const formData = new FormData();
+	formData.append('file', file);
+	if (altDescription?.trim()) {
+		formData.append('alt_description', altDescription.trim());
+	}
+
+	const res = await fetch(`/api/owner/kb/${kbId}/media`, {
+		method: 'POST',
+		credentials: 'include',
+		body: formData
+	});
+
+	const json: any = await res.json();
+	const media = json.data?.media || json.media;
+	if (!res.ok || json.status === 'error' || !media) {
+		throw new Error(json.message || 'Gagal mengunggah foto knowledge base.');
+	}
+	return media;
+}
+
+/**
+ * Menghapus foto lampiran dari entri Knowledge Base.
+ */
+export async function deleteKnowledgeBaseMedia(kbId: string, mediaId: string): Promise<boolean> {
+	const res = await fetch(`/api/owner/kb/${kbId}/media/${mediaId}`, {
+		method: 'DELETE',
+		headers: { Accept: 'application/json' },
+		credentials: 'include'
+	});
+	const json: any = await res.json();
+	if (!res.ok || json.status === 'error') {
+		throw new Error(json.message || 'Gagal menghapus foto knowledge base.');
+	}
+	return true;
 }

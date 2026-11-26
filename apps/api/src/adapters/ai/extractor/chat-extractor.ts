@@ -4,6 +4,7 @@ import { JsonParser } from '../parser/json-parser';
 import { PersonaPromptBuilder } from '../prompt/persona-prompt.builder';
 import { ChatStylerFormatter } from '../formatter/chat-styler.formatter';
 import { modelProfilesRegistry } from '../eval/model-profiles.registry';
+import { extractKbMediaIdsFromOutput, stripLeakedKbMediaMarkers } from './kb-media-id.extractor';
 import type { AiExtractionResult, AiTransactionItem, AiScheduleItem, BusinessContext } from '../types';
 
 const aiLogger = createModuleLogger('ai-chat-extractor');
@@ -20,9 +21,14 @@ export async function extractChatResponse(
   runtimeOptions?: {
     temperature?: number;
     maxTokens?: number;
+    timeoutMs?: number;
+    tierRequired?: 'free' | 'pro';
+    stripThinkingTags?: boolean;
     supportsWebSearch?: boolean;
     extraParams?: Record<string, any>;
     fallbackModelId?: string | null;
+    providerConfig?: import('../types').AiProviderRuntimeConfig;
+    tools?: any[];
     attachments?: Array<{
       file_type: string;
       mime_type?: string;
@@ -75,25 +81,28 @@ export async function extractChatResponse(
       conversationMessages.push({ role: 'user', content: userText });
     }
 
+    const effectiveTier = runtimeOptions?.tierRequired ?? profile.tier;
+    const effectiveStripThinking = runtimeOptions?.stripThinkingTags ?? profile.stripThinkingTags;
     const effectiveTemperature = runtimeOptions?.temperature ?? profile.temperature;
-    const effectiveMaxTokens = runtimeOptions?.maxTokens ?? profile.maxTokens;
+    const rawMaxTokens = runtimeOptions?.maxTokens ?? profile.maxTokens;
+    // Hard ceiling max_tokens untuk model Pro guna mencegah overrun saldo tipis (Celah #4)
+    const effectiveMaxTokens = effectiveTier === 'pro' ? Math.min(rawMaxTokens, 4000) : rawMaxTokens;
 
-    // Smart Multimodal Fallback: Jika request mengandung foto, fallback wajib ke model berkemampuan Vision
     const hasPhoto = Boolean(photoAttachments && photoAttachments.length > 0);
-    const preferredFallbacks = hasPhoto
-      ? ['google/gemini-2.5-flash', 'openai/gpt-4o-mini']
-      : runtimeOptions?.fallbackModelId
-      ? [runtimeOptions.fallbackModelId]
-      : undefined;
-
-    const webSearchEnabled = Boolean(runtimeOptions?.supportsWebSearch && !hasPhoto);
+    const hasFinanceTools = Boolean(Array.isArray(runtimeOptions?.tools) && runtimeOptions.tools.length > 0);
+    const webSearchEnabled = Boolean(runtimeOptions?.supportsWebSearch && !hasPhoto && !hasFinanceTools);
     const timeoutMs =
-      profile.tier === 'free' || profile.stripThinkingTags ? 60000 : 35000;
+      typeof runtimeOptions?.timeoutMs === 'number' && runtimeOptions.timeoutMs >= 5000
+        ? runtimeOptions.timeoutMs
+        : effectiveTier === 'free' || effectiveStripThinking
+        ? 60000
+        : 35000;
     const responseFormat =
-      profile.supportsJsonMode && !hasPhoto && !webSearchEnabled
+      profile.supportsJsonMode && !hasPhoto && !webSearchEnabled && !hasFinanceTools
         ? ({ type: 'json_object' } as const)
         : undefined;
 
+    // Wajib eksekusi model yang dipilih saja (tanpa fallback lintas model)
     const chatRes = await chatWithFallback(
       {
         model: profile.modelId,
@@ -102,6 +111,10 @@ export async function extractChatResponse(
         max_tokens: effectiveMaxTokens,
         timeout_ms: timeoutMs,
         response_format: responseFormat,
+        providerConfig: runtimeOptions?.providerConfig,
+        disableFallback: true,
+        tierPolicy: effectiveTier === 'free' ? 'free_only' : 'paid_allowed',
+        ...(hasFinanceTools ? { tools: runtimeOptions!.tools } : {}),
         web_search_config: webSearchEnabled
           ? {
               enabled: true,
@@ -109,14 +122,21 @@ export async function extractChatResponse(
             }
           : undefined,
       },
-      preferredFallbacks
+      []
     );
 
     const latencyMs = Date.now() - startTime;
     const rawContent = chatRes.content.trim();
+    const responseProfile =
+      chatRes.model && chatRes.model !== profile.modelId
+        ? modelProfilesRegistry.getProfile(chatRes.model)
+        : profile;
+    const nativeToolCalls =
+      Array.isArray(chatRes.tool_calls) && chatRes.tool_calls.length > 0 ? chatRes.tool_calls : null;
 
-    // Mode plain_text_regex (Free Tier Nemotron): langsung ekstraksi teks percakapan santun
-    if (profile.promptStyle === 'plain_text_regex') {
+    // Mode plain_text_regex (misal Perplexity Sonar): hanya lewati JSON/MCP parsing
+    // jika model respons aktual memang plain_text_regex dan tidak mengembalikan native tool_calls
+    if (responseProfile.promptStyle === 'plain_text_regex' && !nativeToolCalls) {
       const sanitizedReply = JsonParser.sanitizeRawAiReply(rawContent);
       return {
         reply: ChatStylerFormatter.format(sanitizedReply),
@@ -130,6 +150,7 @@ export async function extractChatResponse(
         attempts: chatRes.attempts || 1,
         latency_ms: latencyMs,
         schema_valid: true,
+        usage: chatRes.usage,
       };
     }
 
@@ -148,11 +169,32 @@ export async function extractChatResponse(
       parsed.reply.trim() !== '...' &&
       !parsed.reply.includes('Tulis balasan langsung');
 
-    if (!hasValidReply) {
-      aiLogger.warn(`Gagal validasi skema JSON AI, fallback ke ekstraksi teks bersih`, {
-        rawContent: rawContent.slice(0, 200),
-      });
-      const sanitizedFallback = JsonParser.sanitizeRawAiReply(rawContent);
+    if (!hasValidReply && !nativeToolCalls) {
+      if (profile.promptStyle !== 'plain_text_regex') {
+        aiLogger.warn(`Gagal validasi skema JSON AI, fallback ke ekstraksi teks bersih`, {
+          rawContent: rawContent.slice(0, 200),
+        });
+      }
+      if (!rawContent) {
+        return {
+          reply:
+            'Maaf, sistem AI tidak dapat memproses atau menanggapi permintaan tersebut. Silakan sampaikan keperluan bisnis atau pertanyaan resmi Anda ya.',
+          intent: 'general',
+          sentiment: 'neutral',
+          summary: 'Respons AI kosong / ditolak filter penyedia',
+          transaction: null,
+          transactions: [],
+          schedule: null,
+          model_used: chatRes.model,
+          attempts: chatRes.attempts || 1,
+          latency_ms: latencyMs,
+          schema_valid: false,
+          is_empty_provider_response: true,
+          usage: chatRes.usage,
+        };
+      }
+      const sanitizedFallback = stripLeakedKbMediaMarkers(JsonParser.sanitizeRawAiReply(rawContent));
+      const fallbackKbMediaIds = extractKbMediaIdsFromOutput(parsed, rawContent);
       return {
         reply: ChatStylerFormatter.format(sanitizedFallback),
         intent: 'general',
@@ -161,15 +203,18 @@ export async function extractChatResponse(
         transaction: null,
         transactions: [],
         schedule: null,
+        ...(fallbackKbMediaIds.length > 0 ? { kb_media_ids: fallbackKbMediaIds } : {}),
         model_used: chatRes.model,
         attempts: chatRes.attempts || 1,
         latency_ms: latencyMs,
-        schema_valid: false,
+        schema_valid: profile.promptStyle === 'plain_text_regex',
+        usage: chatRes.usage,
       };
     }
 
+    const isAssistantPersona = persona === 'assistant';
     let transactionItems: AiTransactionItem[] = [];
-    if (Array.isArray(parsed.transactions)) {
+    if (isAssistantPersona && Array.isArray(parsed?.transactions)) {
       for (const item of parsed.transactions) {
         if (
           item &&
@@ -190,7 +235,8 @@ export async function extractChatResponse(
 
     let singleTransaction: AiTransactionItem | null = null;
     if (
-      parsed.transaction &&
+      isAssistantPersona &&
+      parsed?.transaction &&
       typeof parsed.transaction === 'object' &&
       ['expense', 'income'].includes(parsed.transaction.type) &&
       typeof parsed.transaction.amount === 'number' &&
@@ -211,12 +257,13 @@ export async function extractChatResponse(
     }
 
     let scheduleItem: AiScheduleItem | null = null;
+    const allowedScheduleActions = isAssistantPersona
+      ? ['create', 'delete', 'edit_reminder', 'confirm_pending', 'cancel_pending', 'none']
+      : ['create', 'none'];
     if (
-      parsed.schedule &&
+      parsed?.schedule &&
       typeof parsed.schedule === 'object' &&
-      ['create', 'delete', 'edit_reminder', 'confirm_pending', 'cancel_pending', 'none'].includes(
-        parsed.schedule.action
-      )
+      allowedScheduleActions.includes(parsed.schedule.action)
     ) {
       const remMins = Array.isArray(parsed.schedule.reminder_minutes)
         ? parsed.schedule.reminder_minutes
@@ -233,7 +280,7 @@ export async function extractChatResponse(
           notes: parsed.schedule.notes ? String(parsed.schedule.notes) : undefined,
           reminder_minutes: remMins && remMins.length > 0 ? remMins : null,
         };
-      } else if (parsed.schedule.action === 'delete') {
+      } else if (isAssistantPersona && parsed.schedule.action === 'delete') {
         scheduleItem = {
           action: 'delete',
           title: parsed.schedule.title ? String(parsed.schedule.title) : undefined,
@@ -242,7 +289,7 @@ export async function extractChatResponse(
             : undefined,
           start_at: parsed.schedule.start_at ? String(parsed.schedule.start_at) : undefined,
         };
-      } else if (parsed.schedule.action === 'edit_reminder') {
+      } else if (isAssistantPersona && parsed.schedule.action === 'edit_reminder') {
         scheduleItem = {
           action: 'edit_reminder',
           target_title: parsed.schedule.target_title
@@ -253,31 +300,43 @@ export async function extractChatResponse(
           reminder_minutes: remMins ?? null,
         };
       } else if (
-        parsed.schedule.action === 'confirm_pending' ||
-        parsed.schedule.action === 'cancel_pending'
+        isAssistantPersona &&
+        (parsed.schedule.action === 'confirm_pending' ||
+          parsed.schedule.action === 'cancel_pending')
       ) {
         scheduleItem = { action: parsed.schedule.action };
       }
     }
 
-    const validIntents = ['expense', 'income', 'inquiry', 'schedule', 'general'];
+    const validIntents = isAssistantPersona
+      ? ['expense', 'income', 'inquiry', 'schedule', 'general']
+      : ['inquiry', 'schedule', 'general'];
     const resolvedIntent = (parsed && validIntents.includes(parsed.intent)) ? parsed.intent : (scheduleItem ? 'schedule' : 'general');
     const validSentiments = ['positive', 'neutral', 'negative'];
     const resolvedSentiment = (parsed && validSentiments.includes(parsed.sentiment)) ? parsed.sentiment : 'neutral';
     const resolvedSummary = (parsed && typeof parsed.summary === 'string') ? parsed.summary : 'Percakapan pengguna';
 
+    const kbMediaIds = extractKbMediaIdsFromOutput(parsed, rawContent);
+
     return {
-      reply: ChatStylerFormatter.format(JsonParser.sanitizeRawAiReply(String(parsed.reply))),
+      reply: hasValidReply
+        ? ChatStylerFormatter.format(stripLeakedKbMediaMarkers(JsonParser.sanitizeRawAiReply(String(parsed.reply))))
+        : 'Memproses perintah pembukuan...',
       intent: resolvedIntent as any,
       sentiment: resolvedSentiment as any,
       summary: resolvedSummary,
       transaction: singleTransaction,
       transactions: transactionItems,
       schedule: scheduleItem,
+      finance_mcp: isAssistantPersona
+        ? (nativeToolCalls ? (nativeToolCalls.length === 1 ? nativeToolCalls[0] : nativeToolCalls) : parsed?.finance_mcp || null)
+        : undefined,
+      ...(kbMediaIds.length > 0 ? { kb_media_ids: kbMediaIds } : {}),
       model_used: chatRes.model,
       attempts: chatRes.attempts || 1,
       latency_ms: latencyMs,
       schema_valid: true,
+      usage: chatRes.usage,
     };
   } catch (err: any) {
     const latencyMs = Date.now() - startTime;

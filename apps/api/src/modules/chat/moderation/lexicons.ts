@@ -73,6 +73,7 @@ export const PROFANITY_LEXICON: string[] = [
   "jablay",
   "taik",
   "goblog",
+  "biji",
 ];
 
 export const SPAM_PROMO_LEXICON: string[] = [
@@ -113,6 +114,7 @@ export const DEFAULT_AI_CHECK_TERMS: string[] = [
   "tai",
   "sesat",
   "kafir",
+  "biji",
 ];
 
 export interface ModerationLexiconBundle {

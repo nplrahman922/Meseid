@@ -1,14 +1,31 @@
 export type KnowledgeBaseTab = 'entries' | 'unanswered';
 
+export interface KnowledgeBaseMedia {
+	id: string;
+	kb_id: string;
+	file_name: string;
+	mime_type: string;
+	byte_size: number;
+	alt_description?: string | null;
+	sort_order?: number;
+	created_at?: string;
+}
+
 export interface KnowledgeBaseEntry {
 	id: string;
 	title: string;
 	category: string;
 	content: string;
 	is_internal?: boolean;
+	media?: KnowledgeBaseMedia[];
 	created_at?: string;
 	updated_at?: string;
 	updatedAt?: string;
+}
+
+export interface PendingMediaUpload {
+	file: File;
+	altDescription?: string;
 }
 
 export interface UnansweredQuestion {

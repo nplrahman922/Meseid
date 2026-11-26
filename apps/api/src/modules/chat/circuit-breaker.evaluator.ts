@@ -6,8 +6,9 @@ export const MAX_CIRCUIT_BREAKER_CHAR_LENGTH = 3000;
 
 /**
  * CircuitBreakerEvaluator:
- * Mendeteksi monolog CoT bahasa Inggris serta respons overthinking yang melebihi batas panjang.
- * Model dengan kapabilitas pencarian web aktif dibebaskan dari batas jumlah kata (tetap dibatasi 3.000 karakter).
+ * Mendeteksi monolog CoT bahasa Inggris, kebocoran JSON mentah, serta draf ekstrem
+ * di atas batas aman karakter pesan chat (MAX_CIRCUIT_BREAKER_CHAR_LENGTH).
+ * Tidak lagi memakai pemotongan jumlah kata berbasis regex agar jawaban katalog/penjelasan valid tidak terblokir.
  */
 export class CircuitBreakerEvaluator {
   static detectCotLeakage(trimmedDraft: string): boolean {
@@ -27,34 +28,25 @@ export class CircuitBreakerEvaluator {
     const isCustomer = input.persona === "admin";
     const trimmedDraft = (input.draftReply || "").trim();
     const wordCount = trimmedDraft.split(/\s+/).filter(Boolean).length;
-    const isDocOrAnalysisRequest = /\b(?:laporan|dokumen|faktur|invoice|sop|tabel|rekap|jurnal|neraca|buku besar|analisis|ringkasan|jelaskan secara detail|rincian lengkap|daftar|list|script|kode|coding|python|buatkan|hitung)\b/i.test(input.userMessage);
-    const userWords = input.userMessage.trim().split(/\s+/).filter(Boolean).length;
-    const isCasualOrShortQuery = userWords <= 12;
 
-    const isOverthinkingMonologue =
-      !isDocOrAnalysisRequest &&
-      (input.supportsWebSearch
-        ? trimmedDraft.length > MAX_CIRCUIT_BREAKER_CHAR_LENGTH
-        : (isCasualOrShortQuery && (wordCount > 100 || trimmedDraft.length > 700)) ||
-          wordCount > 180 ||
-          trimmedDraft.length > MAX_CIRCUIT_BREAKER_CHAR_LENGTH);
-
-    const hasCotLeakage = CircuitBreakerEvaluator.detectCotLeakage(trimmedDraft);
+    const isOverthinkingMonologue = trimmedDraft.length > MAX_CIRCUIT_BREAKER_CHAR_LENGTH;
+    const hasRawJsonArtifact =
+      trimmedDraft.startsWith("{") && /"reply"\s*:/.test(trimmedDraft);
+    const hasCotLeakage =
+      CircuitBreakerEvaluator.detectCotLeakage(trimmedDraft) || hasRawJsonArtifact;
 
     if (!isOverthinkingMonologue && !hasCotLeakage) {
       return null;
     }
 
     const ownerSalutation = resolveOwnerSalutation({ assistantPersonaPrompt: input.customPersonaPrompt });
+    const botLabel = input.botName?.trim() || "Asisten Bisnis";
     const defaultReply = !isCustomer
-      ? `Halo ${ownerSalutation}! 👑 EnBee siap melayani. Ada kebutuhan operasional atau pembukuan yang bisa EnBee bantu hari ini?`
+      ? `Halo ${ownerSalutation}! ${botLabel} siap melayani. Ada kebutuhan operasional atau pembukuan yang bisa dibantu hari ini?`
       : "Halo Kak! Ada yang bisa kami bantu seputar produk atau layanan kami hari ini?";
 
     const cleaned = AiCotCleaner.cleanThinkingArtifacts(trimmedDraft);
-    const cleanedWords = cleaned.split(/\s+/).filter(Boolean).length;
-    const withinLengthLimit = input.supportsWebSearch
-      ? cleaned.length <= MAX_CIRCUIT_BREAKER_CHAR_LENGTH
-      : cleanedWords <= 100 && cleaned.length <= MAX_CIRCUIT_BREAKER_CHAR_LENGTH;
+    const withinLengthLimit = cleaned.length <= MAX_CIRCUIT_BREAKER_CHAR_LENGTH;
     const isCleanUsable =
       cleaned.length > 5 &&
       !AiCotCleaner.isEnglishMonologue(cleaned) &&
@@ -70,9 +62,9 @@ export class CircuitBreakerEvaluator {
         violationType: "corrupted",
         actionDirective: "sanitize_clean",
         reason: isOverthinkingMonologue
-          ? `Word-count/length circuit breaker: Balasan melebihi batas wajar (${wordCount} kata, ${trimmedDraft.length} karakter)`
-          : "CoT circuit breaker: Draf terdeteksi monolog proses berpikir internal model",
-        critique: "Draf balasan berupa monolog/overthinking internal dan tidak layak dikirim ke pengguna.",
+          ? `Length circuit breaker: Balasan melebihi batas maksimal ${MAX_CIRCUIT_BREAKER_CHAR_LENGTH} karakter (${wordCount} kata, ${trimmedDraft.length} karakter)`
+          : "CoT circuit breaker: Draf terdeteksi monolog proses berpikir internal atau JSON mentah",
+        critique: "Draf balasan berupa monolog/artefak internal dan tidak layak dikirim ke pengguna.",
         correctedReply: finalCorrected,
         judgeModel: "circuit-breaker-engine",
       },

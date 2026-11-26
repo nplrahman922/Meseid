@@ -18,10 +18,11 @@ export async function checkScheduleAvailabilityAction(
   tx: Tx,
   ownerId: string,
   startAtIso: string,
-  endAtIso: string
+  endAtIso: string,
+  options?: { viewerGroupChatId?: string | null }
 ): Promise<ScheduleAvailabilityResult> {
-  const localConflicts = await tx<{ id: string; title: string }[]>`
-    SELECT id, title
+  const localConflicts = await tx<{ id: string; title: string; origin_chat_id: string | null }[]>`
+    SELECT id, title, origin_chat_id
     FROM schedules
     WHERE owner_id = ${ownerId}
       AND status = 'confirmed'
@@ -31,10 +32,14 @@ export async function checkScheduleAvailabilityAction(
   `;
 
   if (localConflicts.length > 0) {
+    const conflict = localConflicts[0];
+    const viewerGroupChatId = options?.viewerGroupChatId?.trim();
+    const isPrivateFromGroupView =
+      Boolean(viewerGroupChatId) && conflict.origin_chat_id !== viewerGroupChatId;
     return {
       available: false,
       source: "local",
-      conflictTitle: localConflicts[0].title,
+      conflictTitle: isPrivateFromGroupView ? "Agenda lain di kalender" : conflict.title,
     };
   }
 

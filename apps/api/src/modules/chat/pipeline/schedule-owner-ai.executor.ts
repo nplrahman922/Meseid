@@ -6,6 +6,11 @@ import { resolveOwnerSalutation } from "./owner-salutation.resolver";
 import { formatIndoDateRange } from "./schedule-format.util";
 import { ScheduleOwnerConfirmationHandler } from "./schedule-owner-confirmation.handler";
 import { ScheduleHallucinationInterceptor } from "./schedule-hallucination.interceptor";
+import { inspectRecurringOrLongRangeSchedule } from "./schedule-recurrence-guard.helper";
+import {
+  replaceScopedPendingScheduleAction,
+  type ScheduleDraftScope,
+} from "./schedule-draft-scope.helper";
 import {
   buildDeleteConfirmReply,
   buildGoogleCalendarMissingReply,
@@ -26,6 +31,20 @@ function matchScheduleByTitle<T extends { title: string }>(schedules: T[], query
   return partial || schedules[0]!;
 }
 
+function resolveScopedSalutation(
+  owner: ChannelOwnerResolution,
+  draftScope?: ScheduleDraftScope
+): string {
+  if (draftScope?.isGroup && !draftScope.isVerifiedOwnerSender && draftScope.senderName?.trim()) {
+    return draftScope.senderName.trim();
+  }
+  return resolveOwnerSalutation({
+    assistantPersonaPrompt: owner.assistant_persona_prompt,
+    ownerName: owner.owner_name,
+    senderName: draftScope?.senderName,
+  });
+}
+
 /**
  * Mengeksekusi aksi jadwal Owner hasil ekstraksi LLM-First (confirm/cancel/delete/edit_reminder/create)
  * secara deterministik terhadap PostgreSQL dan Google Calendar.
@@ -36,14 +55,32 @@ export class ScheduleOwnerAiExecutor {
     aiReply: string;
     userMessage: string;
     aiSchedule?: AiScheduleItem | null;
+    draftScope?: ScheduleDraftScope;
   }): Promise<{ handled: boolean; replyText: string }> {
-    const { owner, aiReply, userMessage, aiSchedule } = params;
+    const { owner, aiReply, userMessage, aiSchedule, draftScope } = params;
     const action = aiSchedule?.action;
 
     if (action === "confirm_pending" || action === "cancel_pending") {
+      if (action === "confirm_pending") {
+        const salutation = resolveScopedSalutation(owner, draftScope);
+        const recurrenceGuard = inspectRecurringOrLongRangeSchedule({
+          userMessage,
+          salutation,
+          isCustomerMode: false,
+        });
+        if (recurrenceGuard.blocked && recurrenceGuard.replyText) {
+          await ScheduleOwnerConfirmationHandler.processPendingDecision(
+            owner,
+            "cancel",
+            draftScope
+          );
+          return { handled: true, replyText: recurrenceGuard.replyText };
+        }
+      }
       const res = await ScheduleOwnerConfirmationHandler.processPendingDecision(
         owner,
-        action === "confirm_pending" ? "confirm" : "cancel"
+        action === "confirm_pending" ? "confirm" : "cancel",
+        draftScope
       );
       if (res.handled && res.replyText) {
         return { handled: true, replyText: res.replyText };
@@ -52,10 +89,7 @@ export class ScheduleOwnerAiExecutor {
 
     if (action === "delete" || action === "edit_reminder") {
       const tz = owner.owner_timezone || "Asia/Jakarta";
-      const salutation = resolveOwnerSalutation({
-        assistantPersonaPrompt: owner.assistant_persona_prompt,
-        ownerName: owner.owner_name,
-      });
+      const salutation = resolveScopedSalutation(owner, draftScope);
 
       return await withOwnerContext(owner.owner_id, owner.user_id, async (tx) => {
         const googleStatus = await getGoogleStatusAction(tx, owner.owner_id);
@@ -63,10 +97,14 @@ export class ScheduleOwnerAiExecutor {
           return { handled: true, replyText: buildGoogleCalendarMissingReply(salutation) };
         }
 
+        const isGroupScoped = Boolean(draftScope?.isGroup && draftScope.chatId?.trim());
         const schedules = await tx<{ id: string; title: string; start_at: Date; end_at: Date }[]>`
           SELECT id, title, start_at, end_at
           FROM schedules
-          WHERE owner_id = ${owner.owner_id} AND status = 'confirmed' AND end_at >= now()
+          WHERE owner_id = ${owner.owner_id}
+            AND status = 'confirmed'
+            AND end_at >= now()
+            ${isGroupScoped ? tx`AND origin_chat_id = ${draftScope!.chatId!.trim()}` : tx``}
           ORDER BY start_at ASC
           LIMIT 10;
         `;
@@ -75,26 +113,22 @@ export class ScheduleOwnerAiExecutor {
         if (!target) {
           return {
             handled: true,
-            replyText: `Mohon maaf ${salutation}, tidak ditemukan agenda aktif yang cocok di kalender Anda.`,
+            replyText: `Mohon maaf ${salutation}, tidak ditemukan agenda aktif${isGroupScoped ? " dari grup ini" : ""} yang cocok di kalender Anda.`,
           };
         }
 
         if (action === "delete") {
-          await tx`
-            INSERT INTO pending_actions (owner_id, type, payload, status, expires_at)
-            VALUES (
-              ${owner.owner_id},
-              'delete_schedule',
-              ${JSON.stringify({
-                schedule_id: target.id,
-                title: target.title,
-                start_at: target.start_at,
-                end_at: target.end_at,
-              })},
-              'pending',
-              now() + interval '15 minutes'
-            );
-          `;
+          await replaceScopedPendingScheduleAction(tx, {
+            ownerId: owner.owner_id,
+            type: "delete_schedule",
+            payload: {
+              schedule_id: target.id,
+              title: target.title,
+              start_at: target.start_at,
+              end_at: target.end_at,
+            },
+            scope: draftScope,
+          });
           return {
             handled: true,
             replyText: buildDeleteConfirmReply({
@@ -140,7 +174,8 @@ export class ScheduleOwnerAiExecutor {
       owner,
       aiReply,
       userMessage,
-      aiSchedule
+      aiSchedule,
+      draftScope
     );
     return { handled: intercepted.intercepted, replyText: intercepted.replyText };
   }

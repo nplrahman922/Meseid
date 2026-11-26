@@ -4,6 +4,11 @@ import { deleteScheduleAction } from "../../owner/jadwal/actions/delete-schedule
 import { getReminderSettingsAction } from "../../owner/jadwal/actions/get-reminder-settings.action";
 import { resolveOwnerSalutation } from "./owner-salutation.resolver";
 import {
+  extractScheduleOriginFromPayload,
+  findScopedPendingScheduleAction,
+  type ScheduleDraftScope,
+} from "./schedule-draft-scope.helper";
+import {
   buildConfirmedScheduleReply,
   formatReminderSummaryLine,
 } from "./schedule-reply-template.util";
@@ -18,31 +23,21 @@ export class ScheduleOwnerConfirmationHandler {
    */
   static async processPendingDecision(
     owner: ChannelOwnerResolution,
-    decision: "confirm" | "cancel"
+    decision: "confirm" | "cancel",
+    draftScope?: ScheduleDraftScope
   ): Promise<{ handled: boolean; replyText?: string }> {
-    const salutation = resolveOwnerSalutation({
-      assistantPersonaPrompt: owner.assistant_persona_prompt,
-      ownerName: owner.owner_name,
-    });
+    const salutation =
+      draftScope?.isGroup && !draftScope.isVerifiedOwnerSender && draftScope.senderName?.trim()
+        ? draftScope.senderName.trim()
+        : resolveOwnerSalutation({
+            assistantPersonaPrompt: owner.assistant_persona_prompt,
+            ownerName: owner.owner_name,
+            senderName: draftScope?.senderName,
+          });
     const tz = owner.owner_timezone || "Asia/Jakarta";
 
     return await withOwnerContext(owner.owner_id, owner.user_id, async (tx) => {
-      const actions = await tx<{
-        id: string;
-        type: string;
-        payload: any;
-        expires_at: Date;
-      }[]>`
-        SELECT id, type, payload, expires_at
-        FROM pending_actions
-        WHERE owner_id = ${owner.owner_id}
-          AND status = 'pending'
-          AND type IN ('create_schedule', 'delete_schedule')
-          AND expires_at > now()
-        ORDER BY created_at DESC
-        LIMIT 1;
-      `;
-      const action = actions[0];
+      const action = await findScopedPendingScheduleAction(tx, owner.owner_id, draftScope);
       if (!action) {
         return {
           handled: true,
@@ -79,6 +74,7 @@ export class ScheduleOwnerConfirmationHandler {
       try {
         const hasCustomOverride =
           payload.reminder_minutes_override !== null && payload.reminder_minutes_override !== undefined;
+        const originMeta = extractScheduleOriginFromPayload(payload);
 
         const created = await createScheduleAction(tx, owner.owner_id, {
           title: payload.title,
@@ -88,6 +84,11 @@ export class ScheduleOwnerConfirmationHandler {
           description: payload.description,
           reminder_minutes_override: payload.reminder_minutes_override ?? null,
           notify_on_start_override: payload.notify_on_start_override ?? null,
+          origin_channel: originMeta.origin_channel,
+          origin_chat_id: originMeta.origin_chat_id,
+          origin_chat_type: originMeta.origin_chat_type,
+          created_by_sender_id: originMeta.created_by_sender_id,
+          created_by_name: originMeta.created_by_name,
         });
 
         await tx`

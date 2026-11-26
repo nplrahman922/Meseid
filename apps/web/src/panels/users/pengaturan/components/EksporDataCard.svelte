@@ -2,19 +2,27 @@
 	import type { ExportRequestStatus } from '../pengaturan.types';
 
 	interface Props {
-		onRequestExport?: () => void;
+		onRequestExport?: () => Promise<string | void>;
 	}
 
 	let { onRequestExport }: Props = $props();
 
 	let exportStatus = $state<ExportRequestStatus>('not_requested');
+	let exportedFileName = $state('');
+	let errorMessage = $state('');
 
-	function handleRequest() {
+	async function handleRequest() {
+		if (exportStatus === 'processing') return;
 		exportStatus = 'processing';
-		onRequestExport?.();
-		setTimeout(() => {
+		errorMessage = '';
+		try {
+			const filename = await onRequestExport?.();
+			exportedFileName = typeof filename === 'string' ? filename : '';
 			exportStatus = 'ready';
-		}, 2000);
+		} catch (err: any) {
+			errorMessage = err?.message || 'Gagal menyiapkan berkas ekspor data.';
+			exportStatus = 'error';
+		}
 	}
 </script>
 
@@ -24,17 +32,31 @@
 	</h2>
 
 	<p class="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-		Unduh salinan profil usaha, entri Knowledge Base, transaksi, dan dokumen yang tersimpan pada akun Anda.
+		Unduh salinan profil usaha, konfigurasi bot, Knowledge Base, riwayat percakapan, jadwal, pembukuan, dan metadata dokumen yang tersimpan pada akun Anda (.zip).
 	</p>
 
 	<!-- Callout Status -->
-	<div class="bg-[#F0FDF4] border border-[#DCFCE7] rounded-xl p-3.5 text-xs text-[#166534] leading-relaxed">
+	<div
+		class={`border rounded-xl p-3.5 text-xs leading-relaxed ${
+			exportStatus === 'error'
+				? 'bg-red-50 border-red-200 text-red-700'
+				: 'bg-[#F0FDF4] border-[#DCFCE7] text-[#166534]'
+		}`}
+	>
 		{#if exportStatus === 'not_requested'}
-			Permintaan belum dibuat. Setelah diajukan, status kesiapan file muncul di sini. Unduhan hanya tersedia untuk Owner yang terverifikasi.
+			Permintaan belum dibuat. Klik tombol di bawah untuk mengemas dan mengunduh arsip data akun Anda secara langsung (khusus Owner terverifikasi).
 		{:else if exportStatus === 'processing'}
-			Sedang menyiapkan salinan data dan berkas usaha Anda...
+			Sedang mengemas salinan data dan berkas usaha Anda dari database...
+		{:else if exportStatus === 'error'}
+			{errorMessage}
 		{:else}
-			✓ Berkas arsip ekspor siap diunduh! Tautan kedaluwarsa dalam 24 jam.
+			<span class="inline-flex items-center gap-1.5">
+				<svg class="w-4 h-4 shrink-0 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+					<polyline points="22 4 12 14.01 9 11.01" />
+				</svg>
+				<span>Berkas arsip <strong>{exportedFileName || 'ekspor-meseid.zip'}</strong> berhasil dibuat dan diunduh ke perangkat Anda.</span>
+			</span>
 		{/if}
 	</div>
 
@@ -42,10 +64,30 @@
 	<div class="flex flex-wrap items-center gap-3 pt-1">
 		<button
 			type="button"
+			disabled={exportStatus === 'processing'}
 			onclick={handleRequest}
-			class="px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
+			class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-60"
 		>
-			{exportStatus === 'ready' ? 'Unduh salinan (.zip)' : 'Minta ekspor data'}
+			{#if exportStatus === 'processing'}
+				<svg class="w-4 h-4 shrink-0 animate-spin text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M21 12a9 9 0 1 1-6.219-8.56" />
+				</svg>
+				<span>Menyiapkan (.zip)...</span>
+			{:else if exportStatus === 'ready'}
+				<svg class="w-4 h-4 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+					<polyline points="7 10 12 15 17 10" />
+					<line x1="12" y1="15" x2="12" y2="3" />
+				</svg>
+				<span>Unduh ulang salinan (.zip)</span>
+			{:else}
+				<svg class="w-4 h-4 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+					<polyline points="7 10 12 15 17 10" />
+					<line x1="12" y1="15" x2="12" y2="3" />
+				</svg>
+				<span>Minta &amp; unduh ekspor data</span>
+			{/if}
 		</button>
 		<span class="text-xs text-[#6B7280]">
 			Ekspor tidak menghapus data atau menghentikan bot.

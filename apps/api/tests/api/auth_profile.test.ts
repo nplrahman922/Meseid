@@ -236,7 +236,7 @@ describe("Phase 2 API & Security Test Suite (Auth, RBAC, Profile, Crypto, Erasur
       const json = (await res.json()) as any;
       expect(json.status).toBe("ok");
       expect(json.token).toBeDefined();
-      expect(json.redirectTo).toBe("/dashboard");
+      expect(json.redirectTo).toBe("/overview");
       expect(json.user.email).toBe(newEmail);
       expect(json.user.role).toBe("owner");
 
@@ -264,7 +264,7 @@ describe("Phase 2 API & Security Test Suite (Auth, RBAC, Profile, Crypto, Erasur
       const [bot] = await adminSql`SELECT assistant_bot_name, admin_bot_name, selected_model_id FROM bot_configs WHERE owner_id = ${createdOwnerId};`;
       expect(bot).toBeDefined();
       expect(bot.assistant_bot_name).toBe("Asisten Bisnis");
-      expect(bot.selected_model_id).toBe("gemini-1.5-flash");
+      expect(bot.selected_model_id).toBe("nvidia/nemotron-3.5-lightning-free");
 
       // Verify subscription was created for gratis plan
       const [sub] = await adminSql`

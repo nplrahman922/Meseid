@@ -1,4 +1,5 @@
 import { Tx } from "../../../../../db/client";
+import { syncWalletSnapshotAction } from "../../../../billing/actions/sync-wallet.helper";
 import { ModelAccessError } from "../model-access.error";
 import { getOwnerSubscriptionTierAction } from "./get-owner-subscription-tier.action";
 import type { AiModelPresetRecord } from "../preset.types";
@@ -73,6 +74,17 @@ export async function validatePresetTierAccessAction(
       "TIER_INSUFFICIENT",
       `Model '${preset.display_name}' bertier Pro dan hanya tersedia untuk pengguna Paket Pro. Silakan upgrade paket langganan Anda.`
     );
+  }
+
+  if (preset.tier_required === "pro" && subscription.is_pro) {
+    const wallet = await syncWalletSnapshotAction(tx, ownerId);
+    if (wallet.creditExhausted) {
+      throw new ModelAccessError(
+        403,
+        "CREDIT_EXHAUSTED",
+        "Saldo kredit AI Paket Pro Anda $0.00. Pilihan model bot dikunci ke Nemotron 3.5 Free sementara waktu. Silakan Top-Up di menu Langganan untuk mengaktifkan kembali model Pro."
+      );
+    }
   }
 
   return {

@@ -6,6 +6,8 @@ import { normalizeReminderConfig } from "../../owner/jadwal/actions/get-reminder
 import { normalizeCustomerBookingConfig } from "../../owner/jadwal/actions/get-booking-settings.action";
 import { formatReminderSummaryLine } from "./schedule-reply-template.util";
 import { formatBusinessHoursForPrompt } from "./business-hours-context.formatter";
+import { findScopedPendingScheduleAction } from "./schedule-draft-scope.helper";
+import { findScopedCustomerBookingDraft } from "./booking-draft-scope.helper";
 import type { ChannelOwnerResolution } from "./owner-resolver";
 
 export interface LoadedChatContext {
@@ -15,6 +17,7 @@ export interface LoadedChatContext {
   responseLanguage?: string;
   ownerSalutation?: string;
   defaultReminderLabel?: string;
+  hasKbMedia?: boolean;
 }
 
 export class ContextLoader {
@@ -25,15 +28,19 @@ export class ContextLoader {
   static async loadChatContext(
     owner: ChannelOwnerResolution,
     isOwner: boolean,
-    options?: { isGroup?: boolean }
+    options?: { channel?: "whatsapp" | "telegram" | "web"; isGroup?: boolean; chatId?: string; senderId?: string }
   ): Promise<LoadedChatContext> {
     const isGroup = Boolean(options?.isGroup);
+    const channel = options?.channel || "whatsapp";
+    const chatId = options?.chatId?.trim();
+    const senderId = options?.senderId?.trim();
     let botName: string | undefined;
     let customPersonaPrompt: string | undefined;
     let knowledgeBaseContext: string | undefined;
     let responseLanguage: string | undefined;
     let ownerSalutation: string | undefined;
     let defaultReminderLabel: string | undefined;
+    let hasKbMedia = false;
 
     const tz = normalizeOwnerTimezone(owner.owner_timezone);
 
@@ -75,37 +82,56 @@ export class ContextLoader {
           assistantPersonaPrompt: botConfig.assistant_persona_prompt,
           ownerName: owner.owner_name,
         });
-        if (!isGroup) {
-          const remCfg = normalizeReminderConfig(botConfig.schedule_reminder_config);
-          defaultReminderLabel = formatReminderSummaryLine({
-            leadMinutes: remCfg.enabled ? remCfg.lead_minutes : [],
-            notifyOnStart: remCfg.enabled && remCfg.notify_on_start,
-            isCustomOverride: false,
-          });
-        }
+        const remCfg = normalizeReminderConfig(botConfig.schedule_reminder_config);
+        defaultReminderLabel = formatReminderSummaryLine({
+          leadMinutes: remCfg.enabled ? remCfg.lead_minutes : [],
+          notifyOnStart: remCfg.enabled && remCfg.notify_on_start,
+          isCustomOverride: false,
+        });
       } else {
         ownerSalutation = resolveOwnerSalutation({
           assistantPersonaPrompt: owner.assistant_persona_prompt,
           ownerName: owner.owner_name,
         });
-        if (!isGroup) {
-          defaultReminderLabel = "10 menit sebelumnya (Default) + tepat jam mulai";
-        }
+        defaultReminderLabel = "10 menit sebelumnya (Default) + tepat jam mulai";
       }
 
-      const kbRows = await tx<{ category: string; title: string; content: string }[]>`
-        SELECT category, title, content
+      const kbRows = await tx<{ id?: string; category: string; title: string; content: string }[]>`
+        SELECT id, category, title, content
         FROM knowledge_base
         WHERE owner_id = ${owner.owner_id}::uuid
           AND (${isOwner ? tx`true` : tx`is_internal = false`})
         ORDER BY created_at ASC;
       `;
 
-      const includeSchedules = !isGroup && (isOwner || bookingCfg.enabled);
+      let kbMediaRows: Array<{ kb_id: string; file_name: string; alt_description: string | null }> = [];
+      if (kbRows.length > 0) {
+        const regRows = await tx<{ exists: string | null }[]>`
+          SELECT to_regclass('public.knowledge_base_media')::text AS exists;
+        `;
+        if (Array.isArray(regRows) && regRows[0]?.exists) {
+          kbMediaRows = await tx<{ kb_id: string; file_name: string; alt_description: string | null }[]>`
+            SELECT kb_id, file_name, alt_description
+            FROM knowledge_base_media
+            WHERE owner_id = ${owner.owner_id}::uuid
+            ORDER BY sort_order ASC, created_at ASC;
+          `;
+        }
+      }
+      const mediaByKbId = new Map<string, Array<{ file_name: string; alt_description: string | null }>>();
+      if (Array.isArray(kbMediaRows)) {
+        for (const m of kbMediaRows) {
+          const list = mediaByKbId.get(m.kb_id) || [];
+          list.push(m);
+          mediaByKbId.set(m.kb_id, list);
+        }
+      }
+
+      const includeSchedules = isOwner || (!isGroup && bookingCfg.enabled);
       const upcomingSchedules = !includeSchedules
         ? []
-        : await tx<{ title: string; start_at: Date; end_at: Date }[]>`
-            SELECT title, start_at, end_at
+        : await tx<{ title: string; start_at: Date; end_at: Date; origin_chat_id: string | null }[]>`
+            SELECT title, start_at, end_at, origin_chat_id
             FROM schedules
             WHERE owner_id = ${owner.owner_id}::uuid
               AND status = 'confirmed'
@@ -115,19 +141,21 @@ export class ContextLoader {
             LIMIT 15;
           `;
 
-      const pendingDrafts =
-        !isGroup && isOwner
-          ? await tx<{ type: string; payload: any }[]>`
-              SELECT type, payload
-              FROM pending_actions
-              WHERE owner_id = ${owner.owner_id}::uuid
-                AND status = 'pending'
-                AND type IN ('create_schedule', 'delete_schedule')
-                AND expires_at > now()
-              ORDER BY created_at DESC
-              LIMIT 1;
-            `
-          : [];
+      const pendingAction = isOwner
+        ? await findScopedPendingScheduleAction(tx, owner.owner_id, {
+            isGroup,
+            chatId,
+            senderId,
+          })
+        : !isGroup && bookingCfg.enabled && senderId
+        ? await findScopedCustomerBookingDraft(tx, owner.owner_id, {
+            channel,
+            isGroup: false,
+            chatId,
+            senderId,
+          })
+        : null;
+      const pendingDrafts = pendingAction ? [pendingAction] : [];
 
       const kbParts: string[] = [];
       kbParts.push(formatBusinessHoursForPrompt(botConfig?.business_hours, tz));
@@ -137,6 +165,17 @@ export class ContextLoader {
             ? "STATUS FITUR BOOKING JADWAL TAMU: AKTIF (Pelanggan dapat mengajukan janji temu dengan menyertakan layanan, hari/tanggal, dan jam yang jelas)."
             : "STATUS FITUR BOOKING JADWAL TAMU: NONAKTIF (Jangan catat jadwal atau menjanjikan konfirmasi booking jadwal tamu via chat)."
         );
+        if (bookingCfg.enabled && pendingDrafts.length > 0) {
+          const d = pendingDrafts[0]!;
+          const p = typeof d.payload === "string" ? JSON.parse(d.payload) : d.payload;
+          const pRange =
+            p?.start_at && p?.end_at
+              ? formatIndoDateRange(new Date(p.start_at).toISOString(), new Date(p.end_at).toISOString(), tz)
+              : "";
+          kbParts.push(
+            `DRAF BOOKING PELANGGAN MENUNGGU KONFIRMASI: "${p?.service_name || "Konsultasi"}" (${pRange}). Jika pelanggan menjawab setuju ("ya"/"yes"/"oke") sistem akan mengajukan ke owner; jika "batal" sistem akan membatalkan; jika mengubah waktu set schedule.action = "create" dengan waktu baru.`
+          );
+        }
       }
       if (isOwner && pendingDrafts.length > 0) {
         const d = pendingDrafts[0]!;
@@ -146,12 +185,24 @@ export class ContextLoader {
             ? formatIndoDateRange(new Date(p.start_at).toISOString(), new Date(p.end_at).toISOString(), tz)
             : "";
         kbParts.push(
-          `DRAF JADWAL MENUNGGU KONFIRMASI (${d.type}): "${p?.title || "Agenda"}" (${pRange}). Jika Owner menyetujui ("ya", "yes", "oke", "はい", "好") set schedule.action = "confirm_pending"; jika membatalkan set schedule.action = "cancel_pending".`
+          `DRAF JADWAL MENUNGGU KONFIRMASI (${d.type}): "${p?.title || "Agenda"}" (${pRange}; start_at=${p?.start_at || ""}, end_at=${p?.end_at || ""}). Jika Owner menyetujui ("ya", "yes", "oke", "はい", "好") set schedule.action = "confirm_pending"; jika membatalkan set schedule.action = "cancel_pending"; jika mengubah jam/durasi draf (misal "ubah jadi 2 jam" atau "selesai jam 4") set schedule.action = "create" dengan tetap mempertahankan title & start_at draf ini (kecuali jam mulai ikut diubah) lalu hitung end_at barunya.`
         );
       }
       if (kbRows.length > 0) {
         kbParts.push(
-          kbRows.map((kb) => `• [${kb.category.toUpperCase()}] ${kb.title}: ${kb.content}`).join("\n")
+          kbRows
+            .map((kb) => {
+              const mediaList = kb.id ? mediaByKbId.get(kb.id) : undefined;
+              if (mediaList && mediaList.length > 0 && kb.id) {
+                hasKbMedia = true;
+                const mediaDesc = mediaList
+                  .map((m) => (m.alt_description ? `${m.file_name} (${m.alt_description})` : m.file_name))
+                  .join(", ");
+                return `• [${kb.category.toUpperCase()}] ${kb.title} [KB_MEDIA_ID: ${kb.id} | Foto: ${mediaList.length} file (${mediaDesc})]: ${kb.content}`;
+              }
+              return `• [${kb.category.toUpperCase()}] ${kb.title}: ${kb.content}`;
+            })
+            .join("\n")
         );
       }
 
@@ -163,7 +214,9 @@ export class ContextLoader {
               new Date(s.end_at).toISOString(),
               tz
             );
-            return isOwner ? `• ${s.title} (${range})` : `• [TERISI] ${range}`;
+            const canShowTitle =
+              isOwner && (!isGroup || (Boolean(chatId) && s.origin_chat_id === chatId));
+            return canShowTitle ? `• ${s.title} (${range})` : `• [TERISI] (${range})`;
           });
           kbParts.push(`JADWAL TERKONFIRMASI 14 HARI KE DEPAN (${tz}):\n${lines.join("\n")}`);
         } else {
@@ -183,6 +236,7 @@ export class ContextLoader {
       responseLanguage,
       ownerSalutation,
       defaultReminderLabel,
+      hasKbMedia,
     };
   }
 }

@@ -27,9 +27,13 @@
 		<button
 			type="button"
 			onclick={onOpenPolicy}
-			class="px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
+			class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
 		>
-			Baca Kebijakan Privasi
+			<svg class="w-4 h-4 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+				<polyline points="9 12 11 14 15 10" />
+			</svg>
+			<span>Baca Kebijakan Privasi</span>
 		</button>
 	</div>
 </div>

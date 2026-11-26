@@ -1,15 +1,22 @@
 import { withSystemContext } from "../../../db/client";
 import { createModuleLogger } from "../../../logs";
 import type { InboundMessageInput } from "../chat.schema";
+import type { ModerationAiCaller } from "../moderation/ai-context-verifier";
+import { evaluateTextModerationAction } from "../moderation/evaluate-text-moderation.action";
 import {
   HybridModerationEvaluator,
   type PendingHybridModeration,
 } from "../moderation/hybrid-moderation.evaluator";
-import { InspectContentAction } from "../moderation/inspect-content.action";
 import { LexiconCacheLoader } from "../moderation/lexicon-cache.loader";
+import {
+  moderateInboundAudioAction,
+  type AudioTranscribeFn,
+  type PendingAudioModeration,
+} from "../moderation/moderate-inbound-audio.action";
 import type { ModerationCategory } from "../moderation/moderation.types";
 import { isGroupTarget } from "./group-thread.util";
 import { passesGroupTriggerGate } from "./group-trigger-evaluator";
+import { PresetResolver } from "./preset-resolver";
 
 const gateLogger = createModuleLogger("chat-access-gate");
 
@@ -25,6 +32,14 @@ export interface AccessGateResult {
   moderationMatchedWord?: string;
   moderationDecisionSource?: "hard_block" | "ai_verified";
   moderationAiReason?: string;
+  moderatedText?: string;
+  preTranscribedAudioText?: string;
+}
+
+export interface AccessGateEvaluateOptions {
+  supportsAudio?: boolean;
+  transcribeFn?: AudioTranscribeFn;
+  aiCaller?: ModerationAiCaller;
 }
 
 export class AccessGate {
@@ -37,7 +52,8 @@ export class AccessGate {
    */
   static async evaluate(
     payload: InboundMessageInput,
-    ownerId: string
+    ownerId: string,
+    options?: AccessGateEvaluateOptions
   ): Promise<AccessGateResult> {
     const isGroup = isGroupTarget({
       chatType: payload.chat_type,
@@ -50,7 +66,14 @@ export class AccessGate {
       : payload.sender_name || payload.sender_id;
 
     try {
-      type GateTxOutcome = AccessGateResult | { pendingModeration: PendingHybridModeration };
+      type GateTxOutcome =
+        | AccessGateResult
+        | { pendingModeration: PendingHybridModeration }
+        | { pendingAudioModeration: PendingAudioModeration };
+
+      const audioAtt = payload.attachments?.find(
+        (a) => Boolean(a.data_base64) && (a.file_type === "audio" || a.mime_type?.startsWith("audio/"))
+      );
 
       const txOutcome: GateTxOutcome = await withSystemContext(async (tx) => {
         // Ambil data pemilik toko & konfigurasi bot untuk identifikasi owner & moderasi multi-kanal
@@ -166,69 +189,57 @@ export class AccessGate {
             : { allowed: false, reason: "group_message_not_mention_or_reply" };
 
           // C.1 Moderasi Otomatis Konten Grup (SARA, Kasar, Spam, Kata Terlarang Owner)
-          // Catatan: Berlaku untuk semua anggota grup termasuk Owner sesuai kebijakan bisnis;
-          // jika group_moderation_enabled === false, seluruh pemeriksaan grup di-bypass.
           if (botConfig?.group_moderation_enabled !== false && payload.text) {
+            const textOutcome = await evaluateTextModerationAction({
+              tx,
+              text: payload.text,
+              payload,
+              isGroup: true,
+              targetId,
+              ruleDisplayName,
+              ownerRow,
+              botConfig,
+              fallbackAllowedResult,
+              groupPersona: persona,
+              effectivePersona: persona,
+              isVerifiedOwner,
+            });
+            if (textOutcome) {
+              if ("isModerationViolation" in textOutcome && textOutcome.isModerationViolation) {
+                gateLogger.info(
+                  `Pelanggaran moderasi grup terdeteksi [${textOutcome.moderationCategory}]: '${textOutcome.moderationMatchedWord}' oleh '${payload.sender_name || payload.sender_id}' di '${targetId}'`,
+                  { channel: payload.channel, targetId, category: textOutcome.moderationCategory }
+                );
+              }
+              return textOutcome;
+            }
+          }
+
+          if (botConfig?.group_moderation_enabled !== false && audioAtt?.data_base64) {
             const customBannedWords: string[] = Array.isArray(botConfig?.banned_words)
               ? botConfig.banned_words.map(String)
               : [];
             const activeLexicons = await LexiconCacheLoader.getActiveLexicons(tx);
-
-            const moderation = InspectContentAction.execute({
-              text: payload.text,
-              senderName: payload.sender_name || payload.sender_id,
-              isGroup: true,
-              customBannedWords,
-              lexicons: activeLexicons,
-              moderationEnabled: true,
-            });
-
-            if (moderation.isViolation && moderation.warningReply && moderation.matchedWord && moderation.category) {
-              const shouldVerifyWithAi =
-                Boolean(moderation.requiresAiVerification) &&
-                botConfig?.group_moderation_mode !== "strict";
-
-              if (shouldVerifyWithAi) {
-                return {
-                  pendingModeration: {
-                    text: payload.text,
-                    quotedText: payload.quoted_text,
-                    matchedWord: moderation.matchedWord,
-                    category: moderation.category,
-                    warningReply: moderation.warningReply,
-                    senderName: payload.sender_name || payload.sender_id,
-                    isGroup: true,
-                    targetId,
-                    channel: payload.channel,
-                    businessName: ownerRow?.business_name || undefined,
-                    businessType: ownerRow?.business_type || undefined,
-                    customModerationInstructions: botConfig?.group_moderation_instructions,
-                    customBannedWords,
-                    fallbackAllowedResult,
-                    groupPersona: persona,
-                    effectivePersona: persona,
-                    isVerifiedOwner,
-                  },
-                };
-              }
-
-              gateLogger.info(
-                `Pelanggaran moderasi grup terdeteksi [${moderation.category}]: '${moderation.matchedWord}' oleh '${payload.sender_name || payload.sender_id}' di '${targetId}'`,
-                { channel: payload.channel, targetId, category: moderation.category }
-              );
-
-              return {
-                allowed: true,
-                isModerationViolation: true,
-                moderationCategory: moderation.category,
-                moderationWarningReply: moderation.warningReply,
-                moderationMatchedWord: moderation.matchedWord,
-                moderationDecisionSource: "hard_block",
+            return {
+              pendingAudioModeration: {
+                audioBase64: audioAtt.data_base64,
+                mimeType: audioAtt.mime_type,
+                payload,
+                isGroup: true,
+                targetId,
+                ruleDisplayName,
+                customBannedWords,
+                activeLexicons,
+                moderationMode: botConfig?.group_moderation_mode === "strict" ? "strict" : "smart_ai",
+                customModerationInstructions: botConfig?.group_moderation_instructions,
+                businessName: ownerRow?.business_name || undefined,
+                businessType: ownerRow?.business_type || undefined,
+                fallbackAllowedResult,
                 groupPersona: persona,
                 effectivePersona: persona,
                 isVerifiedOwner,
-              };
-            }
+              },
+            };
           }
 
           return fallbackAllowedResult;
@@ -284,71 +295,68 @@ export class AccessGate {
         };
 
         if (!isVerifiedOwner && payload.text) {
+          const textOutcome = await evaluateTextModerationAction({
+            tx,
+            text: payload.text,
+            payload,
+            isGroup: false,
+            targetId,
+            ruleDisplayName,
+            ownerRow,
+            botConfig,
+            fallbackAllowedResult: personalAllowedResult,
+            effectivePersona: existingRule?.persona_mode || defaultPersona,
+            isVerifiedOwner,
+          });
+          if (textOutcome) return textOutcome;
+        }
+
+        if (!isVerifiedOwner && audioAtt?.data_base64) {
           const customBannedWords: string[] = Array.isArray(botConfig?.banned_words)
             ? botConfig.banned_words.map(String)
             : [];
           const activeLexicons = await LexiconCacheLoader.getActiveLexicons(tx);
-
-          const personalModeration = InspectContentAction.execute({
-            text: payload.text,
-            senderName: payload.sender_name || ruleDisplayName,
-            isGroup: false,
-            customBannedWords,
-            lexicons: activeLexicons,
-            moderationEnabled: true,
-          });
-
-          if (
-            personalModeration.isViolation &&
-            personalModeration.warningReply &&
-            personalModeration.matchedWord &&
-            personalModeration.category
-          ) {
-            const shouldVerifyWithAi =
-              Boolean(personalModeration.requiresAiVerification) &&
-              botConfig?.group_moderation_mode !== "strict";
-
-            if (shouldVerifyWithAi) {
-              return {
-                pendingModeration: {
-                  text: payload.text,
-                  quotedText: payload.quoted_text,
-                  matchedWord: personalModeration.matchedWord,
-                  category: personalModeration.category,
-                  warningReply: personalModeration.warningReply,
-                  senderName: payload.sender_name || ruleDisplayName,
-                  isGroup: false,
-                  targetId,
-                  channel: payload.channel,
-                  businessName: ownerRow?.business_name || undefined,
-                  businessType: ownerRow?.business_type || undefined,
-                  customModerationInstructions: botConfig?.group_moderation_instructions,
-                  customBannedWords,
-                  fallbackAllowedResult: personalAllowedResult,
-                  effectivePersona: defaultPersona,
-                  isVerifiedOwner,
-                },
-              };
-            }
-
-            return {
-              allowed: true,
-              isModerationViolation: true,
-              moderationCategory: personalModeration.category,
-              moderationWarningReply: personalModeration.warningReply,
-              moderationMatchedWord: personalModeration.matchedWord,
-              moderationDecisionSource: "hard_block",
-              effectivePersona: defaultPersona,
+          return {
+            pendingAudioModeration: {
+              audioBase64: audioAtt.data_base64,
+              mimeType: audioAtt.mime_type,
+              payload,
+              isGroup: false,
+              targetId,
+              ruleDisplayName,
+              customBannedWords,
+              activeLexicons,
+              moderationMode: botConfig?.group_moderation_mode === "strict" ? "strict" : "smart_ai",
+              customModerationInstructions: botConfig?.group_moderation_instructions,
+              businessName: ownerRow?.business_name || undefined,
+              businessType: ownerRow?.business_type || undefined,
+              fallbackAllowedResult: personalAllowedResult,
+              effectivePersona: existingRule?.persona_mode || defaultPersona,
               isVerifiedOwner,
-            };
-          }
+            },
+          };
         }
 
         return personalAllowedResult;
       });
 
       if ("pendingModeration" in txOutcome) {
-        return await HybridModerationEvaluator.resolvePending(txOutcome.pendingModeration);
+        return await HybridModerationEvaluator.resolvePending(txOutcome.pendingModeration, options?.aiCaller);
+      }
+
+      if ("pendingAudioModeration" in txOutcome) {
+        const audioPending = txOutcome.pendingAudioModeration;
+        const supportsAudio =
+          options?.supportsAudio ??
+          (await PresetResolver.resolveRuntimePreset(ownerId, audioPending.effectivePersona || "admin"))
+            .supports_audio;
+        if (!supportsAudio) {
+          return audioPending.fallbackAllowedResult;
+        }
+        return await moderateInboundAudioAction(audioPending, {
+          transcribeFn: options?.transcribeFn,
+          aiCaller: options?.aiCaller,
+        });
       }
 
       return txOutcome;

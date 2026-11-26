@@ -80,8 +80,10 @@
 	<!-- Header Section -->
 	<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-100">
 		<div class="flex items-center gap-3">
-			<div class="w-10 h-10 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 font-bold text-lg">
-				🛡️
+			<div class="w-10 h-10 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
+				<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+				</svg>
 			</div>
 			<div>
 				<h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
@@ -256,8 +258,20 @@
 	<div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-gray-100">
 		<div>
 			{#if statusMessage}
-				<p class="text-xs font-medium {isError ? 'text-rose-600' : 'text-emerald-600'}">
-					{isError ? '❌ ' : '✅ '} {statusMessage}
+				<p class="inline-flex items-center gap-1.5 text-xs font-medium {isError ? 'text-rose-600' : 'text-emerald-600'}">
+					{#if isError}
+						<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="12" cy="12" r="10" />
+							<line x1="15" y1="9" x2="9" y2="15" />
+							<line x1="9" y1="9" x2="15" y2="15" />
+						</svg>
+					{:else}
+						<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+							<polyline points="22 4 12 14.01 9 11.01" />
+						</svg>
+					{/if}
+					<span>{statusMessage}</span>
 				</p>
 			{/if}
 		</div>

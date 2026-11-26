@@ -62,6 +62,7 @@ export class HybridModerationEvaluator {
         moderationMatchedWord: pending.matchedWord,
         moderationDecisionSource: "ai_verified",
         moderationAiReason: verdict.reason,
+        moderatedText: pending.text,
         groupPersona: pending.groupPersona,
         effectivePersona: pending.effectivePersona,
         isVerifiedOwner: pending.isVerifiedOwner,

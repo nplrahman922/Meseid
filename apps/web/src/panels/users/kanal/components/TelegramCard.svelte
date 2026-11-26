@@ -124,21 +124,38 @@
 		{/if}
 	</div>
 
-	<!-- Token Bot Input -->
+	<!-- Token Bot Status Display (Non-interactive status box, bukan field input) -->
 	<div class="space-y-1.5">
-		<label for="tg-token-input" class="block text-xs sm:text-sm font-intel font-medium text-[#111111]">
-			Token bot
-		</label>
-		<input
-			id="tg-token-input"
-			type="text"
-			readonly
-			value={channelState.tokenMasked || '••••••••••••••••••••••••••••••••••••'}
-			class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel tracking-widest text-[#111111] focus:outline-none"
-		/>
-		<p class="text-[11px] font-inter text-[#9CA3AF]">
-			Token bot tersimpan dengan aman.
-		</p>
+		<div class="text-xs sm:text-sm font-intel font-medium text-[#111111]">
+			Status Token Bot
+		</div>
+		{#if channelState.status === 'connected'}
+			<div
+				class="w-full px-3.5 py-2.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl flex items-center justify-between gap-2 select-none"
+			>
+				<div class="flex items-center gap-2 min-w-0">
+					<svg class="w-4 h-4 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+						<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+					</svg>
+					<span class="text-xs font-mono tracking-wider text-[#374151] truncate">
+						{channelState.tokenMasked || '••••••••••••••••'}
+					</span>
+				</div>
+				<span class="text-[11px] font-inter font-medium text-[#0E6B2B] whitespace-nowrap shrink-0">
+					Terenkripsi
+				</span>
+			</div>
+		{:else}
+			<div
+				class="w-full px-3.5 py-2.5 bg-[#F9FAFB] border border-dashed border-[#D1D5DB] rounded-xl flex items-center gap-2 text-xs font-inter text-[#6B7280] select-none"
+			>
+				<svg class="w-4 h-4 text-[#9CA3AF] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+				</svg>
+				<span>Belum ada token tersimpan. Klik <strong>Tautkan bot</strong> di bawah untuk memasukkan token dari @BotFather.</span>
+			</div>
+		{/if}
 	</div>
 
 	<!-- Webhook / Status Info -->
@@ -170,30 +187,40 @@
 	{/if}
 
 	<!-- Action Buttons -->
-	<div class="flex flex-wrap items-center gap-3">
+	<div class="flex flex-wrap items-center gap-2.5">
 		<button
 			type="button"
 			onclick={() => (isTokenModalOpen = true)}
-			class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+			class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer"
 		>
-			{channelState.status === 'connected' ? 'Ganti token' : 'Tautkan bot'}
+			<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+			</svg>
+			<span>{channelState.status === 'connected' ? 'Ganti token' : 'Tautkan bot'}</span>
 		</button>
 		{#if channelState.status === 'connected'}
 			<button
 				type="button"
 				disabled={isTesting}
 				onclick={handleTest}
-				class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer disabled:opacity-50"
+				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer disabled:opacity-50"
 			>
-				{isTesting ? 'Menguji...' : 'Tes koneksi'}
+				<svg class="w-3.5 h-3.5 shrink-0 {isTesting ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+				</svg>
+				<span>{isTesting ? 'Menguji...' : 'Tes koneksi'}</span>
 			</button>
 			<button
 				type="button"
 				disabled={isDisconnecting}
 				onclick={handleDisconnect}
-				class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#EF4444] bg-white border border-[#FCA5A5] rounded-xl hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
+				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#EF4444] bg-white border border-[#FCA5A5] rounded-xl hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
 			>
-				{isDisconnecting ? 'Memutuskan...' : 'Putuskan bot'}
+				<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+					<line x1="12" y1="2" x2="12" y2="12" />
+				</svg>
+				<span>{isDisconnecting ? 'Memutuskan...' : 'Putuskan bot'}</span>
 			</button>
 		{/if}
 	</div>
@@ -208,9 +235,13 @@
 			type="button"
 			disabled={channelState.status !== 'connected'}
 			onclick={() => (isOwnerOtpModalOpen = true)}
-			class="px-2.5 py-1 text-xs font-intel font-medium text-[#0E6B2B] hover:text-[#0A4D1F] hover:bg-[#E8F9E6] rounded-lg transition-colors cursor-pointer border border-[#C6F0C2] shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+			class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-intel font-medium text-[#0E6B2B] hover:text-[#0A4D1F] hover:bg-[#E8F9E6] rounded-lg transition-colors cursor-pointer border border-[#C6F0C2] shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
 		>
-			Tautkan via /otp
+			<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+				<polyline points="9 12 11 14 15 10" />
+			</svg>
+			<span>Tautkan via /otp</span>
 		</button>
 	</div>
 

@@ -1,4 +1,5 @@
 import { createModuleLogger } from "../../../logs";
+import { resolveActiveDbProviderCredentials } from "../../../modules/chat/pipeline/default-free-preset.helper";
 
 const audioLogger = createModuleLogger("audio-transcriber");
 
@@ -47,18 +48,19 @@ export class AudioTranscriber {
   private static readonly DEFAULT_TRANSCRIBE_MODEL = "openai/gpt-4o-transcribe";
 
   static async transcribeAudio(options: AudioTranscribeOptions): Promise<string> {
-    const apiKey = process.env.AI_PROVIDER_API_KEY;
+    const dbCred = await resolveActiveDbProviderCredentials(["vercel_gateway"]);
+    const apiKey = dbCred?.apiKey || process.env.AI_PROVIDER_API_KEY || "";
     if (!apiKey) {
-      audioLogger.warn("AI_PROVIDER_API_KEY tidak dikonfigurasi. Transkripsi suara dilewati.");
+      audioLogger.warn("API key provider transkripsi (Vercel AI Gateway di Admin Panel) belum dikonfigurasi. Transkripsi suara dilewati.");
       return "";
     }
 
     const startTime = Date.now();
     const mediaType = sanitizeAudioMimeType(options.mimeType);
-    const model = options.modelId || this.DEFAULT_TRANSCRIBE_MODEL;
+    const model = options.modelId || AudioTranscriber.DEFAULT_TRANSCRIBE_MODEL;
 
     try {
-      const res = await fetch(this.GATEWAY_URL, {
+      const res = await fetch(AudioTranscriber.GATEWAY_URL, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,

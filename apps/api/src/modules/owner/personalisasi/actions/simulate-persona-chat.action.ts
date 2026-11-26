@@ -1,4 +1,5 @@
 import { Tx } from "../../../../db/client";
+import { checkAiAllowanceAction } from "../../../billing/actions/check-ai-allowance.action";
 import { ContextLoader } from "../../../chat/pipeline/context-loader";
 import { OperatingHoursEvaluator } from "../../../chat/pipeline/operating-hours.evaluator";
 import { PresetResolver } from "../../../chat/pipeline/preset-resolver";
@@ -68,10 +69,24 @@ export async function simulatePersonaChat(
     }
   }
 
-  // 3. Resolusi preset model AI aktif untuk persona ini
+  // 3. Resolusi preset model AI aktif + cek batas kuota Free/Pro
   const preset = await PresetResolver.resolveRuntimePreset(ownerId, input.persona);
   const botName =
     chatContext.botName || (isOwner ? "Asisten Bisnis" : "Admin Toko");
+
+  const allowance = await checkAiAllowanceAction(tx, ownerId, {
+    isPaidModel: preset.tier_required === "pro",
+    isOwner: true,
+  });
+  if (!allowance.allowed && allowance.blockReply) {
+    return {
+      reply_text: allowance.blockReply,
+      model_name: preset.display_name,
+      model_id: preset.model_id,
+      persona: input.persona,
+      bot_name: botName,
+    };
+  }
 
   // 4. Eksekusi pemanggilan AI nyata melalui DiscussionOrchestrator
   const result = await DiscussionOrchestrator.executeDiscussionLoop({
@@ -93,6 +108,7 @@ export async function simulatePersonaChat(
       recentTurns: [],
     },
     effectiveModel: preset.model_id,
+    requestId: `sim-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     preset,
   });
 

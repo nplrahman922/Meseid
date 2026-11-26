@@ -103,7 +103,8 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - ./logs:/app/logs
+      - ${MESEID_LOGS_DIR:-./logs}:/app/logs
+      - ${MESEID_STORAGE_DIR:-./storage}:/app/storage
     mem_limit: 512m
     restart: unless-stopped
     logging: *default-logging
@@ -128,7 +129,7 @@ services:
     volumes:
       # Sesi Baileys disimpan di volume terpisah (fallback jika Redis tidak aktif)
       - wa-session:/data/wa-session
-      - ./logs:/app/logs
+      - ${MESEID_LOGS_DIR:-./logs}:/app/logs
     depends_on:
       api:
         condition: service_healthy

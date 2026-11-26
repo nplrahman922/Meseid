@@ -219,10 +219,11 @@ export class JsonParser {
         .trim();
     }
 
-    if (!text || text === '...' || text === '…' || text.length < 3) {
+    const cleaned = AiCotCleaner.cleanThinkingArtifacts(text);
+    if (!cleaned || cleaned === '...' || cleaned === '…' || cleaned.length < 3) {
       return 'Halo! Ada yang bisa kami bantu?';
     }
 
-    return AiCotCleaner.cleanThinkingArtifacts(text);
+    return cleaned;
   }
 }

@@ -34,14 +34,20 @@ afterEach(() => {
   }
 });
 
-describe("Group Google Calendar Disabled Guard", () => {
-  it("canProcessScheduleInChat menonaktifkan seluruh alur jadwal saat isGroup=true", () => {
+describe("Group Google Calendar Policy (Opsi B: Blocked di Admin, Active di Assistant)", () => {
+  it("canProcessScheduleInChat mengaktifkan alur jadwal untuk grup mode assistant dan memblokir grup mode admin", () => {
     expect(canProcessScheduleInChat(true)).toBe(false);
     expect(canProcessScheduleInChat(false)).toBe(true);
+    expect(canProcessScheduleInChat({ isGroup: true, persona: "admin" })).toBe(false);
+    expect(canProcessScheduleInChat({ isGroup: true, persona: "assistant" })).toBe(true);
+    expect(canProcessScheduleInChat({ isGroup: false, persona: "assistant" })).toBe(true);
   });
 
-  it("ReplyFinalizer.finalizeAndPersist mengabaikan executor jadwal & booking saat isGroup=true (termasuk verified owner)", async () => {
-    const ownerExecSpy = spyOn(ScheduleOwnerAiExecutor, "execute");
+  it("ReplyFinalizer.finalizeAndPersist memblokir jadwal di grup mode admin dan meneruskan executor jadwal di grup mode assistant", async () => {
+    const ownerExecSpy = spyOn(ScheduleOwnerAiExecutor, "execute").mockResolvedValue({
+      handled: true,
+      replyText: "📅 *Konfirmasi Draf Jadwal*\n\nKetik *Ya* untuk konfirmasi.",
+    });
     const bookingSpy = spyOn(ScheduleCustomerBookingHandler, "handleAiScheduleFallback");
     const persistBookSpy = spyOn(BookkeepingPersister, "persistTransactions").mockResolvedValue(0);
     const saveTurnSpy = spyOn(ChatPersister, "persistAssistantResponse").mockResolvedValue(undefined);
@@ -51,8 +57,8 @@ describe("Group Google Calendar Disabled Guard", () => {
       channel: "whatsapp",
       bot_id: "owner_ce24e317_125f_46b5_9b19_2ebcd3b4827d",
       external_message_id: "msg-grp-1",
-      sender_id: "6281385266775@s.whatsapp.net",
-      sender_name: "EnBee",
+      sender_id: "62855500011@s.whatsapp.net",
+      sender_name: "Zharif Aziz",
       chat_id: "12036399999999@g.us",
       chat_type: "group",
       message_type: "text",
@@ -60,14 +66,15 @@ describe("Group Google Calendar Disabled Guard", () => {
       timestamp: Math.floor(Date.now() / 1000),
     };
 
-    const resOwnerGroup = await ReplyFinalizer.finalizeAndPersist({
+    const resAssistantGroup = await ReplyFinalizer.finalizeAndPersist({
       owner: mockOwner,
       payload: waGroupPayload,
       isOwner: true,
+      isVerifiedOwnerSender: false,
       isGroup: true,
       persona: "assistant",
       userMessage: waGroupPayload.text!,
-      rawReply: "Fitur Google Calendar tidak aktif di dalam grup.",
+      rawReply: "Baik, ini drafnya.",
       aiResult: {
         intent: "schedule",
         schedule: {
@@ -79,7 +86,15 @@ describe("Group Google Calendar Disabled Guard", () => {
       },
       startTimeMs: Date.now(),
     });
-    expect(resOwnerGroup.reply_text).toContain("grup");
+    expect(ownerExecSpy).toHaveBeenCalledTimes(1);
+    expect(ownerExecSpy.mock.calls[0]?.[0]?.draftScope).toMatchObject({
+      isGroup: true,
+      chatId: "12036399999999@g.us",
+      senderId: "62855500011@s.whatsapp.net",
+      senderName: "Zharif Aziz",
+      isVerifiedOwnerSender: false,
+    });
+    expect(resAssistantGroup.reply_text).toContain("Konfirmasi Draf Jadwal");
 
     const tgGroupPayload: InboundMessageInput = {
       channel: "telegram",
@@ -94,7 +109,7 @@ describe("Group Google Calendar Disabled Guard", () => {
       timestamp: Math.floor(Date.now() / 1000),
     };
 
-    await ReplyFinalizer.finalizeAndPersist({
+    const resAdminGroup = await ReplyFinalizer.finalizeAndPersist({
       owner: mockOwner,
       payload: tgGroupPayload,
       isOwner: false,
@@ -114,12 +129,13 @@ describe("Group Google Calendar Disabled Guard", () => {
       startTimeMs: Date.now(),
     });
 
-    expect(ownerExecSpy).not.toHaveBeenCalled();
+    expect(ownerExecSpy).toHaveBeenCalledTimes(1);
     expect(bookingSpy).not.toHaveBeenCalled();
+    expect(resAdminGroup.reply_text).toContain("grup");
   });
 
-  it("ContextLoader.loadChatContext dengan isGroup=true tidak mengquery schedules dan tidak membocorkan jadwal 14 hari", async () => {
-    let queriedSchedulesTable = false;
+  it("ContextLoader menyembunyikan jadwal di grup admin, dan di grup assistant hanya membuka judul agenda asal grup tersebut", async () => {
+    let queriedSchedulesCount = 0;
 
     const dbSpy = spyOn(dbClient, "withOwnerContext").mockImplementation(
       async (_ownerId, _userId, fn) => {
@@ -142,12 +158,19 @@ describe("Group Google Calendar Disabled Guard", () => {
             return [{ category: "produk", title: "Jasa Web", content: "Mulai 500rb" }];
           }
           if (sql.includes("FROM schedules")) {
-            queriedSchedulesTable = true;
+            queriedSchedulesCount++;
             return [
               {
                 title: "Meeting Rahasia Investor",
                 start_at: new Date("2026-11-15T09:00:00Z"),
                 end_at: new Date("2026-11-15T10:00:00Z"),
+                origin_chat_id: null,
+              },
+              {
+                title: "Rapat Sprint Tim",
+                start_at: new Date("2026-11-15T11:00:00Z"),
+                end_at: new Date("2026-11-15T12:00:00Z"),
+                origin_chat_id: "12036399999999@g.us",
               },
             ];
           }
@@ -158,22 +181,43 @@ describe("Group Google Calendar Disabled Guard", () => {
     );
     spies.push(dbSpy);
 
-    const groupCtx = await ContextLoader.loadChatContext(mockOwner, true, { isGroup: true });
-    expect(queriedSchedulesTable).toBe(false);
-    expect(groupCtx.defaultReminderLabel).toBeUndefined();
-    expect(groupCtx.knowledgeBaseContext).toContain("Jasa Web");
-    expect(groupCtx.knowledgeBaseContext).not.toContain("JADWAL TERKONFIRMASI");
-    expect(groupCtx.knowledgeBaseContext).not.toContain("Meeting Rahasia Investor");
+    const adminGroupCtx = await ContextLoader.loadChatContext(mockOwner, false, {
+      isGroup: true,
+      chatId: "12036399999999@g.us",
+    });
+    expect(queriedSchedulesCount).toBe(0);
+    expect(adminGroupCtx.knowledgeBaseContext).not.toContain("Meeting Rahasia Investor");
+
+    const assistantGroupCtx = await ContextLoader.loadChatContext(mockOwner, true, {
+      isGroup: true,
+      chatId: "12036399999999@g.us",
+      senderId: "62855500011",
+    });
+    expect(queriedSchedulesCount).toBe(1);
+    expect(assistantGroupCtx.knowledgeBaseContext).toContain("Jasa Web");
+    expect(assistantGroupCtx.knowledgeBaseContext).toContain("Rapat Sprint Tim");
+    expect(assistantGroupCtx.knowledgeBaseContext).toContain("[TERISI]");
+    expect(assistantGroupCtx.knowledgeBaseContext).not.toContain("Meeting Rahasia Investor");
 
     const dmCtx = await ContextLoader.loadChatContext(mockOwner, true, { isGroup: false });
-    expect(queriedSchedulesTable).toBe(true);
-    expect(dmCtx.knowledgeBaseContext).toContain("JADWAL TERKONFIRMASI");
+    expect(queriedSchedulesCount).toBe(2);
     expect(dmCtx.knowledgeBaseContext).toContain("Meeting Rahasia Investor");
+    expect(dmCtx.knowledgeBaseContext).toContain("Rapat Sprint Tim");
   });
 
-  it("PromptEngine.compileSystemPrompt menyisipkan pembatasan Google Calendar saat isGroup=true", () => {
+  it("PromptEngine.compileSystemPrompt menyisipkan pembatasan kalender untuk grup admin dan panduan kalender grup untuk grup assistant", () => {
     PromptEngine.clearCache();
-    const groupPrompt = PromptEngine.compileSystemPrompt({
+    const adminGroupPrompt = PromptEngine.compileSystemPrompt({
+      persona: "admin",
+      businessContext: {
+        businessName: "EnBee",
+        businessType: "Jasa Teknologi",
+        isGroup: true,
+      },
+    });
+    expect(adminGroupPrompt).toContain("PEMBATASAN FITUR JADWAL & GOOGLE CALENDAR DI GRUP");
+
+    const assistantGroupPrompt = PromptEngine.compileSystemPrompt({
       persona: "assistant",
       businessContext: {
         businessName: "EnBee",
@@ -181,8 +225,8 @@ describe("Group Google Calendar Disabled Guard", () => {
         isGroup: true,
       },
     });
-    expect(groupPrompt).toContain("PEMBATASAN FITUR JADWAL & GOOGLE CALENDAR DI GRUP");
-    expect(groupPrompt).toContain("chat pribadi (DM)");
+    expect(assistantGroupPrompt).not.toContain("PEMBATASAN FITUR JADWAL & GOOGLE CALENDAR DI GRUP");
+    expect(assistantGroupPrompt).toContain("PANDUAN PENJADWALAN GRUP ASISTEN");
 
     const dmPrompt = PromptEngine.compileSystemPrompt({
       persona: "assistant",
@@ -193,6 +237,7 @@ describe("Group Google Calendar Disabled Guard", () => {
       },
     });
     expect(dmPrompt).not.toContain("PEMBATASAN FITUR JADWAL & GOOGLE CALENDAR DI GRUP");
+    expect(dmPrompt).not.toContain("PANDUAN PENJADWALAN GRUP ASISTEN");
   });
 
   it("guardGroupCalendarAiReply mencegat halusinasi Google Calendar / draf / JSON di grup namun meloloskan penolakan sopan", () => {

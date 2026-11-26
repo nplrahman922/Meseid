@@ -18,28 +18,40 @@ export async function chatWithFallback(
   preferredFallbackModels?: string[]
 ): Promise<AiChatResult> {
   const primaryModel = options.model || env.AI_DEFAULT_MODEL_FREE;
+  const strictSingleModel =
+    options.disableFallback === true ||
+    (Array.isArray(preferredFallbackModels) && preferredFallbackModels.length === 0);
 
-  let candidateFallbacks: string[] = [];
+  let modelsToTry: string[] = [primaryModel];
+  if (!strictSingleModel) {
+    let candidateFallbacks: string[] = [];
 
-  if (preferredFallbackModels && preferredFallbackModels.length > 0) {
-    candidateFallbacks = preferredFallbackModels;
-  } else if (env.AI_FALLBACK_MODELS_FREE && env.AI_FALLBACK_MODELS_FREE.length > 0) {
-    candidateFallbacks = env.AI_FALLBACK_MODELS_FREE;
-  } else {
-    try {
-      const freeModels = await modelCatalog.getFreeModels();
-      candidateFallbacks = freeModels.map((m) => m.id);
-    } catch {
-      candidateFallbacks = [
-        'nvidia/nemotron-3.5-lightning-free',
-        'gpt-4o-mini',
-      ];
+    if (preferredFallbackModels && preferredFallbackModels.length > 0) {
+      candidateFallbacks = preferredFallbackModels;
+    } else if (env.AI_FALLBACK_MODELS_FREE && env.AI_FALLBACK_MODELS_FREE.length > 0) {
+      candidateFallbacks = env.AI_FALLBACK_MODELS_FREE;
+    } else {
+      try {
+        const freeModels = await modelCatalog.getFreeModels();
+        candidateFallbacks = freeModels.map((m) => m.id);
+      } catch {
+        candidateFallbacks = ['nvidia/nemotron-3.5-lightning-free'];
+      }
     }
-  }
 
-  candidateFallbacks = candidateFallbacks.filter((m) => m !== primaryModel);
-  const fallbackModel = candidateFallbacks[0] || 'nvidia/nemotron-3.5-lightning-free';
-  const modelsToTry = [primaryModel, fallbackModel];
+    if (options.tierPolicy === 'free_only') {
+      candidateFallbacks = candidateFallbacks.filter(
+        (m) => m.includes('free') || m.includes('nemotron')
+      );
+      if (candidateFallbacks.length === 0) {
+        candidateFallbacks = ['nvidia/nemotron-3.5-lightning-free'];
+      }
+    }
+
+    candidateFallbacks = candidateFallbacks.filter((m) => m !== primaryModel);
+    const fallbackModel = candidateFallbacks[0] || 'nvidia/nemotron-3.5-lightning-free';
+    modelsToTry = [primaryModel, fallbackModel];
+  }
   const timeoutAttempt1 = options.timeout_ms || 18000;
   const timeoutAttempt2 = Math.max(options.timeout_ms || 18000, 20000);
 
@@ -67,6 +79,8 @@ export async function chatWithFallback(
         `Percobaan ke-${attempt + 1} dengan model '${currentModel}' gagal: ${err.message}. ${
           attempt < modelsToTry.length - 1
             ? 'Mencoba model fallback berikutnya...'
+            : strictSingleModel
+            ? 'Mode ketat aktif: fallback lintas model dinonaktifkan.'
             : 'Seluruh percobaan model AI gagal.'
         }`
       );
@@ -74,6 +88,8 @@ export async function chatWithFallback(
   }
 
   throw new Error(
-    `Seluruh percobaan model AI gagal (2 percobaan). Kesalahan terakhir: ${lastError?.message}`
+    strictSingleModel
+      ? `Model AI '${primaryModel}' sedang mengalami gangguan: ${lastError?.message}`
+      : `Seluruh percobaan model AI gagal (${modelsToTry.length} percobaan). Kesalahan terakhir: ${lastError?.message}`
   );
 }

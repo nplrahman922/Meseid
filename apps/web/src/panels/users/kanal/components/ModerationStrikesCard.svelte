@@ -28,6 +28,7 @@
 	let minWarningsFilter = $state<1 | 3>(1);
 	let searchQuery = $state('');
 	let selectedSenderId = $state<string | null>(null);
+	let selectedChatId = $state<string | null>(null);
 	let selectedSenderLabel = $state<string | null>(null);
 
 	let strikes = $state<ModerationStrikeItem[]>([]);
@@ -65,6 +66,7 @@
 		const logsRes = await fetchModerationLogs({
 			channel: channelFilter,
 			senderId: selectedSenderId,
+			chatId: selectedChatId,
 			limit: 50
 		});
 		if (logsRes.success) {
@@ -83,6 +85,7 @@
 
 	function handleViewLogs(item: ModerationStrikeItem) {
 		selectedSenderId = item.sender_id;
+		selectedChatId = item.chat_id || null;
 		selectedSenderLabel = item.sender_name || item.sender_id;
 		activeTab = 'logs';
 		loadLogs();
@@ -90,6 +93,7 @@
 
 	function handleClearSenderFilter() {
 		selectedSenderId = null;
+		selectedChatId = null;
 		selectedSenderLabel = null;
 		loadLogs();
 	}
@@ -269,8 +273,20 @@
 	{/if}
 
 	{#if feedback}
-		<div class="text-xs font-medium px-3 py-2 rounded-lg {feedback.isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
-			{feedback.isError ? '❌ ' : '✅ '} {feedback.text}
+		<div class="inline-flex items-center gap-1.5 w-full text-xs font-medium px-3 py-2 rounded-lg {feedback.isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+			{#if feedback.isError}
+				<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="12" cy="12" r="10" />
+					<line x1="15" y1="9" x2="9" y2="15" />
+					<line x1="9" y1="9" x2="15" y2="15" />
+				</svg>
+			{:else}
+				<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+					<polyline points="22 4 12 14.01 9 11.01" />
+				</svg>
+			{/if}
+			<span>{feedback.text}</span>
 		</div>
 	{/if}
 

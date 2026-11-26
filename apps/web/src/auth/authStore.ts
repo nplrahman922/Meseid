@@ -13,7 +13,9 @@ export interface AuthOwner {
 	business_type: string;
 	timezone: string;
 	status: string;
+	suspended_reason?: string | null;
 	onboarding_completed?: boolean;
+	onboarding_offer_pending?: boolean;
 }
 
 export interface AuthSubscription {
@@ -46,13 +48,15 @@ export const authState = writable<AuthState>(initialState);
 /**
  * Check currently logged in user from backend API (/api/auth/me)
  */
-export async function checkAuth(): Promise<AuthState> {
+export async function checkAuth(options?: { silent?: boolean }): Promise<AuthState> {
 	if (typeof window === 'undefined') {
 		return initialState;
 	}
 
 	try {
-		authState.update((s) => ({ ...s, isLoading: true, error: null }));
+		if (!options?.silent) {
+			authState.update((s) => ({ ...s, isLoading: true, error: null }));
+		}
 
 		const res = await fetch('/api/auth/me', {
 			method: 'GET',
@@ -158,21 +162,12 @@ export async function requireAuth(expectedRole?: 'owner' | 'admin'): Promise<boo
 		return false;
 	}
 
-	// Owner guard: if onboarding is not completed and overview hasn't been skipped/seen, route to /overview
-	if (state.user.role === 'owner' && !state.owner?.onboarding_completed) {
-		const isOverviewSkipped = typeof window !== 'undefined' && localStorage.getItem('meseid_overview_completed') === 'true';
-		if (!isOverviewSkipped) {
-			window.location.replace('/overview');
-			return false;
-		}
-	}
-
 	return true;
 }
 
 /**
  * Route helper for /join-us:
- * If user is already authenticated, redirects them to /dashboard or /overview depending on onboarding status.
+ * If user is already authenticated, redirects them to /dashboard or /dashboard-admin.
  */
 export async function redirectIfAuthenticated(): Promise<boolean> {
 	if (typeof window === 'undefined') return false;
@@ -182,13 +177,7 @@ export async function redirectIfAuthenticated(): Promise<boolean> {
 		if (state.user.role === 'admin') {
 			window.location.replace('/dashboard-admin');
 		} else {
-			const isCompleted = state.owner?.onboarding_completed ?? false;
-			const isOverviewSkipped = typeof window !== 'undefined' && localStorage.getItem('meseid_overview_completed') === 'true';
-			if (!isCompleted && !isOverviewSkipped) {
-				window.location.replace('/overview');
-			} else {
-				window.location.replace('/dashboard');
-			}
+			window.location.replace('/dashboard');
 		}
 		return true;
 	}

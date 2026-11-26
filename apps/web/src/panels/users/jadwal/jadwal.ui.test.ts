@@ -224,4 +224,67 @@ describe('Jadwal & Google Calendar Frontend Service', () => {
 		expect(saved.notify_customer_on_decision).toBe(false);
 		expect(fetchMock.mock.calls[1]?.[0]).toBe('/api/owner/jadwal/booking-settings');
 	});
+
+	it('builds interactive month (42 cells) and week (7 cells) grids across timezone boundaries with confirmed + pending items', async () => {
+		const {
+			buildMonthGridCells,
+			buildUnifiedCalendarItems,
+			buildWeekGridCells,
+			formatWeekRangeHeading,
+			shiftDateKeyDays,
+			shiftMonthKey
+		} = await import('./jadwal-calendar.util');
+
+		const itemsAll = buildUnifiedCalendarItems(
+			[
+				{
+					id: 'e1',
+					title: 'Kirim Katering',
+					dateText: 'Sen, 23 Nov',
+					dateKey: '2026-11-23',
+					startAt: '2026-11-23T01:00:00.000Z',
+					endAt: '2026-11-23T02:00:00.000Z',
+					timeRange: '09:00–10:00 WITA',
+					note: 'Katering',
+					type: 'order',
+					source: 'booking'
+				}
+			],
+			[
+				{
+					id: 'b1',
+					customerName: 'Ibu Sari',
+					orderSummary: 'Servis AC',
+					slotDate: '25 Nov 2026',
+					slotTime: '10:00–11:00 WITA',
+					requestedStartAt: '2026-11-25T02:00:00.000Z',
+					requestedEndAt: '2026-11-25T03:00:00.000Z',
+					channel: 'whatsapp',
+					receivedAt: '2026-11-22T01:00:00.000Z',
+					hasCollision: true,
+					status: 'pending'
+				}
+			],
+			'Asia/Makassar',
+			'all'
+		);
+
+		expect(itemsAll).toHaveLength(2);
+		expect(itemsAll[0]?.kind).toBe('confirmed');
+		expect(itemsAll[1]?.kind).toBe('pending');
+		expect(itemsAll[1]?.dateKey).toBe('2026-11-25');
+
+		const monthCells = buildMonthGridCells('2026-11-22', '2026-11-22', itemsAll);
+		expect(monthCells).toHaveLength(42);
+		expect(monthCells.find((c) => c.dateKey === '2026-11-22')?.isToday).toBe(true);
+		expect(monthCells.find((c) => c.dateKey === '2026-11-25')?.items).toHaveLength(1);
+
+		const weekCells = buildWeekGridCells('2026-11-25', '2026-11-22', itemsAll);
+		expect(weekCells).toHaveLength(7);
+		expect(weekCells[0]?.dateKey).toBe('2026-11-23');
+		expect(weekCells[6]?.dateKey).toBe('2026-11-29');
+		expect(formatWeekRangeHeading('2026-11-25')).toBe('23–29 November 2026');
+		expect(shiftDateKeyDays('2026-11-25', 7)).toBe('2026-12-02');
+		expect(shiftMonthKey('2026-11-25', 1)).toBe('2026-12-01');
+	});
 });

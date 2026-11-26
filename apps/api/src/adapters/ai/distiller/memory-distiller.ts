@@ -42,6 +42,7 @@ Tuliskan ringkasan konteks memori aktif:`;
       temperature: 0.1,
       max_tokens: 1500,
       timeout_ms: 15000,
+      tierPolicy: 'free_only',
     });
 
     const cleaned = result.content

@@ -1,4 +1,5 @@
 import { Tx } from "../../../db/client";
+import { syncWalletSnapshotAction } from "../../billing/actions/sync-wallet.helper";
 import { ModelAccessError } from "./presets/model-access.error";
 import { getOwnerSubscriptionTierAction } from "./presets/actions/get-owner-subscription-tier.action";
 import { validatePresetTierAccessAction } from "./presets/actions/validate-preset-tier-access.action";
@@ -82,6 +83,7 @@ export async function getAvailableModelsForOwner(
   models: OwnerAccessibleModel[];
 }> {
   const subscription = await getOwnerSubscriptionTierAction(tx, ownerId);
+  const wallet = subscription.is_pro ? await syncWalletSnapshotAction(tx, ownerId) : null;
   const presets = await listActivePresetsAction(tx);
 
   const [botConfig] = await tx<{ selected_model_id: string | null }[]>`
@@ -91,10 +93,13 @@ export async function getAvailableModelsForOwner(
     LIMIT 1;
   `;
 
-  const activeSelectedId = botConfig?.selected_model_id || (subscription.is_pro ? "google/gemini-2.5-flash" : "nvidia/nemotron-3.5-lightning-free");
+  const canUseProModels = subscription.is_pro && !wallet?.creditExhausted;
+  const activeSelectedId = canUseProModels
+    ? (botConfig?.selected_model_id || "google/gemini-2.5-flash")
+    : "nvidia/nemotron-3.5-lightning-free";
 
   const models: OwnerAccessibleModel[] = presets.map((p) => {
-    const isAccessible = subscription.is_pro ? true : p.tier_required === "free";
+    const isAccessible = canUseProModels ? true : p.tier_required === "free";
     const isCurrent = p.preset_code === activeSelectedId || p.model_id === activeSelectedId;
 
     return {

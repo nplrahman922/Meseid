@@ -3,6 +3,10 @@ import { apiClient } from '../models/api.client';
 import { telegramView } from '../views/telegram.view';
 import { TelegramTextFormatter } from '../formatters/telegram-text.formatter';
 import { TelegramGroupContextExtractor } from '../formatters/group-context.extractor';
+import {
+  sendTelegramDocumentAttachments,
+  sendTelegramImagesWithCaption,
+} from '../formatters/telegram-attachment.sender';
 import { photoController } from './photo.controller';
 import { callbackController } from './callback.controller';
 import type { InboundMessagePayload } from '../models/types';
@@ -76,21 +80,29 @@ export class ChatController {
             text: mergedText,
           });
 
-          if (response.reply_text) {
-            // Hitung delay manusiawi dinamis Telegram (4 - 8 detik)
-            const targetDelay = chatPacer.calculateDynamicDelay('telegram', response.reply_text.length);
-            const elapsed = Date.now() - startTime;
-            const remainingDelay = Math.max(targetDelay - elapsed, 500);
-
-            // Tampilkan typing action selama jeda sebelum mengirim balasan
-            await ctx.replyWithChatAction('typing').catch(() => {});
-            await new Promise((resolve) => setTimeout(resolve, remainingDelay));
+          const allAttachments = Array.isArray(response.attachments) ? response.attachments : [];
+          if (response.reply_text || allAttachments.length > 0) {
+            if (response.reply_text) {
+              const targetDelay = chatPacer.calculateDynamicDelay('telegram', response.reply_text.length);
+              const elapsed = Date.now() - startTime;
+              const remainingDelay = Math.max(targetDelay - elapsed, 500);
+              await ctx.replyWithChatAction('typing').catch(() => {});
+              await new Promise((resolve) => setTimeout(resolve, remainingDelay));
+            }
 
             const keyboard = telegramView.renderInlineKeyboard(response.action_buttons);
-            await TelegramTextFormatter.replyWithHtmlOrFallback(ctx, response.reply_text, {
+            const replyToMsgId = isGroup ? ctx.message!.message_id : undefined;
+            const imgOutcome = await sendTelegramImagesWithCaption(ctx, allAttachments, response.reply_text, {
               reply_markup: keyboard,
-              reply_to_message_id: isGroup ? ctx.message!.message_id : undefined,
+              reply_to_message_id: replyToMsgId,
             });
+            if (response.reply_text && !imgOutcome.textSentAsCaption) {
+              await TelegramTextFormatter.replyWithHtmlOrFallback(ctx, response.reply_text, {
+                reply_markup: keyboard,
+                reply_to_message_id: replyToMsgId,
+              });
+            }
+            await sendTelegramDocumentAttachments(ctx, allAttachments, replyToMsgId);
           }
         } catch (err: any) {
           telegramLogger.error(`Gagal memproses pesan teks Telegram: ${err.message}`, err, {

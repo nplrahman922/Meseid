@@ -1,7 +1,8 @@
 import { env } from "../../config/env";
 import { createOAuthState, verifyOAuthState } from "../../lib/crypto";
-import { signSession, SESSION_COOKIE_NAME, getSessionCookieOptions } from "../../lib/session";
+import { signSession, verifySession, SESSION_COOKIE_NAME, getSessionCookieOptions } from "../../lib/session";
 import { getGoogleOAuthAdapter } from "../../adapters/oauth/google";
+import { resolveRequestedGoogleFeatureScopes } from "./actions/verify-drive-scope.helper";
 import {
   handleOAuthError,
   handleMissingOAuthParameters,
@@ -23,6 +24,7 @@ import {
   provisionNewOwner,
   getMeOwnerDetails,
   upsertGoogleConnectionTokens,
+  clearOnboardingOfferOnRelogin,
   type OwnerRecord,
 } from "./auth.model";
 import { withOwnerContext } from "../../db/client";
@@ -82,13 +84,30 @@ export async function googleAuthRedirectController({
     maxAge: 600, // 10 minutes
   });
 
-  const extraScopes: string[] = [];
-  if (query.features === "calendar" || query.scope?.includes("calendar")) {
-    extraScopes.push(
-      "https://www.googleapis.com/auth/calendar",
-      "https://www.googleapis.com/auth/calendar.events"
-    );
+  let existingScopes: string[] | null = null;
+  if (query.features || query.scope) {
+    const rawCookie = cookie[SESSION_COOKIE_NAME]?.value;
+    const activeSession = typeof rawCookie === "string" ? verifySession(rawCookie) : null;
+    if (activeSession?.role === "owner" && activeSession.ownerId && activeSession.userId) {
+      try {
+        existingScopes = await withOwnerContext(activeSession.ownerId, activeSession.userId, async (tx) => {
+          const rows = await tx<{ scopes: string[]; status: string }[]>`
+            SELECT scopes, status FROM google_connections
+            WHERE owner_id = ${activeSession.ownerId}::uuid LIMIT 1;
+          `;
+          return rows[0]?.status === "connected" ? rows[0].scopes : null;
+        });
+      } catch {
+        existingScopes = null;
+      }
+    }
   }
+
+  const extraScopes = resolveRequestedGoogleFeatureScopes({
+    features: query.features,
+    scope: query.scope,
+    existingScopes,
+  });
 
   const adapter = getGoogleOAuthAdapter();
   const authUrl = adapter.getAuthorizationUrl(state, effectiveRedirectUri, extraScopes);
@@ -167,6 +186,7 @@ export async function googleAuthCallbackController({
   let existingOwner: OwnerRecord | null = null;
 
   let tokenUpsertError = false;
+  let scopeDowngradeRejected = false;
   if (existingUser) {
     if (existingUser.status === "suspended") {
       return handleSuspendedLogin(set, existingUser.id, existingUser.email);
@@ -202,11 +222,22 @@ export async function googleAuthCallbackController({
         }
         ownerId = existingOwner.id;
 
+        if (existingOwner.onboarding_offer_pending) {
+          try {
+            await clearOnboardingOfferOnRelogin(existingOwner.id, userId);
+          } catch (e: any) {
+            console.error("[AUTH] Gagal membersihkan onboarding_offer_pending saat login ulang:", e?.message || e);
+          }
+        }
+
         // Upsert tokens and scopes for existing owner
         if (tokens) {
           try {
             await withOwnerContext(existingOwner.id, userId, async (tx) => {
-              await upsertGoogleConnectionTokens(tx, existingOwner!.id, tokens);
+              const upsertRes = await upsertGoogleConnectionTokens(tx, existingOwner!.id, tokens);
+              if (upsertRes.downgradeRejected) {
+                scopeDowngradeRejected = true;
+              }
             });
           } catch (e: any) {
             tokenUpsertError = true;
@@ -251,21 +282,26 @@ export async function googleAuthCallbackController({
   logAuthSuccess(userId, profile.email, userRole, ownerId, isNewTenant);
 
   const stateReturnUrl = (verifiedState as any)?.returnUrl;
-  let redirectTo = userRole === "admin" ? "/dashboard-admin" : "/dashboard";
+  let redirectTo =
+    userRole === "admin"
+      ? "/dashboard-admin"
+      : isNewTenant
+        ? "/overview"
+        : "/dashboard";
 
   const acceptHeader = (headers as any)?.accept || "";
   const isBrowserHtmlRequest = typeof acceptHeader === "string" && acceptHeader.includes("text/html");
 
   if (userRole === "owner") {
-    const isCompleted = isNewTenant ? false : (existingOwner?.onboarding_completed ?? false);
-    if (stateReturnUrl) {
+    if (!isNewTenant && stateReturnUrl && stateReturnUrl !== "/overview") {
       redirectTo = stateReturnUrl === "/jadwal" ? "/dashboard?tab=jadwal" : stateReturnUrl;
-    } else if (!isCompleted && isBrowserHtmlRequest) {
-      redirectTo = "/overview";
     }
     if (tokenUpsertError) {
       const sep = redirectTo.includes("?") ? "&" : "?";
       redirectTo = `${redirectTo}${sep}google_error=token_save_failed`;
+    } else if (scopeDowngradeRejected) {
+      const sep = redirectTo.includes("?") ? "&" : "?";
+      redirectTo = `${redirectTo}${sep}google_error=scope_downgrade_prevented`;
     }
   }
 

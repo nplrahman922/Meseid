@@ -9,6 +9,9 @@ export interface WhatsAppSessionEntry {
   storage: 'redis' | 'file';
   qr?: string;
   phoneNumber?: string;
+  isRegistered?: boolean;
+  lastConnectedAt?: number;
+  lastDisconnectReason?: string;
   conflictReason?: string;
   reconnectAttempts: number;
   reconnectTimer?: NodeJS.Timeout;

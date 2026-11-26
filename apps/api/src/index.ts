@@ -2,8 +2,10 @@ import { Elysia } from "elysia";
 import { env } from "./config/env";
 import { apiRoutes } from "./routes";
 import { createModuleLogger, errorResponse } from "./logs";
+import { enqueueSystemLogToDb } from "./logs/db-log-sink";
 import { startAiModelSyncScheduler } from "./lib/scheduler";
 import { startScheduleReminderScheduler } from "./lib/schedule-reminder.scheduler";
+import { startFxRateSyncScheduler } from "./modules/fx";
 
 export const app = new Elysia()
   .onError(({ code, error, set, request }) => {
@@ -50,7 +52,12 @@ if (import.meta.main) {
   console.log(
     `🦊 Elysia is running at http://${app.server?.hostname}:${app.server?.port}`
   );
+  enqueueSystemLogToDb("info", "api-server", "Meseid API server aktif dan menerima koneksi.", {
+    code: "API_SERVER_STARTED",
+    port: Number(env.PORT),
+  });
   startAiModelSyncScheduler(24);
   startScheduleReminderScheduler(30, 5);
+  startFxRateSyncScheduler(2);
 }
 

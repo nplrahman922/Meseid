@@ -27,6 +27,11 @@
 	let activeCategory = $state<'all' | 'group' | 'number' | 'blocked'>('all');
 	let searchQuery = $state('');
 	let analyzingTargetId = $state<string | null>(null);
+	let assistantAccessNotice = $state<string | null>(null);
+
+	let hasSharedAssistantAccess = $derived(
+		rules.some((r) => !r.is_owner && r.persona_mode === 'assistant' && r.status !== 'blocked')
+	);
 
 	let filteredRules = $derived(
 		rules.filter((item) => {
@@ -128,6 +133,14 @@
 
 	async function updateGroupPersona(item: AccessRuleItem, newPersona: 'assistant' | 'admin') {
 		await updateRulePatch(item, { persona_mode: newPersona });
+		if (newPersona === 'assistant' && !item.is_owner) {
+			assistantAccessNotice =
+				item.target_type === 'group'
+					? `Grup "${item.target_name}" kini aktif sebagai Asisten Bisnis. Seluruh anggota di dalam grup ini dapat mengakses jadwal dan pencatatan keuangan (khusus paket Pro). Pastikan hanya tim internal terpercaya yang berada di dalamnya.`
+					: `Kontak "${item.target_name}" kini aktif sebagai Asisten Bisnis dan dapat mengakses jadwal serta pencatatan keuangan (khusus paket Pro).`;
+		} else if (assistantAccessNotice) {
+			assistantAccessNotice = null;
+		}
 	}
 
 	async function updateTriggerMode(item: AccessRuleItem, newTrigger: 'mention_or_reply' | 'always') {
@@ -219,6 +232,57 @@
 			</div>
 		</div>
 	</div>
+
+	<!-- Assistant Mode Access Security Notice -->
+	{#if hasSharedAssistantAccess || assistantAccessNotice}
+		<div class="flex items-start gap-3 p-3.5 rounded-xl border border-amber-200 bg-amber-50/80 text-amber-950">
+			<svg
+				class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+				<line x1="12" y1="8" x2="12" y2="12" />
+				<line x1="12" y1="16" x2="12.01" y2="16" />
+			</svg>
+			<div class="text-[11px] leading-relaxed flex-1">
+				<p class="font-medium text-amber-900">
+					Perhatian Keamanan Akses Asisten Bisnis
+				</p>
+				<p class="text-amber-800 mt-0.5">
+					{assistantAccessNotice ||
+						'Kontak atau grup dengan peran Asisten Bisnis memberikan akses penuh jadwal dan pencatatan keuangan (khusus akun Pro) kepada semua anggota di dalamnya. Pastikan hanya pemilik, partner usaha, atau tim internal terpercaya yang tergabung.'}
+				</p>
+			</div>
+			{#if assistantAccessNotice}
+				<button
+					type="button"
+					onclick={() => (assistantAccessNotice = null)}
+					aria-label="Tutup pemberitahuan"
+					title="Tutup pemberitahuan"
+					class="p-1 rounded-md text-amber-700 hover:bg-amber-100 cursor-pointer shrink-0 transition-colors"
+				>
+					<svg
+						class="w-3.5 h-3.5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<line x1="18" y1="6" x2="6" y2="18" />
+						<line x1="6" y1="6" x2="18" y2="18" />
+					</svg>
+				</button>
+			{/if}
+		</div>
+	{/if}
 
 	<!-- Filter Bar Subcomponent -->
 	<AccessRulesFilterBar

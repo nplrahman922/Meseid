@@ -14,7 +14,6 @@ export async function syncModelsWithVercel(options?: SyncModelsOptions): Promise
 
   try {
     const rawModels = await modelCatalog.fetchModelsWithRetry(maxRetries, retryDelay);
-    const USD_TO_IDR = 16000;
 
     const parsedModels: ParsedAiModelRecord[] = [];
     let totalFree = 0;
@@ -30,14 +29,15 @@ export async function syncModelsWithVercel(options?: SyncModelsOptions): Promise
       const usdInputPerToken = parseFloat(m.pricing?.input || '0') || 0;
       const usdOutputPerToken = parseFloat(m.pricing?.output || '0') || 0;
 
-      const priceInputPer1m = Math.round(usdInputPerToken * 1_000_000 * USD_TO_IDR * 10000) / 10000;
-      const priceOutputPer1m = Math.round(usdOutputPerToken * 1_000_000 * USD_TO_IDR * 10000) / 10000;
+      // Simpan tarif murni USD per 1M token (tanpa konversi IDR hardcoded)
+      const priceInputPer1m = Math.round(usdInputPerToken * 1_000_000 * 10000) / 10000;
+      const priceOutputPer1m = Math.round(usdOutputPerToken * 1_000_000 * 10000) / 10000;
 
       parsedModels.push({
         provider: m.owned_by || m.id.split('/')[0] || 'custom',
         model_id: m.id,
         tier: isFree ? 'free' : 'pro',
-        currency: 'IDR',
+        currency: 'USD',
         enabled: true,
         price_input_per_1m: priceInputPer1m,
         price_output_per_1m: priceOutputPer1m,

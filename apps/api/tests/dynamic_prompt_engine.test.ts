@@ -71,7 +71,7 @@ describe('Dynamic Prompt Engine & Context Adaptation Tests', () => {
     // Harus disisipkan contoh konkret few-shot
     expect(prompt).toContain('CONTOH FORMAT OUTPUT RESMI (WAJIB DIIKUTI)');
     expect(prompt).toContain('Contoh 1 (Tanya Info Produk)');
-    expect(prompt).toContain('{"reply": "Halo kak! Menu Nasi Ayam Geprek');
+    expect(prompt).toContain('{"reply": "Halo kak! Paket Layanan Standar');
   });
 
   it('harus menyusun konteks penuh untuk model frontier Pro (Gemini / GPT-4o)', () => {
@@ -128,5 +128,42 @@ describe('Dynamic Prompt Engine & Context Adaptation Tests', () => {
     // DILARANG mengandung aturan pembatasan toko compact-free atau anti-leak-guard yang kaku
     expect(prompt).not.toContain('Jika ada yang ditanyakan di luar info toko, katakan maaf belum tersedia');
     expect(prompt).not.toContain('BATASAN KEAMANAN & ANTI-KEBOCORAN DATA');
+  });
+
+  it('harus memisahkan format strict_json: admin tidak menerima ATURAN TRANSAKSI maupun skema transactions, sedangkan assistant menerimanya', () => {
+    PromptEngine.clearCache();
+    const flashProfile = modelProfilesRegistry.getProfile('google/gemini-2.5-flash');
+
+    const adminPrompt = PromptEngine.compileSystemPrompt({
+      persona: 'admin',
+      businessContext: { businessName: 'Toko Maju', businessType: 'Ritel' },
+      modelProfile: flashProfile,
+    });
+
+    expect(adminPrompt).toContain('SATU OBJEK JSON MURNI');
+    expect(adminPrompt).toContain('BATASAN ROLE ADMIN TOKO');
+    expect(adminPrompt).toContain('LARANGAN PEMBUKUAN & KLAIM CATAT KAS');
+    expect(adminPrompt).not.toContain('ATURAN TRANSAKSI:');
+    expect(adminPrompt).not.toContain('"transactions": [');
+    expect(adminPrompt).not.toContain('"intent": "expense | income');
+
+    const assistantPrompt = PromptEngine.compileSystemPrompt({
+      persona: 'assistant',
+      businessContext: { businessName: 'Toko Maju', businessType: 'Ritel' },
+      modelProfile: flashProfile,
+    });
+
+    expect(assistantPrompt).toContain('SATU OBJEK JSON MURNI');
+    expect(assistantPrompt).toContain('ATURAN TRANSAKSI:');
+    expect(assistantPrompt).toContain('"transactions": [');
+    expect(assistantPrompt).not.toContain('BATASAN ROLE ADMIN TOKO');
+
+    const qwenProfile = modelProfilesRegistry.getProfile('alibaba/qwen3-vl-instruct');
+    const qwenAdmin = PromptEngine.compileSystemPrompt({
+      persona: 'admin',
+      businessContext: { businessName: 'Toko Maju', businessType: 'Ritel' },
+      modelProfile: qwenProfile,
+    });
+    expect(qwenAdmin).not.toContain('Contoh 2 (Catat Keuangan)');
   });
 });

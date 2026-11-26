@@ -16,7 +16,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: false,
-    fallbackModelId: 'openai/gpt-4o-mini',
+    fallbackModelId: null,
   },
   {
     modelId: 'anthropic/claude-sonnet-4.6',
@@ -30,7 +30,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: false,
-    fallbackModelId: 'anthropic/claude-haiku-4.5',
+    fallbackModelId: null,
   },
   {
     modelId: 'google/gemini-3.1-flash-image',
@@ -44,7 +44,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: false,
-    fallbackModelId: 'google/gemini-2.5-flash',
+    fallbackModelId: null,
   },
   {
     modelId: 'alibaba/qwen3-vl-instruct',
@@ -58,7 +58,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: true,
     supportsJsonMode: false,
     stripThinkingTags: false,
-    fallbackModelId: 'google/gemini-2.5-flash',
+    fallbackModelId: null,
   },
   {
     modelId: 'google/gemini-2.5-flash',
@@ -72,7 +72,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: false,
-    fallbackModelId: 'openai/gpt-4o-mini',
+    fallbackModelId: null,
   },
   {
     modelId: 'google/gemini-3.8-flash',
@@ -86,7 +86,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: false,
-    fallbackModelId: 'google/gemini-2.5-flash',
+    fallbackModelId: null,
   },
   {
     modelId: 'google/gemini-2.5-pro',
@@ -100,7 +100,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: false,
-    fallbackModelId: 'google/gemini-2.5-flash',
+    fallbackModelId: null,
   },
   {
     modelId: 'perplexity/sonar',
@@ -114,7 +114,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: false,
     stripThinkingTags: false,
-    fallbackModelId: 'google/gemini-2.5-flash',
+    fallbackModelId: null,
   },
   {
     modelId: 'openai/gpt-4o-mini',
@@ -128,7 +128,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: false,
-    fallbackModelId: DEFAULT_FALLBACK_FREE_MODEL,
+    fallbackModelId: null,
   },
   {
     modelId: 'deepseek/deepseek-v4-flash-vision-exp',
@@ -142,7 +142,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: true,
     supportsJsonMode: false,
     stripThinkingTags: false,
-    fallbackModelId: 'google/gemini-2.5-flash',
+    fallbackModelId: null,
   },
   {
     modelId: 'deepseek/deepseek-r1',
@@ -156,7 +156,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: false,
     stripThinkingTags: true,
-    fallbackModelId: 'meta/llama-3.3-70b',
+    fallbackModelId: null,
   },
   {
     modelId: 'anthropic/claude-haiku-4.5',
@@ -170,7 +170,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: false,
-    fallbackModelId: 'openai/gpt-4o-mini',
+    fallbackModelId: null,
   },
   {
     modelId: 'meta/llama-3.3-70b',
@@ -184,7 +184,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: true,
     supportsJsonMode: false,
     stripThinkingTags: false,
-    fallbackModelId: DEFAULT_FALLBACK_FREE_MODEL,
+    fallbackModelId: null,
   },
   // Model Gratis Aktif
   {
@@ -199,7 +199,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: false,
     supportsJsonMode: true,
     stripThinkingTags: true,
-    fallbackModelId: 'gpt-4o-mini',
+    fallbackModelId: null,
   },
   {
     modelId: 'reflection/beam-free',
@@ -213,7 +213,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: true,
     supportsJsonMode: false,
     stripThinkingTags: false,
-    fallbackModelId: 'stealth/glyph-cluster',
+    fallbackModelId: null,
   },
   {
     modelId: 'stealth/glyph-cluster',
@@ -227,7 +227,7 @@ export const INITIAL_MODEL_PROFILES: ModelProfile[] = [
     requiresFewShot: true,
     supportsJsonMode: false,
     stripThinkingTags: false,
-    fallbackModelId: DEFAULT_FALLBACK_FREE_MODEL,
+    fallbackModelId: null,
   },
 ];
 
@@ -257,7 +257,7 @@ class ModelProfilesRegistry {
       requiresFewShot: isFree,
       supportsJsonMode: !isFree,
       stripThinkingTags: modelId.includes('r1') || modelId.includes('reasoning'),
-      fallbackModelId: DEFAULT_FALLBACK_FREE_MODEL,
+      fallbackModelId: null,
     };
   }
 

@@ -74,7 +74,8 @@ export async function resolveReminderTargetsAction(
     FROM channel_connections
     WHERE owner_id = ${ownerId}::uuid
       AND channel IN ('whatsapp', 'telegram')
-      AND status = 'connected';
+      AND status = 'connected'
+    ORDER BY updated_at DESC;
   `;
   const rules = await tx<{ target_id: string }[]>`
     SELECT target_id

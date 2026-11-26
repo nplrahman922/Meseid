@@ -11,10 +11,19 @@ function createFakeReminderTx(seed: {
   waConnected?: boolean;
   ownerPhone?: string;
   googleConn?: any;
+  pendingReminders?: Array<{
+    id: string;
+    schedule_id: string;
+    channel: string;
+    recipient: string;
+    lead_minutes: number;
+    remind_at: string;
+  }>;
 }) {
   const queries: { sql: string; values: any[] }[] = [];
   const insertedReminders: any[] = [];
   const cancelledReminderIds: string[] = [];
+  const cancelledReminderRowIds: string[] = [];
 
   const tx: any = async (strings: TemplateStringsArray, ...values: any[]) => {
     const sql = strings.join(" ? ").replace(/\s+/g, " ").trim();
@@ -27,8 +36,30 @@ function createFakeReminderTx(seed: {
       const id = String(values[0]);
       return seed.schedules[id] ? [seed.schedules[id]] : [];
     }
+    if (sql.includes("SELECT id, channel, recipient, lead_minutes, remind_at FROM reminders")) {
+      const scheduleId = String(values[0]);
+      return (seed.pendingReminders || []).filter((r) => r.schedule_id === scheduleId);
+    }
     if (sql.includes("UPDATE reminders SET status = 'cancelled'")) {
-      cancelledReminderIds.push(String(values[0]));
+      const scheduleId = String(values[0]);
+      if (sql.includes("id = ANY")) {
+        const rawArray = String(values[2] || "").replace(/[{}]/g, "");
+        const targetIds = rawArray ? rawArray.split(",") : [];
+        cancelledReminderRowIds.push(...targetIds);
+        return targetIds.map((id) => ({ id }));
+      }
+      if (sql.includes("remind_at >")) {
+        const nowMs = new Date(String(values[2])).getTime();
+        const graceMs = new Date(String(values[3])).getTime();
+        const matched = (seed.pendingReminders || []).filter((r) => {
+          if (r.schedule_id !== scheduleId) return false;
+          const t = new Date(r.remind_at).getTime();
+          return t > nowMs || t < graceMs;
+        });
+        cancelledReminderRowIds.push(...matched.map((r) => r.id));
+        return matched.map((r) => ({ id: r.id }));
+      }
+      cancelledReminderIds.push(scheduleId);
       return [{ id: "rem-old-1" }];
     }
     if (sql.includes("SELECT schedule_reminder_config FROM bot_configs")) {
@@ -81,7 +112,7 @@ function createFakeReminderTx(seed: {
     if (sql.includes("SELECT timezone FROM owners")) {
       return [{ timezone: "Asia/Makassar" }];
     }
-    if (sql.includes("SELECT id, google_event_id, status FROM schedules")) {
+    if (sql.includes("SELECT id, google_event_id, status") && sql.includes("FROM schedules")) {
       return Object.values(seed.schedules).filter((s) => s.google_event_id);
     }
     if (sql.includes("INSERT INTO schedules")) {
@@ -119,7 +150,7 @@ function createFakeReminderTx(seed: {
     return [];
   };
 
-  return { tx, queries, insertedReminders, cancelledReminderIds, schedules: seed.schedules };
+  return { tx, queries, insertedReminders, cancelledReminderIds, cancelledReminderRowIds, schedules: seed.schedules };
 }
 
 describe("Schedule Reminders — Hybrid Sync, Tight Rule & Google Sync Protection", () => {

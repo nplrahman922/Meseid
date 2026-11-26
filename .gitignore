@@ -28,9 +28,14 @@ yarn-error.log*
 # Database & persistence volumes
 data/
 db/data/
+/storage/
 meseid_pgdata/
 meseid_wa_session/
 *.sqlite
+
+# Syncthing conflict artifacts & temporary review assets
+*.sync-conflict-*
+/rev/
 
 # OS generated files
 .DS_Store

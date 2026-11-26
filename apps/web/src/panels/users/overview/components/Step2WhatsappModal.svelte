@@ -239,8 +239,12 @@
 				{:else if connectionStatus === 'conflict'}
 					<!-- Number Conflict State -->
 					<div class="flex flex-col items-center text-center space-y-3 py-6 animate-in fade-in duration-200">
-						<div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-2xl font-bold shadow-xs">
-							⚠️
+						<div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shadow-xs">
+							<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+								<line x1="12" y1="9" x2="12" y2="13" />
+								<line x1="12" y1="17" x2="12.01" y2="17" />
+							</svg>
 						</div>
 						<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
 							<span>Nomor Sudah Terdaftar</span>
@@ -255,9 +259,13 @@
 							type="button"
 							onclick={handleResetSession}
 							disabled={isResetting}
-							class="px-4 py-2 rounded-xl bg-[#5FD068] hover:bg-[#4eb856] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+							class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5FD068] hover:bg-[#4eb856] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
 						>
-							{isResetting ? 'Memulai Ulang...' : '🔄 Coba Scan Ulang (Nomor Lain)'}
+							<svg class="w-3.5 h-3.5 {isResetting ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M21 12a9 9 0 1 1-2.64-6.36" />
+								<polyline points="21 3 21 9 15 9" />
+							</svg>
+							<span>{isResetting ? 'Memulai Ulang...' : 'Coba Scan Ulang (Nomor Lain)'}</span>
 						</button>
 					</div>
 

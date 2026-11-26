@@ -5,6 +5,12 @@ import { JidPhoneResolver } from '../resolvers/jid-phone.resolver';
 import type { OutboundMessagePayload, OutboundApiResponse } from '../models/types';
 
 export class OutboundSender {
+  private static wakeupHandler?: (sessionId: string) => void;
+
+  static registerWakeupHandler(handler: (sessionId: string) => void): void {
+    OutboundSender.wakeupHandler = handler;
+  }
+
   /**
    * Mengirimkan pesan outbound dari Backend API ke nomor WhatsApp tujuan melalui Baileys socket.
    */
@@ -24,6 +30,18 @@ export class OutboundSender {
     }
 
     if (entry.status !== 'open') {
+      const canSelfHeal =
+        entry.status === 'close' &&
+        !entry.isDestroyed &&
+        Boolean(entry.isRegistered || entry.phoneNumber || entry.sock?.user?.id);
+      if (canSelfHeal && OutboundSender.wakeupHandler) {
+        try {
+          OutboundSender.wakeupHandler(entry.sessionId);
+        } catch {
+          // Non-blocking wakeup hook
+        }
+      }
+
       const errMsg = `Sesi WhatsApp '${entry.sessionId}' belum terhubung (status: ${entry.status}).`;
       whatsappLogger.warn(`[Outbound Warning] ${errMsg}`, {
         action: 'send_message_not_ready',

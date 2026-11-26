@@ -20,10 +20,12 @@ export class MemoryWindowReader {
     ownerId: string,
     isOwner: boolean,
     persona: "assistant" | "admin",
-    effectiveMessage?: string
+    effectiveMessage?: string,
+    options?: { isVerifiedOwnerSender?: boolean }
   ): Promise<MemoryWindowResult> {
     let recentTurns: ConversationTurn[] = [];
     let memoryDigest: string | undefined;
+    const isVerifiedOwner = options?.isVerifiedOwnerSender ?? isOwner;
     const rawUserMessage = effectiveMessage?.trim() || payload.text?.trim() || "";
     const quoted = payload.quoted_text?.trim();
     const isGroup = isGroupTarget({ chatType: payload.chat_type, chatId: payload.chat_id });
@@ -33,10 +35,15 @@ export class MemoryWindowReader {
       : rawUserMessage;
     const userMessage =
       isGroup && senderName && !baseText.startsWith(`[${senderName}]`)
-        ? `[${senderName}${isOwner ? " (Owner)" : ""}]: ${baseText}`
+        ? `[${senderName}${isVerifiedOwner ? " (Owner)" : ""}]: ${baseText}`
         : baseText;
 
     const threadId = resolveConversationThreadId(payload);
+    const historyScope = isGroup
+      ? undefined
+      : persona === "assistant"
+      ? "thread_all_personas"
+      : "thread_admin_safe";
 
     await withSystemContext(async (tx) => {
       const history = await getRecentConversationHistory(tx, {
@@ -46,6 +53,7 @@ export class MemoryWindowReader {
         isOwner,
         limit: 30,
         includeAllAssistantTurns: isGroup && persona === "assistant",
+        historyScope,
       });
 
       recentTurns = history.slice(-8).map((h) => ({
@@ -61,7 +69,7 @@ export class MemoryWindowReader {
         ownerId,
         channel: payload.channel,
         senderId: threadId,
-        isOwner,
+        isOwner: isVerifiedOwner,
         persona,
         role: "user",
         content: userMessage,

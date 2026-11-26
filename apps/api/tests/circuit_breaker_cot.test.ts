@@ -1,7 +1,9 @@
 import { describe, it, expect } from "bun:test";
 import { AiCotCleaner } from "../src/adapters/ai/sanitizer/ai-cot-cleaner";
+import { JsonParser } from "../src/adapters/ai/parser/json-parser";
 import { CircuitBreakerEvaluator } from "../src/modules/chat/circuit-breaker.evaluator";
 import { guardrailService } from "../src/modules/chat/guardrail.service";
+import { sanitizeFinanceHallucinationReply } from "../src/modules/finance/mcp/finance-reply-sanitizer";
 
 describe("Circuit Breaker & Anti-CoT Protection Tests", () => {
   const sampleLeakedCot = `EnBee Assistance:
@@ -100,5 +102,38 @@ Catatan: Semua pencatatan sudah diverifikasi dengan mutasi bank terbaru.`;
     });
 
     expect(cb).toBeNull();
+  });
+
+  it("7. Kebocoran markup <｜DSML｜function_calls> dan bullet 'User wants to' dari Nemotron disaring deterministik ke balasan aman", () => {
+    const leakedDsml = `<｜DSML｜function_calls>\n[\n  {"name": "finance_query_report", "arguments": {"reportType": "kas"}}\n]`;
+    expect(AiCotCleaner.isEnglishMonologue(leakedDsml)).toBe(true);
+    expect(AiCotCleaner.cleanThinkingArtifacts(leakedDsml)).toBe("");
+    expect(JsonParser.sanitizeRawAiReply(leakedDsml)).toBe("Halo! Ada yang bisa kami bantu?");
+
+    const leakedBullet = `- User wants to export a financial report for November 2026 to PDF.`;
+    expect(AiCotCleaner.isEnglishMonologue(leakedBullet)).toBe(true);
+    expect(JsonParser.sanitizeRawAiReply(leakedBullet)).toBe("Halo! Ada yang bisa kami bantu?");
+  });
+
+  it("8. sanitizeFinanceHallucinationReply memblokir klaim palsu 'transaksi berhasil dicatat' di mode admin atau non-owner tanpa eksekusi backend", () => {
+    const fakeAdminSave = sanitizeFinanceHallucinationReply({
+      replyText: "✅ *Transaksi Berhasil Dicatat!* Pemasukan kas Rp 50.000 telah disimpan.",
+      executedByBackend: false,
+      persona: "admin",
+      isVerifiedOwner: false,
+      blockFakeSaveClaims: true,
+    });
+    expect(fakeAdminSave.sanitized).toBe(true);
+    expect(fakeAdminSave.replyText).toContain("belum ada transaksi yang tercatat ke pembukuan");
+    expect(fakeAdminSave.replyText).toContain("mode Asisten");
+
+    const safeProductInfo = sanitizeFinanceHallucinationReply({
+      replyText: "Halo kak! Paket Pro tersedia dengan harga Rp 99.000 per bulan.",
+      executedByBackend: false,
+      persona: "admin",
+      isVerifiedOwner: false,
+      blockFakeSaveClaims: true,
+    });
+    expect(safeProductInfo.sanitized).toBe(false);
   });
 });

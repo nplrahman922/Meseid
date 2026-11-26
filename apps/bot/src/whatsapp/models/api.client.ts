@@ -102,6 +102,10 @@ export class ApiClient {
       });
 
       if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        apiClientLogger.warn(
+          `Gagal sinkronisasi check-conflict di API (${targetUrl}): status ${response.status} ${errText}`
+        );
         return { isConflict: false };
       }
 

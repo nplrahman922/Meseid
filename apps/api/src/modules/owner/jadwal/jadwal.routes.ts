@@ -6,6 +6,8 @@ import {
   listBookingsController,
   respondBookingController,
   proposeBookingTimeController,
+  deleteBookingController,
+  cleanupBookingsController,
   getGoogleStatusController,
   syncGoogleCalendarController,
   listGoogleCalendarsController,
@@ -78,6 +80,12 @@ export const jadwalRoutes = new Elysia({ prefix: "/jadwal" })
       note: t.Optional(t.String()),
     }),
   })
+
+  // 6b. DELETE /api/owner/jadwal/bookings/cleanup (bersihkan riwayat selesai/lewat)
+  .delete("/bookings/cleanup", cleanupBookingsController as any)
+
+  // 6c. DELETE /api/owner/jadwal/bookings/:id (hapus 1 riwayat antrean selesai/lewat)
+  .delete("/bookings/:id", deleteBookingController as any)
 
   // 7. GET /api/owner/jadwal/google-status
   .get("/google-status", getGoogleStatusController as any)

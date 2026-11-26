@@ -26,7 +26,10 @@ export class CustomerScopeChecker {
 
     const hasCodeInDraft = /(?:```(?:python|rust|javascript|ts|js|html|css|sql|sh)?\s*[\s\S]+?```|print\s*\()/i.test(draft);
 
-    const kbHasCode = /\b(jasa (?:coding|pemrograman|script|koding)|kursus coding|belajar python)\b/i.test(kbLower);
+    const kbHasCode =
+      /\b(?:coding|pemrograman|program|software|aplikasi|website|web\s+dev|developer|script|koding|python|javascript|bootcamp|kursus\s+it|teknologi|integrasi\s+api)\b/i.test(
+        kbLower
+      );
     const kbHasPantun = /\b(jasa pantun|pembuatan pantun|koleksi pantun)\b/i.test(kbLower);
 
     const business = input.businessName || "toko kami";

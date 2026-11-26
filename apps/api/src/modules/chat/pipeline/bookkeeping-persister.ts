@@ -97,7 +97,11 @@ export class BookkeepingPersister {
           ];
         }
 
-        const description = item.notes || `${item.type}: ${item.category}`;
+        const rawDesc = item.notes || `${item.type}: ${item.category}`;
+        const senderTag = payload.chat_type === "group" || payload.chat_id?.endsWith("@g.us")
+          ? ` [oleh ${payload.sender_name?.trim() || payload.sender_id}]`
+          : "";
+        const description = `${rawDesc}${senderTag}`;
         const [newJournal] = await tx<{ id: string }[]>`
           INSERT INTO jurnal_umum (
             owner_id, tx_date, description, source, source_ref, kind, created_by

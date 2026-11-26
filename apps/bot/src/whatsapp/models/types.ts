@@ -31,10 +31,23 @@ export interface InboundMessagePayload {
   timestamp: number;
 }
 
+export interface OutboundChatAttachment {
+  file_name: string;
+  mime_type: string;
+  data_base64: string;
+  kind?: 'document' | 'image';
+  caption?: string;
+  document_id?: string;
+  version_no?: number;
+  kb_id?: string;
+  media_id?: string;
+}
+
 export interface InboundApiResponse {
   status: 'success' | 'error' | 'ignored';
   reply_text?: string;
   action_buttons?: ActionButton[];
+  attachments?: OutboundChatAttachment[];
   error?: string;
 }
 

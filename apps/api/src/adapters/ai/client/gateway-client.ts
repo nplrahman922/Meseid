@@ -10,16 +10,24 @@ const aiLogger = createModuleLogger('ai-gateway-client');
  */
 export async function executeChatCompletion(
   options: AiChatOptions,
-  config?: { baseUrl?: string; apiKey?: string; defaultModel?: string }
+  config?: { baseUrl?: string; apiKey?: string; defaultModel?: string; extraHeaders?: Record<string, string> }
 ): Promise<AiChatResult> {
-  const baseUrl = config?.baseUrl || env.AI_GATEWAY_URL;
-  const apiKey = config?.apiKey || env.AI_PROVIDER_API_KEY;
+  const providerCfg = options.providerConfig;
+  const rawBaseUrl = providerCfg?.baseUrl || config?.baseUrl || env.AI_GATEWAY_URL;
+  const baseUrl = rawBaseUrl.replace(/\/+$/, '');
+  const isCustomLocal = providerCfg?.driverType === 'openai_compatible' && providerCfg?.apiKey === null;
+  const apiKey =
+    providerCfg?.apiKey !== undefined && providerCfg?.apiKey !== null && providerCfg.apiKey !== ''
+      ? providerCfg.apiKey
+      : isCustomLocal
+      ? ''
+      : config?.apiKey || env.AI_PROVIDER_API_KEY;
   const model = options.model || config?.defaultModel || env.AI_DEFAULT_MODEL_FREE;
   const url = `${baseUrl}/chat/completions`;
 
-  if (!apiKey) {
+  if (!apiKey && !isCustomLocal) {
     throw new Error(
-      'AI_PROVIDER_API_KEY belum disetel di .env. Pastikan API key Vercel telah dimasukkan.'
+      'API key provider AI belum disetel. Pastikan API key provider atau AI_PROVIDER_API_KEY di .env sudah terisi.'
     );
   }
 
@@ -49,13 +57,19 @@ export async function executeChatCompletion(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(config?.extraHeaders || {}),
+    ...(providerCfg?.extraHeaders || {}),
+  };
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers,
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
@@ -70,6 +84,17 @@ export async function executeChatCompletion(
     }
 
     const data = (await response.json()) as any;
+    const rl: Record<string, string> = {};
+    const h = (name: string) => response.headers.get(name) || undefined;
+    if (h('x-ratelimit-limit-requests')) rl.limitRequests = h('x-ratelimit-limit-requests')!;
+    if (h('x-ratelimit-remaining-requests')) rl.remainingRequests = h('x-ratelimit-remaining-requests')!;
+    if (h('x-ratelimit-reset-requests')) rl.resetRequests = h('x-ratelimit-reset-requests')!;
+    if (h('x-ratelimit-limit-tokens')) rl.limitTokens = h('x-ratelimit-limit-tokens')!;
+    if (h('x-ratelimit-remaining-tokens')) rl.remainingTokens = h('x-ratelimit-remaining-tokens')!;
+    if (h('x-ratelimit-reset-tokens')) rl.resetTokens = h('x-ratelimit-reset-tokens')!;
+    if (h('retry-after')) rl.retryAfter = h('retry-after')!;
+    const rateLimits = Object.keys(rl).length > 0 ? rl : undefined;
+
     const choice = data.choices?.[0];
     let content = choice?.message?.content || '';
     if (!content && choice?.message?.reasoning) {
@@ -98,7 +123,9 @@ export async function executeChatCompletion(
       content,
       model,
       usage,
+      rateLimits,
       finish_reason: choice?.finish_reason,
+      tool_calls: Array.isArray(choice?.message?.tool_calls) ? choice.message.tool_calls : undefined,
       raw: data,
     };
   } catch (err: any) {

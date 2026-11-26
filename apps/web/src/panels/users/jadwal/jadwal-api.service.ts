@@ -248,6 +248,42 @@ export async function proposeBookingTime(
 }
 
 /**
+ * Menghapus 1 item riwayat permohonan booking (selesai/lewat) dari antrean tanpa menghapus jadwal di kalender.
+ */
+export async function deleteBookingFromQueue(bookingId: string): Promise<void> {
+	const res = await fetch(`/api/owner/jadwal/bookings/${bookingId}`, {
+		method: 'DELETE',
+		headers: { Accept: 'application/json' },
+		credentials: 'include',
+	});
+
+	if (!res.ok) {
+		const errJson = await res.json().catch(() => ({}));
+		throw new Error(errJson.message || 'Gagal menghapus permohonan dari antrean.');
+	}
+}
+
+/**
+ * Membersihkan seluruh permohonan yang sudah selesai (disetujui/ditolak/batal) atau sudah lewat tanggalnya.
+ */
+export async function cleanupCompletedBookings(): Promise<{ deletedCount: number; message: string }> {
+	const res = await fetch('/api/owner/jadwal/bookings/cleanup', {
+		method: 'DELETE',
+		headers: { Accept: 'application/json' },
+		credentials: 'include',
+	});
+
+	const json = await res.json().catch(() => ({}));
+	if (!res.ok) {
+		throw new Error(json.message || 'Gagal membersihkan riwayat permohonan.');
+	}
+	return {
+		deletedCount: Number(json?.data?.deletedCount ?? 0),
+		message: json?.message || 'Riwayat permohonan selesai berhasil dibersihkan.',
+	};
+}
+
+/**
  * Mengambil status koneksi Google Calendar.
  */
 export async function fetchGoogleStatus(): Promise<GoogleCalendarState> {

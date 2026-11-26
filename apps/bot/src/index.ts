@@ -14,6 +14,7 @@ import {
 import { renderQrPageHtml } from './whatsapp/views/qr-page.view';
 import { closeRedisClient } from './redis/client';
 import { createModuleLogger } from './logs';
+import { forwardBotLogToApi } from './logs/api-log-forwarder';
 
 const systemLogger = createModuleLogger('system');
 const botLogger = createModuleLogger('bot');
@@ -335,6 +336,10 @@ startWhatsAppBot().catch((err) => {
 const port = Number(process.env.PORT) || 3001;
 const server = serve({ fetch: app.fetch, port }, () => {
   systemLogger.info(`🤖 Meseid Bot Gateway aktif di http://localhost:${port}`);
+  forwardBotLogToApi('info', 'bot-gateway', `Meseid Bot Gateway aktif pada port ${port}.`, {
+    code: 'BOT_GATEWAY_STARTED',
+    port,
+  });
 });
 
 // Graceful Shutdown

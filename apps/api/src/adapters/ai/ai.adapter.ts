@@ -70,9 +70,14 @@ export class AiAdapter {
     runtimeOptions?: {
       temperature?: number;
       maxTokens?: number;
+      timeoutMs?: number;
+      tierRequired?: 'free' | 'pro';
+      stripThinkingTags?: boolean;
       supportsWebSearch?: boolean;
       extraParams?: Record<string, any>;
       fallbackModelId?: string | null;
+      providerConfig?: AiChatOptions['providerConfig'];
+      tools?: any[];
       attachments?: any[];
     }
   ): Promise<AiExtractionResult> {

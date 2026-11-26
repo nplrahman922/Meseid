@@ -17,6 +17,8 @@ import type { WhatsAppSessionEntry } from './session/session.types';
 import { OutboundSender } from './dispatch/outbound.sender';
 import { ConnectionEventHandler } from './events/connection.handler';
 import { restoreWhatsAppSessionsFromDb } from './session/restore-whatsapp-sessions';
+import { ReconnectCoordinator } from './session/reconnect-coordinator';
+import { SessionWatchdog } from './session/session-watchdog';
 
 export type { WhatsAppSessionEntry };
 
@@ -24,15 +26,23 @@ export class WhatsAppBotManager {
   private baseSessionPath: string;
   private isShuttingDown: boolean = false;
   private provisioningPromises = new Map<string, Promise<WASocket>>();
+  private reconnectCoordinator = new ReconnectCoordinator();
+  private sessionWatchdog = new SessionWatchdog();
 
   constructor() {
     this.baseSessionPath = process.env.WA_SESSION_PATH || './data/wa-session';
+    OutboundSender.registerWakeupHandler((sessionId) => {
+      this.triggerReconnectIfIdle(sessionId);
+    });
   }
 
   /**
    * Mendaftarkan dan memulai satu instance sesi WhatsApp Baileys untuk tenant tertentu.
    */
-  async registerSession(config: WhatsAppSessionConfig): Promise<WASocket> {
+  async registerSession(
+    config: WhatsAppSessionConfig,
+    internalOpts?: { preserveReconnectAttempts?: number; isRegisteredHint?: boolean }
+  ): Promise<WASocket> {
     const sessionId = config.sessionId.trim();
     if (!sessionId) {
       throw new Error('ID sesi WhatsApp tidak boleh kosong.');
@@ -94,25 +104,38 @@ export class WhatsAppBotManager {
       defaultQueryTimeoutMs: 60000,
     });
 
+    const credsRegistered = Boolean(
+      (authState?.creds as any)?.registered ||
+        authState?.creds?.me?.id ||
+        internalOpts?.isRegisteredHint
+    );
+
     const entry: WhatsAppSessionEntry = {
       sessionId,
       sock,
       config,
       status: 'connecting',
       storage: storageType,
-      reconnectAttempts: 0,
+      isRegistered: credsRegistered,
+      reconnectAttempts: internalOpts?.preserveReconnectAttempts ?? 0,
       clearSession: clearSessionHandler,
     };
 
     sessionRegistry.set(sessionId, entry);
 
     // 1. Tangani pembaruan kredensial sesi
-    sock.ev.on('creds.update', saveCredsHandler);
+    sock.ev.on('creds.update', async () => {
+      if ((authState?.creds as any)?.registered || authState?.creds?.me?.id) {
+        entry.isRegistered = true;
+      }
+      await saveCredsHandler();
+    });
 
     // 2. Tangani siklus hidup koneksi & QR code
     ConnectionEventHandler.attach(entry, DisconnectReason, {
       onReconnect: (sId) => this.reconnect(sId),
       isShuttingDown: () => this.isShuttingDown,
+      reconnectCoordinator: this.reconnectCoordinator,
     });
 
     // 3. Pasang Router Pesan Masuk
@@ -129,25 +152,12 @@ export class WhatsAppBotManager {
     return sock;
   }
 
-  /**
-   * Menghubungkan ulang sesi yang terputus sementara.
-   */
-  private async reconnect(sessionId: string): Promise<void> {
-    const entry = sessionRegistry.get(sessionId);
-    if (!entry || entry.isDestroyed) return;
-
-    whatsappLogger.info(`Mencoba reconnect WhatsApp sesi '${sessionId}' (percobaan ke-${entry.reconnectAttempts})...`, {
-      action: 'reconnect_session',
-      sessionId,
-      attempts: entry.reconnectAttempts,
-    });
-
+  private teardownEntrySocket(entry: WhatsAppSessionEntry): void {
     entry.isDestroyed = true;
     if (entry.reconnectTimer) {
       clearTimeout(entry.reconnectTimer);
       entry.reconnectTimer = undefined;
     }
-
     try {
       entry.sock.ev.removeAllListeners('connection.update');
       entry.sock.ev.removeAllListeners('creds.update');
@@ -156,8 +166,60 @@ export class WhatsAppBotManager {
     } catch {
       // Abaikan jika sudah tertutup
     }
+  }
 
-    await this.registerSession(entry.config);
+  /**
+   * Menghubungkan ulang sesi yang terputus sementara dengan mempertahankan jumlah percobaan backoff.
+   */
+  private async reconnect(sessionId: string): Promise<void> {
+    const entry = sessionRegistry.get(sessionId);
+    if (!entry || entry.isDestroyed) return;
+
+    const attempts = entry.reconnectAttempts;
+    const isRegisteredHint = Boolean(entry.isRegistered || entry.phoneNumber);
+
+    whatsappLogger.info(`Mencoba reconnect WhatsApp sesi '${sessionId}' (percobaan ke-${attempts})...`, {
+      action: 'reconnect_session',
+      sessionId,
+      attempts,
+    });
+
+    this.teardownEntrySocket(entry);
+
+    await this.registerSession(entry.config, {
+      preserveReconnectAttempts: attempts,
+      isRegisteredHint,
+    });
+  }
+
+  /**
+   * Memicu reconnect pasif untuk sesi terdaftar yang terjebak di status 'close' tanpa timer aktif.
+   */
+  triggerReconnectIfIdle(sessionId: string): void {
+    if (this.isShuttingDown) return;
+    const entry = sessionRegistry.get(sessionId);
+    if (
+      !entry ||
+      entry.status !== 'close' ||
+      !entry.isRegistered ||
+      entry.isDestroyed ||
+      entry.reconnectTimer ||
+      this.reconnectCoordinator.isReconnecting(sessionId)
+    ) {
+      return;
+    }
+
+    this.reconnectCoordinator
+      .executeSingleFlight(sessionId, () => this.reconnect(sessionId), () => {
+        const latest = sessionRegistry.get(sessionId);
+        if (latest && !latest.isDestroyed && !this.isShuttingDown) {
+          this.reconnectCoordinator.schedule(latest, 'backoff_reconnect', {
+            isShuttingDown: () => this.isShuttingDown,
+            onReconnect: (sId) => this.reconnect(sId),
+          });
+        }
+      })
+      .catch(() => {});
   }
 
   getSession(sessionId?: string): WhatsAppSessionEntry | undefined {
@@ -232,6 +294,11 @@ export class WhatsAppBotManager {
   async initFromEnv(): Promise<void> {
     whatsappLogger.info('Mode produksi murni aktif: memulihkan sesi WhatsApp berstatus connected per-tenant dari database...');
     await this.restoreActiveSessions();
+    this.sessionWatchdog.start(() => sessionRegistry.getAll().values(), {
+      isShuttingDown: () => this.isShuttingDown,
+      isReconnecting: (sId) => this.reconnectCoordinator.isReconnecting(sId),
+      onTriggerReconnect: (entry) => this.triggerReconnectIfIdle(entry.sessionId),
+    });
   }
 
   async stopSession(sessionId: string, purge: boolean = false): Promise<void> {
@@ -257,14 +324,7 @@ export class WhatsAppBotManager {
         }
       }
 
-      try {
-        entry.sock.ev.removeAllListeners('connection.update');
-        entry.sock.ev.removeAllListeners('creds.update');
-        entry.sock.ev.removeAllListeners('messages.upsert');
-        entry.sock.end(undefined);
-      } catch {
-        // Abaikan jika sudah tertutup
-      }
+      this.teardownEntrySocket(entry);
       if (purge && entry.clearSession) {
         await entry.clearSession().catch((err) => {
           whatsappLogger.warn(`Gagal membersihkan sesi storage: ${err.message}`);
@@ -315,6 +375,7 @@ export class WhatsAppBotManager {
 
   async stopAll(): Promise<void> {
     this.isShuttingDown = true;
+    this.sessionWatchdog.stop();
     whatsappLogger.info('Menghentikan seluruh sesi WhatsApp...', { action: 'stop_all' });
 
     for (const [id, entry] of sessionRegistry.getAll().entries()) {

@@ -1,13 +1,21 @@
 import { ScheduleReminderParser } from "./schedule-reminder.parser";
+import { parseExplicitDurationMinutes } from "./schedule-duration.parser";
 
 export interface RelativeParsedTimeRange {
   startAt: string;
   endAt: string;
   extractedTitle: string;
+  durationMinutes?: number;
+  hasExplicitDurationOrRange?: boolean;
 }
 
+const RELATIVE_WORDS: Record<string, number> = {
+  satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6,
+  tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10, sebelas: 11, "dua belas": 12,
+};
+
 const RELATIVE_TIME_RE =
-  /\b(?:(setengah)|(\d+(?:[.,]\d+)?))\s*(jam|menit)\s*(?:lagi|ke\s*depan|kedepan|mendatang|berikutnya)(?:\s+dari\s+sekarang)?\b/i;
+  /\b(?:(setengah|sejam)|(\d+(?:[.,]\d+)?)|(satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|dua\s+belas))\s*(?:(jam|menit)\s+)?(?:lagi|ke\s*depan|kedepan|mendatang|berikutnya)(?:\s+dari\s+sekarang)?\b/i;
 
 export function extractExplicitLabelledTitle(text: string): string | null {
   const stripped = ScheduleReminderParser.stripReminderClause(text);
@@ -34,9 +42,19 @@ export function parseRelativeScheduleTime(
   const match = text.match(RELATIVE_TIME_RE);
   if (!match) return null;
 
-  const isHalf = Boolean(match[1]);
-  const rawQty = isHalf ? 0.5 : parseFloat((match[2] || "0").replace(",", "."));
-  const unit = (match[3] || "").toLowerCase();
+  const special = match[1]?.toLowerCase();
+  const spelled = match[3]?.toLowerCase().replace(/\s+/g, " ");
+  const unit = (match[4] || (special === "sejam" ? "jam" : "")).toLowerCase();
+  if (!unit) return null;
+
+  const rawQty =
+    special === "setengah"
+      ? 0.5
+      : special === "sejam"
+      ? 1
+      : spelled && RELATIVE_WORDS[spelled] !== undefined
+      ? RELATIVE_WORDS[spelled]!
+      : parseFloat((match[2] || "0").replace(",", "."));
 
   if (!Number.isFinite(rawQty) || rawQty <= 0) return null;
 
@@ -46,7 +64,10 @@ export function parseRelativeScheduleTime(
   const startDate = new Date(referenceDate.getTime() + offsetMinutes * 60_000);
   // Bulatkan detik/milidetik agar rapi di tampilan jadwal dan kalender
   startDate.setSeconds(0, 0);
-  const endDate = new Date(startDate.getTime() + 60 * 60_000);
+
+  const explicitDurationMinutes = parseExplicitDurationMinutes(text);
+  const durationMinutes = explicitDurationMinutes ?? 60;
+  const endDate = new Date(startDate.getTime() + durationMinutes * 60_000);
 
   const labelledTitle = extractExplicitLabelledTitle(text);
   let extractedTitle = labelledTitle;
@@ -54,6 +75,7 @@ export function parseRelativeScheduleTime(
   if (!extractedTitle) {
     extractedTitle = ScheduleReminderParser.stripReminderClause(text)
       .replace(RELATIVE_TIME_RE, " ")
+      .replace(/\b(?:selama|durasi)\s+\S+(?:\s+\S+)?\s*(?:jam|menit|mnt)\b/gi, " ")
       .replace(
         /(?:jadwalkan|jadwakan|jadwalin|agendakan|agenda\s*kan|bikin(?:kan)?\s+jadwal|atur(?:kan)?(?:\s+aku)?\s+jadwal|buat(?:kan)?(?:\s+aku)?\s+jadwal|tambah\s+jadwal|bo+k+ing(?:\s*kan)?|boking|buking|reservasi|janji\s+temu)/gi,
         " "
@@ -75,5 +97,7 @@ export function parseRelativeScheduleTime(
     startAt: startDate.toISOString(),
     endAt: endDate.toISOString(),
     extractedTitle,
+    durationMinutes,
+    hasExplicitDurationOrRange: explicitDurationMinutes !== null,
   };
 }

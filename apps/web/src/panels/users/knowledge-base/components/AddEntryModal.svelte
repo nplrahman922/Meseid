@@ -1,25 +1,36 @@
 <script lang="ts">
-	import type { NewEntryPayload } from '../knowledge-base.types';
+	import EntryMediaUploader from './EntryMediaUploader.svelte';
+	import type {
+		KnowledgeBaseMedia,
+		NewEntryPayload,
+		PendingMediaUpload
+	} from '../knowledge-base.types';
 
 	interface Props {
 		isOpen?: boolean;
+		editingKbId?: string | null;
 		initialTitle?: string;
 		initialCategory?: string;
 		initialContent?: string;
 		initialIsInternal?: boolean;
+		initialMedia?: KnowledgeBaseMedia[];
 		availableCategories?: string[];
-		onSave?: (payload: NewEntryPayload) => Promise<void> | void;
+		onSave?: (payload: NewEntryPayload, pendingMedia: PendingMediaUpload[]) => Promise<void> | void;
+		onDeleteExistingMedia?: (kbId: string, mediaId: string) => Promise<void> | void;
 		onClose?: () => void;
 	}
 
 	let {
 		isOpen = false,
+		editingKbId = null,
 		initialTitle = '',
 		initialCategory = 'Produk / Harga',
 		initialContent = '',
 		initialIsInternal = false,
+		initialMedia = [],
 		availableCategories = ['Produk / Harga', 'Jam operasional', 'Produk', 'FAQ', 'Kebijakan'],
 		onSave,
+		onDeleteExistingMedia,
 		onClose
 	}: Props = $props();
 
@@ -29,6 +40,8 @@
 	let isCustomCat = $state(false);
 	let content = $state('');
 	let isInternal = $state(false);
+	let existingMedia = $state<KnowledgeBaseMedia[]>([]);
+	let pendingUploads = $state<PendingMediaUpload[]>([]);
 	let isSaving = $state(false);
 	let errorMessage = $state('');
 
@@ -37,6 +50,8 @@
 			title = initialTitle;
 			content = initialContent;
 			isInternal = initialIsInternal ?? false;
+			existingMedia = [...(initialMedia || [])];
+			pendingUploads = [];
 			errorMessage = '';
 			isSaving = false;
 
@@ -64,6 +79,33 @@
 		}
 	}
 
+	function handleAddMediaFiles(files: FileList, altDescription?: string) {
+		const remaining = Math.max(0, 3 - (existingMedia.length + pendingUploads.length));
+		const next: PendingMediaUpload[] = [];
+		for (let i = 0; i < Math.min(files.length, remaining); i++) {
+			const f = files.item(i);
+			if (!f) continue;
+			if (f.size > 5 * 1024 * 1024) {
+				errorMessage = `File "${f.name}" melebihi batas 5 MB.`;
+				continue;
+			}
+			next.push({ file: f, altDescription: altDescription?.trim() || undefined });
+		}
+		if (next.length > 0) {
+			pendingUploads = [...pendingUploads, ...next];
+		}
+	}
+
+	function handleRemovePending(idx: number) {
+		pendingUploads = pendingUploads.filter((_, i) => i !== idx);
+	}
+
+	async function handleDeleteExisting(mediaId: string) {
+		if (!editingKbId || !onDeleteExistingMedia) return;
+		await onDeleteExistingMedia(editingKbId, mediaId);
+		existingMedia = existingMedia.filter((m) => m.id !== mediaId);
+	}
+
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
 		if (!title.trim() || !content.trim()) return;
@@ -76,12 +118,15 @@
 		errorMessage = '';
 		try {
 			if (onSave) {
-				await onSave({
-					title: title.trim(),
-					category: finalCategory,
-					content: content.trim(),
-					is_internal: isInternal
-				});
+				await onSave(
+					{
+						title: title.trim(),
+						category: finalCategory,
+						content: content.trim(),
+						is_internal: isInternal
+					},
+					pendingUploads
+				);
 			}
 			onClose?.();
 		} catch (err: any) {
@@ -178,6 +223,17 @@
 						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
 					></textarea>
 				</div>
+
+				<!-- Optional Photo Attachment -->
+				<EntryMediaUploader
+					kbId={editingKbId}
+					{existingMedia}
+					{pendingUploads}
+					disabled={isSaving}
+					onAddFiles={handleAddMediaFiles}
+					onRemovePending={handleRemovePending}
+					onDeleteExisting={handleDeleteExisting}
+				/>
 
 				<!-- Internal / Confidential Toggle -->
 				<div class="flex items-start gap-2.5 p-3 rounded-xl bg-gray-50 border border-[#E5E7EB]">

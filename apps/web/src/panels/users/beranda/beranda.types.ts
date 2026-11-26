@@ -1,13 +1,15 @@
-export interface MetricsSummary {
+import type { BillingSummaryData } from '../langganan/langganan.types';
+
+export interface BerandaMetrics {
 	transactionsCount: number;
 	transactionsVerified: number;
 	cashBalance: number;
-	initialCash: number;
-	messagesCount: number;
-	messagesChannels: string;
-	remainingTokens: number;
-	remainingTokensPercent: number;
-	periodLabel: string;
+	monthNetCashFlow: number;
+	messagesTodayCount: number;
+	whatsappTodayCount: number;
+	telegramTodayCount: number;
+	monthLabel: string;
+	timezone: string;
 }
 
 export interface ChannelMiniStatus {
@@ -15,9 +17,11 @@ export interface ChannelMiniStatus {
 	name: string;
 	status: 'connected' | 'disconnected';
 	detail: string;
+	badgeText?: string;
 }
 
 export interface WeeklyCashFlowDay {
+	date: string;
 	dayCode: string;
 	income: number;
 	expense: number;
@@ -29,16 +33,16 @@ export interface WeeklyFinanceSummary {
 	totalIncome: number;
 	totalExpense: number;
 	days: WeeklyCashFlowDay[];
-	breakdownText: string;
 }
 
 export interface RecentActivityItem {
 	id: string;
+	category: 'keuangan' | 'chat' | 'jadwal' | 'dokumen' | 'moderasi';
 	title: string;
-	amountOrAction: string;
+	detail: string;
 	timestamp: string;
 	channelOrSource: string;
-	actionUrl?: string;
+	targetTab: 'keuangan' | 'kanal' | 'jadwal' | 'dokumen';
 }
 
 export interface UpcomingScheduleItem {
@@ -47,3 +51,42 @@ export interface UpcomingScheduleItem {
 	timeRange: string;
 	statusOrType: string;
 }
+
+export interface ActionQueueSummary {
+	pendingBookingsCount: number;
+	collisionBookingsCount: number;
+	unresolvedKbCount: number;
+	todayModerationCount: number;
+}
+
+export interface BerandaSummaryResponse {
+	timezone: string;
+	period: {
+		monthStart: string;
+		todayDate: string;
+		monthLabel: string;
+		weekStart: string;
+		weekEnd: string;
+		weekLabel: string;
+	};
+	metrics: {
+		transactionsCount: number;
+		transactionsVerified: number;
+		cashBalance: number;
+		monthNetCashFlow: number;
+		messagesTodayCount: number;
+		whatsappTodayCount: number;
+		telegramTodayCount: number;
+	};
+	weeklyFinance: WeeklyFinanceSummary;
+	storeStatus: {
+		isOpen: boolean;
+		autoReplyEnabled: boolean;
+		customerBookingEnabled: boolean;
+		hoursLabel: string;
+	};
+	actionQueue: ActionQueueSummary;
+	recentActivities: RecentActivityItem[];
+}
+
+export type BerandaBillingSnapshot = Pick<BillingSummaryData, 'subscription' | 'wallet' | 'fx'>;

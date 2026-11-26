@@ -1,4 +1,8 @@
 import { createModuleLogger } from "../../logs";
+import { withSystemContext } from "../../db/client";
+import { getOwnerSubscriptionTierAction } from "../owner/personalisasi/presets/actions/get-owner-subscription-tier.action";
+import { checkAiAllowanceAction } from "../billing/actions/check-ai-allowance.action";
+import { detectInboundFormat } from "../documents/parsers/inbound-file.parser";
 import type { InboundMessageInput, ProcessInboundResponse } from "./chat.schema";
 import { InboundRecorder } from "./pipeline/inbound-recorder";
 import { OwnerResolver } from "./pipeline/owner-resolver";
@@ -8,10 +12,16 @@ import { DiscussionOrchestrator } from "./pipeline/discussion-orchestrator";
 import { ChatPersister } from "./pipeline/chat-persister";
 import { PresetResolver } from "./pipeline/preset-resolver";
 import { AccessGate } from "./pipeline/access-gate";
+import { evaluateSafetyThreatGuard } from "./moderation/safety-threat-guard";
+import { recordUnansweredQuestionSafely } from "./pipeline/discussion-fallback.helper";
+import { resolveAssistantAccess } from "./pipeline/assistant-access.resolver";
 import { isGroupTarget } from "./pipeline/group-thread.util";
 import { OperatingHoursEvaluator } from "./pipeline/operating-hours.evaluator";
 import { MediaPreprocessor } from "./pipeline/media-preprocessor";
 import { ReplyFinalizer } from "./pipeline/reply-finalizer";
+import { FinanceChatOrchestrator } from "./pipeline/finance-chat.orchestrator";
+import { ScheduleCustomerBookingExecutor } from "./pipeline/schedule-customer-booking.executor";
+import { aiAdapter } from "../../adapters/ai";
 
 const chatLogger = createModuleLogger("chat-service");
 
@@ -34,6 +44,14 @@ export class ChatService {
 
     const owner = await OwnerResolver.resolveOrBindOwner(payload);
     if (!owner) return { status: "ignored", reply_text: "", reason: "unregistered_channel" };
+    if (owner.owner_status !== "active" || (owner.user_status && owner.user_status !== "active")) {
+      chatLogger.warn(`Pesan masuk ditolak: akun tenant ${owner.owner_id} berstatus non-aktif/suspended.`, {
+        ownerId: owner.owner_id,
+        ownerStatus: owner.owner_status,
+        channel: payload.channel,
+      });
+      return { status: "ignored", reply_text: "", reason: "account_suspended" };
+    }
 
     const check = await InboundRecorder.recordOrCheckInboundMessage(payload, owner.owner_id);
     if (!check.shouldProcess) return { status: "ignored", reply_text: "", reason: check.reason };
@@ -53,18 +71,23 @@ export class ChatService {
           matchedWord: access.moderationMatchedWord,
           decisionSource: access.moderationDecisionSource,
           aiReason: access.moderationAiReason,
+          moderatedMessageText: access.moderatedText,
         });
         return { status: "success", reply_text: access.moderationWarningReply };
       }
 
       const persona = access.effectivePersona || access.groupPersona || this.determinePersona(payload, owner);
       const isGroup = isGroupTarget({ chatType: payload.chat_type, chatId: payload.chat_id });
-      const isOwner = isGroup ? Boolean(access.isVerifiedOwner && persona === "assistant") : persona === "assistant";
+      const { hasAssistantAccess, isVerifiedOwnerSender } = resolveAssistantAccess({
+        persona,
+        isGroup,
+        isVerifiedOwner: access.isVerifiedOwner,
+      });
 
-      const hoursEval = await OperatingHoursEvaluator.evaluate(owner.owner_id, isOwner, persona);
+      const hoursEval = await OperatingHoursEvaluator.evaluate(owner.owner_id, hasAssistantAccess, persona);
       if (hoursEval.shouldIntercept && hoursEval.replyMessage) {
         await ChatPersister.persistInboundSuccess(payload, owner, hoursEval.replyMessage, {
-          isOwner,
+          isOwner: isVerifiedOwnerSender,
           persona,
           summary: "Balasan otomatis di luar jam operasional",
           intent: "out_of_hours",
@@ -73,25 +96,186 @@ export class ChatService {
       }
 
       const preset = await PresetResolver.resolveRuntimePreset(owner.owner_id, persona);
-      const media = await MediaPreprocessor.preprocess({ payload, preset, isOwner, initialText: payload.text?.trim() || callbackText || "" });
+      const hasDocAttachment = Boolean(
+        payload.attachments?.some((a) => {
+          const fmt = detectInboundFormat(a.mime_type, a.file_name);
+          return fmt === "pdf" || fmt === "docx" || fmt === "xlsx" || a.file_type === "document";
+        })
+      );
+      const isProForDoc =
+        hasAssistantAccess && hasDocAttachment
+          ? await withSystemContext((tx) => getOwnerSubscriptionTierAction(tx, owner.owner_id)).then((s) => s.is_pro)
+          : undefined;
+      const media = await MediaPreprocessor.preprocess({
+        payload,
+        preset,
+        isOwner: hasAssistantAccess,
+        isPro: isProForDoc,
+        ownerId: owner.owner_id,
+        requestId: payload.external_message_id,
+        initialText: payload.text?.trim() || callbackText || "",
+        preTranscribedAudioText: access.preTranscribedAudioText,
+      });
       if (media.earlyResponse) return media.earlyResponse;
 
       const cleanScheduleMessage = media.rawUserMessage;
       const baseMessage = quotedText ? `[Membalas pesan]: "${quotedText}"\n\n[Pesan Pengguna]: ${media.rawUserMessage}` : media.rawUserMessage;
       const senderName = payload.sender_name?.trim();
-      const userMessage = isGroup && senderName && baseMessage ? `[${senderName}${isOwner ? " (Owner)" : ""}]: ${baseMessage}` : baseMessage;
+      const userMessage = isGroup && senderName && baseMessage ? `[${senderName}${isVerifiedOwnerSender ? " (Owner)" : ""}]: ${baseMessage}` : baseMessage;
 
       if (!userMessage) {
         await ChatPersister.markInboundFailed(payload, "empty_message");
-        return { status: "success", reply_text: persona === "assistant" ? "Halo Bos! Ada yang bisa saya bantu catat untuk pembukuan hari ini?" : `Halo! Selamat datang di ${owner.business_name}. Ada yang bisa kami bantu?` };
+        return { status: "success", reply_text: persona === "assistant" ? "Halo Bos! Ada yang bisa saya bantu hari ini?" : `Halo! Selamat datang di ${owner.business_name}. Ada yang bisa kami bantu?` };
       }
 
-      const chatContext = await ContextLoader.loadChatContext(owner, isOwner, { isGroup });
-      const memory = await MemoryWindowReader.processUserMemory(payload, owner.owner_id, isOwner, persona, media.rawUserMessage);
+      const threatGuard = evaluateSafetyThreatGuard(cleanScheduleMessage || userMessage, owner.business_name);
+      if (threatGuard.blocked && threatGuard.replyText) {
+        await ChatPersister.persistInboundSuccess(payload, owner, threatGuard.replyText, {
+          isOwner: isVerifiedOwnerSender,
+          persona,
+          summary: `Penolakan keamanan pra-LLM (${threatGuard.reason})`,
+          intent: "general",
+        });
+        if (persona === "admin") {
+          await recordUnansweredQuestionSafely(owner.owner_id, cleanScheduleMessage || userMessage, {
+            channel: payload.channel,
+            reason: "out_of_scope",
+          });
+        }
+        return { status: "success", reply_text: threatGuard.replyText };
+      }
+
+      const chatContext = await ContextLoader.loadChatContext(owner, hasAssistantAccess, {
+        channel: payload.channel,
+        isGroup,
+        chatId: payload.chat_id,
+        senderId: payload.sender_id,
+      });
+
+      const hasPhotoAttachment = Boolean(
+        payload.attachments?.some((a) => a.file_type === "photo" || a.mime_type?.startsWith("image/"))
+      );
+      const financePrep = await FinanceChatOrchestrator.prepareContext({
+        owner,
+        persona,
+        isVerifiedOwnerSender,
+        chatId: payload.chat_id,
+        userMessage: cleanScheduleMessage,
+        hasPhotoAttachment,
+        responseLanguage: chatContext.responseLanguage,
+      });
+      if (financePrep.earlyBlockReply) {
+        await ChatPersister.persistInboundSuccess(payload, owner, financePrep.earlyBlockReply, {
+          isOwner: isVerifiedOwnerSender,
+          persona,
+          summary: `Penolakan akses MCP (${financePrep.blockedReason})`,
+          intent: "inquiry",
+        });
+        return { status: "success", reply_text: financePrep.earlyBlockReply };
+      }
+
+      const financeFastPending = await FinanceChatOrchestrator.tryProcessPendingFastPath({
+        owner,
+        payload,
+        persona,
+        isVerifiedOwnerSender,
+        userMessage: cleanScheduleMessage,
+        hasPhotoAttachment,
+        responseLanguage: chatContext.responseLanguage,
+      });
+      if (financeFastPending?.handled) {
+        await ChatPersister.persistInboundSuccess(payload, owner, financeFastPending.replyText, {
+          isOwner: isVerifiedOwnerSender,
+          persona,
+          summary: "Eksekusi konfirmasi dua langkah pembukuan",
+          intent: "transaction_confirm",
+        });
+        return {
+          status: "success",
+          reply_text: financeFastPending.replyText,
+          attachments: financeFastPending.attachments,
+        };
+      }
+
+      if (!hasAssistantAccess) {
+        const customerBookingFast = await ScheduleCustomerBookingExecutor.tryProcessPendingFastPath({
+          owner,
+          payload,
+          userMessage: cleanScheduleMessage,
+          isGroup,
+          responseLanguage: chatContext.responseLanguage,
+          effectiveModel: preset.model_id,
+        });
+        if (customerBookingFast.handled && customerBookingFast.replyText) {
+          const styledReply = aiAdapter.styleChatReply(customerBookingFast.replyText, payload.channel);
+          await ChatPersister.persistInboundSuccess(payload, owner, styledReply, {
+            isOwner: isVerifiedOwnerSender,
+            persona,
+            summary: "Eksekusi konfirmasi dua langkah booking pelanggan",
+            intent: "schedule",
+          });
+          return { status: "success", reply_text: styledReply };
+        }
+      }
+
+      const memory = await MemoryWindowReader.processUserMemory(
+        payload,
+        owner.owner_id,
+        hasAssistantAccess,
+        persona,
+        media.rawUserMessage,
+        { isVerifiedOwnerSender }
+      );
+
+      const aiAllowance = await withSystemContext((tx) =>
+        checkAiAllowanceAction(tx, owner.owner_id, {
+          isPaidModel: preset.tier_required === "pro",
+          isOwner: hasAssistantAccess,
+        })
+      );
+      if (!aiAllowance.allowed && aiAllowance.blockReply) {
+        await ChatPersister.persistInboundSuccess(payload, owner, aiAllowance.blockReply, {
+          isOwner: isVerifiedOwnerSender,
+          persona,
+          summary: `Penahanan kuota AI (${aiAllowance.blockReason})`,
+          intent: "quota_limit",
+        });
+        return { status: "success", reply_text: aiAllowance.blockReply };
+      }
 
       try {
-        const discussion = await DiscussionOrchestrator.executeDiscussionLoop({ userMessage, persona, owner, chatContext, memory, effectiveModel: preset.model_id, preset, channel: payload.channel, isGroup, attachments: payload.attachments });
-        return await ReplyFinalizer.finalizeAndPersist({ owner, payload, isOwner, isGroup, persona, userMessage: cleanScheduleMessage, rawReply: discussion.reply, aiResult: discussion.aiResult, startTimeMs, responseLanguage: chatContext.responseLanguage });
+        const discussion = await DiscussionOrchestrator.executeDiscussionLoop({
+          userMessage,
+          persona,
+          owner,
+          chatContext: {
+            ...chatContext,
+            injectedFinanceSkills: financePrep.injectedFinanceSkills,
+            financeTools: financePrep.financeTools,
+          },
+          memory,
+          effectiveModel: preset.model_id,
+          requestId: payload.external_message_id,
+          preset,
+          channel: payload.channel,
+          isGroup,
+          attachments: payload.attachments,
+        });
+        return await ReplyFinalizer.finalizeAndPersist({
+          owner,
+          payload,
+          isOwner: hasAssistantAccess,
+          isVerifiedOwnerSender,
+          isGroup,
+          persona,
+          userMessage: cleanScheduleMessage,
+          rawReply: discussion.reply,
+          aiResult: discussion.aiResult,
+          startTimeMs,
+          responseLanguage: chatContext.responseLanguage,
+          effectiveModel: preset.model_id,
+          recentTurns: memory.recentTurns,
+        });
       } catch (aiErr: any) {
         chatLogger.error(`Gagal memanggil AI Pipeline: ${aiErr.message}`, aiErr, { channel: payload.channel, senderId: payload.sender_id });
         await ChatPersister.markInboundFailed(payload, aiErr.message);

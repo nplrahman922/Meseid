@@ -1,10 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import JadwalHeader from './components/JadwalHeader.svelte';
-	import JadwalNavTabs from './components/JadwalNavTabs.svelte';
 	import GoogleCalendarSyncCard from './components/GoogleCalendarSyncCard.svelte';
 	import KalenderBulanCard from './components/KalenderBulanCard.svelte';
-	import RincianJadwalGrid from './components/RincianJadwalGrid.svelte';
 	import PermintaanPembeliSection from './components/PermintaanPembeliSection.svelte';
 	import AddScheduleModal from './components/AddScheduleModal.svelte';
 	import EventDetailModal from './components/EventDetailModal.svelte';
@@ -39,6 +37,8 @@
 		deleteSchedule,
 		respondBooking,
 		proposeBookingTime,
+		deleteBookingFromQueue,
+		cleanupCompletedBookings,
 		triggerGoogleSync,
 		fetchGoogleCalendars,
 		selectGoogleCalendar,
@@ -59,6 +59,8 @@
 
 	let currentViewMode = $state<CalendarViewMode>('bulan');
 	let selectedDateStr = $state<string | null>(null);
+	let quickAddDateStr = $state<string | null>(null);
+	let showSettingsDrawer = $state(false);
 	let toastMessage = $state('');
 	let isAddModalOpen = $state(false);
 	let isDetailModalOpen = $state(false);
@@ -253,6 +255,24 @@
 			} catch (err: any) {
 				showToast(`Gagal menolak: ${err.message}`);
 			}
+		} else if (action === 'hapus') {
+			try {
+				await deleteBookingFromQueue(id);
+				showToast('Permohonan dihapus dari antrean (agenda di kalender tetap aman).');
+				await loadAllData(false);
+			} catch (err: any) {
+				showToast(`Gagal menghapus dari antrean: ${err.message}`);
+			}
+		}
+	}
+
+	async function handleCleanupCompletedBookings() {
+		try {
+			const res = await cleanupCompletedBookings();
+			showToast(res.message);
+			await loadAllData(false);
+		} catch (err: any) {
+			showToast(`Gagal membersihkan antrean: ${err.message}`);
 		}
 	}
 
@@ -267,47 +287,55 @@
 </script>
 
 <div class="max-w-6xl mx-auto space-y-6 sm:space-y-8">
-	<JadwalHeader {businessName} {role} {dateText} />
-
-	<GoogleCalendarSyncCard
-		state={googleState}
-		calendars={googleCalendars}
-		onSync={() => handleGoogleSync(false)}
-		onSelectCalendar={handleSelectCalendar}
-		onDisconnect={handleDisconnectGoogle}
-		{isSyncing}
+	<JadwalHeader
+		{businessName}
+		{role}
+		{dateText}
+		googleConnected={googleState.connected}
+		ownerTimezone={googleState.timezone || 'Asia/Jakarta'}
+		pendingCount={customerInquiries.filter((i) => i.status === 'pending' || i.status === 'negotiating').length}
+		showSettings={showSettingsDrawer}
+		onToggleSettings={() => (showSettingsDrawer = !showSettingsDrawer)}
 	/>
 
-	<ScheduleReminderCard
-		settings={reminderSettings}
-		onSave={handleSaveReminderSettings}
-	/>
+	{#if showSettingsDrawer}
+		<div class="space-y-6">
+			<GoogleCalendarSyncCard
+				state={googleState}
+				calendars={googleCalendars}
+				onSync={() => handleGoogleSync(false)}
+				onSelectCalendar={handleSelectCalendar}
+				onDisconnect={handleDisconnectGoogle}
+				{isSyncing}
+			/>
 
-	<JadwalNavTabs
-		activeMode={currentViewMode}
-		onSelectMode={(mode) => (currentViewMode = mode)}
-		onAddSchedule={() => (isAddModalOpen = true)}
-	/>
-
-	{#if currentViewMode === 'bulan'}
-		<KalenderBulanCard
-			events={confirmedEvents}
-			{selectedDateStr}
-			onSelectDate={(dateStr) => {
-				selectedDateStr = selectedDateStr === dateStr ? null : dateStr;
-			}}
-		/>
+			<ScheduleReminderCard
+				settings={reminderSettings}
+				onSave={handleSaveReminderSettings}
+			/>
+		</div>
 	{/if}
 
-	<RincianJadwalGrid
+	<KalenderBulanCard
 		events={confirmedEvents}
+		inquiries={customerInquiries}
+		ownerTimezone={googleState.timezone || 'Asia/Jakarta'}
+		bind:viewMode={currentViewMode}
 		{selectedDateStr}
-		onClearDateFilter={() => (selectedDateStr = null)}
+		onSelectDate={(dateStr) => {
+			selectedDateStr = dateStr;
+		}}
+		onAddScheduleAtDate={(dateStr) => {
+			selectedDateStr = dateStr;
+			quickAddDateStr = dateStr;
+			isAddModalOpen = true;
+		}}
 		onSelectEvent={(ev) => {
 			selectedEvent = ev;
 			isDetailModalOpen = true;
 		}}
 		onDeleteEvent={handleDeleteSchedule}
+		onInquiryAction={handleInquiryAction}
 	/>
 
 	<CustomerBookingSettingsCard
@@ -318,13 +346,18 @@
 	<PermintaanPembeliSection
 		inquiries={customerInquiries}
 		onAction={handleInquiryAction}
+		onCleanupCompleted={handleCleanupCompletedBookings}
 	/>
 
 	<AddScheduleModal
 		isOpen={isAddModalOpen}
 		ownerTimezone={googleState.timezone || 'Asia/Jakarta'}
+		initialDateStr={quickAddDateStr || selectedDateStr}
 		defaultLeadMinutes={reminderSettings.lead_minutes}
-		onClose={() => (isAddModalOpen = false)}
+		onClose={() => {
+			isAddModalOpen = false;
+			quickAddDateStr = null;
+		}}
 		onSubmit={handleSaveNewSchedule}
 	/>
 

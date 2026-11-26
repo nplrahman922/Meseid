@@ -1,15 +1,22 @@
 <script lang="ts">
 	interface Props {
 		businessName?: string;
-		onConfirmErasure?: () => void;
+		isDeleting?: boolean;
+		errorMessage?: string;
+		onConfirmErasure?: (confirmPhrase: string) => Promise<void> | void;
 	}
 
-	let { businessName = 'Warung Bu Rina', onConfirmErasure }: Props = $props();
+	let {
+		businessName = 'Bisnis Anda',
+		isDeleting = false,
+		errorMessage = '',
+		onConfirmErasure
+	}: Props = $props();
 
 	let isModalOpen = $state(false);
 	let confirmationInput = $state('');
 
-	let targetConfirmationText = $derived(`HAPUS ${businessName.toUpperCase()}`);
+	let targetConfirmationText = $derived(`HAPUS ${(businessName || 'BISNIS ANDA').trim().toUpperCase()}`);
 	let isConfirmed = $derived(confirmationInput.trim() === targetConfirmationText);
 
 	function openModal() {
@@ -18,14 +25,14 @@
 	}
 
 	function closeModal() {
+		if (isDeleting) return;
 		isModalOpen = false;
 		confirmationInput = '';
 	}
 
-	function handleExecute() {
-		if (!isConfirmed) return;
-		onConfirmErasure?.();
-		closeModal();
+	async function handleExecute() {
+		if (!isConfirmed || isDeleting) return;
+		await onConfirmErasure?.(confirmationInput.trim());
 	}
 </script>
 
@@ -39,16 +46,16 @@
 			Tindakan sensitif — bukan tombol simpan.
 		</h3>
 		<p class="text-xs text-[#4B5563] leading-relaxed">
-			Penghapusan menghilangkan profil usaha, riwayat chat, entri pengetahuan, transaksi, serta dokumen dari akun Meseid. Bot berhenti dan koneksi kanal dicabut. Data yang sudah dihapus tidak bisa dipulihkan.
+			Penghapusan menghilangkan akun login, profil usaha, riwayat chat, entri pengetahuan, jadwal, pembukuan, dokumen, serta memutus sesi bot WhatsApp/Telegram Anda secara permanen. Data yang sudah dihapus tidak dapat dipulihkan.
 		</p>
 		<p class="text-xs text-[#6B7280]">
-			Salinan yang sudah diunduh atau disimpan di layanan pihak ketiga perlu Anda kelola terpisah. Kewajiban penyimpanan tertentu dijelaskan saat peninjauan permintaan.
+			Salinan yang sudah diekspor ke Google Calendar, Google Drive, atau perangkat lokal Anda perlu dikelola terpisah. Catatan pembayaran gateway sistem diputus identitasnya (dianonimkan).
 		</p>
 	</div>
 
 	<!-- Callout Warning -->
 	<div class="bg-[#F0FDF4] border border-[#DCFCE7] rounded-xl p-3.5 text-xs text-[#166534] leading-relaxed">
-		Sebelum melanjutkan: ekspor data yang masih dibutuhkan. Langkah berikutnya meminta verifikasi Owner dan konfirmasi dengan mengetik "{targetConfirmationText}".
+		Sebelum melanjutkan: ekspor data yang masih dibutuhkan terlebih dahulu. Penghapusan memerlukan verifikasi Owner dan konfirmasi dengan mengetik "{targetConfirmationText}".
 	</div>
 
 	<!-- Action Button -->
@@ -56,9 +63,15 @@
 		<button
 			type="button"
 			onclick={openModal}
-			class="px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
+			class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-red-200 bg-white text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
 		>
-			Tinjau penghapusan data
+			<svg class="w-4 h-4 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<polyline points="3 6 5 6 21 6" />
+				<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+				<line x1="10" y1="11" x2="10" y2="17" />
+				<line x1="14" y1="11" x2="14" y2="17" />
+			</svg>
+			<span>Tinjau penghapusan data</span>
 		</button>
 	</div>
 
@@ -83,13 +96,14 @@
 							Konfirmasi Pemusnahan Data (UU PDP)
 						</h3>
 						<p class="text-xs text-[#6B7280] mt-0.5">
-							Prosedur ini akan memanggil fungsi kanonikal delete_owner_data().
+							Prosedur ini menjalankan <code class="font-mono">delete_owner_data()</code> dan memutus seluruh sesi kanal aktif.
 						</p>
 					</div>
 					<button
 						type="button"
 						onclick={closeModal}
-						class="text-gray-400 hover:text-gray-600 text-lg leading-none cursor-pointer"
+						disabled={isDeleting}
+						class="text-gray-400 hover:text-gray-600 text-lg leading-none cursor-pointer disabled:opacity-50"
 					>
 						&times;
 					</button>
@@ -105,26 +119,31 @@
 					<input
 						type="text"
 						bind:value={confirmationInput}
+						disabled={isDeleting}
 						placeholder="Ketik teks di atas di sini..."
-						class="w-full px-3.5 py-2 text-xs font-mono bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-red-500"
+						class="w-full px-3.5 py-2 text-xs font-mono bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-red-500 disabled:bg-gray-50"
 					/>
+					{#if errorMessage}
+						<p class="text-xs text-red-600 font-medium">{errorMessage}</p>
+					{/if}
 				</div>
 
 				<div class="flex items-center justify-end gap-3 pt-3 border-t border-[#F3F4F6]">
 					<button
 						type="button"
 						onclick={closeModal}
-						class="px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-gray-50 cursor-pointer"
+						disabled={isDeleting}
+						class="px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-gray-50 cursor-pointer disabled:opacity-50"
 					>
 						Batal
 					</button>
 					<button
 						type="button"
 						onclick={handleExecute}
-						disabled={!isConfirmed}
+						disabled={!isConfirmed || isDeleting}
 						class="px-4 py-2 text-xs font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
 					>
-						Hapus Data Permanen
+						{isDeleting ? 'Menghapus Data...' : 'Hapus Data Permanen'}
 					</button>
 				</div>
 			</div>

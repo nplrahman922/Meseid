@@ -78,16 +78,24 @@ export class PromptEngine {
       partials.push(readMarkdown(join(PARTIALS_DIR, 'temporal-wib.md')));
     }
 
-    // Partials Format Output (JSON vs Plain Text)
+    // Partials Format Output (JSON Terpisah Assistant vs Admin Toko, atau Plain Text)
     if (modelProfile?.promptStyle === 'plain_text_regex') {
       partials.push(readMarkdown(join(PARTIALS_DIR, 'plain-text-format.md')));
-    } else {
+    } else if (persona === 'assistant') {
       partials.push(readMarkdown(join(PARTIALS_DIR, 'strict-json-format.md')));
+    } else {
+      partials.push(readMarkdown(join(PARTIALS_DIR, 'strict-json-format-admin.md')));
+    }
+
+    // Tempatkan panduan lampiran foto KB tepat setelah skema JSON agar konsisten dibaca model
+    if (businessContext?.hasKbMedia) {
+      partials.push(readMarkdown(join(PARTIALS_DIR, 'kb-media-guide.md')));
     }
 
     // Partials Penambahan Konteks Khusus (Few-Shot untuk Model Asing/Qwen)
     if (modelProfile?.requiresFewShot) {
-      partials.push(readMarkdown(join(PARTIALS_DIR, 'few-shot-qwen.md')));
+      const fewShotFile = persona === 'assistant' ? 'few-shot-qwen.md' : 'few-shot-qwen-admin.md';
+      partials.push(readMarkdown(join(PARTIALS_DIR, fewShotFile)));
     }
 
     // Partials Aturan Membalas Pesan Kutipan (WhatsApp / Telegram Reply)
@@ -96,10 +104,15 @@ export class PromptEngine {
       partials.push(readMarkdown(join(PARTIALS_DIR, 'group-mention-guard.md')));
     }
 
-    if (businessContext?.isGroup) {
+    if (businessContext?.isGroup && persona !== 'assistant') {
       partials.push(readMarkdown(join(PARTIALS_DIR, 'group-calendar-disabled.md')));
-    } else if (modelProfile?.promptStyle !== 'plain_text_regex') {
-      partials.push(readMarkdown(join(PARTIALS_DIR, 'schedule-dialect-hints.md')));
+    } else {
+      if (modelProfile?.promptStyle !== 'plain_text_regex') {
+        partials.push(readMarkdown(join(PARTIALS_DIR, 'schedule-dialect-hints.md')));
+      }
+      if (businessContext?.isGroup && persona === 'assistant') {
+        partials.push(readMarkdown(join(PARTIALS_DIR, 'group-assistant-schedule-guide.md')));
+      }
     }
 
     if (persona === 'assistant' && businessContext?.supportsWebSearch) {
@@ -120,6 +133,10 @@ export class PromptEngine {
           allowedLanguages: rawLang,
         });
     partials.push(languagePartial);
+
+    if (persona === 'assistant' && businessContext?.injectedFinanceSkills?.trim()) {
+      partials.push(businessContext.injectedFinanceSkills.trim());
+    }
 
     systemPrompt += '\n\n' + partials.filter(Boolean).join('\n\n');
 

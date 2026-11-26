@@ -61,3 +61,55 @@ export const updateJamOperasionalBodySchema = t.Object({
   }),
   auto_reply_enabled: t.Optional(t.Boolean()),
 });
+
+/**
+ * Skema validasi body untuk POST /api/owner/onboarding
+ */
+export const submitOnboardingBodySchema = t.Object({
+  userName: t.Optional(t.String()),
+  businessName: t.String(),
+  businessType: t.Union([
+    t.Literal("kuliner"),
+    t.Literal("toko"),
+    t.Literal("jasa"),
+    t.Literal("lainnya"),
+  ]),
+  customCategory: t.Optional(t.String()),
+  businessDescription: t.Optional(t.String()),
+  ownerPhone: t.Optional(t.String()),
+  phoneVerified: t.Optional(t.Boolean()),
+  timezone: t.Optional(t.String()),
+  connectedBots: t.Optional(
+    t.Array(
+      t.Object({
+        channel: t.Union([t.Literal("whatsapp"), t.Literal("telegram")]),
+        externalAccountId: t.String(),
+        sessionRef: t.Optional(t.String()),
+      })
+    )
+  ),
+  personalization: t.Optional(
+    t.Object({
+      botName: t.Optional(t.String()),
+      assistantBotName: t.Optional(t.String()),
+      speakingStyles: t.Optional(t.Array(t.String())),
+      customRules: t.Optional(t.Array(t.String())),
+      assistantSpeakingStyles: t.Optional(t.Array(t.String())),
+      assistantCustomRules: t.Optional(t.Array(t.String())),
+      storeLanguage: t.Optional(t.String()),
+      assistantLanguage: t.Optional(t.String()),
+      adminPersonaPrompt: t.Optional(t.String()),
+      assistantPersonaPrompt: t.Optional(t.String()),
+    })
+  ),
+  knowledgeBase: t.Optional(
+    t.Array(
+      t.Object({
+        category: t.String(),
+        title: t.String(),
+        content: t.String(),
+        is_internal: t.Optional(t.Boolean()),
+      })
+    )
+  ),
+});

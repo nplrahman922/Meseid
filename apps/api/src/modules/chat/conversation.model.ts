@@ -22,10 +22,17 @@ export interface SaveConversationMessageInput {
   content: string;
 }
 
+export type ConversationHistoryScope =
+  | "strict_is_owner"
+  | "thread_all_personas"
+  | "thread_admin_safe";
+
 export interface HistoryMessageItem {
   id: string;
   role: "user" | "assistant";
   content: string;
+  persona?: "admin" | "assistant";
+  is_owner?: boolean;
   created_at: Date;
 }
 
@@ -75,21 +82,27 @@ export async function getRecentConversationHistory(
     isOwner: boolean;
     limit?: number;
     includeAllAssistantTurns?: boolean;
+    historyScope?: ConversationHistoryScope;
   }
 ): Promise<HistoryMessageItem[]> {
   const limit = params.limit ?? 30;
 
+  let scopeFilter = tx`AND is_owner = ${params.isOwner}`;
+  if (params.includeAllAssistantTurns) {
+    scopeFilter = tx`AND persona = 'assistant'`;
+  } else if (params.historyScope === "thread_all_personas") {
+    scopeFilter = tx``;
+  } else if (params.historyScope === "thread_admin_safe") {
+    scopeFilter = tx`AND (role = 'user' OR persona = 'admin')`;
+  }
+
   const rows = await tx<HistoryMessageItem[]>`
-    SELECT id, role, content, created_at
+    SELECT id, role, content, persona, is_owner, created_at
     FROM conversation_messages
     WHERE owner_id = ${params.ownerId}::uuid
       AND channel = ${params.channel}
       AND sender_id = ${params.senderId}
-      ${
-        params.includeAllAssistantTurns
-          ? tx`AND persona = 'assistant'`
-          : tx`AND is_owner = ${params.isOwner}`
-      }
+      ${scopeFilter}
     ORDER BY seq DESC
     LIMIT ${limit};
   `;

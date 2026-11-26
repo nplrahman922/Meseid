@@ -1,107 +1,239 @@
 <script lang="ts">
+	import type { LivePlanPriceItem, WalletSnapshot } from '../langganan.types';
+	import PlanTrustStrip from './PlanTrustStrip.svelte';
+
 	interface Props {
 		isYearly?: boolean;
+		wallet?: WalletSnapshot | null;
+		proMonthly?: LivePlanPriceItem | null;
+		proYearly?: LivePlanPriceItem | null;
+		busyOrder?: boolean;
+		onToggle?: (yearly: boolean) => void;
 		onSelectPro?: (interval: 'monthly' | 'yearly') => void;
 	}
 
-	let { isYearly = false, onSelectPro }: Props = $props();
+	let {
+		isYearly = $bindable(false),
+		wallet = null,
+		proMonthly = null,
+		proYearly = null,
+		busyOrder = false,
+		onToggle,
+		onSelectPro
+	}: Props = $props();
 
-	let priceTitle = $derived(isYearly ? 'Rp 490.000/tahun' : 'Rp 49.000/bulan');
-	let priceSubtext = $derived(
-		isYearly
-			? 'Setara Rp 40.833/bulan dengan tagihan tahunan.'
-			: 'Atau Rp 490.000/tahun dengan tagihan tahunan.'
-	);
-	let buttonText = $derived(isYearly ? 'Pilih Pro tahunan' : 'Pilih Pro bulanan');
-	let checkoutSummary = $derived(
-		isYearly
-			? 'Ringkasan checkout: Rp 490.000 · sekali untuk periode tahunan, bukan top-up token.'
-			: 'Ringkasan checkout: Rp 49.000 · sekali untuk periode bulanan, bukan top-up token.'
+	let activePro = $derived(isYearly ? proYearly : proMonthly);
+	let priceUsd = $derived(activePro?.basePriceUsd ?? (isYearly ? 50 : 5));
+	let priceIdr = $derived(activePro?.priceIdr ?? (isYearly ? 930500 : 93500));
+	let dailyApproxIdr = $derived(Math.round(priceIdr / (isYearly ? 365 : 30) / 50) * 50);
+	let freeDailyUsd = $derived(wallet?.freeDailyLimitUsd ?? 0.01);
+	let freeWeeklyUsd = $derived(wallet?.freeWeeklyLimitUsd ?? 0.035);
+	let buttonText = $derived(
+		wallet?.isPro
+			? (isYearly ? `Perpanjang Pro Tahunan (Rp ${priceIdr.toLocaleString('id-ID')})` : `Perpanjang Pro Bulanan (Rp ${priceIdr.toLocaleString('id-ID')})`)
+			: (isYearly ? `Upgrade ke Pro Tahunan (Rp ${priceIdr.toLocaleString('id-ID')})` : `Upgrade ke Pro Bulanan (Rp ${priceIdr.toLocaleString('id-ID')})`)
 	);
 
-	function handleProClick() {
-		onSelectPro?.(isYearly ? 'yearly' : 'monthly');
+	function setBillingCycle(yearly: boolean) {
+		if (isYearly === yearly) return;
+		isYearly = yearly;
+		onToggle?.(yearly);
 	}
 </script>
 
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-	<!-- Gratis Card -->
-	<div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-7 space-y-6 flex flex-col justify-between">
-		<div class="space-y-5">
-			<div>
-				<h2 class="text-base sm:text-lg font-semibold text-[#111111]">Gratis</h2>
-				<div class="mt-2 text-2xl sm:text-3xl font-intel font-normal text-[#111111]">
-					Rp 0
-				</div>
-				<p class="mt-1 text-xs text-[#6B7280]">
-					Untuk mulai merapikan catatan usaha.
-				</p>
-			</div>
-
-			<div class="space-y-4 pt-2">
-				<div class="space-y-1">
-					<h3 class="text-xs font-semibold text-[#111111]">Catat lewat chat</h3>
-					<p class="text-xs text-[#6B7280] leading-relaxed">
-						Kenali alur transaksi dan asisten usaha.
-					</p>
-				</div>
-				<div class="space-y-1">
-					<h3 class="text-xs font-semibold text-[#111111]">Ringkasan usaha</h3>
-					<p class="text-xs text-[#6B7280] leading-relaxed">
-						Lihat catatan dan penggunaan dari dashboard.
-					</p>
-				</div>
-			</div>
-		</div>
-
-		<div>
-			<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#D1D5DB] bg-white text-xs font-medium text-[#111111]">
-				<span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
-				Paket Anda
-			</span>
-		</div>
-	</div>
-
-	<!-- Pro Card -->
-	<div class="bg-[#F0FDF4] rounded-2xl border border-[#DCFCE7] p-6 sm:p-7 space-y-6 flex flex-col justify-between">
-		<div class="space-y-5">
-			<div>
-				<h2 class="text-base sm:text-lg font-semibold text-[#111111]">Pro</h2>
-				<div class="mt-2 text-2xl sm:text-3xl font-intel font-normal text-[#111111]">
-					{priceTitle}
-				</div>
-				<p class="mt-1 text-xs text-[#4B5563]">
-					{priceSubtext}
-				</p>
-			</div>
-
-			<div class="space-y-4 pt-2">
-				<div class="space-y-1">
-					<h3 class="text-xs font-semibold text-[#111111]">Untuk kebutuhan usaha rutin</h3>
-					<p class="text-xs text-[#4B5563] leading-relaxed">
-						Lanjutkan penggunaan layanan dengan paket berbayar.
-					</p>
-				</div>
-				<div class="space-y-1">
-					<h3 class="text-xs font-semibold text-[#111111]">Tinjau sebelum membayar</h3>
-					<p class="text-xs text-[#4B5563] leading-relaxed">
-						Rincian fasilitas dan kuota mengikuti penawaran yang disetujui di checkout; tidak ada janji kuota tetap pada contoh ini.
-					</p>
-				</div>
-			</div>
-		</div>
-
-		<div class="space-y-3">
-			<button
-				type="button"
-				onclick={handleProClick}
-				class="w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-lg transition-colors cursor-pointer"
-			>
-				{buttonText}
-			</button>
-			<p class="text-xs text-[#6B7280]">
-				{checkoutSummary}
+<section aria-label="Paket Langganan Usaha" class="space-y-5 pt-2">
+	<!-- Section Header + Inline Segmented Toggle -->
+	<div class="flex flex-wrap items-center justify-between gap-4">
+		<div class="space-y-1">
+			<h2 class="text-lg sm:text-xl font-semibold text-[#111111]">Paket Langganan Usaha</h2>
+			<p class="text-xs sm:text-sm font-inter text-[#6B7280]">
+				Pilih skala yang pas untuk bisnis Anda. Pembayaran terverifikasi otomatis via Midtrans.
 			</p>
 		</div>
+
+		<div class="inline-flex items-center p-1 rounded-xl border border-[#E5E7EB] bg-white text-xs">
+			<button
+				type="button"
+				onclick={() => setBillingCycle(false)}
+				class="px-3.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer {!isYearly
+					? 'bg-[#16A34A] text-white'
+					: 'text-[#6B7280] hover:text-[#111111]'}"
+			>
+				Bulanan
+			</button>
+			<button
+				type="button"
+				onclick={() => setBillingCycle(true)}
+				class="px-3.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1.5 {isYearly
+					? 'bg-[#16A34A] text-white'
+					: 'text-[#6B7280] hover:text-[#111111]'}"
+			>
+				<span>Tahunan</span>
+				<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold {isYearly ? 'bg-white/20 text-white' : 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'}">
+					Hemat 2 Bln
+				</span>
+			</button>
+		</div>
 	</div>
-</div>
+
+	<!-- 2 Plan Cards -->
+	<div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+		<!-- Gratis Card -->
+		<div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-7 flex flex-col justify-between space-y-6">
+			<div class="space-y-5">
+				<div class="flex items-start justify-between gap-3">
+					<div>
+						<span class="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">Paket Pemula</span>
+						<h3 class="text-xl font-semibold text-[#111111] mt-0.5">Gratis Selamanya</h3>
+					</div>
+					<span class="px-2.5 py-1 rounded-full text-xs font-mono border border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]">
+						2 Kanal
+					</span>
+				</div>
+
+				<div class="flex flex-wrap items-baseline gap-2">
+					<span class="text-3xl font-intel font-normal text-[#111111]">Rp 0</span>
+					<span class="text-xs font-mono text-[#6B7280]">/ selamanya · tanpa kartu kredit</span>
+				</div>
+
+				<div class="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+					{#if wallet?.freeIsUnlimited}
+						<span class="font-medium text-[#15803D]">Promo Unlimited Aktif ({wallet.freePromoLabel || 'Bebas batas mingguan'})</span>
+					{:else}
+						<span class="font-medium text-[#111111]">Kuota Harian ${freeDailyUsd.toFixed(4)} · Mingguan ${freeWeeklyUsd.toFixed(4)}</span>
+						<span class="font-mono text-[#6B7280]">Reset 00:00 &amp; Senin</span>
+					{/if}
+				</div>
+
+				<ul class="space-y-2.5 text-xs text-[#374151]">
+					<li class="flex items-start gap-2.5">
+						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span><strong>Asisten WhatsApp &amp; Telegram 24 Jam</strong> dengan model Nemotron Free ($0).</span>
+					</li>
+					<li class="flex items-start gap-2.5">
+						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span><strong>Pengaman Anti-Spam &amp; Knowledge Base</strong> dasar untuk jawaban usaha.</span>
+					</li>
+					<li class="flex items-start gap-2.5">
+						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span><strong>Jadwal &amp; Pengingat Dasar</strong> langsung dari percakapan pelanggan.</span>
+					</li>
+					<li class="flex items-start gap-2.5 text-[#9CA3AF]">
+						<span class="w-4 h-4 rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0 mt-0.5">✕</span>
+						<span>Scan Struk OCR, Voice Note, &amp; Web Search otomatis.</span>
+					</li>
+					<li class="flex items-start gap-2.5 text-[#9CA3AF]">
+						<span class="w-4 h-4 rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0 mt-0.5">✕</span>
+						<span>MCP Pembukuan SAK EMKM (Google Sheets 15 Tab) &amp; Ekspor PDF/Excel.</span>
+					</li>
+				</ul>
+			</div>
+
+			<div class="pt-3 border-t border-[#F3F4F6]">
+				{#if !wallet?.isPro}
+					<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#D1D5DB] bg-white text-xs font-medium text-[#111111]">
+						<span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+						Paket Aktif Saat Ini
+					</span>
+				{:else}
+					<span class="text-xs font-mono text-[#6B7280]">Paket dasar akun Anda sebelumnya</span>
+				{/if}
+			</div>
+		</div>
+
+		<!-- Pro UMKM Card -->
+		<div class="relative bg-[#F0FDF4]/60 rounded-2xl border-2 border-[#22C55E] p-6 sm:p-7 flex flex-col justify-between space-y-6">
+			<div class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-[#16A34A] text-white text-[11px] font-semibold tracking-wide">
+				PALING POPULER · UMKM
+			</div>
+
+			<div class="space-y-5">
+				<div class="flex items-start justify-between gap-3">
+					<div>
+						<span class="text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">Otomasi Penuh AI + Pembukuan</span>
+						<h3 class="text-xl font-semibold text-[#111111] mt-0.5">Pro UMKM</h3>
+					</div>
+					<span class="px-2.5 py-1 rounded-full text-xs font-mono bg-white border border-[#BBF7D0] text-[#15803D] font-semibold">
+						${priceUsd.toFixed(2)} USD
+					</span>
+				</div>
+
+				<div class="space-y-1">
+					<div class="flex flex-wrap items-baseline gap-2">
+						<span class="text-3xl font-intel font-normal text-[#111111]">Rp {priceIdr.toLocaleString('id-ID')}</span>
+						<span class="text-xs font-mono text-[#6B7280]">/ {isYearly ? 'tahun' : 'bulan'}</span>
+						<span class="text-xs font-mono font-medium text-[#15803D]">
+							(~Rp {dailyApproxIdr.toLocaleString('id-ID')}/hari{isYearly ? ' · Hemat 17%' : ''})
+						</span>
+					</div>
+					<p class="text-xs text-[#4B5563]">
+						Sudah termasuk <strong class="text-[#111111]">$2.00 kredit AI setiap 30 hari</strong> (otomatis rollover bahkan di paket tahunan).
+					</p>
+				</div>
+
+				<div class="grid grid-cols-3 gap-2 text-center">
+					<div class="rounded-xl border border-[#DCFCE7] bg-white p-2.5">
+						<div class="text-xs font-semibold text-[#111111]">Pembukuan</div>
+						<div class="text-[11px] text-[#6B7280]">SAK EMKM 15 Tab</div>
+					</div>
+					<div class="rounded-xl border border-[#DCFCE7] bg-white p-2.5">
+						<div class="text-xs font-semibold text-[#111111]">Multimodal</div>
+						<div class="text-[11px] text-[#6B7280]">OCR &amp; Voice Note</div>
+					</div>
+					<div class="rounded-xl border border-[#DCFCE7] bg-white p-2.5">
+						<div class="text-xs font-semibold text-[#111111]">Model Flagship</div>
+						<div class="text-[11px] text-[#6B7280]">GPT-4o &amp; Gemini</div>
+					</div>
+				</div>
+
+				<ul class="space-y-2.5 text-xs text-[#374151]">
+					<li class="flex items-start gap-2.5">
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span><strong>MCP Pembukuan SAK EMKM</strong> otomatis dari chat + sinkron Google Sheets 4 Workbook (15 Tab).</span>
+					</li>
+					<li class="flex items-start gap-2.5">
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span><strong>Ekspor &amp; Kirim Dokumen Bisnis</strong> (Invoice, Kwitansi, PDF, Excel, DOCX langsung via WA).</span>
+					</li>
+					<li class="flex items-start gap-2.5">
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span><strong>Baca Foto Struk/Nota (OCR) &amp; Pesan Suara (Voice Note)</strong> + Web Search info terkini.</span>
+					</li>
+					<li class="flex items-start gap-2.5">
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span><strong>Bebas Pilih Model AI Pro</strong> (Gemini Flash/Pro, GPT-4o) untuk Asisten Pribadi &amp; Admin Toko.</span>
+					</li>
+					<li class="flex items-start gap-2.5">
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span><strong>Tetap Jalan Walau Saldo $0:</strong> otomatis turun aman ke Nemotron Free, Pembukuan &amp; Dokumen tetap aktif.</span>
+					</li>
+				</ul>
+			</div>
+
+			<div class="space-y-2.5 pt-3 border-t border-[#DCFCE7]">
+				{#if wallet?.isPro && wallet?.proIsUnlimited}
+					<div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#BBF7D0] bg-white text-xs font-semibold text-[#15803D]">
+						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+						</svg>
+						<span>Mode Pro Unlimited Sedang Aktif</span>
+					</div>
+				{:else}
+					<button
+						type="button"
+						disabled={busyOrder}
+						onclick={() => onSelectPro?.(isYearly ? 'yearly' : 'monthly')}
+						class="w-full px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+					>
+						{busyOrder ? 'Membuat Checkout...' : buttonText}
+					</button>
+					<p class="text-[11px] text-[#6B7280] font-mono text-center">
+						Aktif otomatis · Quote Lock Midtrans berlaku 30 menit
+					</p>
+				{/if}
+			</div>
+		</div>
+	</div>
+
+	<PlanTrustStrip />
+</section>

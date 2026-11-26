@@ -19,10 +19,12 @@
 		resetOverviewStatus,
 		saveOverviewDraft,
 		submitOnboarding,
+		dismissOnboardingOffer,
 		fetchOnboardingStatus,
 		fetchOnboardingDetail,
 		type OverviewData
 	} from './overviewService';
+	import { checkAuth } from '../../../auth/authStore';
 
 	// State internal langkah (1: Identitas, 2: Koneksi Bot, 3: Personalisasi, 4: KB, 5: Final)
 	let currentStep = $state(1);
@@ -135,8 +137,10 @@
 		subStep3 = 'choice';
 	}
 
-	function handleSkip() {
+	async function handleSkip() {
+		await dismissOnboardingOffer();
 		markOverviewSeen();
+		await checkAuth({ silent: true });
 		goto('/dashboard');
 	}
 
@@ -147,6 +151,7 @@
 			console.error('Error submitting onboarding setup:', e);
 		}
 		markOverviewSeen();
+		await checkAuth({ silent: true });
 		goto('/dashboard');
 	}
 </script>

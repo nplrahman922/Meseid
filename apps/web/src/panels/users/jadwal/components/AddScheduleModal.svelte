@@ -4,6 +4,7 @@
 	interface Props {
 		isOpen: boolean;
 		ownerTimezone?: string;
+		initialDateStr?: string | null;
 		defaultLeadMinutes?: number[];
 		onClose: () => void;
 		onSubmit: (data: {
@@ -19,6 +20,7 @@
 	let {
 		isOpen,
 		ownerTimezone = 'Asia/Jakarta',
+		initialDateStr = null,
 		defaultLeadMinutes = [10],
 		onClose,
 		onSubmit
@@ -40,7 +42,10 @@
 
 	$effect(() => {
 		if (isOpen) {
-			dateStr = toLocalDateKey(new Date().toISOString(), ownerTimezone) || new Date().toISOString().slice(0, 10);
+			dateStr =
+				initialDateStr ||
+				toLocalDateKey(new Date().toISOString(), ownerTimezone) ||
+				new Date().toISOString().slice(0, 10);
 		}
 	});
 

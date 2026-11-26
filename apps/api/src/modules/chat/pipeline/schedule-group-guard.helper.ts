@@ -5,11 +5,16 @@ const RAW_SCHEDULE_JSON_OBJECT_RE = /\{[\s\S]*?"schedule"\s*:\s*\[[\s\S]*?\]\s*\
 
 /**
  * Menentukan apakah fitur Google Calendar & manajemen jadwal diizinkan pada percakapan ini.
- * Untuk menjaga privasi kalender dan mencegah tabrakan konfirmasi obrolan grup,
- * fitur ini hanya aktif di chat pribadi (DM), bukan di dalam grup.
+ * Sesuai Opsi B: aktif pada DM assistant maupun Grup mode `assistant`; tetap diblokir pada Grup mode `admin`.
  */
-export function canProcessScheduleInChat(isGroup: boolean): boolean {
-  return !isGroup;
+export function canProcessScheduleInChat(
+  arg: boolean | { isGroup: boolean; persona?: "assistant" | "admin" }
+): boolean {
+  if (typeof arg === "boolean") {
+    return !arg;
+  }
+  if (!arg.isGroup) return true;
+  return arg.persona === "assistant";
 }
 
 /**

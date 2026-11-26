@@ -11,7 +11,7 @@ export async function getOnboardingDetail(
 ): Promise<OnboardingDetailResult> {
   const [owner] = await tx`
     SELECT o.business_name, o.business_type, o.custom_business_type, o.business_description,
-           o.phone, o.onboarding_completed, o.owner_name, u.email as user_email
+           o.phone, o.onboarding_completed, o.onboarding_offer_pending, o.owner_name, u.email as user_email
     FROM owners o
     JOIN users u ON u.id = o.user_id
     WHERE o.id = ${ownerId}::uuid;
@@ -66,6 +66,7 @@ export async function getOnboardingDetail(
 
   return {
     onboardingCompleted: owner?.onboarding_completed ?? false,
+    onboardingOfferPending: owner?.onboarding_offer_pending ?? false,
     userName: owner?.owner_name || (owner?.user_email ? owner.user_email.split("@")[0] : ""),
     businessName: owner?.business_name || "",
     businessType: owner?.business_type || "kuliner",

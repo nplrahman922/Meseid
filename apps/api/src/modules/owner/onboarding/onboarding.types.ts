@@ -35,6 +35,7 @@ export interface SubmitOnboardingInput {
 
 export interface OnboardingStatusResult {
   onboardingCompleted: boolean;
+  onboardingOfferPending: boolean;
   businessName: string;
   businessType: string;
   customCategory: string | null;
@@ -46,6 +47,7 @@ export interface OnboardingStatusResult {
 
 export interface OnboardingDetailResult {
   onboardingCompleted: boolean;
+  onboardingOfferPending: boolean;
   userName: string;
   businessName: string;
   businessType: string;

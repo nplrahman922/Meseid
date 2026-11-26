@@ -5,6 +5,7 @@ import {
   handleWhatsAppLoggedOutController,
   listActiveChannelsController,
 } from "../modules/bot";
+import { internalIngestSystemLogController } from "../modules/admin/ops";
 
 /**
  * Rute API Internal yang hanya dapat diakses antar-service (bot -> api)
@@ -36,5 +37,14 @@ export const internalRoutes = new Elysia({ prefix: "/internal" })
     body: t.Object({
       session_id: t.String(),
       owner_id: t.Optional(t.String()),
+    }),
+  })
+  .post("/system-logs", internalIngestSystemLogController as any, {
+    body: t.Object({
+      level: t.Union([t.Literal("info"), t.Literal("warn"), t.Literal("error")]),
+      component: t.String({ minLength: 1, maxLength: 64 }),
+      code: t.Optional(t.String({ maxLength: 64 })),
+      message: t.String({ minLength: 1, maxLength: 600 }),
+      metadata: t.Optional(t.Record(t.String(), t.Any())),
     }),
   });

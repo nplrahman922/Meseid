@@ -5,6 +5,8 @@
 	import UserNavbar from '../../components/UserNavbar.svelte';
 	import EmptyState501 from '../../components/EmptyState501.svelte';
 	import BotUnconfiguredBanner from './components/BotUnconfiguredBanner.svelte';
+	import OwnerSuspendedScreen from './components/OwnerSuspendedScreen.svelte';
+	import HelpCenterModal from './components/HelpCenterModal.svelte';
 	import BerandaRoot from './beranda/BerandaRoot.svelte';
 	import KanalRoot from './kanal/KanalRoot.svelte';
 	import KnowledgeBaseRoot from './knowledge-base/KnowledgeBaseRoot.svelte';
@@ -24,6 +26,7 @@
 		businessRole?: string;
 		userName?: string;
 		userRole?: string;
+		initialTab?: string;
 		onLogout?: () => void;
 	}
 
@@ -32,6 +35,7 @@
 		businessRole = 'Owner · Pemilik usaha',
 		userName: propUserName,
 		userRole = 'Owner',
+		initialTab,
 		onLogout
 	}: Props = $props();
 
@@ -77,12 +81,11 @@
 			});
 			if (res.ok) {
 				const json = await res.json();
-				const onboarding = json?.data?.onboarding;
+				const onboarding = json?.onboarding || json?.data?.onboarding;
 				if (onboarding) {
-					const hasCompleted = Boolean(onboarding.onboardingCompleted);
 					const channels = onboarding.connectedChannels || [];
-					// Bot dinyatakan belum diatur jika belum onboarding completed ATAU belum ada kanal bot terhubung
-					isBotUnconfigured = !hasCompleted || channels.length === 0;
+					// Tampilkan peringatan hanya jika belum ada kanal bot yang terhubung
+					isBotUnconfigured = channels.length === 0;
 					return;
 				}
 			}
@@ -90,9 +93,8 @@
 			console.warn('Gagal memuat status konfigurasi bot:', e);
 		}
 
-		// Fallback dari authState
 		if ($authState.owner) {
-			isBotUnconfigured = !$authState.owner.onboarding_completed;
+			isBotUnconfigured = false;
 		}
 	}
 
@@ -101,8 +103,9 @@
 		const ok = await requireAuth('owner');
 		if (ok) {
 			isAuthorized = true;
-			// Cek status bot jika authorized
-			await checkBotConfigStatus();
+			if ($authState.owner?.status !== 'suspended') {
+				await checkBotConfigStatus();
+			}
 		}
 
 		// 2. Synchronize activeTab from URL search params if present
@@ -131,9 +134,6 @@
 		}
 	});
 
-	let activeTab = $state('beranda');
-	let isMobileSidebarOpen = $state(false);
-
 	const tabLabels: Record<string, string> = {
 		beranda: 'Beranda',
 		kanal: 'Kanal',
@@ -146,6 +146,15 @@
 		langganan: 'Langganan',
 		pengaturan: 'Pengaturan'
 	};
+
+	let activeTab = $state('beranda');
+	let isMobileSidebarOpen = $state(false);
+
+	$effect(() => {
+		if (initialTab && tabLabels[initialTab]) {
+			activeTab = initialTab;
+		}
+	});
 
 	let currentLabel = $derived(tabLabels[activeTab] || 'Beranda');
 	let breadcrumbText = $derived(`Owner · ${currentLabel}`);
@@ -174,13 +183,10 @@
 		isMobileSidebarOpen = false;
 	}
 
-	let helpNotice = $state<string | null>(null);
+	let isHelpModalOpen = $state(false);
 
 	function handleHelpClick() {
-		helpNotice = 'Pusat Bantuan Meseid: Silakan hubungi tim dukungan kami melalui email meseid@example.com atau Telegram.';
-		setTimeout(() => {
-			if (helpNotice?.includes('Pusat Bantuan Meseid')) helpNotice = null;
-		}, 5000);
+		isHelpModalOpen = true;
 	}
 
 	async function handleLogout() {
@@ -209,6 +215,12 @@
 			</div>
 		</div>
 	</div>
+{:else if $authState.owner?.status === 'suspended'}
+	<OwnerSuspendedScreen
+		businessName={computedBusinessName}
+		reason={$authState.owner?.suspended_reason}
+		onLogout={handleLogout}
+	/>
 {:else}
 	<div class="min-h-screen w-full flex bg-[#FAFAFA] text-[#111111]">
 		<!-- Reusable Desktop & Mobile Sidebar -->
@@ -240,7 +252,6 @@
 				{#if isBotUnconfigured && !isBannerDismissed}
 					<div class="w-full max-w-5xl mx-auto mb-6 animate-in fade-in duration-200">
 						<BotUnconfiguredBanner
-							onConfigureBot={() => goto('/overview')}
 							onNavigateKanal={() => handleSelectTab('kanal')}
 							onDismiss={() => (isBannerDismissed = true)}
 						/>
@@ -354,18 +365,10 @@
 		</div>
 	</div>
 
-	{#if helpNotice}
-		<div class="fixed bottom-6 right-6 z-50 max-w-sm flex items-start justify-between gap-3 px-4 py-3 bg-white border border-[#C6F0C2] text-[#0E6B2B] text-xs font-inter rounded-xl shadow-lg">
-			<span>{helpNotice}</span>
-			<button
-				type="button"
-				onclick={() => (helpNotice = null)}
-				class="text-[#0E6B2B]/70 hover:text-[#0E6B2B] font-bold shrink-0 cursor-pointer"
-				aria-label="Tutup bantuan"
-			>
-				✕
-			</button>
-		</div>
-	{/if}
+	<HelpCenterModal
+		isOpen={isHelpModalOpen}
+		onClose={() => (isHelpModalOpen = false)}
+		onNavigateTab={handleSelectTab}
+	/>
 {/if}
 

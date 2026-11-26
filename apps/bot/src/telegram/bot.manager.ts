@@ -188,9 +188,14 @@ export class TelegramBotManager {
       const data = (await res.json()) as any;
 
       if (!data.ok || !data.result) {
+        const reason = data.description || 'Invalid token. Please check your BotFather token.';
+        telegramLogger.warn(`Verifikasi token Telegram ditolak API Telegram: ${reason}`, {
+          action: 'verify_telegram_rejected',
+          httpStatus: res.status,
+        });
         return {
           valid: false,
-          error: data.description || 'Invalid token. Please check your BotFather token.',
+          error: reason,
         };
       }
 
@@ -217,6 +222,9 @@ export class TelegramBotManager {
         firstName,
       };
     } catch (err: any) {
+      telegramLogger.warn(`Gagal menghubungi Telegram API saat verifikasi token: ${err.message}`, {
+        action: 'verify_telegram_network_error',
+      });
       return {
         valid: false,
         error: `Failed to reach Telegram API: ${err.message}`,

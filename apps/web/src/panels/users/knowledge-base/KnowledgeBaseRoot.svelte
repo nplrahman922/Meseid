@@ -15,12 +15,15 @@
 		deleteKnowledgeBaseEntry,
 		batchImportKnowledgeBase,
 		fetchUnansweredQuestions,
-		resolveUnansweredQuestion
+		resolveUnansweredQuestion,
+		uploadKnowledgeBaseMedia,
+		deleteKnowledgeBaseMedia
 	} from './knowledge-base-api.service';
 	import type {
 		KnowledgeBaseEntry,
 		KnowledgeBaseTab,
 		NewEntryPayload,
+		PendingMediaUpload,
 		UnansweredQuestion,
 		CsvKnowledgeBaseItem
 	} from './knowledge-base.types';
@@ -134,14 +137,31 @@
 		}
 	}
 
-	async function handleSaveEntry(payload: NewEntryPayload) {
+	async function handleDeleteExistingMedia(kbId: string, mediaId: string) {
+		await deleteKnowledgeBaseMedia(kbId, mediaId);
+		entries = entries.map((e) =>
+			e.id === kbId ? { ...e, media: (e.media || []).filter((m) => m.id !== mediaId) } : e
+		);
+		if (editingEntry?.id === kbId) {
+			editingEntry = {
+				...editingEntry,
+				media: (editingEntry.media || []).filter((m) => m.id !== mediaId)
+			};
+		}
+		showToast('Foto lampiran berhasil dihapus.');
+	}
+
+	async function handleSaveEntry(payload: NewEntryPayload, pendingMedia: PendingMediaUpload[] = []) {
+		let savedEntry: KnowledgeBaseEntry;
 		if (editingEntry) {
 			const updated = await updateKnowledgeBaseEntry(editingEntry.id, payload);
-			entries = entries.map((e) => (e.id === updated.id ? updated : e));
+			savedEntry = { ...updated, media: editingEntry.media || updated.media || [] };
+			entries = entries.map((e) => (e.id === savedEntry.id ? savedEntry : e));
 			showToast('Entri berhasil diperbarui.');
 		} else {
 			const created = await createKnowledgeBaseEntry(payload);
-			entries = [created, ...entries];
+			savedEntry = { ...created, media: [] };
+			entries = [savedEntry, ...entries];
 			showToast('Entri baru berhasil ditambahkan.');
 
 			if (pendingQuestionId) {
@@ -153,6 +173,18 @@
 				}
 				pendingQuestionId = null;
 			}
+		}
+
+		if (pendingMedia.length > 0) {
+			const uploadedMedia = [...(savedEntry.media || [])];
+			for (const item of pendingMedia) {
+				const added = await uploadKnowledgeBaseMedia(savedEntry.id, item.file, item.altDescription);
+				uploadedMedia.push(added);
+			}
+			entries = entries.map((e) =>
+				e.id === savedEntry.id ? { ...e, media: uploadedMedia } : e
+			);
+			showToast('Entri & foto lampiran berhasil disimpan.');
 		}
 		isAddModalOpen = false;
 	}
@@ -224,11 +256,14 @@
 	<!-- Add / Edit Modal -->
 	<AddEntryModal
 		isOpen={isAddModalOpen}
+		editingKbId={editingEntry?.id || null}
 		initialTitle={modalInitialTitle}
 		initialCategory={modalInitialCategory}
 		initialContent={modalInitialContent}
 		initialIsInternal={modalInitialInternal}
+		initialMedia={editingEntry?.media || []}
 		onSave={handleSaveEntry}
+		onDeleteExistingMedia={handleDeleteExistingMedia}
 		onClose={() => (isAddModalOpen = false)}
 	/>
 

@@ -9,6 +9,7 @@ export async function updateOwnerProfile(
   ownerId: string,
   data: UpdateOwnerProfileInput
 ): Promise<UpdatedOwnerRecord> {
+  const ownerName = data.owner_name !== undefined ? (data.owner_name?.trim() || null) : null;
   const customBusinessType = data.custom_business_type ?? null;
   const businessDescription = data.business_description ?? null;
   const phone = data.phone ?? null;
@@ -16,7 +17,8 @@ export async function updateOwnerProfile(
 
   const [updated] = await tx<UpdatedOwnerRecord[]>`
     UPDATE owners
-    SET business_name = COALESCE(${data.business_name?.trim() || null}, business_name),
+    SET owner_name = CASE WHEN ${data.owner_name !== undefined} THEN ${ownerName} ELSE owner_name END,
+        business_name = COALESCE(${data.business_name?.trim() || null}, business_name),
         business_type = COALESCE(${data.business_type || null}, business_type),
         custom_business_type = CASE WHEN ${data.custom_business_type !== undefined} THEN ${customBusinessType} ELSE custom_business_type END,
         business_description = CASE WHEN ${data.business_description !== undefined} THEN ${businessDescription} ELSE business_description END,
@@ -25,7 +27,7 @@ export async function updateOwnerProfile(
         timezone = COALESCE(${data.timezone || null}, timezone),
         updated_at = now()
     WHERE id = ${ownerId}::uuid
-    RETURNING id, business_name, business_type, custom_business_type, business_description,
+    RETURNING id, owner_name, business_name, business_type, custom_business_type, business_description,
               phone, onboarding_completed, timezone, status, updated_at;
   `;
 

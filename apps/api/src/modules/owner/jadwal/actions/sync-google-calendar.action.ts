@@ -97,8 +97,15 @@ export async function syncGoogleCalendarAction(
   }
 
   const events = eventsRes.data || [];
-  const existingRows = await tx<{ id: string; google_event_id: string | null; status: string }[]>`
-    SELECT id, google_event_id, status
+  const existingRows = await tx<{
+    id: string;
+    google_event_id: string | null;
+    status: string;
+    title?: string | null;
+    start_at?: Date | string | null;
+    end_at?: Date | string | null;
+  }[]>`
+    SELECT id, google_event_id, status, title, start_at, end_at
     FROM schedules
     WHERE owner_id = ${ownerId}
       AND google_event_id IS NOT NULL
@@ -107,7 +114,7 @@ export async function syncGoogleCalendarAction(
   `;
 
   const existingMap = new Map(
-    existingRows.filter((r) => r.google_event_id).map((r) => [r.google_event_id!, r.status])
+    existingRows.filter((r) => r.google_event_id).map((r) => [r.google_event_id!, r])
   );
   const activeGoogleIds = new Set<string>();
 
@@ -119,7 +126,7 @@ export async function syncGoogleCalendarAction(
   for (const ev of events) {
     if (!ev.id) continue;
     if (ev.status === "cancelled") {
-      if (existingMap.get(ev.id) === "confirmed") {
+      if (existingMap.get(ev.id)?.status === "confirmed") {
         const cancelledScheds = await tx<{ id: string }[]>`
           UPDATE schedules SET status = 'cancelled', updated_at = now()
           WHERE owner_id = ${ownerId} AND google_event_id = ${ev.id}
@@ -137,8 +144,23 @@ export async function syncGoogleCalendarAction(
     if (!window) continue;
     activeGoogleIds.add(ev.id);
 
+    const nextTitle = ev.summary || "Agenda Google Calendar";
+    const existing = existingMap.get(ev.id);
+    if (
+      existing &&
+      existing.status === "confirmed" &&
+      existing.title !== undefined &&
+      existing.start_at !== undefined &&
+      existing.end_at !== undefined &&
+      existing.title === nextTitle &&
+      new Date(existing.start_at as any).getTime() === window.startAt.getTime() &&
+      new Date(existing.end_at as any).getTime() === window.endAt.getTime()
+    ) {
+      continue;
+    }
+
     try {
-      const wasExisting = existingMap.has(ev.id);
+      const wasExisting = Boolean(existing);
       const upserted = await tx<{ id: string }[]>`
         INSERT INTO schedules (
           owner_id,
@@ -152,7 +174,7 @@ export async function syncGoogleCalendarAction(
         VALUES (
           ${ownerId},
           ${ev.id},
-          ${ev.summary || "Agenda Google Calendar"},
+          ${nextTitle},
           ${window.startAt.toISOString()}::timestamptz,
           ${window.endAt.toISOString()}::timestamptz,
           'confirmed',

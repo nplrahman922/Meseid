@@ -6,9 +6,9 @@
 	}
 
 	let {
-		businessName = 'Warung Bu Rina',
+		businessName = 'Bisnis Saya',
 		role = 'Owner',
-		dateText = '16 Oktober 2026, 10.00 WIB'
+		dateText = ''
 	}: Props = $props();
 </script>
 
@@ -20,9 +20,6 @@
 		</h1>
 		<p class="text-sm font-inter text-[#4B5563]">
 			Buat asisten yang terdengar seperti usaha Anda.
-		</p>
-		<p class="text-xs font-inter text-[#9CA3AF]">
-			{businessName} · {role} · {dateText}
 		</p>
 	</div>
 

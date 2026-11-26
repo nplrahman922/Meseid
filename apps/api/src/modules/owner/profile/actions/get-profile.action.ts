@@ -12,7 +12,7 @@ export async function getOwnerProfileAndBotConfig(
   botConfig: BotConfigRecord | null;
 }> {
   const [ownerDetails] = await tx<OwnerProfileRecord[]>`
-    SELECT id, business_name, business_type, custom_business_type, business_description,
+    SELECT id, owner_name, business_name, business_type, custom_business_type, business_description,
            phone, onboarding_completed, timezone, status, created_at, updated_at
     FROM owners
     WHERE id = ${ownerId}::uuid;

@@ -42,7 +42,7 @@ export async function upsertAiModels(
       provider: m.provider,
       model_id: m.model_id,
       tier: m.tier,
-      currency: m.currency || "IDR",
+      currency: m.currency || "USD",
       enabled: m.enabled ?? true,
       price_input_per_1m: m.price_input_per_1m ?? 0,
       price_output_per_1m: m.price_output_per_1m ?? 0,

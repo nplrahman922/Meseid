@@ -21,7 +21,7 @@
 		activeTab = 'ringkasan',
 		adminRoleTitle = 'System Admin',
 		adminRoleSubtitle = 'Operasional · metadata saja',
-		adminName = 'Dewi · Admin Meseid',
+		adminName = 'Admin · Admin Meseid',
 		adminInitials = 'AD',
 		isOpen = false,
 		onSelectTab,
@@ -33,6 +33,7 @@
 		{ id: 'ringkasan', label: 'Ringkasan', icon: '/panel/ringkasan.svg' },
 		{ id: 'daftar-owner', label: 'Daftar Owner', icon: '/panel/daftar-owner.svg' },
 		{ id: 'token-biaya', label: 'Token & Biaya', icon: '/panel/token-biaya.svg' },
+		{ id: 'provider-model-ai', label: 'Provider & Model AI', icon: '/panel/provider-model-ai.svg' },
 		{ id: 'kuota-paket', label: 'Kuota & Paket', icon: '/panel/kuota-paket.svg' },
 		{ id: 'log-error', label: 'Log Error & Alert', icon: '/panel/log-err.svg' }
 	];

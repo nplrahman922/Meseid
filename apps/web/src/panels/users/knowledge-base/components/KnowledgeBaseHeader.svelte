@@ -30,9 +30,6 @@
 		<p class="text-sm font-inter text-[#4B5563]">
 			Info usaha yang boleh dipakai bot untuk menjawab pembeli dan melayani operasional.
 		</p>
-		<p class="text-xs font-inter text-[#9CA3AF]">
-			{businessName} · {role} · {formattedDate}
-		</p>
 	</div>
 
 	<!-- Slider / Progress Line Decoration -->

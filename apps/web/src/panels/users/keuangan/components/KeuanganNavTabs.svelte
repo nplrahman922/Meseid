@@ -8,64 +8,26 @@
 
 	let { activeTab = 'jurnal', onSelectTab }: Props = $props();
 
-	function handleTab(tab: FinancialReportTab) {
-		if (onSelectTab) {
-			onSelectTab(tab);
-		}
-	}
+	const tabs: Array<{ id: FinancialReportTab; label: string }> = [
+		{ id: 'jurnal', label: 'Jurnal Umum' },
+		{ id: 'laporan', label: 'Laba Rugi & Neraca' },
+		{ id: 'buku-kas', label: 'Buku Kas' },
+		{ id: 'utang-piutang', label: 'Utang / Piutang' },
+		{ id: 'aset', label: 'Aset Tetap' },
+		{ id: 'pajak', label: 'Helper SPT & NTPN' },
+	];
 </script>
 
-<div class="space-y-2 border-b border-[#E5E7EB] pb-2 text-xs sm:text-sm font-intel">
-	<!-- Row 1: Jurnal Umum, Buku Besar, Neraca Saldo -->
-	<div class="flex flex-wrap items-center gap-6">
+<div class="flex flex-wrap items-center gap-x-7 gap-y-2.5 border-b border-[#E5E7EB] pt-1 pb-3 text-xs sm:text-sm font-intel">
+	{#each tabs as tab}
 		<button
 			type="button"
-			onclick={() => handleTab('jurnal')}
-			class="pb-1 transition-colors cursor-pointer {activeTab === 'jurnal'
+			onclick={() => onSelectTab?.(tab.id)}
+			class="px-1 py-1.5 whitespace-nowrap transition-colors cursor-pointer {activeTab === tab.id || (tab.id === 'laporan' && activeTab === 'neraca')
 				? 'border-b-2 border-[#1ED10E] text-[#0E6B2B] font-semibold'
 				: 'text-[#6B7280] hover:text-[#111111]'}"
 		>
-			Jurnal Umum
+			{tab.label}
 		</button>
-		<button
-			type="button"
-			onclick={() => handleTab('buku-besar')}
-			class="pb-1 transition-colors cursor-pointer {activeTab === 'buku-besar'
-				? 'border-b-2 border-[#1ED10E] text-[#0E6B2B] font-semibold'
-				: 'text-[#6B7280] hover:text-[#111111]'}"
-		>
-			Buku Besar
-		</button>
-		<button
-			type="button"
-			onclick={() => handleTab('neraca')}
-			class="pb-1 transition-colors cursor-pointer {activeTab === 'neraca'
-				? 'border-b-2 border-[#1ED10E] text-[#0E6B2B] font-semibold'
-				: 'text-[#6B7280] hover:text-[#111111]'}"
-		>
-			Neraca Saldo
-		</button>
-	</div>
-
-	<!-- Row 2: Buku Kas, Utang/Piutang -->
-	<div class="flex flex-wrap items-center gap-6 pt-1">
-		<button
-			type="button"
-			onclick={() => handleTab('buku-kas')}
-			class="pb-1 transition-colors cursor-pointer {activeTab === 'buku-kas'
-				? 'border-b-2 border-[#1ED10E] text-[#0E6B2B] font-semibold'
-				: 'text-[#6B7280] hover:text-[#111111]'}"
-		>
-			Buku Kas
-		</button>
-		<button
-			type="button"
-			onclick={() => handleTab('utang-piutang')}
-			class="pb-1 transition-colors cursor-pointer {activeTab === 'utang-piutang'
-				? 'border-b-2 border-[#1ED10E] text-[#0E6B2B] font-semibold'
-				: 'text-[#6B7280] hover:text-[#111111]'}"
-		>
-			Utang/Piutang
-		</button>
-	</div>
+	{/each}
 </div>

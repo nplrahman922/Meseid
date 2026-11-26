@@ -7,10 +7,10 @@
 	}
 
 	let {
-		businessName = 'Warung Bu Rina',
+		businessName = 'Bisnis Saya',
 		role = 'Owner',
-		dateText = '16 Oktober 2026, 10.00 WIB',
-		connectionSummary = 'WhatsApp, Telegram, dan Google tersambung. Terakhir diperiksa 10.00 WIB.'
+		dateText = '',
+		connectionSummary = ''
 	}: Props = $props();
 </script>
 
@@ -22,9 +22,6 @@
 		</h1>
 		<p class="text-sm font-inter text-[#4B5563]">
 			Satu usaha, semua percakapan dan dokumen terhubung.
-		</p>
-		<p class="text-xs font-inter text-[#9CA3AF]">
-			{businessName} · {role} · {dateText}
 		</p>
 	</div>
 
@@ -41,7 +38,10 @@
 	<div
 		class="w-full flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#E8F9E6] border border-[#C6F0C2] text-[#0E6B2B] text-xs sm:text-sm font-intel font-medium transition-all"
 	>
-		<span class="text-base font-bold leading-none shrink-0">✓</span>
+		<svg class="w-4 h-4 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+			<polyline points="22 4 12 14.01 9 11.01" />
+		</svg>
 		<div class="flex-1 leading-relaxed">
 			<span class="font-bold">Kesehatan koneksi baik</span>
 			<span class="mx-1">·</span>

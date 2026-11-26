@@ -10,10 +10,10 @@
 	}
 
 	let {
-		businessName = 'Warung Bu Rina',
-		userName = 'Bu Rina',
+		businessName = 'Bisnis Saya',
+		userName = 'Pemilik Usaha',
 		role = 'Owner',
-		dateText = '16 Oktober 2026, 10.00 WIB',
+		dateText = '',
 		timezone = 'Asia/Jakarta'
 	}: Props = $props();
 
@@ -28,9 +28,6 @@
 		</h1>
 		<p class="text-sm font-inter text-[#4B5563]">
 			Jam warung yang jelas, agar pelanggan tahu kapan dilayani.
-		</p>
-		<p class="text-xs font-inter text-[#9CA3AF]">
-			{businessName} · {role} · {dateText}
 		</p>
 	</div>
 

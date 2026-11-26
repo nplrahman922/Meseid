@@ -47,6 +47,7 @@ export class DefaultGoogleOAuthAdapter implements GoogleOAuthAdapter {
       scope: requestedScopes,
       state,
       access_type: "offline",
+      include_granted_scopes: "true",
       prompt: "consent",
     });
     return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;

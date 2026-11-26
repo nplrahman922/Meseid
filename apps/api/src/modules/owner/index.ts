@@ -11,3 +11,4 @@ export * from "./onboarding/onboarding.controller";
 export * from "./kanal";
 export * from "./jam-operasional";
 export * from "./jadwal";
+export * from "./beranda";

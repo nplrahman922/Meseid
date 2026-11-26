@@ -169,14 +169,23 @@
 	/>
 
 	{#if toastMessage}
-		<div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-intel rounded-xl animate-in fade-in duration-200">
-			✓ {toastMessage}
+		<div class="flex items-center gap-2 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-intel rounded-xl animate-in fade-in duration-200">
+			<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+				<polyline points="22 4 12 14.01 9 11.01" />
+			</svg>
+			<span>{toastMessage}</span>
 		</div>
 	{/if}
 
 	{#if errorMessage}
-		<div class="p-3 bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-intel rounded-xl animate-in fade-in duration-200">
-			⚠️ {errorMessage}
+		<div class="flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-intel rounded-xl animate-in fade-in duration-200">
+			<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+				<line x1="12" y1="9" x2="12" y2="13" />
+				<line x1="12" y1="17" x2="12.01" y2="17" />
+			</svg>
+			<span>{errorMessage}</span>
 		</div>
 	{/if}
 

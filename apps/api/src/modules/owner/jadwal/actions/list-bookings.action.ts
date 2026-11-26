@@ -24,7 +24,7 @@ export async function listBookingsAction(
         FROM bookings b
         WHERE b.owner_id = ${ownerId} AND b.status = ${statusFilter}
         ORDER BY b.requested_start_at ASC
-        LIMIT 100;
+        LIMIT 200;
       `
     : await tx<BookingRecord[]>`
         SELECT b.id, b.owner_id, b.customer_name, b.customer_phone, b.service_name,
@@ -38,8 +38,10 @@ export async function listBookingsAction(
                ) AS has_collision
         FROM bookings b
         WHERE b.owner_id = ${ownerId}
-        ORDER BY b.requested_start_at ASC
-        LIMIT 100;
+        ORDER BY
+          CASE WHEN b.status IN ('pending', 'negotiating') THEN 0 ELSE 1 END ASC,
+          b.requested_start_at ASC
+        LIMIT 200;
       `;
 
   return rows;

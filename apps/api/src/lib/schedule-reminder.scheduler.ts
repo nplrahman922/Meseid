@@ -1,4 +1,5 @@
 import { createModuleLogger } from "../logs";
+import { enqueueSystemLogToDb } from "../logs/db-log-sink";
 import { runDispatchDueRemindersJob } from "../modules/owner/jadwal/workers/dispatch-due-reminders.job";
 import { runBackgroundGoogleSyncJob } from "../modules/owner/jadwal/workers/background-google-sync.job";
 
@@ -29,6 +30,12 @@ export function startScheduleReminderScheduler(
       const res = await runDispatchDueRemindersJob();
       if (res.claimed > 0) {
         schedLogger.info("Batch pengingat selesai diproses", res);
+        enqueueSystemLogToDb(
+          "info",
+          "schedule-reminder-scheduler",
+          `Batch pengingat jadwal terkirim (${res.sent}/${res.claimed} sukses).`,
+          { code: "SCHEDULE_REMINDER_BATCH_OK", claimed: res.claimed, sent: res.sent, failed: res.failed }
+        );
       }
     } catch (err: any) {
       schedLogger.error(`Error dispatch pengingat: ${err.message}`, err);
@@ -44,6 +51,12 @@ export function startScheduleReminderScheduler(
       const res = await runBackgroundGoogleSyncJob();
       if (res.syncedOwners > 0) {
         schedLogger.info("Background Google Calendar sync selesai", res);
+        enqueueSystemLogToDb(
+          "info",
+          "google-workspace",
+          `Sinkronisasi berkala Google Calendar selesai (${res.syncedOwners}/${res.totalOwners} tenant).`,
+          { code: "GOOGLE_CALENDAR_SYNC_OK", totalOwners: res.totalOwners, syncedOwners: res.syncedOwners, failedOwners: res.failedOwners }
+        );
       }
     } catch (err: any) {
       schedLogger.error(`Error background Google sync: ${err.message}`, err);

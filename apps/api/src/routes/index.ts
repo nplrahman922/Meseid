@@ -5,6 +5,7 @@ import { adminRoutes } from "./admin";
 import { chatRoutes } from "./chat";
 import { botRoutes } from "./bot";
 import { internalRoutes } from "./internal";
+import { billingRoutes } from "../modules/billing";
 
 export * from "./auth";
 export * from "./owner";
@@ -22,4 +23,5 @@ export const apiRoutes = new Elysia({ prefix: "/api" })
   .group("/admin", (app) => app.use(adminRoutes))
   .group("/chat", (app) => app.use(chatRoutes))
   .group("/bot", (app) => app.use(botRoutes))
+  .group("/billing", (app) => app.use(billingRoutes))
   .use(internalRoutes);

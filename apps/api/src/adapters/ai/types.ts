@@ -46,6 +46,23 @@ export interface AiWebSearchConfig {
   extra_params?: Record<string, any>;
 }
 
+export type AiProviderDriverType =
+  | 'vercel_gateway'
+  | 'openrouter'
+  | 'huggingface_router'
+  | 'gemini_openai'
+  | 'groq'
+  | 'qwen_dashscope'
+  | 'openai_compatible';
+
+export interface AiProviderRuntimeConfig {
+  providerCode?: string;
+  driverType?: AiProviderDriverType;
+  baseUrl?: string;
+  apiKey?: string | null;
+  extraHeaders?: Record<string, string>;
+}
+
 export interface AiChatOptions {
   model?: string;
   messages: AiMessage[];
@@ -56,8 +73,11 @@ export interface AiChatOptions {
   response_format?: {
     type: 'json_object' | 'text';
   };
-  tools?: AiToolDefinition[];
+  tools?: Array<AiToolDefinition | Record<string, any>>;
   web_search_config?: AiWebSearchConfig;
+  providerConfig?: AiProviderRuntimeConfig;
+  disableFallback?: boolean;
+  tierPolicy?: 'free_only' | 'paid_allowed';
 }
 
 export interface AiUsageStats {
@@ -67,11 +87,23 @@ export interface AiUsageStats {
   cost: number;
 }
 
+export interface AiRateLimitInfo {
+  limitRequests?: string;
+  remainingRequests?: string;
+  resetRequests?: string;
+  limitTokens?: string;
+  remainingTokens?: string;
+  resetTokens?: string;
+  retryAfter?: string;
+}
+
 export interface AiChatResult {
   content: string;
   model: string;
   usage: AiUsageStats;
+  rateLimits?: AiRateLimitInfo;
   finish_reason?: string;
+  tool_calls?: any[];
   attempts?: number;
   raw?: any;
 }
@@ -101,10 +133,14 @@ export interface AiExtractionResult {
   transaction: AiTransactionItem | null;
   transactions?: AiTransactionItem[];
   schedule?: AiScheduleItem | null;
+  finance_mcp?: any;
+  kb_media_ids?: string[];
   model_used: string;
   attempts: number;
   latency_ms: number;
   schema_valid: boolean;
+  is_empty_provider_response?: boolean;
+  usage?: AiUsageStats;
 }
 
 export interface AiTestResult {
@@ -187,6 +223,8 @@ export interface BusinessContext {
   timezone?: string;
   isGroup?: boolean;
   supportsWebSearch?: boolean;
+  injectedFinanceSkills?: string;
+  hasKbMedia?: boolean;
   recentTurns?: ConversationTurn[];
 }
 

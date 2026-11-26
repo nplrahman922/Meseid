@@ -30,9 +30,11 @@
 
 	let {
 		initialData = {
-			businessName: 'Bisnis Saya',
+			businessName: '',
 			businessType: 'kuliner',
+			customBusinessType: '',
 			address: '',
+			phone: '',
 			timezone: 'Asia/Jakarta'
 		},
 		isSaving = false,
@@ -41,7 +43,9 @@
 
 	let businessName = $state('');
 	let businessType = $state('kuliner');
+	let customBusinessType = $state('');
 	let address = $state('');
+	let phone = $state('');
 	let timezone = $state('Asia/Jakarta');
 	let isSaved = $state(false);
 	let detectedMsg = $state('');
@@ -55,7 +59,9 @@
 		businessType = ['kuliner', 'toko', 'jasa', 'lainnya'].includes(initialData.businessType)
 			? initialData.businessType
 			: 'lainnya';
+		customBusinessType = initialData.customBusinessType || '';
 		address = initialData.address;
+		phone = initialData.phone || '';
 		timezone = initialData.timezone || 'Asia/Jakarta';
 	});
 
@@ -76,7 +82,14 @@
 
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		await onSave?.({ businessName, businessType, address, timezone });
+		await onSave?.({
+			businessName,
+			businessType,
+			customBusinessType: businessType === 'lainnya' ? customBusinessType : '',
+			address,
+			phone,
+			timezone
+		});
 		isSaved = true;
 		setTimeout(() => {
 			isSaved = false;
@@ -118,20 +131,43 @@
 					<option value={opt.value}>{opt.label}</option>
 				{/each}
 			</select>
+			{#if businessType === 'lainnya'}
+				<input
+					id="custom-business-type"
+					type="text"
+					bind:value={customBusinessType}
+					placeholder="Sebutkan bidang usaha Anda (misal: SaaS / Konsultan)"
+					class="w-full mt-2 px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+				/>
+			{/if}
 		</div>
 
-		<!-- Deskripsi / Alamat Usaha -->
-		<div class="space-y-1.5">
-			<label for="business-address" class="block text-xs font-semibold text-[#111111]">
-				Deskripsi / Alamat usaha
-			</label>
-			<input
-				id="business-address"
-				type="text"
-				bind:value={address}
-				placeholder="Contoh: Samarinda, Kalimantan Timur"
-				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
-			/>
+		<!-- Deskripsi / Alamat & Telepon -->
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+			<div class="space-y-1.5">
+				<label for="business-address" class="block text-xs font-semibold text-[#111111]">
+					Deskripsi / Alamat usaha
+				</label>
+				<input
+					id="business-address"
+					type="text"
+					bind:value={address}
+					placeholder="Contoh: Jl. Merdeka No. 10, Jakarta"
+					class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+				/>
+			</div>
+			<div class="space-y-1.5">
+				<label for="business-phone" class="block text-xs font-semibold text-[#111111]">
+					Telepon / WhatsApp Pemilik
+				</label>
+				<input
+					id="business-phone"
+					type="text"
+					bind:value={phone}
+					placeholder="Contoh: 6281234567890"
+					class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+				/>
+			</div>
 		</div>
 
 		<!-- Zona Waktu -->

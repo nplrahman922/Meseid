@@ -75,6 +75,6 @@ export interface ModelProfile {
   requiresFewShot: boolean;
   supportsJsonMode: boolean;
   stripThinkingTags: boolean;
-  fallbackModelId: string;
+  fallbackModelId: string | null;
   specialInstructions?: string;
 }

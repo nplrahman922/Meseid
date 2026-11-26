@@ -14,6 +14,7 @@
 		disconnectGoogleCalendar,
 		getTzShortLabel,
 	} from '../jadwal/jadwal-api.service';
+	import { fetchWorkspaceStatus } from '../dokumen/dokumen-api.service';
 	import type {
 		WhatsAppChannelState,
 		TelegramChannelState,
@@ -74,9 +75,10 @@
 
 	async function loadStatus() {
 		try {
-			const [res, gStatus] = await Promise.all([
+			const [res, gStatus, wsStatus] = await Promise.all([
 				fetchKanalStatus(),
 				fetchGoogleStatus().catch(() => null),
+				fetchWorkspaceStatus().catch(() => null),
 			]);
 			if (res.success && res.data) {
 				const d = res.data;
@@ -106,8 +108,17 @@
 						? `${new Date(gStatus.lastSyncedAt).toLocaleTimeString('id-ID', { timeZone: tz, hour: '2-digit', minute: '2-digit' })} ${tzAbbr}`
 						: '-',
 					calendarEnabled: Boolean(gStatus.connected && gStatus.hasCalendarScope),
-					driveEnabled: Boolean(gStatus.connected && gStatus.scopes.some((s) => s.includes('drive'))),
+					driveEnabled: Boolean(wsStatus?.hasDriveScope ?? (gStatus.connected && gStatus.scopes.some((s) => s.includes('drive')))),
 					gmailEnabled: Boolean(gStatus.connected && gStatus.scopes.some((s) => s.includes('gmail'))),
+					driveBindingStatus: wsStatus?.binding?.binding_status || 'uninitialized',
+					driveRootFolderId: wsStatus?.binding?.drive_root_folder_id || null,
+					sheet01Id: wsStatus?.binding?.sheet_01_id || null,
+					sheet02Id: wsStatus?.binding?.sheet_02_id || null,
+					sheet03Id: wsStatus?.binding?.sheet_03_id || null,
+					sheet04Id: wsStatus?.binding?.sheet_04_id || null,
+					exportFolderId: wsStatus?.binding?.export_folder_id || null,
+					workspaceLastSyncedAt: wsStatus?.binding?.last_synced_at || null,
+					workspaceError: wsStatus?.binding?.last_error || null,
 				};
 			}
 		} catch (err) {
@@ -116,7 +127,7 @@
 	}
 
 	function handleConnectGoogle() {
-		window.location.href = '/api/auth/google?features=calendar&returnUrl=/dashboard?tab=kanal';
+		window.location.href = '/api/auth/google?features=calendar,drive&returnUrl=/dashboard?tab=kanal';
 	}
 
 	async function handleRevokeGoogle() {
@@ -198,6 +209,7 @@
 		bind:integrationState={googleState}
 		businessName={waState.businessName || businessName}
 		onConnect={handleConnectGoogle}
+		onConnectDrive={handleConnectGoogle}
 		onManagePermissions={handleConnectGoogle}
 		onRevokeAccess={handleRevokeGoogle}
 	/>

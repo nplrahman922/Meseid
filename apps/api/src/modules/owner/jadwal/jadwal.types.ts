@@ -55,6 +55,11 @@ export interface ScheduleRecord {
   source: ScheduleSource;
   reminder_minutes_override?: number[] | null;
   notify_on_start_override?: boolean | null;
+  origin_channel?: "whatsapp" | "telegram" | "web" | null;
+  origin_chat_id?: string | null;
+  origin_chat_type?: "group" | "private" | null;
+  created_by_sender_id?: string | null;
+  created_by_name?: string | null;
   created_at: Date | string;
   updated_at: Date | string;
 }
@@ -67,6 +72,11 @@ export interface CreateScheduleInput {
   description?: string;
   reminder_minutes_override?: number[] | null;
   notify_on_start_override?: boolean | null;
+  origin_channel?: "whatsapp" | "telegram" | "web" | null;
+  origin_chat_id?: string | null;
+  origin_chat_type?: "group" | "private" | null;
+  created_by_sender_id?: string | null;
+  created_by_name?: string | null;
 }
 
 export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled" | "negotiating";

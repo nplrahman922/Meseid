@@ -133,7 +133,11 @@
 				<!-- 5. WhatsApp Connection & Special Risk Acknowledgment -->
 				<section class="p-5 rounded-2xl bg-amber-50/80 border-2 border-amber-300/80 space-y-3">
 					<div class="flex items-center gap-2 text-amber-900 font-semibold text-base">
-						<span class="text-xl">⚠️</span>
+						<svg class="w-5 h-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+							<line x1="12" y1="9" x2="12" y2="13" />
+							<line x1="12" y1="17" x2="12.01" y2="17" />
+						</svg>
 						<span>5. Pemberitahuan Risiko Integrasi Tidak Resmi WhatsApp</span>
 					</div>
 					<p class="text-xs sm:text-sm text-amber-950 leading-relaxed">

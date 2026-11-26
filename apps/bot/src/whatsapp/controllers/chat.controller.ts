@@ -104,26 +104,28 @@ export class ChatController {
             text: mergedText,
           });
 
-          if (response.reply_text) {
+          const hasAttachments = Array.isArray(response.attachments) && response.attachments.length > 0;
+          if (response.reply_text || hasAttachments) {
             if (meta.isGroup) {
               await sock.readMessages([msg.key]).catch(() => {});
             }
 
-            const targetDelay = chatPacer.calculateDynamicDelay(
-              'whatsapp',
-              response.reply_text.length
-            );
-            const remainingDelay = Math.max(targetDelay - (Date.now() - startTime), 1000);
+            if (response.reply_text) {
+              const targetDelay = chatPacer.calculateDynamicDelay(
+                'whatsapp',
+                response.reply_text.length
+              );
+              const remainingDelay = Math.max(targetDelay - (Date.now() - startTime), 1000);
 
-            await sock.sendPresenceUpdate('composing', meta.remoteJid).catch(() => {});
-            didCompose = true;
-            await new Promise((resolve) => setTimeout(resolve, remainingDelay));
+              await sock.sendPresenceUpdate('composing', meta.remoteJid).catch(() => {});
+              didCompose = true;
+              await new Promise((resolve) => setTimeout(resolve, remainingDelay));
+            }
 
-            await InboundReplyDispatcher.sendFormattedReply({
+            await InboundReplyDispatcher.sendApiResponse({
               sock,
               msg,
-              replyText: response.reply_text,
-              actionButtons: response.action_buttons,
+              response,
               meta,
               botPhoneNumber,
             });

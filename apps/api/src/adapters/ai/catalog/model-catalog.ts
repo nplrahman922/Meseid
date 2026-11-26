@@ -1,5 +1,6 @@
 import { env } from '../../../config/env';
 import { createModuleLogger } from '../../../logs';
+import { resolveActiveDbProviderCredentials } from '../../../modules/chat/pipeline/default-free-preset.helper';
 import type { AiModelInfo } from '../types';
 
 const aiLogger = createModuleLogger('ai-model-catalog');
@@ -27,12 +28,15 @@ export class ModelCatalog {
     }
 
     try {
-      const url = `${this.baseUrl}/models`;
+      const dbCred = await resolveActiveDbProviderCredentials(['vercel_gateway', 'openrouter']);
+      const activeBaseUrl = dbCred?.baseUrl || this.baseUrl;
+      const activeApiKey = dbCred?.apiKey || this.apiKey;
+      const url = `${activeBaseUrl}/models`;
       const response = await fetch(url, {
         method: 'GET',
         headers: {
           Accept: 'application/json',
-          ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
+          ...(activeApiKey ? { Authorization: `Bearer ${activeApiKey}` } : {}),
         },
       });
 

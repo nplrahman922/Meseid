@@ -1,12 +1,18 @@
-import { Tx } from "../../db/client";
+import { withSystemContext, type Tx } from "../../db/client";
 import { encryptBytes } from "../../lib/crypto";
-import { successResponse, handleOwnerValidationError } from "../../logs";
+import { createModuleLogger, successResponse, handleOwnerValidationError } from "../../logs";
 import { sendOtp, verifyOtp } from "./bot.otp.service";
 import {
   getWhatsappStatus,
   resetWhatsappSession,
   verifyTelegramBotToken,
 } from "./bot.gateway.client";
+import {
+  normalizeTelegramBotTokenInput,
+  formatTelegramVerifyErrorMessage,
+} from "./helpers/telegram-token-input.helper";
+
+const botCtrlLogger = createModuleLogger("bot-controller");
 
 /**
  * Controller for GET /api/bot/whatsapp/status
@@ -113,23 +119,84 @@ export async function verifyTelegramTokenController({
   runOwnerTx: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
   set: { status?: number | string };
 }) {
-  if (!body.token || body.token.trim().length === 0) {
-    return handleOwnerValidationError(set, "Token bot Telegram wajib diisi.", "token");
-  }
-
-  const result = await verifyTelegramBotToken(body.token);
-  if (!result.success) {
+  const normalized = normalizeTelegramBotTokenInput(body?.token || "");
+  if (!normalized.token || !normalized.botIdPrefix) {
+    botCtrlLogger.warn("Verifikasi token Telegram ditolak: format token tidak valid", {
+      action: "telegram_verify_invalid_format",
+      ownerId: owner?.id,
+      reasonCode: normalized.reasonCode,
+      inputLength: (body?.token || "").trim().length,
+    });
     set.status = 400;
     return {
       status: "error",
       error: "INVALID_TELEGRAM_TOKEN",
-      message: result.error || "Token bot Telegram tidak valid.",
+      message: normalized.errorMessage || "Format token bot Telegram tidak valid.",
+    };
+  }
+
+  const cleanToken = normalized.token;
+
+  // Guard 1 bot = 1 owner (AGENTS.md): cegah klaim bot Telegram milik bisnis aktif lain
+  if (owner?.id) {
+    const existingOwner = await withSystemContext(async (tx) => {
+      const [row] = await tx<{ owner_id: string; business_name: string }[]>`
+        SELECT cc.owner_id, o.business_name
+        FROM channel_connections cc
+        JOIN owners o ON o.id = cc.owner_id
+        WHERE cc.channel = 'telegram'
+          AND (
+            cc.external_account_id = ${normalized.botIdPrefix!}
+            OR cc.external_account_id LIKE ${normalized.botIdPrefix! + ":%"}
+            OR cc.session_ref = ${`session_tg_${normalized.botIdPrefix!}`}
+          )
+          AND cc.owner_id != ${owner.id}::uuid
+          AND o.status = 'active'
+        LIMIT 1;
+      `;
+      return row || null;
+    });
+
+    if (existingOwner) {
+      botCtrlLogger.warn(
+        `Konflik kepemilikan bot Telegram ID ${normalized.botIdPrefix}: sudah terikat pada owner lain`,
+        {
+          action: "telegram_verify_conflict",
+          ownerId: owner.id,
+          botId: normalized.botIdPrefix,
+        }
+      );
+      set.status = 409;
+      return {
+        status: "error",
+        error: "CHANNEL_CONFLICT",
+        message:
+          "Bot Telegram ini sudah terhubung dengan akun bisnis Meseid lain. Gunakan bot Telegram baru dari @BotFather untuk akun ini.",
+      };
+    }
+  }
+
+  const result = await verifyTelegramBotToken(cleanToken);
+  if (!result.success) {
+    botCtrlLogger.warn(
+      `Verifikasi token Telegram gagal pada Bot Gateway (botId=${normalized.botIdPrefix}): ${result.error || "unknown"}`,
+      {
+        action: "telegram_verify_failed",
+        ownerId: owner?.id,
+        botId: normalized.botIdPrefix,
+        gatewayError: result.error,
+      }
+    );
+    set.status = 400;
+    return {
+      status: "error",
+      error: "INVALID_TELEGRAM_TOKEN",
+      message: formatTelegramVerifyErrorMessage(result.error),
     };
   }
 
   // Ikat botId & token Telegram terenkripsi ke owner di channel_connections
   if (result.botId && owner?.id) {
-    const cleanToken = body.token.trim();
     const encryptedToken = encryptBytes(cleanToken);
     const botIdStr = String(result.botId).trim();
 

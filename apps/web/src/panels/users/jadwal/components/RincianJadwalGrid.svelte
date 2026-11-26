@@ -127,18 +127,26 @@
 								<button
 									type="button"
 									onclick={() => onSelectEvent?.(ev)}
-									class="text-[#374151] hover:text-[#16A34A] transition-colors cursor-pointer"
+									class="inline-flex items-center gap-0.5 text-[#374151] hover:text-[#16A34A] transition-colors cursor-pointer"
 								>
-									{ev.actionLabel || 'Detail ↗'}
+									<span>{(ev.actionLabel || 'Detail').replace(/\s*↗\s*$/, '')}</span>
+									<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<line x1="7" y1="17" x2="17" y2="7" />
+										<polyline points="7 7 17 7 17 17" />
+									</svg>
 								</button>
 								{#if onDeleteEvent}
 									<button
 										type="button"
 										title="Batalkan Agenda"
+										aria-label="Batalkan Agenda"
 										onclick={() => onDeleteEvent?.(ev.id)}
-										class="text-red-500 hover:text-red-700 transition-colors cursor-pointer"
+										class="p-1 rounded-md text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
 									>
-										✕
+										<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<line x1="18" y1="6" x2="6" y2="18" />
+											<line x1="6" y1="6" x2="18" y2="18" />
+										</svg>
 									</button>
 								{/if}
 							</div>

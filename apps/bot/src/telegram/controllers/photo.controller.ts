@@ -4,6 +4,7 @@ import { telegramView } from '../views/telegram.view';
 import { telegramMediaDownloader } from '../media/telegram-media.downloader';
 import { TelegramTextFormatter } from '../formatters/telegram-text.formatter';
 import { TelegramGroupContextExtractor } from '../formatters/group-context.extractor';
+import { sendTelegramDocumentAttachments } from '../formatters/telegram-attachment.sender';
 import type { InboundMessagePayload } from '../models/types';
 import { logPhotoReceived, telegramLogger } from '../../logs';
 
@@ -76,6 +77,11 @@ export class PhotoController {
           reply_markup: keyboard,
           reply_to_message_id: isGroup ? ctx.message.message_id : undefined,
         });
+        await sendTelegramDocumentAttachments(
+          ctx,
+          response.attachments,
+          isGroup ? ctx.message.message_id : undefined
+        );
       }
     } catch (err: any) {
       telegramLogger.error(`Gagal memproses foto nota belanja Telegram: ${err.message}`, err, {

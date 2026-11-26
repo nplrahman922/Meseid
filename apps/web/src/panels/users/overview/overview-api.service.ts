@@ -147,6 +147,7 @@ export async function fetchOnboardingDetail(): Promise<OverviewData | null> {
  */
 export async function fetchOnboardingStatus(): Promise<{
 	onboardingCompleted: boolean;
+	onboardingOfferPending?: boolean;
 	businessName?: string;
 	phone?: string;
 	kbCount?: number;
@@ -164,5 +165,24 @@ export async function fetchOnboardingStatus(): Promise<{
 	} catch (err) {
 		console.warn('Failed to query backend onboarding status:', err);
 		return null;
+	}
+}
+
+/**
+ * Menutup penawaran onboarding pertama kali di backend sehingga tombol onboarding di Beranda tidak muncul lagi.
+ */
+export async function dismissOnboardingOffer(): Promise<boolean> {
+	try {
+		const res = await fetch('/api/owner/onboarding/dismiss', {
+			method: 'POST',
+			headers: { Accept: 'application/json' },
+			credentials: 'include'
+		});
+		if (!res.ok) return false;
+		markOverviewSeen();
+		return true;
+	} catch (err) {
+		console.warn('Failed to dismiss onboarding offer:', err);
+		return false;
 	}
 }

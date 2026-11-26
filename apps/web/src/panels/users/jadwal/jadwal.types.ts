@@ -1,6 +1,23 @@
 export type CalendarViewMode = 'bulan' | 'minggu';
 
+export type CalendarFilterMode = 'all' | 'confirmed' | 'pending';
+
 export type EventCategory = 'order' | 'reminder' | 'holiday';
+
+export interface UnifiedCalendarItem {
+	id: string;
+	dateKey: string;
+	startTime: string;
+	endTime: string;
+	timeRange: string;
+	title: string;
+	kind: 'confirmed' | 'pending';
+	category: 'order' | 'reminder' | 'pending';
+	sourceLabel: string;
+	hasCollision?: boolean;
+	rawEvent?: ConfirmedEvent;
+	rawInquiry?: OrderInquiry;
+}
 
 export type ReminderPreferredChannel = 'auto' | 'whatsapp' | 'telegram' | 'both';
 

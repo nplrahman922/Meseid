@@ -23,6 +23,7 @@ export async function updateOwnerProfileController({
   set,
 }: {
   body: {
+    owner_name?: string;
     business_name?: string;
     business_type?: string;
     custom_business_type?: string;
@@ -34,7 +35,21 @@ export async function updateOwnerProfileController({
   runOwnerTx: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
   set: { status?: number | string };
 }) {
-  const { business_name, business_type, custom_business_type, business_description, phone, timezone } = body;
+  const {
+    owner_name,
+    business_name,
+    business_type,
+    custom_business_type,
+    business_description,
+    phone,
+    timezone,
+  } = body;
+
+  if (owner_name !== undefined) {
+    if (typeof owner_name !== "string" || owner_name.trim().length === 0) {
+      return handleOwnerValidationError(set, "Nama pemilik tidak boleh kosong.", "owner_name");
+    }
+  }
 
   if (business_name !== undefined) {
     if (typeof business_name !== "string" || business_name.trim().length === 0) {
@@ -64,6 +79,7 @@ export async function updateOwnerProfileController({
 
   const updatedOwner = await runOwnerTx(async (tx) => {
     return await updateOwnerProfile(tx, owner.id, {
+      owner_name,
       business_name,
       business_type,
       custom_business_type,

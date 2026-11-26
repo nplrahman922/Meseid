@@ -1,5 +1,6 @@
 export interface OwnerProfileRecord {
   id: string;
+  owner_name?: string | null;
   business_name: string;
   business_type: string;
   custom_business_type?: string | null;
@@ -27,6 +28,7 @@ export interface BotConfigRecord {
 }
 
 export interface UpdateOwnerProfileInput {
+  owner_name?: string | null;
   business_name?: string;
   business_type?: string;
   custom_business_type?: string | null;
@@ -38,6 +40,7 @@ export interface UpdateOwnerProfileInput {
 
 export interface UpdatedOwnerRecord {
   id: string;
+  owner_name?: string | null;
   business_name: string;
   business_type: string;
   custom_business_type?: string | null;

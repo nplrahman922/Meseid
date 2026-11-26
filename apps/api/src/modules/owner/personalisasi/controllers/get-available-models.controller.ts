@@ -1,5 +1,6 @@
 import { Tx } from "../../../../db/client";
 import { successResponse } from "../../../../logs";
+import { syncWalletSnapshotAction } from "../../../billing/actions/sync-wallet.helper";
 import { listActivePresetsAction } from "../presets/actions/list-active-presets.action";
 import { getOwnerSubscriptionTierAction } from "../presets/actions/get-owner-subscription-tier.action";
 import type { OwnerAccessiblePresetCard } from "../presets/preset.types";
@@ -17,6 +18,7 @@ export async function getAvailableBotModelsController({
 }) {
   const result = await runOwnerTx(async (tx) => {
     const subscription = await getOwnerSubscriptionTierAction(tx, owner.id);
+    const wallet = await syncWalletSnapshotAction(tx, owner.id);
     const presets = await listActivePresetsAction(tx);
 
     const [botConfig] = await tx<{
@@ -30,12 +32,20 @@ export async function getAvailableBotModelsController({
       LIMIT 1;
     `;
 
-    const assistantSelection = botConfig?.assistant_model_id || botConfig?.selected_model_id || "nemotron-free";
-    const adminSelection = botConfig?.admin_model_id || "nemotron-free";
+    const defaultFreeCode =
+      presets.find((p) => p.tier_required === "free")?.preset_code || "nemotron-free";
+    const savedAssistant =
+      botConfig?.assistant_model_id || botConfig?.selected_model_id || defaultFreeCode;
+    const savedAdmin = botConfig?.admin_model_id || defaultFreeCode;
+    const creditExhausted = wallet.creditExhausted;
+    const canUseProModels = subscription.is_pro && !creditExhausted;
+
+    const assistantSelection = creditExhausted ? defaultFreeCode : savedAssistant;
+    const adminSelection = creditExhausted ? defaultFreeCode : savedAdmin;
     const currentSelection = assistantSelection;
 
     const models: OwnerAccessiblePresetCard[] = presets.map((p) => {
-      const isAccessible = subscription.is_pro ? true : p.tier_required === "free";
+      const isAccessible = canUseProModels ? true : p.tier_required === "free";
       const isCurrent = p.preset_code === currentSelection || p.model_id === currentSelection;
 
       return {
@@ -48,8 +58,9 @@ export async function getAvailableBotModelsController({
         description: p.description,
         tier: p.tier_required,
         jenis: p.tier_required === "free" ? "Gratis" : "Berbayar",
-        tipe: p.supports_vision ? "VLM" : "LLM",
+        tipe: p.supports_vision && p.supports_audio ? "LMM" : p.supports_vision ? "VLM" : "LLM",
         score: p.score,
+        allowed_personas: p.allowed_personas || "both",
         supports_vision: p.supports_vision,
         supports_audio: p.supports_audio,
         supports_web_search: p.supports_web_search,
@@ -61,12 +72,20 @@ export async function getAvailableBotModelsController({
 
     return {
       subscription,
+      credit_exhausted: creditExhausted,
+      wallet_balance_usd: wallet.totalProCreditUsd,
+      saved_assistant_model_id: savedAssistant,
+      saved_admin_model_id: savedAdmin,
       current_model_id: currentSelection,
       current_assistant_model_id: assistantSelection,
       current_admin_model_id: adminSelection,
       models,
       data: {
         subscription,
+        credit_exhausted: creditExhausted,
+        wallet_balance_usd: wallet.totalProCreditUsd,
+        saved_assistant_model_id: savedAssistant,
+        saved_admin_model_id: savedAdmin,
         current_model_id: currentSelection,
         current_assistant_model_id: assistantSelection,
         current_admin_model_id: adminSelection,

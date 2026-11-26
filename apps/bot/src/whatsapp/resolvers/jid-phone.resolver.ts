@@ -125,6 +125,7 @@ export class JidPhoneResolver {
   static async resolveOutboundRecipient(sock: WASocket, recipientId: string): Promise<string> {
     const trimmed = recipientId.trim();
     if (!trimmed) return trimmed;
+    if (trimmed.endsWith('@g.us')) return trimmed;
     if (isPhoneJid(trimmed)) return stripJidDevice(trimmed);
 
     const resolved = await this.resolve(sock, trimmed.includes('@') ? trimmed : `${trimmed}@lid`);

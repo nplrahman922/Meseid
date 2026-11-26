@@ -1,6 +1,7 @@
-import { adminSql, withSystemContext, Tx } from "../../db/client";
+import { adminSql, withOwnerContext, withSystemContext, Tx } from "../../db/client";
 import { encryptBytes } from "../../lib/crypto";
 import type { GoogleTokens } from "../../adapters/oauth/google";
+import { dismissOnboardingOffer } from "../owner/onboarding/actions/dismiss-onboarding.action";
 
 export interface UserRecord {
   id: string;
@@ -21,6 +22,7 @@ export interface OwnerRecord {
   status: string;
   suspended_reason: string | null;
   onboarding_completed: boolean;
+  onboarding_offer_pending: boolean;
 }
 
 export interface OwnerSubscriptionDetails {
@@ -106,7 +108,8 @@ export async function findOwnerByUserId(
 ): Promise<OwnerRecord | null> {
   const runner = async (contextTx: Tx) => {
     return await contextTx<OwnerRecord[]>`
-      SELECT id, user_id, business_name, business_type, timezone, status, suspended_reason, onboarding_completed
+      SELECT id, user_id, business_name, business_type, timezone, status, suspended_reason,
+             onboarding_completed, onboarding_offer_pending
       FROM owners
       WHERE user_id = ${userId}::uuid;
     `;
@@ -180,8 +183,8 @@ export async function provisionNewOwner(
 
     // 2. Insert owner (automatically triggers default accounts seeding via trg_seed_default_accounts)
     const [newOwner] = await tx<{ id: string; business_name: string; business_type: string; timezone: string }[]>`
-      INSERT INTO owners (user_id, business_name, business_type, timezone, status)
-      VALUES (${newUser.id}, ${businessName}, 'lainnya', 'Asia/Jakarta', 'active')
+      INSERT INTO owners (user_id, business_name, business_type, timezone, status, onboarding_offer_pending)
+      VALUES (${newUser.id}, ${businessName}, 'lainnya', 'Asia/Jakarta', 'active', true)
       RETURNING id, business_name, business_type, timezone;
     `;
 
@@ -220,7 +223,7 @@ export async function provisionNewOwner(
     if (freePlan) {
       await tx`
         INSERT INTO subscriptions (owner_id, plan_id, status, current_period_start, current_period_end)
-        VALUES (${newOwner.id}, ${freePlan.id}, 'active', now(), now() + interval '30 days')
+        VALUES (${newOwner.id}, ${freePlan.id}, 'active', now(), NULL)
         ON CONFLICT (owner_id) DO NOTHING;
       `;
     }
@@ -236,15 +239,17 @@ export async function provisionNewOwner(
  * Upserts Google OAuth tokens, scopes, and calendar_id for an owner.
  * Mendelegasikan ke upsertGoogleConnectionTokensAction agar token Calendar terlindungi saat login SSO biasa.
  */
+import type { UpsertGoogleConnectionResult } from "./actions/upsert-google-connection.action";
+
 export async function upsertGoogleConnectionTokens(
   tx: Tx,
   ownerId: string,
   tokens?: Partial<GoogleTokens>
-): Promise<void> {
+): Promise<UpsertGoogleConnectionResult> {
   const { upsertGoogleConnectionTokensAction } = await import(
     "./actions/upsert-google-connection.action"
   );
-  await upsertGoogleConnectionTokensAction(tx, ownerId, tokens);
+  return await upsertGoogleConnectionTokensAction(tx, ownerId, tokens);
 }
 
 /**
@@ -253,24 +258,31 @@ export async function upsertGoogleConnectionTokens(
 export async function getMeOwnerDetails(userId: string): Promise<{
   owner: {
     id: string;
+    owner_name?: string | null;
     business_name: string;
     business_type: string;
     timezone: string;
     status: string;
+    suspended_reason: string | null;
     onboarding_completed: boolean;
+    onboarding_offer_pending: boolean;
   } | null;
   subscription: OwnerSubscriptionDetails | null;
 }> {
   return await withSystemContext(async (tx) => {
     const [ownerRow] = await tx<{
       id: string;
+      owner_name: string | null;
       business_name: string;
       business_type: string;
       timezone: string;
       status: string;
+      suspended_reason: string | null;
       onboarding_completed: boolean;
+      onboarding_offer_pending: boolean;
     }[]>`
-      SELECT id, business_name, business_type, timezone, status, onboarding_completed
+      SELECT id, owner_name, business_name, business_type, timezone, status,
+             suspended_reason, onboarding_completed, onboarding_offer_pending
       FROM owners
       WHERE user_id = ${userId}::uuid;
     `;
@@ -290,5 +302,17 @@ export async function getMeOwnerDetails(userId: string): Promise<{
       owner: ownerRow,
       subscription: subRow || null,
     };
+  });
+}
+
+/**
+ * Menghapus penawaran onboarding saat akun Gmail yang sudah pernah terdaftar login ulang.
+ */
+export async function clearOnboardingOfferOnRelogin(
+  ownerId: string,
+  userId: string
+): Promise<void> {
+  await withOwnerContext(ownerId, userId, async (tx) => {
+    await dismissOnboardingOffer(tx, ownerId);
   });
 }

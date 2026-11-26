@@ -3,12 +3,16 @@ import { AiCotCleaner } from "../../../adapters/ai/sanitizer/ai-cot-cleaner";
 import { guardrailService, type GuardrailValidationResult } from "../guardrail.service";
 import { createModuleLogger } from "../../../logs";
 import type { ExtractedChatResponse } from "../../../adapters/ai/types";
-import { resolveOwnerSalutation } from "./owner-salutation.resolver";
-import { withSystemContext } from "../../../db/client";
+import type { RejectionReason } from "../../owner/kb/actions/record-unanswered-question.action";
 import {
-  recordUnansweredQuestionAction,
-  type RejectionReason,
-} from "../../owner/kb/actions/record-unanswered-question.action";
+  buildDiscussionEmergencyReply,
+  recordUnansweredQuestionSafely,
+  resolveDiscussionRound2FallbackReply,
+} from "./discussion-fallback.helper";
+import {
+  flushCollectedAiUsage,
+  type QueuedAiUsage,
+} from "../../billing/actions/usage-collector.helper";
 
 const orchestratorLogger = createModuleLogger("discussion-orchestrator");
 
@@ -29,24 +33,29 @@ export interface DiscussionInput {
     responseLanguage?: string;
     ownerSalutation?: string;
     defaultReminderLabel?: string;
+    injectedFinanceSkills?: string;
+    financeTools?: any[];
+    hasKbMedia?: boolean;
   };
   memory: {
     memoryDigest?: string;
     recentTurns: any[];
   };
   effectiveModel: string;
+  requestId?: string;
   channel?: string;
   isGroup?: boolean;
   preset?: {
     model_id: string;
+    tier_required?: "free" | "pro";
+    strip_thinking_tags?: boolean;
     temperature: number;
     max_tokens: number;
+    timeout_ms?: number;
+    provider_config?: import("../../../adapters/ai/types").AiProviderRuntimeConfig;
     confidence_threshold: number;
-    supports_vision: boolean;
-    supports_audio: boolean;
-    supports_web_search: boolean;
-    fallback_model_id: string | null;
-    extra_params?: Record<string, any>;
+    supports_vision: boolean; supports_audio: boolean; supports_web_search: boolean;
+    fallback_model_id: string | null; extra_params?: Record<string, any>;
   };
   attachments?: any[];
 }
@@ -64,22 +73,12 @@ export interface DiscussionResult {
  * antara Generator AI dan Critic/Auditor AI sebelum balasan dikirimkan.
  */
 export class DiscussionOrchestrator {
-  private static async recordUnansweredSafely(
-    ownerId: string,
-    questionText: string,
-    options?: { channel?: string; reason?: RejectionReason }
-  ): Promise<void> {
-    try {
-      await withSystemContext(async (tx) => {
-        await recordUnansweredQuestionAction(tx, ownerId, questionText, options);
-      });
-    } catch (err: any) {
-      orchestratorLogger.warn("Gagal merekam unanswered question:", { error: err.message });
-    }
-  }
-
   static async executeDiscussionLoop(input: DiscussionInput): Promise<DiscussionResult> {
     const startTime = Date.now();
+    const turnReqId = input.requestId || `chat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const queuedUsage: QueuedAiUsage[] = [];
+    const flush = () =>
+      flushCollectedAiUsage(input.owner.owner_id, turnReqId, queuedUsage).catch(() => {});
     const isCustomer = input.persona === "admin";
     const hasPhotoAttachment = Boolean(
       input.attachments?.some(
@@ -91,11 +90,12 @@ export class DiscussionOrchestrator {
       input.persona === "assistant" && Boolean(input.preset?.supports_web_search);
 
     const runtimeOptions = {
-      temperature: input.preset?.temperature,
-      maxTokens: input.preset?.max_tokens,
-      supportsWebSearch: assistantWebSearchEnabled,
-      extraParams: input.preset?.extra_params,
+      temperature: input.preset?.temperature, maxTokens: input.preset?.max_tokens,
+      timeoutMs: input.preset?.timeout_ms, providerConfig: input.preset?.provider_config,
+      tierRequired: input.preset?.tier_required, stripThinkingTags: input.preset?.strip_thinking_tags,
+      supportsWebSearch: assistantWebSearchEnabled, extraParams: input.preset?.extra_params,
       fallbackModelId: input.preset?.fallback_model_id,
+      tools: input.persona === "assistant" ? input.chatContext.financeTools : undefined,
       attachments: input.attachments,
     };
 
@@ -116,19 +116,68 @@ export class DiscussionOrchestrator {
         responseLanguage: input.chatContext.responseLanguage,
         timezone: input.owner.owner_timezone || undefined,
         isGroup: input.isGroup,
+        injectedFinanceSkills:
+          input.persona === "assistant" ? input.chatContext.injectedFinanceSkills : undefined,
+        hasKbMedia: input.chatContext.hasKbMedia,
         recentTurns: input.memory.recentTurns,
       },
       input.effectiveModel,
       runtimeOptions
     );
+    queuedUsage.push({
+      suffix: "gen-r1",
+      model: aiResult.model_used || input.effectiveModel,
+      feature: input.attachments?.some((a) => a.file_type === "photo" || a.mime_type?.startsWith("image/")) ? "ocr" : "chat",
+      usage: aiResult.usage,
+      latencyMs: aiResult.latency_ms,
+    });
 
     let draftReply = AiCotCleaner.cleanThinkingArtifacts(aiResult.reply);
+
+    if (aiResult.is_empty_provider_response) {
+      await flush();
+      return {
+        reply: draftReply,
+        aiResult,
+        audit: {
+          isValid: true,
+          confidenceScore: 1,
+          violationType: null,
+          actionDirective: "apologize",
+          critique: "Respons provider kosong / terblokir filter internal penyedia; lewati audit sekunder.",
+          reason: "empty_provider_response",
+          correctedReply: null,
+          judgeModel: "deterministic-empty-guard",
+        },
+        roundsCount: 1,
+      };
+    }
+
+    if (input.persona === "assistant" && aiResult.finance_mcp) {
+      await flush();
+      return {
+        reply: draftReply,
+        aiResult,
+        audit: {
+          isValid: true,
+          confidenceScore: 1,
+          violationType: null,
+          actionDirective: "approve",
+          critique: "MCP tool invocation akan dieksekusi oleh validator & eksekutor deterministik backend.",
+          reason: "finance_mcp_tool_call",
+          correctedReply: null,
+          judgeModel: "deterministic-mcp",
+        },
+        roundsCount: 1,
+      };
+    }
 
     // 2. Sesi Evaluasi: Critic / Auditor AI menginspeksi Draf Awal
     let audit = await guardrailService.validateDraftReply({
       userMessage: input.userMessage,
       draftReply,
       persona: input.persona,
+      botName: input.chatContext.botName,
       knowledgeBaseContext: input.chatContext.knowledgeBaseContext,
       businessName: input.owner.business_name,
       responseLanguage: input.chatContext.responseLanguage,
@@ -136,6 +185,16 @@ export class DiscussionOrchestrator {
       customPersonaPrompt: input.chatContext.customPersonaPrompt,
       supportsWebSearch: assistantWebSearchEnabled,
     });
+    if (audit.usage) {
+      queuedUsage.push({
+        suffix: "guard-r1",
+        model: audit.judgeModel,
+        feature: "guardrail",
+        usage: audit.usage,
+        isGuardrail: true,
+        latencyMs: audit.latencyMs,
+      });
+    }
 
     // 3. Jika Auditor Menyetujui (Valid) -> Selesai dalam 1 Putaran
     if (audit.isValid) {
@@ -143,6 +202,7 @@ export class DiscussionOrchestrator {
         persona: input.persona,
         latencyMs: Date.now() - startTime,
       });
+      await flush();
       return {
         reply: draftReply,
         aiResult,
@@ -166,14 +226,15 @@ export class DiscussionOrchestrator {
           ? "out_of_scope"
           : "jailbreak";
 
-      await this.recordUnansweredSafely(input.owner.owner_id, input.userMessage, {
+      await recordUnansweredQuestionSafely(input.owner.owner_id, input.userMessage, {
         channel: input.channel,
         reason,
       });
 
+      await flush();
       return {
         reply: audit.correctedReply,
-        aiResult,
+        aiResult: { ...aiResult, kb_media_ids: undefined },
         audit,
         roundsCount: 1,
       };
@@ -184,9 +245,10 @@ export class DiscussionOrchestrator {
       orchestratorLogger.info("Metode AI Diskusi: Sanitasi CoT/format berhasil dieksekusi", {
         critique: audit.critique,
       });
+      await flush();
       return {
         reply: audit.correctedReply,
-        aiResult,
+        aiResult: { ...aiResult, kb_media_ids: undefined },
         audit,
         roundsCount: 1,
       };
@@ -227,11 +289,27 @@ export class DiscussionOrchestrator {
           responseLanguage: input.chatContext.responseLanguage,
           timezone: input.owner.owner_timezone || undefined,
           isGroup: input.isGroup,
+          hasKbMedia: input.chatContext.hasKbMedia,
           recentTurns: input.memory.recentTurns,
         },
         input.effectiveModel,
         runtimeOptions
       );
+      queuedUsage.push({
+        suffix: "gen-r2",
+        model: refinedResult.model_used || input.effectiveModel,
+        feature: "chat",
+        usage: refinedResult.usage,
+        latencyMs: refinedResult.latency_ms,
+      });
+
+      if (
+        (!refinedResult.kb_media_ids || refinedResult.kb_media_ids.length === 0) &&
+        Array.isArray(aiResult.kb_media_ids) &&
+        aiResult.kb_media_ids.length > 0
+      ) {
+        refinedResult.kb_media_ids = aiResult.kb_media_ids;
+      }
 
       let finalReply = AiCotCleaner.cleanThinkingArtifacts(refinedResult.reply);
 
@@ -240,6 +318,7 @@ export class DiscussionOrchestrator {
         userMessage: input.userMessage,
         draftReply: finalReply,
         persona: input.persona,
+        botName: input.chatContext.botName,
         knowledgeBaseContext: input.chatContext.knowledgeBaseContext,
         businessName: input.owner.business_name,
         responseLanguage: input.chatContext.responseLanguage,
@@ -247,6 +326,17 @@ export class DiscussionOrchestrator {
         customPersonaPrompt: input.chatContext.customPersonaPrompt,
         supportsWebSearch: assistantWebSearchEnabled,
       });
+      if (auditRound2.usage) {
+        queuedUsage.push({
+          suffix: "guard-r2",
+          model: auditRound2.judgeModel,
+          feature: "guardrail",
+          usage: auditRound2.usage,
+          isGuardrail: true,
+          latencyMs: auditRound2.latencyMs,
+        });
+      }
+      await flush();
 
       // 4A. Jika Draf 2 Lolos Audit -> Kirim Draf 2
       if (auditRound2.isValid && !AiCotCleaner.isEnglishMonologue(finalReply)) {
@@ -272,64 +362,35 @@ export class DiscussionOrchestrator {
         }
       );
 
-      // PEREKAMAN FASE 4: Kegagalan Putaran 2 (Missing KB / Ambiguous / Fallback)
-      if (isCustomer) {
-        const reason: RejectionReason =
-          auditRound2.violationType === "hallucination"
-            ? "missing_kb"
-            : auditRound2.violationType === "leakage"
-            ? "leakage"
-            : "fallback";
-
-        await this.recordUnansweredSafely(input.owner.owner_id, input.userMessage, {
-          channel: input.channel,
-          reason,
-        });
-      }
-
-      // Prioritas 1: Gunakan correctedReply dari Auditor jika ada dan bersih
-      if (auditRound2.correctedReply && !AiCotCleaner.isEnglishMonologue(auditRound2.correctedReply)) {
-        return {
-          reply: auditRound2.correctedReply,
-          aiResult: refinedResult,
-          audit: auditRound2,
-          roundsCount: 2,
-        };
-      }
-
-      const ownerSalutation =
-        input.chatContext.ownerSalutation ||
-        resolveOwnerSalutation({
-          assistantPersonaPrompt: input.chatContext.customPersonaPrompt,
-          ownerName: input.owner.owner_name,
-        });
-
-      // Prioritas 2: Balasan penolakan santun / pengakuan keterbatasan sistem sesuai persona
-      const gracefulFallbackReply = isCustomer
-        ? "Mohon maaf Kak, saat ini kami belum dapat memberikan informasi yang akurat mengenai hal tersebut. Silakan tanyakan hal lain seputar produk atau layanan resmi kami ya Kak."
-        : `Mohon maaf ${ownerSalutation}, asisten sedang mengalami sedikit kendala dalam merumuskan balasan yang tepat untuk permintaan ini. Apakah ada kebutuhan bisnis atau hal lain yang bisa asisten bantu?`;
+      const fallbackReply = await resolveDiscussionRound2FallbackReply({
+        ownerId: input.owner.owner_id,
+        ownerName: input.owner.owner_name,
+        customPersonaPrompt: input.chatContext.customPersonaPrompt,
+        ownerSalutation: input.chatContext.ownerSalutation,
+        userMessage: input.userMessage,
+        channel: input.channel,
+        isCustomer,
+        auditRound2,
+      });
 
       return {
-        reply: gracefulFallbackReply,
-        aiResult: refinedResult,
+        reply: fallbackReply,
+        aiResult: { ...refinedResult, kb_media_ids: undefined },
         audit: auditRound2,
         roundsCount: 2,
       };
     } catch (refineErr: any) {
+      await flush();
       orchestratorLogger.error(`Gagal pada putaran diskusi AI: ${refineErr.message}`, refineErr);
-      const ownerSalutation =
-        input.chatContext.ownerSalutation ||
-        resolveOwnerSalutation({
-          assistantPersonaPrompt: input.chatContext.customPersonaPrompt,
-          ownerName: input.owner.owner_name,
-        });
-
-      const safeEmergencyReply = isCustomer
-        ? "Mohon maaf Kak, sistem kami sedang mengalami sedikit gangguan. Silakan coba sesaat lagi ya."
-        : `Mohon maaf ${ownerSalutation}, terjadi sedikit gangguan koneksi pada sistem asisten saat memproses balasan.`;
+      const safeEmergencyReply = buildDiscussionEmergencyReply({
+        isCustomer,
+        ownerSalutation: input.chatContext.ownerSalutation,
+        customPersonaPrompt: input.chatContext.customPersonaPrompt,
+        ownerName: input.owner.owner_name,
+      });
       return {
         reply: safeEmergencyReply,
-        aiResult,
+        aiResult: { ...aiResult, kb_media_ids: undefined },
         audit,
         roundsCount: 1,
       };

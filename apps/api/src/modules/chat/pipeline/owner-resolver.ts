@@ -1,6 +1,7 @@
 import { withSystemContext, withOwnerContext } from "../../../db/client";
 import { env } from "../../../config/env";
 import { createModuleLogger } from "../../../logs";
+import { syncWalletSnapshotAction } from "../../billing/actions/sync-wallet.helper";
 import { getOwnerSubscriptionInfo } from "../../owner/personalisasi/model-access.guard";
 import type { InboundMessageInput } from "../chat.schema";
 
@@ -12,6 +13,7 @@ export interface ChannelOwnerResolution {
   business_name: string;
   business_type: string;
   owner_status: string;
+  user_status?: string;
   owner_name?: string | null;
   owner_phone?: string | null;
   owner_timezone?: string | null;
@@ -36,6 +38,7 @@ export class OwnerResolver {
           o.business_name,
           o.business_type,
           o.status AS owner_status,
+          u.status AS user_status,
           o.owner_name,
           o.phone AS owner_phone,
           o.timezone AS owner_timezone,
@@ -157,10 +160,13 @@ export class OwnerResolver {
 
         if (modelRow.tier === "pro") {
           const subInfo = await getOwnerSubscriptionInfo(tx, ownerId);
-          if (!subInfo.is_pro) {
+          const wallet = subInfo.is_pro ? await syncWalletSnapshotAction(tx, ownerId) : null;
+          if (!subInfo.is_pro || wallet?.creditExhausted) {
             chatLogger.warn(
-              `Owner ${ownerId} berada di paket '${subInfo.plan_name}' (non-pro) tetapi bot_configs disetel ke Pro model '${candidateModel}'. Melakukan graceful fallback ke ${DEFAULT_FALLBACK_MODEL}`,
-              { ownerId, candidateModel, plan: subInfo.plan_name }
+              !subInfo.is_pro
+                ? `Owner ${ownerId} berada di paket '${subInfo.plan_name}' (non-pro) tetapi bot_configs disetel ke Pro model '${candidateModel}'. Melakukan graceful fallback ke ${DEFAULT_FALLBACK_MODEL}`
+                : `Saldo kredit AI Pro owner ${ownerId} habis ($0.00). Mengalihkan runtime '${candidateModel}' sementara ke ${DEFAULT_FALLBACK_MODEL}`,
+              { ownerId, candidateModel, plan: subInfo.plan_name, creditExhausted: Boolean(wallet?.creditExhausted) }
             );
             return DEFAULT_FALLBACK_MODEL;
           }
