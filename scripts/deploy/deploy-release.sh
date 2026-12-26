@@ -119,9 +119,12 @@ echo "${TARGET_SHA}" > "${LAST_GOOD_FILE}"
 
 # Prune older versioned images beyond 5 most recent per service
 for IMG in meseid-prod-api meseid-prod-web meseid-prod-bot; do
-  docker images "${IMG}" --format '{{.Tag}}' | grep -v '^latest$' | grep -v "^${APP_VERSION}$" | tail -n +6 | while read -r OLD_TAG; do
-    [ -n "${OLD_TAG}" ] && docker rmi "${IMG}:${OLD_TAG}" 2>/dev/null || true
-  done
+  OLD_TAGS="$(docker images "${IMG}" --format '{{.Tag}}' | grep -v '^latest$' | grep -v "^${APP_VERSION}$" | tail -n +6 || true)"
+  if [ -n "${OLD_TAGS}" ]; then
+    while read -r OLD_TAG; do
+      [ -n "${OLD_TAG}" ] && docker rmi "${IMG}:${OLD_TAG}" 2>/dev/null || true
+    done <<< "${OLD_TAGS}"
+  fi
 done
 
 echo "==> Deploy SUCCESS: ${APP_VERSION} (${APP_COMMIT_SHA})"
