@@ -7,6 +7,7 @@ import { chatRoutes } from "./chat";
 import { botRoutes } from "./bot";
 import { internalRoutes } from "./internal";
 import { billingRoutes } from "../modules/billing";
+import { mcpPublicRoutes } from "../modules/mcp-server";
 
 export * from "./auth";
 export * from "./owner";
@@ -26,4 +27,5 @@ export const apiRoutes = new Elysia({ prefix: "/api" })
   .group("/chat", (app) => app.use(chatRoutes))
   .group("/bot", (app) => app.use(botRoutes))
   .group("/billing", (app) => app.use(billingRoutes))
+  .use(mcpPublicRoutes)
   .use(internalRoutes);

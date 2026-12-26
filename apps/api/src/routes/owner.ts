@@ -46,6 +46,7 @@ import {
 import { dokumenRoutes } from "../modules/documents";
 import { keuanganRoutes } from "../modules/finance";
 import { copilotRoutes } from "../modules/copilot";
+import { ownerMcpRoutes } from "../modules/mcp-server";
 import { ownerEventsSseController, ownerMutationRealtimePlugin } from "../modules/realtime";
 
 export const ownerRoutes = new Elysia()
@@ -377,6 +378,7 @@ export const ownerRoutes = new Elysia()
   // ==========================================
   .use(berandaRoutes)
   // ==========================================
-  // 11. Asisten Copilot AI Sidebar (Khusus Pro)
+  // 11. Asisten Copilot AI Sidebar & Meseid MCP Token Management (Khusus Pro)
   // ==========================================
-  .use(copilotRoutes);
+  .use(copilotRoutes)
+  .use(ownerMcpRoutes);

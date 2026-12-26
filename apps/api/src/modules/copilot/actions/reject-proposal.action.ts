@@ -39,8 +39,8 @@ export async function rejectCopilotProposalAction(
 
   return {
     id: String(updated.id),
-    threadId: String(updated.thread_id),
-    messageId: String(updated.message_id),
+    threadId: updated.thread_id ? String(updated.thread_id) : "",
+    messageId: updated.message_id ? String(updated.message_id) : "",
     toolName: String(updated.tool_name),
     targetDomain: updated.target_domain,
     operationKind: updated.operation_kind,
