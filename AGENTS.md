@@ -62,3 +62,22 @@ Terutama pada kode backend (`apps/api` dan `apps/bot`), **DILARANG KERAS** mengg
 2. **Aturan Wajib Ikon SVG pada Tombol & Tautan Aksi:**
    - Setiap kali membuat atau memodifikasi tombol dengan label teks (misalnya *Unduh*, *Ekspor Data*, *Hapus*, *Baca Kebijakan Privasi*, *Tautkan Bot*, *Sinkronkan*, *Edit*, *Tambah*, *Pengaturan*, dll.), jika tersedia ikon SVG yang cocok dengan konteksnya, **WAJIB** menyandingkan ikon SVG di samping teks (atau mengganti teks dengan tombol ikon SVG yang bersih dilengkapi `title` dan `aria-label` untuk aksi tabel yang padat seperti *Edit*, *Hapus*, *Unduh*, *Ubah Isi*, *Riwayat*, dan *Muat Ulang*).
    - Tautan eksternal (seperti Google Drive, Google Sheets, Midtrans, WhatsApp) wajib menggunakan ikon SVG kontekstual (`Folder` / `Table` / `ExternalLink` / panah diagonal SVG) dan tidak memakai karakter teks `↗`.
+
+---
+
+## 5. Standar Git Workflow, Pull Request, & Release Versioning (PR-Only ke `main`)
+Seluruh perubahan kode, konfigurasi, maupun fitur baru pada proyek Meseid **WAJIB** melalui alur **Pull Request** ke branch `main`:
+
+1. **Larangan Push Langsung ke `main`:**
+   - **DILARANG** melakukan commit atau `git push` langsung ke branch `main`.
+   - Setiap pekerjaan wajib dimulai dari branch terpisah sesuai konvensi nama:
+     - `feat/<nama-fitur>` (fitur baru, mis. `feat/mesi-studio-mcp`)
+     - `fix/<nama-bug>` (perbaikan bug)
+     - `chore/<nama-tugas>` (dokumentasi, CI/CD, refactoring non-fitur)
+2. **Wajib Pull Request & CI Hijau Sebelum Merge:**
+   - Semua perubahan dibuka sebagai **Pull Request ke `main`**.
+   - Merge ke `main` hanya boleh dilakukan setelah seluruh status check **CI Verification** lulus (`API Unit Tests`, `Web Tests & Production Build`, `Bot Tests & TypeScript Build`).
+   - Setelah PR di-merge ke `main`, pipeline **Deploy Production (Meseid)** akan otomatis mem-backup DB, men-deploy service terkait ke `/opt/meseid-prod`, dan memverifikasi `/api/health`.
+3. **Semantic Versioning & Backward-Compatible Migrations:**
+   - Rilis signifikan diberi tag SemVer (`vMAJOR.MINOR.PATCH`) sesuai file `VERSION` agar **Rollback Production (Meseid)** bisa dilakukan 1-klik kapan saja.
+   - Setiap migrasi SQL baru wajib **backward-compatible** (pola *Expand-and-Contract*: jangan langsung menghapus kolom/tabel aktif dalam satu rilis yang sama).
