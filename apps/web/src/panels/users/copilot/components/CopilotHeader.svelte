@@ -54,6 +54,20 @@
 
 	<div class="flex items-center gap-1.5 shrink-0">
 		{#if isPro}
+			<a
+				href="/studio"
+				title="Buka Mesi Studio (Layar Penuh & Koneksi MCP)"
+				aria-label="Buka Mesi Studio"
+				class="w-8 h-8 rounded-lg border border-white/20 bg-white/12 text-white hover:bg-white/22 flex items-center justify-center transition-colors"
+			>
+				<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<polyline points="15 3 21 3 21 9" />
+					<polyline points="9 21 3 21 3 15" />
+					<line x1="21" y1="3" x2="14" y2="10" />
+					<line x1="3" y1="21" x2="10" y2="14" />
+				</svg>
+			</a>
+
 			<button
 				type="button"
 				onclick={onToggleHistory}
