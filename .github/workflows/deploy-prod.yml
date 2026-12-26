@@ -21,19 +21,38 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: Deploy to Production Server
+    name: Deploy to Production via Tailscale
     needs: verify
-    runs-on: [self-hosted, linux, meseid-prod]
+    runs-on: ubuntu-latest
+    environment: production
     steps:
-      - name: Checkout deploy scripts
-        uses: actions/checkout@v4
+      - name: Validate Tailscale OAuth secrets
+        env:
+          TS_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+        run: |
+          if [ -z "${TS_ID}" ] || [ -z "${TS_SECRET}" ]; then
+            echo "::error::Secrets TS_OAUTH_CLIENT_ID dan TS_OAUTH_SECRET belum diisi pada GitHub Environment 'production'."
+            exit 1
+          fi
+
+      - name: Connect to Tailnet (ephemeral tag:ci)
+        uses: tailscale/github-action@v3
         with:
-          sparse-checkout: scripts/deploy
-      - name: Run release deployment script
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Run release deployment on production server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          INPUT_SERVICES: ${{ github.event.inputs.services || 'auto' }}
         run: |
           TARGET_REF="${GITHUB_REF_NAME:-${GITHUB_SHA}}"
           if [[ "${GITHUB_REF}" == refs/heads/* ]]; then
             TARGET_REF="${GITHUB_SHA}"
           fi
-          SERVICES="${{ github.event.inputs.services || 'auto' }}"
-          bash ./scripts/deploy/deploy-release.sh "${TARGET_REF}" "${SERVICES}"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "git -C /opt/meseid-prod fetch --prune --tags origin && git -C /opt/meseid-prod checkout --force '${TARGET_REF}' -- scripts/deploy && bash /opt/meseid-prod/scripts/deploy/deploy-release.sh '${TARGET_REF}' '${INPUT_SERVICES}'"
