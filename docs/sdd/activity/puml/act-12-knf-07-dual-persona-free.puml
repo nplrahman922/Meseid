@@ -1,0 +1,67 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/personalisasi/controllers/get-personalisasi.controller.ts, apps/api/src/modules/owner/personalisasi/controllers/update-personalisasi.controller.ts, apps/api/src/modules/owner/personalisasi/controllers/simulate-persona-chat.controller.ts, apps/api/src/modules/owner/personalisasi/actions/simulate-persona-chat.action.ts
+title UCD-KNF-07 — Mengonfigurasi Dual Persona & Preset Model Free (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Persona Bot;
+
+|Sistem Meseid|
+:Memuat konfigurasi Dual Persona (Admin Toko & Asisten Bisnis) beserta gaya bicara;
+
+|Owner Bisnis|
+if () then ([simpan perubahan Dual Persona])
+  :Mengubah nama bot, bahasa, gaya bicara, aturan kustom & preset model Free;
+  :Mengklik "Simpan Persona";
+  |Sistem Meseid|
+  :Menyusun prompt Dual Persona otomatis dari gaya bicara & aturan;
+  :Memvalidasi hak akses tier preset model terpilih;
+  if () then ([preset tidak valid / butuh paket Pro])
+    :Menolak perubahan & mengirim pesan kesalahan akses model;
+    |Owner Bisnis|
+    :Melihat peringatan batas tier model;
+    stop
+  else ([preset valid untuk paket Owner])
+    |Sistem Meseid|
+    :Menyimpan konfigurasi Dual Persona & model terpilih;
+  endif
+else ([jalankan simulasi chat persona])
+  |Owner Bisnis|
+  :Memilih persona uji (Admin Toko / Asisten Bisnis) & mengirim pesan uji;
+  |Sistem Meseid|
+  :Memuat konteks KB, jam operasional & preset model aktif;
+  :Memeriksa kecukupan kuota harian / saldo AI;
+  if () then ([kuota harian habis])
+    :Mengembalikan pesan batas kuota tanpa memanggil AI;
+    |Owner Bisnis|
+    :Melihat pesan batas kuota simulasi;
+    stop
+  else ([kuota mencukupi])
+    |AI Provider|
+    :Memproses simulasi percakapan & menghasilkan balasan uji;
+    |Sistem Meseid|
+    :Mengembalikan balasan simulasi (tanpa menyimpan ke riwayat chat produksi);
+  endif
+endif
+
+|Owner Bisnis|
+:Melihat hasil penyimpanan persona atau balasan simulasi;
+stop
+@enduml

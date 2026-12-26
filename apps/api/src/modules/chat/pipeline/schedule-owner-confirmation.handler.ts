@@ -9,6 +9,8 @@ import {
   type ScheduleDraftScope,
 } from "./schedule-draft-scope.helper";
 import {
+  buildBatchConfirmedScheduleReply,
+  buildBatchDeletedScheduleReply,
   buildConfirmedScheduleReply,
   formatReminderSummaryLine,
 } from "./schedule-reply-template.util";
@@ -71,10 +73,79 @@ export class ScheduleOwnerConfirmationHandler {
 
     if (action.type === "create_schedule") {
       const payload = typeof action.payload === "string" ? JSON.parse(action.payload) : action.payload;
+      const originMeta = extractScheduleOriginFromPayload(payload);
+
+      // Mode Majemuk / Batch (beberapa jadwal sekaligus dalam 1 konfirmasi)
+      if (Array.isArray(payload.items) && payload.items.length > 1) {
+        const saved: Array<{ title: string; startAt: string; endAt: string; googleSynced: boolean }> = [];
+        const failed: Array<{ title: string; reason: string }> = [];
+
+        for (const item of payload.items) {
+          try {
+            const created = await createScheduleAction(tx, owner.owner_id, {
+              title: item.title,
+              start_at: item.start_at,
+              end_at: item.end_at,
+              source: "chat",
+              description: item.description,
+              reminder_minutes_override: item.reminder_minutes_override ?? null,
+              notify_on_start_override: item.notify_on_start_override ?? null,
+              origin_channel: originMeta.origin_channel,
+              origin_chat_id: originMeta.origin_chat_id,
+              origin_chat_type: originMeta.origin_chat_type,
+              created_by_sender_id: originMeta.created_by_sender_id,
+              created_by_name: originMeta.created_by_name,
+            });
+            saved.push({
+              title: item.title,
+              startAt: item.start_at,
+              endAt: item.end_at,
+              googleSynced: Boolean(created.google_event_id),
+            });
+          } catch (itemErr: any) {
+            confirmLogger.error(`Gagal menyimpan jadwal batch '${item.title}'`, itemErr);
+            failed.push({ title: item.title || "Agenda", reason: itemErr.message || "Gagal menyimpan" });
+          }
+        }
+
+        await tx`
+          UPDATE pending_actions
+          SET status = ${saved.length > 0 ? "confirmed" : "cancelled"}, updated_at = now()
+          WHERE id = ${action.id};
+        `;
+
+        if (saved.length === 0) {
+          return {
+            handled: true,
+            replyText: `⚠️ *Gagal Menyimpan Jadwal*: ${failed.map((f) => `${f.title} (${f.reason})`).join("; ")}`,
+          };
+        }
+
+        const settings = await getReminderSettingsAction(tx, owner.owner_id);
+        const firstOverride = payload.items[0]?.reminder_minutes_override;
+        const hasCustom = firstOverride !== null && firstOverride !== undefined;
+        const reminderSummary = formatReminderSummaryLine({
+          leadMinutes: hasCustom ? firstOverride : settings.lead_minutes,
+          notifyOnStart: settings.notify_on_start,
+          isCustomOverride: hasCustom,
+          startAtIso: saved[0].startAt,
+        });
+
+        return {
+          handled: true,
+          replyText: buildBatchConfirmedScheduleReply({
+            salutation,
+            saved,
+            failed,
+            timeZone: tz,
+            reminderSummary,
+          }),
+        };
+      }
+
       try {
         const hasCustomOverride =
           payload.reminder_minutes_override !== null && payload.reminder_minutes_override !== undefined;
-        const originMeta = extractScheduleOriginFromPayload(payload);
 
         const created = await createScheduleAction(tx, owner.owner_id, {
           title: payload.title,
@@ -131,6 +202,41 @@ export class ScheduleOwnerConfirmationHandler {
 
     if (action.type === "delete_schedule") {
       const payload = typeof action.payload === "string" ? JSON.parse(action.payload) : action.payload;
+
+      // Mode Majemuk / Batch Hapus Jadwal
+      if (Array.isArray(payload.items) && payload.items.length > 1) {
+        const deleted: Array<{ title: string }> = [];
+        const failed: Array<{ title: string; reason: string }> = [];
+
+        for (const item of payload.items) {
+          try {
+            await deleteScheduleAction(tx, owner.owner_id, item.schedule_id);
+            deleted.push({ title: item.title || "Agenda" });
+          } catch (itemErr: any) {
+            confirmLogger.error(`Gagal menghapus jadwal batch '${item.title}'`, itemErr);
+            failed.push({ title: item.title || "Agenda", reason: itemErr.message || "Gagal menghapus" });
+          }
+        }
+
+        await tx`
+          UPDATE pending_actions
+          SET status = ${deleted.length > 0 ? "confirmed" : "cancelled"}, updated_at = now()
+          WHERE id = ${action.id};
+        `;
+
+        if (deleted.length === 0) {
+          return {
+            handled: true,
+            replyText: `⚠️ *Gagal Menghapus Jadwal*: ${failed.map((f) => `${f.title} (${f.reason})`).join("; ")}`,
+          };
+        }
+
+        return {
+          handled: true,
+          replyText: buildBatchDeletedScheduleReply({ salutation, deleted, failed }),
+        };
+      }
+
       try {
         await deleteScheduleAction(tx, owner.owner_id, payload.schedule_id);
         await tx`

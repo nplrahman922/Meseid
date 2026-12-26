@@ -32,6 +32,7 @@ export async function updatePersonalisasiController({
     allowed_contacts?: any;
     allowed_groups?: any;
     auto_reply_enabled?: boolean;
+    multi_bubble_reply_enabled?: boolean;
     business_hours?: any;
     banned_words?: string[];
     group_moderation_enabled?: boolean;
@@ -97,6 +98,7 @@ export async function updatePersonalisasiController({
         allowed_contacts: body.allowed_contacts,
         allowed_groups: body.allowed_groups,
         auto_reply_enabled: body.auto_reply_enabled,
+        multi_bubble_reply_enabled: body.multi_bubble_reply_enabled,
         business_hours: body.business_hours,
         banned_words: body.banned_words,
         group_moderation_enabled: body.group_moderation_enabled,

@@ -1,0 +1,111 @@
+@startuml
+' Verified against: apps/api/src/routes/admin-ai-platform.ts, apps/api/src/modules/admin/ai-platform/actions/upsert-ai-provider.action.ts, apps/api/src/modules/admin/ai-platform/actions/test-and-discover-provider.action.ts, apps/api/src/modules/admin/ai-platform/actions/upsert-admin-preset.action.ts, apps/api/src/modules/admin/ai-platform/actions/manage-admin-preset.action.ts, apps/api/src/modules/admin/actions/upsert-moderation-lexicon.action.ts
+mainframe sd UCD-ADM-03 — Mengelola Provider, Preset AI & Leksikon (Kanal 4)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:AdminSistem</u>" as Admin
+boundary "<u>:AdminAiAndLexiconUI</u>" as UI
+control "<u>:AdminAiPlatformController</u>" as Ctrl
+participant "<u>:AIProviderAPI</u>" as VendorApi
+entity "<u>:AiProviderAndPreset</u>" as AiEnt
+entity "<u>:ModerationLexicon</u>" as LexEnt
+entity "<u>:AdminAuditLog</u>" as AuditEnt
+
+Admin -> UI : submitPlatformAiOrLexiconAction(domain, payload)
+activate UI
+UI -> Ctrl : handleAdminChannel4Action(domain, payload)
+activate Ctrl
+
+alt kelola Provider AI (Pure DB)
+  alt simpan / toggle / hapus provider
+    Ctrl -> Ctrl : validateSsrfUrlAndKeyRotation(payload)
+    break URL gagal validasi SSRF, ganti baseUrl tanpa key baru, atau provider masih dipakai preset
+      Ctrl --> UI : validationError(400)
+      UI --> Admin : showProviderGuardError()
+    end
+    Ctrl -> AiEnt : encryptKeyAndMutateProvider(payload)
+    activate AiEnt
+    AiEnt --> Ctrl : providerSaved
+    deactivate AiEnt
+    Ctrl -> AuditEnt : insertAdminAuditLog("AI_PROVIDER_MUTATION")
+    activate AuditEnt
+    AuditEnt --> Ctrl : logged
+    deactivate AuditEnt
+    Ctrl -> Ctrl : invalidateDbProviderCache()
+  else uji koneksi atau discover model provider
+    Ctrl -> VendorApi : fetchProviderModelsCatalog(decryptedApiKey, baseUrl)
+    activate VendorApi
+    VendorApi --> Ctrl : modelsOrLatencyResult
+    deactivate VendorApi
+    Ctrl -> AiEnt : recordProviderTestResult(providerId, status, latency)
+    activate AiEnt
+    AiEnt --> Ctrl : updated
+    deactivate AiEnt
+  end
+else kelola Preset Model AI & Uji Sandbox
+  alt simpan / toggle / hapus preset
+    Ctrl -> AiEnt : checkLastFreePresetAndTenantUsageGuard(presetId)
+    activate AiEnt
+    break preset Free aktif terakhir atau masih dipakai tenant (fn_count_preset_usage > 0)
+      AiEnt --> Ctrl : guardRejected(400)
+      Ctrl --> UI : presetGuardError(400)
+      UI --> Admin : showPresetProtectionAlert()
+    end
+    AiEnt --> Ctrl : guardPassed
+    deactivate AiEnt
+    Ctrl -> AiEnt : mutatePresetAndSyncModelCatalogPricing(payload)
+    activate AiEnt
+    AiEnt --> Ctrl : presetSaved
+    deactivate AiEnt
+    Ctrl -> AuditEnt : insertAdminAuditLog("AI_PRESET_MUTATION")
+    activate AuditEnt
+    AuditEnt --> Ctrl : logged
+    deactivate AuditEnt
+  else uji sandbox completion preset
+    Ctrl -> VendorApi : executeSandboxChatCompletion(preset, decryptedKey)
+    activate VendorApi
+    VendorApi --> Ctrl : sandboxOutputAndRateLimitHints
+    deactivate VendorApi
+  end
+else kelola Kamus Leksikon Moderasi Global
+  break istilah < 2 karakter atau kategori bukan sara/profanity/spam
+    Ctrl --> UI : lexiconValidationError(400)
+    UI --> Admin : showInvalidLexiconAlert()
+  end
+  Ctrl -> LexEnt : upsertToggleOrDeleteLexicon(payload)
+  activate LexEnt
+  LexEnt --> Ctrl : lexiconSaved
+  deactivate LexEnt
+  Ctrl -> AuditEnt : insertAdminAuditLog("MODERATION_LEXICON_MUTATION")
+  activate AuditEnt
+  AuditEnt --> Ctrl : logged
+  deactivate AuditEnt
+  Ctrl -> Ctrl : invalidateLexiconCache()
+end
+
+Ctrl --> UI : actionSuccess(200)
+deactivate Ctrl
+UI --> Admin : refreshChannel4Tables()
+deactivate UI
+@enduml

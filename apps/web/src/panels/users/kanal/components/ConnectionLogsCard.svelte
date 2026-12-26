@@ -5,22 +5,7 @@
 		logs?: ConnectionLogItem[];
 	}
 
-	let {
-		logs = [
-			{
-				id: '1',
-				timestamp: '10.00 WIB',
-				title: 'Semua kanal diperiksa',
-				description: 'WhatsApp tersambung · Telegram aktif · Google Kalender terhubung'
-			},
-			{
-				id: '2',
-				timestamp: '09.55 WIB',
-				title: 'Kalender usaha disinkronkan',
-				description: '2 acara mendatang · Tidak ada data inbox Gmail yang diakses.'
-			}
-		]
-	}: Props = $props();
+	let { logs = [] }: Props = $props();
 </script>
 
 <div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4 shadow-xs">

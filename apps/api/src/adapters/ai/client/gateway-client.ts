@@ -1,18 +1,31 @@
 import { env } from '../../../config/env';
 import { createModuleLogger } from '../../../logs';
+import { redactSecrets } from '../../../lib/security-sanitize';
 import { AiCotCleaner } from '../sanitizer/ai-cot-cleaner';
+import { resolveDbProviderForModel } from './db-provider-resolver';
 import type { AiChatOptions, AiChatResult, AiUsageStats } from '../types';
 
 const aiLogger = createModuleLogger('ai-gateway-client');
 
 /**
- * Client untuk memanggil HTTP endpoint /chat/completions Vercel AI Gateway.
+ * Client untuk memanggil HTTP endpoint /chat/completions dari provider AI aktif di PostgreSQL.
  */
 export async function executeChatCompletion(
   options: AiChatOptions,
   config?: { baseUrl?: string; apiKey?: string; defaultModel?: string; extraHeaders?: Record<string, string> }
 ): Promise<AiChatResult> {
-  const providerCfg = options.providerConfig;
+  const model = options.model || config?.defaultModel || env.AI_DEFAULT_MODEL_FREE;
+  let providerCfg = options.providerConfig;
+
+  // Jika pemanggil internal (Guardrail, Memory Distiller, Moderation, dll.) tidak mengirim providerConfig,
+  // resolusikan provider aktif & API key terenkripsi langsung dari tabel PostgreSQL ai_providers.
+  if (!providerCfg && !config?.apiKey) {
+    const dbProvider = await resolveDbProviderForModel(model);
+    if (dbProvider) {
+      providerCfg = dbProvider;
+    }
+  }
+
   const rawBaseUrl = providerCfg?.baseUrl || config?.baseUrl || env.AI_GATEWAY_URL;
   const baseUrl = rawBaseUrl.replace(/\/+$/, '');
   const isCustomLocal = providerCfg?.driverType === 'openai_compatible' && providerCfg?.apiKey === null;
@@ -21,13 +34,12 @@ export async function executeChatCompletion(
       ? providerCfg.apiKey
       : isCustomLocal
       ? ''
-      : config?.apiKey || env.AI_PROVIDER_API_KEY;
-  const model = options.model || config?.defaultModel || env.AI_DEFAULT_MODEL_FREE;
+      : config?.apiKey || '';
   const url = `${baseUrl}/chat/completions`;
 
   if (!apiKey && !isCustomLocal) {
     throw new Error(
-      'API key provider AI belum disetel. Pastikan API key provider atau AI_PROVIDER_API_KEY di .env sudah terisi.'
+      'API key provider AI belum dikonfigurasi di database (tabel ai_providers). Silakan tambahkan atau aktifkan provider AI melalui Panel Admin.'
     );
   }
 
@@ -77,7 +89,7 @@ export async function executeChatCompletion(
     clearTimeout(timer);
 
     if (!response.ok) {
-      const errorText = await response.text().catch(() => '');
+      const errorText = redactSecrets(await response.text().catch(() => ''));
       throw new Error(
         `Gagal chat completion dengan model '${model}' (HTTP ${response.status}): ${errorText}`
       );
@@ -130,7 +142,8 @@ export async function executeChatCompletion(
     };
   } catch (err: any) {
     clearTimeout(timer);
-    aiLogger.error(`Error pada chat completion model '${model}': ${err.message}`, err, {
+    const safeMsg = redactSecrets(err?.message || 'Unknown AI gateway error');
+    aiLogger.error(`Error pada chat completion model '${model}': ${safeMsg}`, undefined, {
       model,
     });
     throw err;

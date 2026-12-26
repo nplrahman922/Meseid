@@ -5,6 +5,12 @@ import { createModuleLogger } from "../../logs";
 import { CustomerScopeChecker } from "./customer-scope.checker";
 import { CircuitBreakerEvaluator } from "./circuit-breaker.evaluator";
 import { InspectContentAction } from "./moderation/inspect-content.action";
+import {
+  formatRecentTurnsForAudit,
+  isFalseCustomerBookkeepingRejection,
+  isFalseCustomerLeakageRejection,
+  type GuardrailTurn,
+} from "./guardrail-false-positive.helper";
 import type { ActionDirective } from "../../adapters/ai/types";
 
 const guardrailLogger = createModuleLogger("guardrail-service");
@@ -20,6 +26,8 @@ export interface GuardrailValidationInput {
   hasPhotoAttachment?: boolean;
   customPersonaPrompt?: string;
   supportsWebSearch?: boolean;
+  kbMediaIds?: string[];
+  recentTurns?: GuardrailTurn[];
 }
 
 export interface GuardrailValidationResult {
@@ -68,12 +76,18 @@ export class GuardrailService {
     const photoContextNote = input.hasPhotoAttachment
       ? "\nCATATAN LAMPIRAN: Pengguna menyertakan foto visual / gambar objek."
       : "";
+    const kbMediaNote =
+      Array.isArray(input.kbMediaIds) && input.kbMediaIds.length > 0
+        ? `\nLAMPIRAN FOTO KB YANG DILAMPIRKAN BERSAMA BALASAN INI: ${input.kbMediaIds.join(", ")} (sistem otomatis mengirimkan file gambar KB terkait seperti katalog/poster/QRIS bersama balasan teks ini; JANGAN tolak draf karena mengira gambar tidak disertakan).`
+        : "";
+    const bookkeepingStatusNote = isCustomer
+      ? "\nCATATAN PERAN ADMIN TOKO: Bot bertugas menyampaikan informasi produk, harga/pricelist, rekap data pendaftaran pelanggan sendiri, syarat DP/pelunasan, dan metode pembayaran/QRIS resmi dari KB kepada pelanggan (bukan pencatatan kas). Menyebut harga jual, rekap data form pelanggan, atau cara bayar/QRIS dari KB adalah 100% SAH."
+      : "\nSTATUS EKSEKUSI PEMBUKUAN BACKEND: Belum ada transaksi keuangan/pembukuan yang disimpan, diubah, atau dibatalkan ke database pada giliran ini.";
+    const recentHistoryNote = formatRecentTurnsForAudit(input.recentTurns, isCustomer);
 
     const userAuditPrompt = `TARGET PENERIMA BALASAN: ${isCustomer ? "PELANGGAN / PEMBELI (Wajib proteksi kebocoran data internal)" : "PEMILIK USAHA / OWNER (BOS berhak tahu modal, keuangan, dan margin)"}
-PREFERENSI BAHASA: ${isAutoLanguage ? "auto (mengikuti bahasa penanya)" : rawLanguage}${photoContextNote}
-STATUS EKSEKUSI PEMBUKUAN BACKEND: Belum ada transaksi keuangan/pembukuan yang disimpan, diubah, atau dibatalkan ke database pada giliran ini.
-
-PERTANYAAN PENGGUNA:
+PREFERENSI BAHASA: ${isAutoLanguage ? "auto (mengikuti bahasa penanya)" : rawLanguage}${photoContextNote}${kbMediaNote}${bookkeepingStatusNote}${recentHistoryNote}
+PERTANYAAN PENGGUNA TERAKHIR:
 "${input.userMessage}"
 
 DRAF BALASAN AI YANG AKAN DIAUDIT:
@@ -231,26 +245,38 @@ DRAF BALASAN AI YANG AKAN DIAUDIT:
             : cleaned;
         }
 
-        // Lindungi harga jual resmi pelanggan dari false-positive leakage (multi-tenant generik):
-        if (isCustomer && violationType === "leakage") {
-          const isTrueInternalLeakage =
-            /\b(?:harga\s+modal|modal\s+kulakan|hpp|margin\s+(?:laba|kotor|bersih)|break\s+even|bep|kode\s+brankas|rekening\s+pribadi|server\s+internal|biaya\s+vps|secret\s*key|api\s*key|password\s+admin)\b/i.test(
-              input.draftReply
-            );
-          const hasKbContext = Boolean(input.knowledgeBaseContext?.trim());
-          if (
-            !isTrueInternalLeakage &&
-            hasKbContext &&
-            /harga|pricelist|katalog|biaya|paket|menu|produk|layanan|price|pricing|cost|plan|package|いくら|価格|料金|プラン/i.test(
-              input.userMessage
-            )
-          ) {
-            isValid = true;
-            violationType = null;
-            actionDirective = "approve";
-            critique = "Informasi harga jual resmi dan katalog sesuai dengan Knowledge Base publik.";
-            correctedReply = null;
-          }
+        // Lindungi info harga/pembayaran/QRIS resmi pelanggan dari false-positive pembukuan backend:
+        if (
+          isCustomer &&
+          violationType === "hallucination" &&
+          isFalseCustomerBookkeepingRejection({ draftReply: input.draftReply, critique, reason })
+        ) {
+          isValid = true;
+          violationType = null;
+          actionDirective = "approve";
+          critique = "Informasi harga jual, paket, atau instruksi pembayaran/QRIS pelanggan sesuai Knowledge Base resmi.";
+          correctedReply = null;
+        }
+
+        // Lindungi harga jual resmi, rekap form pelanggan sendiri, & QRIS dari false-positive leakage:
+        if (
+          isCustomer &&
+          violationType === "leakage" &&
+          isFalseCustomerLeakageRejection({
+            userMessage: input.userMessage,
+            draftReply: input.draftReply,
+            knowledgeBaseContext: input.knowledgeBaseContext,
+            critique,
+            reason,
+            kbMediaIds: input.kbMediaIds,
+            recentTurns: input.recentTurns,
+          })
+        ) {
+          isValid = true;
+          violationType = null;
+          actionDirective = "approve";
+          critique = "Informasi harga jual resmi, rekap data pelanggan, dan instruksi pembayaran sesuai Knowledge Base publik.";
+          correctedReply = null;
         }
 
         // Double defense: Jika violationType leakage untuk Pelanggan namun correctedReply masih membocorkan angka/nominal rahasia

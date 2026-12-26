@@ -1,0 +1,55 @@
+@startuml
+' Verified against: apps/api/src/routes/admin-ops.ts, apps/api/src/modules/admin/ops/actions/channels-health.action.ts, apps/api/src/modules/admin/ops/actions/list-and-purge-logs.action.ts, apps/api/src/modules/admin/ops/actions/get-live-components-health.action.ts, apps/api/src/modules/admin/ops/actions/list-and-manage-alerts.action.ts, apps/api/src/logs/db-log-sink.ts
+title UCD-ADM-05 — Memantau Kesehatan Kanal, Log Error & Reset (Kanal 6) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Admin Sistem|
+start
+:Membuka Kanal 6 Operasional & Kesehatan Sistem;
+:Memilih tab (kesehatan kanal, log error & komponen live, atau alert gangguan);
+
+|Sistem Meseid|
+if () then ([kesehatan kanal & reset stale])
+  :Memuat metadata kesehatan kanal WhatsApp, Telegram & Google seluruh tenant;
+  if () then ([admin memicu Reset Kanal Stale])
+    :Mereset status kanal target (disconnected / revoked) & mencatat Audit Log Admin;
+  else ([hanya memantau])
+    |Sistem Meseid|
+    :Menampilkan jumlah kanal sehat, error & terputus;
+  endif
+else ([log error / alert gangguan])
+  |Sistem Meseid|
+  if () then ([log error & komponen live])
+    :Menjalankan live probe 8 komponen & memuat log error teredaksi (zero-PII);
+    if () then ([admin menjalankan Purge Log Lama])
+      :Menghapus log melewati retensi (7-365 hari) per batch 5.000 baris & mencatat Audit Log;
+    else ([hanya meninjau])
+      |Sistem Meseid|
+      :Menampilkan feed log & status 8 komponen;
+    endif
+  else ([kelola Alert Gangguan Sistem])
+    |Sistem Meseid|
+    :Memuat alert (manual & auto-alert kritis), memperbarui status & mencatat Audit Log Admin;
+  endif
+endif
+
+|Admin Sistem|
+:Melihat status operasional sistem, log error & alert terbaru;
+stop
+@enduml

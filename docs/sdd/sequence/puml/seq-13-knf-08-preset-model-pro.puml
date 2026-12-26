@@ -1,0 +1,109 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/personalisasi/controllers/get-available-models.controller.ts, apps/api/src/modules/owner/personalisasi/controllers/update-personalisasi.controller.ts, apps/api/src/modules/owner/personalisasi/presets/actions/validate-preset-tier-access.action.ts
+mainframe sd UCD-KNF-08 — Memilih Preset Model AI & Multimodal (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:ModelSelectorPanel</u>" as UI
+control "<u>:PersonalisasiController</u>" as Ctrl
+control "<u>:ValidatePresetAccessAction</u>" as Guard
+entity "<u>:AiModelPreset</u>" as PresetEnt
+entity "<u>:Subscription</u>" as SubEnt
+entity "<u>:CreditWallet</u>" as WalletEnt
+entity "<u>:BotConfig</u>" as BotEnt
+
+Owner -> UI : openModelCatalog()
+activate UI
+UI -> Ctrl : getAvailableBotModels()
+activate Ctrl
+Ctrl -> SubEnt : getOwnerSubscriptionTier(ownerId)
+activate SubEnt
+SubEnt --> Ctrl : subscription(isPro)
+deactivate SubEnt
+Ctrl -> WalletEnt : syncWalletSnapshot(ownerId)
+activate WalletEnt
+WalletEnt --> Ctrl : wallet(balanceUsd, creditExhausted)
+deactivate WalletEnt
+Ctrl -> PresetEnt : listActivePresets()
+activate PresetEnt
+PresetEnt --> Ctrl : activePresets[]
+deactivate PresetEnt
+Ctrl -> BotEnt : getSavedModelSelections(ownerId)
+activate BotEnt
+BotEnt --> Ctrl : savedSelections
+deactivate BotEnt
+Ctrl --> UI : modelCatalogPayload(models, canUseProModels, balanceUsd)
+deactivate Ctrl
+
+Owner -> UI : selectProModelPreset(personaField, targetPresetCode)
+UI -> Ctrl : updatePersonalisasi(modelSelectionPayload)
+activate Ctrl
+Ctrl -> Guard : validatePresetTierAccess(ownerId, targetPresetCode)
+activate Guard
+Guard -> PresetEnt : findActivePresetByCodeOrModelId(targetPresetCode)
+activate PresetEnt
+break preset tidak ditemukan atau nonaktif
+  PresetEnt --> Guard : null
+  Guard --> Ctrl : throwModelNotFound(400)
+  Ctrl --> UI : errorNotFound(400)
+  UI --> Owner : showModelNotFoundAlert()
+end
+PresetEnt --> Guard : preset(tierRequired, supportsVision, supportsAudio)
+deactivate PresetEnt
+
+Guard -> SubEnt : getOwnerSubscriptionTier(ownerId)
+activate SubEnt
+SubEnt --> Guard : subscription
+deactivate SubEnt
+
+break preset bertier Pro tetapi akun bukan Pro
+  Guard --> Ctrl : throwTierInsufficient(403)
+  Ctrl --> UI : tierForbidden(403)
+  UI --> Owner : showProUpgradePrompt()
+end
+
+opt preset bertier Pro & akun berstatus Pro
+  Guard -> WalletEnt : syncWalletSnapshot(ownerId)
+  activate WalletEnt
+  WalletEnt --> Guard : wallet
+  deactivate WalletEnt
+  break saldo kredit AI Pro habis ($0.00)
+    Guard --> Ctrl : throwCreditExhausted(403)
+    Ctrl --> UI : creditExhaustedError(403)
+    UI --> Owner : showTopUpRequiredNotice()
+  end
+end
+
+Guard --> Ctrl : allowed(canonicalPreset)
+deactivate Guard
+
+Ctrl -> BotEnt : updatePersonaModelSelection(ownerId, personaField, canonicalPreset.modelId)
+activate BotEnt
+BotEnt --> Ctrl : updatedBotConfig
+deactivate BotEnt
+Ctrl --> UI : modelSelectionSaved(200)
+deactivate Ctrl
+UI --> Owner : showActiveProModelBadge()
+deactivate UI
+@enduml

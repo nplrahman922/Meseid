@@ -1,0 +1,76 @@
+@startuml
+' Verified against: apps/api/src/lib/schedule-reminder.scheduler.ts, apps/api/src/modules/owner/jadwal/workers/dispatch-due-reminders.job.ts
+mainframe sd UCD-JDW-07 — Mengirim Pengingat Jadwal Otomatis
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+participant "<u>:ScheduleReminderScheduler</u>" as Sched
+control "<u>:DispatchDueRemindersJob</u>" as Job
+entity "<u>:Reminder</u>" as RemEnt
+participant "<u>:BotGateway</u>" as BotGw
+entity "<u>:SystemLog</u>" as LogEnt
+
+Sched -> Job : runDispatchDueRemindersJob()
+activate Sched
+activate Job
+
+Job -> RemEnt : claimDuePendingRemindersAtomic(limit=20, skipLocked=true)
+activate RemEnt
+RemEnt --> Job : claimedRows[]
+deactivate RemEnt
+
+break tidak ada pengingat yang jatuh tempo (claimed == 0)
+  Job --> Sched : emptyBatchResult(0, 0, 0)
+end
+
+loop untuk setiap row pada claimedRows
+  Job -> Job : buildReminderDispatchText(row)
+  Job -> BotGw : sendOutboundMessage(row.channel, row.recipient, text)
+  activate BotGw
+  alt pengiriman pesan berhasil
+    BotGw --> Job : deliveryOk(200)
+    deactivate BotGw
+    Job -> RemEnt : markReminderSent(row.reminderId)
+    activate RemEnt
+    RemEnt --> Job : updated
+    deactivate RemEnt
+  else pengiriman gagal atau kanal terputus
+    BotGw --> Job : deliveryError(err)
+    Job -> RemEnt : markReminderFailed(row.reminderId, errorMessage)
+    activate RemEnt
+    RemEnt --> Job : updated
+    deactivate RemEnt
+  end
+end
+
+Job --> Sched : batchSummary(claimed, sent, failed)
+deactivate Job
+
+opt claimed > 0
+  Sched -> LogEnt : enqueueSystemLog("SCHEDULE_REMINDER_BATCH_OK", batchSummary)
+  activate LogEnt
+  LogEnt --> Sched : logged
+  deactivate LogEnt
+end
+deactivate Sched
+@enduml

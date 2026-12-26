@@ -6,30 +6,28 @@ import { resolveOwnerSalutation } from "./owner-salutation.resolver";
 import { formatIndoDateRange } from "./schedule-format.util";
 import { ScheduleOwnerConfirmationHandler } from "./schedule-owner-confirmation.handler";
 import { ScheduleHallucinationInterceptor } from "./schedule-hallucination.interceptor";
+import {
+  extractBatchScheduleCandidates,
+  stageOwnerBatchScheduleDraft,
+} from "./schedule-batch.helper";
+import {
+  resolveMutationAction,
+  resolveScheduleMutationTargets,
+} from "./schedule-batch-mutation.helper";
 import { inspectRecurringOrLongRangeSchedule } from "./schedule-recurrence-guard.helper";
 import {
   replaceScopedPendingScheduleAction,
   type ScheduleDraftScope,
 } from "./schedule-draft-scope.helper";
 import {
+  buildBatchDeleteConfirmReply,
+  buildBatchReminderUpdatedReply,
   buildDeleteConfirmReply,
   buildGoogleCalendarMissingReply,
   formatReminderSummaryLine,
 } from "./schedule-reply-template.util";
 import type { AiScheduleItem } from "../../../adapters/ai/types";
 import type { ChannelOwnerResolution } from "./owner-resolver";
-
-function matchScheduleByTitle<T extends { title: string }>(schedules: T[], query?: string): T | null {
-  if (schedules.length === 0) return null;
-  const clean = (query || "").trim().toLowerCase();
-  if (!clean) return schedules[0]!;
-  const exact = schedules.find((s) => s.title.toLowerCase() === clean);
-  if (exact) return exact;
-  const partial = schedules.find(
-    (s) => s.title.toLowerCase().includes(clean) || clean.includes(s.title.toLowerCase())
-  );
-  return partial || schedules[0]!;
-}
 
 function resolveScopedSalutation(
   owner: ChannelOwnerResolution,
@@ -55,9 +53,10 @@ export class ScheduleOwnerAiExecutor {
     aiReply: string;
     userMessage: string;
     aiSchedule?: AiScheduleItem | null;
+    aiSchedules?: AiScheduleItem[] | null;
     draftScope?: ScheduleDraftScope;
   }): Promise<{ handled: boolean; replyText: string }> {
-    const { owner, aiReply, userMessage, aiSchedule, draftScope } = params;
+    const { owner, aiReply, userMessage, aiSchedule, aiSchedules, draftScope } = params;
     const action = aiSchedule?.action;
 
     if (action === "confirm_pending" || action === "cancel_pending") {
@@ -87,7 +86,8 @@ export class ScheduleOwnerAiExecutor {
       }
     }
 
-    if (action === "delete" || action === "edit_reminder") {
+    const mutationAction = resolveMutationAction(aiSchedule, aiSchedules);
+    if (mutationAction === "delete" || mutationAction === "edit_reminder") {
       const tz = owner.owner_timezone || "Asia/Jakarta";
       const salutation = resolveScopedSalutation(owner, draftScope);
 
@@ -106,18 +106,54 @@ export class ScheduleOwnerAiExecutor {
             AND end_at >= now()
             ${isGroupScoped ? tx`AND origin_chat_id = ${draftScope!.chatId!.trim()}` : tx``}
           ORDER BY start_at ASC
-          LIMIT 10;
+          LIMIT 25;
         `;
-        const targetQuery = aiSchedule?.target_title || aiSchedule?.title || "";
-        const target = matchScheduleByTitle(schedules, targetQuery);
-        if (!target) {
+        const targets = resolveScheduleMutationTargets({
+          schedules,
+          action: mutationAction,
+          aiSchedule,
+          aiSchedules,
+          userMessage,
+        });
+        if (targets.length === 0) {
           return {
             handled: true,
             replyText: `Mohon maaf ${salutation}, tidak ditemukan agenda aktif${isGroupScoped ? " dari grup ini" : ""} yang cocok di kalender Anda.`,
           };
         }
 
-        if (action === "delete") {
+        if (mutationAction === "delete") {
+          if (targets.length >= 2) {
+            await replaceScopedPendingScheduleAction(tx, {
+              ownerId: owner.owner_id,
+              type: "delete_schedule",
+              payload: {
+                is_batch: true,
+                items: targets.map((t) => ({
+                  schedule_id: t.id,
+                  title: t.title,
+                  start_at: t.start_at,
+                  end_at: t.end_at,
+                })),
+                title: `${targets.length} Agenda (${targets[0]!.title}, dst.)`,
+              },
+              scope: draftScope,
+            });
+            return {
+              handled: true,
+              replyText: buildBatchDeleteConfirmReply({
+                salutation,
+                items: targets.map((t) => ({
+                  title: t.title,
+                  startAt: new Date(t.start_at).toISOString(),
+                  endAt: new Date(t.end_at).toISOString(),
+                })),
+                timeZone: tz,
+              }),
+            };
+          }
+
+          const target = targets[0]!;
           await replaceScopedPendingScheduleAction(tx, {
             ownerId: owner.owner_id,
             type: "delete_schedule",
@@ -141,32 +177,75 @@ export class ScheduleOwnerAiExecutor {
           };
         }
 
-        const nextOverride =
-          aiSchedule?.reminder_minutes === undefined ? null : aiSchedule.reminder_minutes;
-        await updateScheduleReminderAction(tx, owner.owner_id, target.id, {
-          reminder_minutes_override: nextOverride,
-          notify_on_start_override: null,
-        });
+        const firstBatchEdit = Array.isArray(aiSchedules)
+          ? aiSchedules.find((s) => s?.action === "edit_reminder")
+          : undefined;
+        const rawOverride =
+          aiSchedule?.reminder_minutes !== undefined
+            ? aiSchedule.reminder_minutes
+            : firstBatchEdit?.reminder_minutes;
+        const nextOverride = rawOverride === undefined ? null : rawOverride;
         const settings = await getReminderSettingsAction(tx, owner.owner_id);
         const isCustom = nextOverride !== null;
-        const summary = formatReminderSummaryLine({
-          leadMinutes: isCustom ? nextOverride : settings.lead_minutes,
-          notifyOnStart: settings.notify_on_start,
-          isCustomOverride: isCustom,
-          startAtIso: new Date(target.start_at).toISOString(),
-        });
-        const rangeStr = formatIndoDateRange(
-          new Date(target.start_at).toISOString(),
-          new Date(target.end_at).toISOString(),
-          tz
-        );
+
+        const updatedItems: Array<{ title: string; startAt: string; endAt: string; reminderSummary: string }> = [];
+        for (const target of targets) {
+          await updateScheduleReminderAction(tx, owner.owner_id, target.id, {
+            reminder_minutes_override: nextOverride,
+            notify_on_start_override: null,
+          });
+          const startIso = new Date(target.start_at).toISOString();
+          const endIso = new Date(target.end_at).toISOString();
+          updatedItems.push({
+            title: target.title,
+            startAt: startIso,
+            endAt: endIso,
+            reminderSummary: formatReminderSummaryLine({
+              leadMinutes: isCustom ? nextOverride : settings.lead_minutes,
+              notifyOnStart: settings.notify_on_start,
+              isCustomOverride: isCustom,
+              startAtIso: startIso,
+            }),
+          });
+        }
+
+        if (updatedItems.length >= 2) {
+          return {
+            handled: true,
+            replyText: buildBatchReminderUpdatedReply({
+              salutation,
+              items: updatedItems,
+              timeZone: tz,
+            }),
+          };
+        }
+
+        const single = updatedItems[0]!;
+        const rangeStr = formatIndoDateRange(single.startAt, single.endAt, tz);
         return {
           handled: true,
           replyText:
             `🔔 *Pengingat Jadwal Diperbarui!*\n\n` +
             `Siap ${salutation}, pengingat agenda berikut telah disesuaikan:\n` +
-            `• Acara: ${target.title}\n• Waktu: ${rangeStr}\n• Pengingat Baru: ${summary}`,
+            `• Acara: ${single.title}\n• Waktu: ${rangeStr}\n• Pengingat Baru: ${single.reminderSummary}`,
         };
+      });
+    }
+
+    // Mode Majemuk / Multi-Jadwal: tangani daftar >= 2 jadwal/deadline sekaligus dalam 1 konfirmasi
+    const batchCandidates = extractBatchScheduleCandidates({
+      aiSchedule,
+      aiSchedules,
+      aiReply,
+      userMessage,
+      timeZone: owner.owner_timezone || "Asia/Jakarta",
+    });
+    if (batchCandidates.length >= 2) {
+      return await stageOwnerBatchScheduleDraft({
+        owner,
+        candidates: batchCandidates,
+        userMessage,
+        draftScope,
       });
     }
 

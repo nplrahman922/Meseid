@@ -60,7 +60,7 @@
 
 					<div class="flex flex-wrap items-center gap-1.5">
 						<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-							Strike #{log.strike_number}
+							Peringatan ke-{log.strike_number}
 						</span>
 						<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-700 border border-gray-200">
 							{log.category}{log.matched_word ? `: "${log.matched_word}"` : ''}

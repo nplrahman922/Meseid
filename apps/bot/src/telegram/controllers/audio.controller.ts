@@ -2,9 +2,8 @@ import type { Context } from 'grammy';
 import { apiClient } from '../models/api.client';
 import { telegramView } from '../views/telegram.view';
 import { telegramMediaDownloader } from '../media/telegram-media.downloader';
-import { TelegramTextFormatter } from '../formatters/telegram-text.formatter';
 import { TelegramGroupContextExtractor } from '../formatters/group-context.extractor';
-import { sendTelegramDocumentAttachments } from '../formatters/telegram-attachment.sender';
+import { sendTelegramMultiBubbleResponse } from '../formatters/telegram-multi-bubble.sender';
 import type { InboundMessagePayload } from '../models/types';
 import { telegramLogger } from '../../logs';
 
@@ -104,17 +103,16 @@ export class AudioController {
     try {
       const response = await apiClient.sendInboundMessage(payload);
 
-      if (response.reply_text) {
+      if (response.reply_text || (response.reply_bubbles && response.reply_bubbles.length > 0) || (response.attachments && response.attachments.length > 0)) {
         const keyboard = telegramView.renderInlineKeyboard(response.action_buttons);
-        await TelegramTextFormatter.replyWithHtmlOrFallback(ctx, response.reply_text, {
-          reply_markup: keyboard,
-          reply_to_message_id: isGroup ? ctx.message?.message_id : undefined,
+        await sendTelegramMultiBubbleResponse(ctx, {
+          replyText: response.reply_text,
+          replyBubbles: response.reply_bubbles,
+          attachments: response.attachments,
+          keyboard,
+          replyToMessageId: isGroup ? ctx.message?.message_id : undefined,
+          isGroup,
         });
-        await sendTelegramDocumentAttachments(
-          ctx,
-          response.attachments,
-          isGroup ? ctx.message?.message_id : undefined
-        );
       }
     } catch (err: any) {
       telegramLogger.error(`Gagal memproses pesan suara Telegram: ${err.message}`, err, {

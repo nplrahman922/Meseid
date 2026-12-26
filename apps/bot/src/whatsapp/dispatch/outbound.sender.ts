@@ -19,14 +19,14 @@ export class OutboundSender {
     const entry = sessionRegistry.get(sessionKey);
 
     if (!entry) {
-      const errMsg = sessionKey
+      const logMsg = sessionKey
         ? `Sesi WhatsApp '${sessionKey}' tidak ditemukan di pool aktif.`
         : 'Tidak ada sesi WhatsApp yang aktif untuk mengirim pesan.';
-      whatsappLogger.error(`[Outbound Error] ${errMsg}`, undefined, {
+      whatsappLogger.error(`[Outbound Error] ${logMsg}`, undefined, {
         action: 'send_message_failed',
-        payload,
+        sessionId: sessionKey,
       });
-      return { success: false, error: errMsg };
+      return { success: false, error: 'Sesi WhatsApp tidak ditemukan di pool aktif.' };
     }
 
     if (entry.status !== 'open') {
@@ -42,12 +42,14 @@ export class OutboundSender {
         }
       }
 
-      const errMsg = `Sesi WhatsApp '${entry.sessionId}' belum terhubung (status: ${entry.status}).`;
-      whatsappLogger.warn(`[Outbound Warning] ${errMsg}`, {
-        action: 'send_message_not_ready',
-        sessionId: entry.sessionId,
-      });
-      return { success: false, error: errMsg };
+      whatsappLogger.warn(
+        `[Outbound Warning] Sesi WhatsApp '${entry.sessionId}' belum terhubung (status: ${entry.status}).`,
+        {
+          action: 'send_message_not_ready',
+          sessionId: entry.sessionId,
+        }
+      );
+      return { success: false, error: 'Sesi WhatsApp belum terhubung.' };
     }
 
     try {

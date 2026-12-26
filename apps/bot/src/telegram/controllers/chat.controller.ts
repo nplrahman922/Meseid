@@ -1,12 +1,8 @@
 import type { Context } from 'grammy';
 import { apiClient } from '../models/api.client';
 import { telegramView } from '../views/telegram.view';
-import { TelegramTextFormatter } from '../formatters/telegram-text.formatter';
 import { TelegramGroupContextExtractor } from '../formatters/group-context.extractor';
-import {
-  sendTelegramDocumentAttachments,
-  sendTelegramImagesWithCaption,
-} from '../formatters/telegram-attachment.sender';
+import { sendTelegramMultiBubbleResponse } from '../formatters/telegram-multi-bubble.sender';
 import { photoController } from './photo.controller';
 import { callbackController } from './callback.controller';
 import type { InboundMessagePayload } from '../models/types';
@@ -81,9 +77,13 @@ export class ChatController {
           });
 
           const allAttachments = Array.isArray(response.attachments) ? response.attachments : [];
-          if (response.reply_text || allAttachments.length > 0) {
-            if (response.reply_text) {
-              const targetDelay = chatPacer.calculateDynamicDelay('telegram', response.reply_text.length);
+          if (response.reply_text || (response.reply_bubbles && response.reply_bubbles.length > 0) || allAttachments.length > 0) {
+            const firstBubbleLen =
+              (Array.isArray(response.reply_bubbles) && response.reply_bubbles[0]?.length) ||
+              response.reply_text?.length ||
+              0;
+            if (firstBubbleLen > 0) {
+              const targetDelay = chatPacer.calculateDynamicDelay('telegram', firstBubbleLen);
               const elapsed = Date.now() - startTime;
               const remainingDelay = Math.max(targetDelay - elapsed, 500);
               await ctx.replyWithChatAction('typing').catch(() => {});
@@ -92,17 +92,14 @@ export class ChatController {
 
             const keyboard = telegramView.renderInlineKeyboard(response.action_buttons);
             const replyToMsgId = isGroup ? ctx.message!.message_id : undefined;
-            const imgOutcome = await sendTelegramImagesWithCaption(ctx, allAttachments, response.reply_text, {
-              reply_markup: keyboard,
-              reply_to_message_id: replyToMsgId,
+            await sendTelegramMultiBubbleResponse(ctx, {
+              replyText: response.reply_text,
+              replyBubbles: response.reply_bubbles,
+              attachments: allAttachments,
+              keyboard,
+              replyToMessageId: replyToMsgId,
+              isGroup,
             });
-            if (response.reply_text && !imgOutcome.textSentAsCaption) {
-              await TelegramTextFormatter.replyWithHtmlOrFallback(ctx, response.reply_text, {
-                reply_markup: keyboard,
-                reply_to_message_id: replyToMsgId,
-              });
-            }
-            await sendTelegramDocumentAttachments(ctx, allAttachments, replyToMsgId);
           }
         } catch (err: any) {
           telegramLogger.error(`Gagal memproses pesan teks Telegram: ${err.message}`, err, {

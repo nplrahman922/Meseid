@@ -4,7 +4,9 @@ import {
   ReconnectCoordinator,
   classifyDisconnectDecision,
 } from '../session/reconnect-coordinator';
+import { invalidateWaVersionCache } from '../session/wa-version.resolver';
 import { validateConnectionConflict } from './connection-conflict.validator';
+import { GroupDiscoveryHandler } from './group-discovery.handler';
 import { sendWhatsAppSecurityAlert } from '../dispatch/security-alert.sender';
 import { apiClient } from '../models/api.client';
 import {
@@ -19,6 +21,7 @@ export interface ConnectionHandlerOptions {
   onReconnect: (sessionId: string) => Promise<void>;
   isShuttingDown: () => boolean;
   reconnectCoordinator?: ReconnectCoordinator;
+  onVersionRejected?: (statusCode: number) => void;
 }
 
 function resolveOwnerIdFromSession(sessionId: string, configOwnerId?: string): string | undefined {
@@ -131,6 +134,7 @@ export class ConnectionEventHandler {
               entry.lastConnectedAt = Date.now();
               entry.lastDisconnectReason = undefined;
               logWhatsAppConnected(sessionId, phone);
+              GroupDiscoveryHandler.scheduleInitialSync(entry);
             })
             .catch((err) => {
               whatsappLogger.error(
@@ -144,6 +148,13 @@ export class ConnectionEventHandler {
               entry.lastConnectedAt = Date.now();
               entry.lastDisconnectReason = undefined;
               logWhatsAppConnected(sessionId, phone);
+              // Jadwalkan retry sinkronisasi status connected ke API jika API sempat restart
+              setTimeout(() => {
+                if (entry.isDestroyed || entry.status !== 'open') return;
+                validateConnectionConflict(phone, sessionId, resolvedOwnerId)
+                  .then(() => GroupDiscoveryHandler.syncAllParticipating(entry))
+                  .catch(() => {});
+              }, 5000);
             });
         } else {
           entry.status = 'open';
@@ -153,12 +164,20 @@ export class ConnectionEventHandler {
           entry.lastConnectedAt = Date.now();
           entry.lastDisconnectReason = undefined;
           logWhatsAppConnected(sessionId, phone);
+          GroupDiscoveryHandler.scheduleInitialSync(entry);
         }
       } else if (connection === 'close') {
         if (entry.isDestroyed) return;
 
         const err = lastDisconnect?.error as any;
         const statusCode = err?.output?.statusCode || err?.status || err?.code;
+        if (statusCode === 405) {
+          if (options.onVersionRejected) {
+            options.onVersionRejected(statusCode);
+          } else {
+            invalidateWaVersionCache(`disconnect 405 pada sesi ${sessionId}`);
+          }
+        }
         const decision = classifyDisconnectDecision(entry, statusCode, disconnectReason);
         entry.lastDisconnectReason = decision.reasonText;
 

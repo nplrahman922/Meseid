@@ -1,0 +1,117 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/kanal/controllers/sync-whatsapp-groups.controller.ts, apps/api/src/modules/owner/kanal/actions/upsert-discovered-whatsapp-groups.action.ts, apps/api/src/modules/owner/kanal/controllers/upsert-access-rule.controller.ts, apps/api/src/modules/owner/kanal/controllers/reset-moderation-strike.controller.ts, apps/bot/src/whatsapp/events/group-discovery.handler.ts
+mainframe sd UCD-KNF-02 — Mengonfigurasi Grup WA & Aturan Moderasi Anti-SARA
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:KanalModerasiPanel</u>" as UI
+control "<u>:KanalModerasiController</u>" as Ctrl
+participant "<u>:BotGateway</u>" as BotGw
+entity "<u>:ChannelAccessRule</u>" as RuleEnt
+entity "<u>:BotConfig</u>" as BotEnt
+entity "<u>:ModerationStrike</u>" as StrikeEnt
+
+alt sinkronisasi daftar grup WhatsApp
+  Owner -> UI : clickSyncWhatsappGroups()
+  activate UI
+  UI -> Ctrl : syncWhatsappGroups()
+  activate Ctrl
+  Ctrl -> BotGw : fetchParticipatingGroups(sessionRef)
+  activate BotGw
+  break sesi WhatsApp belum terhubung
+    BotGw --> Ctrl : sessionNotConnected()
+    Ctrl --> UI : syncUnavailable(200, connected=false)
+    UI --> Owner : displayConnectWaWarning()
+  end
+  BotGw --> Ctrl : discoveredGroups[]
+  deactivate BotGw
+
+  loop untuk setiap grup valid (@g.us)
+    Ctrl -> RuleEnt : upsertGroupRulePreserveStatus(ownerId, group)
+    activate RuleEnt
+    RuleEnt --> Ctrl : upserted
+    deactivate RuleEnt
+  end
+  Ctrl --> UI : syncResult(syncedCount, insertedCount, updatedCount)
+  deactivate Ctrl
+  UI --> Owner : refreshGroupList()
+  deactivate UI
+else ubah status, persona & pemicu grup
+  Owner -> UI : saveGroupRule(groupId, status, personaMode, triggerMode)
+  activate UI
+  UI -> Ctrl : upsertAccessRule(rulePayload)
+  activate Ctrl
+  Ctrl -> RuleEnt : upsertGroupAccessRule(ownerId, rulePayload)
+  activate RuleEnt
+  RuleEnt --> Ctrl : savedRule
+  deactivate RuleEnt
+  Ctrl --> UI : ruleSaved(200)
+  deactivate Ctrl
+  UI --> Owner : showUpdatedGroupStatus()
+  deactivate UI
+else simpan konfigurasi moderasi anti-SARA & kata terlarang
+  Owner -> UI : saveModerationSettings(enabled, mode, bannedWords, instructions)
+  activate UI
+  UI -> Ctrl : updatePersonalisasi(moderationPayload)
+  activate Ctrl
+  Ctrl -> BotEnt : updateGroupModerationConfig(ownerId, moderationPayload)
+  activate BotEnt
+  BotEnt --> Ctrl : configUpdated
+  deactivate BotEnt
+  Ctrl --> UI : moderationSaved(200)
+  deactivate Ctrl
+  UI --> Owner : showModerationSavedToast()
+  deactivate UI
+else tinjau & reset strike pelanggar grup
+  Owner -> UI : openModerationMonitor()
+  activate UI
+  UI -> Ctrl : listStrikesAndViolationLogs()
+  activate Ctrl
+  Ctrl -> StrikeEnt : queryActiveStrikesAndLogs(ownerId)
+  activate StrikeEnt
+  StrikeEnt --> Ctrl : strikesAndLogs
+  deactivate StrikeEnt
+  Ctrl --> UI : renderModerationTables(strikesAndLogs)
+  deactivate Ctrl
+
+  opt owner mereset strike pengirim tertentu
+    Owner -> UI : clickResetStrike(strikeId)
+    UI -> Ctrl : resetModerationStrike(strikeId)
+    activate Ctrl
+    Ctrl -> StrikeEnt : deleteStrikeRecord(ownerId, strikeId)
+    activate StrikeEnt
+    break strike tidak ditemukan
+      StrikeEnt --> Ctrl : notFound
+      Ctrl --> UI : errorNotFound(404)
+      UI --> Owner : showNotFoundAlert()
+    end
+    StrikeEnt --> Ctrl : strikeReset
+    deactivate StrikeEnt
+    Ctrl --> UI : resetSuccess(200)
+    deactivate Ctrl
+    UI --> Owner : refreshStrikesList()
+  end
+  deactivate UI
+end
+@enduml

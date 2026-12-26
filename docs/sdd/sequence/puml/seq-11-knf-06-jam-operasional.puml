@@ -1,0 +1,93 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/jam-operasional/controllers/get-jam-operasional.controller.ts, apps/api/src/modules/owner/jam-operasional/controllers/update-jam-operasional.controller.ts, apps/api/src/modules/owner/jam-operasional/actions/get-jam-operasional.action.ts, apps/api/src/modules/owner/jam-operasional/actions/update-jam-operasional.action.ts
+mainframe sd UCD-KNF-06 — Mengatur Jam Operasional & Hari Libur
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:JamOperasionalRoot</u>" as UI
+control "<u>:JamOperasionalController</u>" as Ctrl
+control "<u>:UpdateJamOperasionalAction</u>" as Action
+entity "<u>:OwnerProfile</u>" as OwnerEnt
+entity "<u>:BotConfig</u>" as BotEnt
+
+Owner -> UI : openOperatingHoursPage()
+activate UI
+UI -> Ctrl : getJamOperasional()
+activate Ctrl
+Ctrl -> OwnerEnt : getBusinessNameAndTimezone(ownerId)
+activate OwnerEnt
+OwnerEnt --> Ctrl : ownerMeta
+deactivate OwnerEnt
+Ctrl -> BotEnt : getBusinessHoursConfig(ownerId)
+activate BotEnt
+BotEnt --> Ctrl : rawHoursConfig
+deactivate BotEnt
+alt jadwal tersimpan tersedia
+  Ctrl -> Ctrl : normalizeSavedTimesTo24h(rawHoursConfig)
+else belum ada jadwal tersimpan
+  Ctrl -> Ctrl : buildDefaultBusinessHours(businessName)
+end
+Ctrl --> UI : operatingHoursPayload(200)
+deactivate Ctrl
+
+Owner -> UI : submitOperatingHours(businessHours, autoReplyEnabled)
+UI -> Ctrl : updateJamOperasional(payload)
+activate Ctrl
+
+break payload business_hours kosong
+  Ctrl --> UI : badRequestError(400)
+  UI --> Owner : showValidationError()
+end
+
+Ctrl -> Action : updateJamOperasional(ownerId, payload)
+activate Action
+loop untuk setiap hari (7 hari) pada weekly
+  Action -> Action : normalizeOrThrowTime24h(openTime, closeTime)
+end
+loop untuk setiap tanggal pada exceptions (hari libur / khusus)
+  alt tutup seharian (isClosedAllDay == true)
+    Action -> Action : clearExceptionTimes()
+  else buka jam khusus
+    Action -> Action : normalizeOrThrowTime24h(openTime, closeTime)
+  end
+end
+
+break format waktu tidak valid (di luar 00:00-23:59)
+  Action --> Ctrl : throwInvalidTimeFormat()
+  Ctrl --> UI : badRequestError(400)
+  UI --> Owner : displayInvalidTimeAlert()
+end
+
+Action -> BotEnt : upsertBusinessHoursJsonb(ownerId, sanitizedHours, autoReply)
+activate BotEnt
+BotEnt --> Action : saved
+deactivate BotEnt
+Action --> Ctrl : updatedOperatingHours
+deactivate Action
+
+Ctrl --> UI : updateSuccess(200, updatedOperatingHours)
+deactivate Ctrl
+UI --> Owner : showSavedConfirmation()
+deactivate UI
+@enduml

@@ -1,0 +1,70 @@
+@startuml
+' Verified against: apps/api/src/modules/billing/actions/create-midtrans-checkout.action.ts, apps/api/src/modules/billing/actions/handle-midtrans-webhook.action.ts, apps/api/src/modules/billing/actions/reconcile-pending-order.action.ts, apps/api/src/modules/billing/adapters/midtrans.adapter.ts, apps/api/src/db/schema/04_functions/07_billing_credit_fn.sql
+title UCD-BIL-03 — Berlangganan Paket Pro (Saldo / Unlimited) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Memilih Paket Pro (Bulanan atau Tahunan) & menekan "Berlangganan";
+
+|Sistem Meseid|
+:Menyinkronkan dompet, mengunci kurs FX & menghitung nominal IDR terkunci (berlaku 30 menit);
+:Menggugurkan order pending lama (anti double-checkout) & mencatat order baru;
+
+|Midtrans|
+:Menerbitkan Snap Token & halaman pembayaran Checkout;
+
+|Sistem Meseid|
+if () then ([gagal menerbitkan transaksi Snap])
+  :Menandai order menjadi cancel & mengirim pesan error gateway;
+  |Owner Bisnis|
+  :Melihat notifikasi gagal membuka pembayaran;
+  stop
+else ([Snap Token berhasil terbit])
+  |Sistem Meseid|
+  :Mengembalikan Snap Token ke halaman checkout;
+endif
+
+|Owner Bisnis|
+:Menyelesaikan pembayaran pada jendela Midtrans Snap;
+
+|Midtrans|
+:Mengirim notifikasi Webhook status transaksi beserta tanda tangan SHA-512;
+
+|Sistem Meseid|
+:Memverifikasi tanda tangan SHA-512 (constant-time), keberadaan order & kesesuaian nominal IDR;
+if () then ([verifikasi gagal / duplikat monotone guard])
+  :Menolak webhook atau mengabaikan event duplikat secara idempoten;
+  stop
+else ([verifikasi valid])
+  |Sistem Meseid|
+  :Memperbarui status pembayaran & menandai signature verified;
+  if () then ([status = settlement / capture])
+    :Mengaktifkan / memperpanjang langganan Pro & kredit siklus $2.00 secara atomik;
+    :Mempublikasikan pembaruan real-time ke Dashboard Owner & Admin;
+  else ([status = deny / expire / cancel])
+    |Sistem Meseid|
+    :Menyimpan status pembayaran gagal tanpa mengaktifkan Pro;
+  endif
+endif
+
+|Owner Bisnis|
+:Melihat status langganan Paket Pro aktif & saldo kredit diperbarui;
+stop
+@enduml

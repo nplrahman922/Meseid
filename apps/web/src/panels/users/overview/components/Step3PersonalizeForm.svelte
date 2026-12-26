@@ -131,6 +131,7 @@
 	}
 
 	function triggerDraftSave() {
+		hasSynced = true;
 		onSubmitDraft({
 			botName: botName.trim(),
 			speakingStyles,

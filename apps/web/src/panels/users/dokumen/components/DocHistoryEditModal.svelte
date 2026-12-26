@@ -47,7 +47,7 @@
 			await onMutated(`Dokumen dikembalikan ke isi versi v${res.revertedFromVersion} dan disimpan sebagai v${res.versionNo}.`);
 			onClose();
 		} catch (e: any) {
-			errMsg = e?.message || 'Gagal revert dokumen.';
+			errMsg = e?.message || 'Gagal mengembalikan versi dokumen.';
 		} finally {
 			busy = false;
 		}
@@ -90,10 +90,14 @@
 		<div class="bg-white rounded-2xl border border-[#E5E7EB] w-full max-w-xl p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
 			<div class="flex items-center justify-between gap-2">
 				<h3 class="text-base font-semibold text-[#111111]">
-					{mode === 'history' ? `Riwayat Versi — ${doc.title}` : `Edit Field — ${doc.title}`}
+					{mode === 'history' ? `Riwayat Versi — ${doc.title}` : `Ubah Isi — ${doc.title}`}
 				</h3>
-				<button type="button" onclick={onClose} class="text-xs text-[#6B7280] hover:text-[#111111] cursor-pointer">
-					Tutup ✕
+				<button type="button" onclick={onClose} class="inline-flex items-center gap-1 text-xs text-[#6B7280] hover:text-[#111111] cursor-pointer">
+					<span>Tutup</span>
+					<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="18" y1="6" x2="6" y2="18" />
+						<line x1="6" y1="6" x2="18" y2="18" />
+					</svg>
 				</button>
 			</div>
 
@@ -133,7 +137,7 @@
 										onclick={() => handleRevert(v.version_no)}
 										class="px-2.5 py-1 rounded-lg bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2] font-medium cursor-pointer disabled:opacity-50"
 									>
-										Revert ke v{v.version_no}
+										Kembalikan ke v{v.version_no}
 									</button>
 								{/if}
 							</div>
@@ -163,9 +167,9 @@
 					<label class="block space-y-1">
 						<span class="font-medium text-[#111111]">Status Pembayaran</span>
 						<select bind:value={paymentStatus} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg bg-white">
-							<option value="unpaid">Unpaid</option>
-							<option value="partial">Partial</option>
-							<option value="paid">Paid</option>
+							<option value="unpaid">Belum Lunas</option>
+							<option value="partial">Bayar Sebagian</option>
+							<option value="paid">Lunas</option>
 						</select>
 					</label>
 					<label class="block space-y-1">

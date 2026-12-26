@@ -1,0 +1,95 @@
+@startuml
+' Verified against: apps/api/src/modules/billing/actions/get-billing-summary.action.ts, apps/api/src/modules/billing/actions/list-packages-live-idr.action.ts, apps/api/src/modules/billing/actions/list-credit-ledger.action.ts, apps/api/src/modules/billing/actions/list-payment-history.action.ts, apps/api/src/modules/billing/actions/check-ai-allowance.action.ts, apps/api/src/modules/fx/actions/get-effective-fx-rate.action.ts
+mainframe sd UCD-BIL-02 — Memantau Paket, Kuota/Saldo USD & Riwayat Bayar
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:LanggananPage</u>" as UI
+control "<u>:BillingQueryController</u>" as Ctrl
+control "<u>:FxRateService</u>" as FxSvc
+participant "<u>:FxOracleAPI</u>" as FxApi
+entity "<u>:WalletAndSubscription</u>" as WalEnt
+entity "<u>:PackageAndFxStore</u>" as PkgEnt
+entity "<u>:LedgerAndPayments</u>" as LedEnt
+
+Owner -> UI : openSubscriptionAndCreditPage()
+activate UI
+UI -> Ctrl : fetchSummaryPackagesLedgerAndHistory()
+activate Ctrl
+
+Ctrl -> WalEnt : syncWalletLazyRollover(ownerId)
+activate WalEnt
+WalEnt --> Ctrl : walletAndSubscriptionSnapshot
+deactivate WalEnt
+
+Ctrl -> FxSvc : getEffectiveFxRate()
+activate FxSvc
+FxSvc -> PkgEnt : readCachedOrFreshDbFxRate()
+activate PkgEnt
+PkgEnt --> FxSvc : cachedRate / stale
+deactivate PkgEnt
+opt kurs belum ada atau kedaluwarsa > 6 jam
+  loop coba hingga 4 sumber publik FX Oracle
+    FxSvc -> FxApi : fetchLiveUsdIdrRate()
+    activate FxApi
+    FxApi --> FxSvc : liveSample
+    deactivate FxApi
+  end
+  FxSvc -> PkgEnt : validateAnomalyAndSaveFxRate(liveSample)
+  activate PkgEnt
+  PkgEnt --> FxSvc : savedRate
+  deactivate PkgEnt
+end
+FxSvc --> Ctrl : effectiveFxRate
+deactivate FxSvc
+
+Ctrl -> PkgEnt : listActivePlansAndTopupPackages()
+activate PkgEnt
+PkgEnt --> Ctrl : rawPlansAndTopups
+deactivate PkgEnt
+loop untuk setiap paket Pro & paket Top-Up
+  alt manual_price_idr ditetapkan Admin
+    Ctrl -> Ctrl : useManualIdrPrice()
+  else mode auto_fx
+    Ctrl -> Ctrl : computeLockedIdrAmount(usd, appliedRate, step500)
+  end
+end
+
+Ctrl -> LedEnt : listCreditLedgerAndPaymentHistory(ownerId, limit)
+activate LedEnt
+LedEnt --> Ctrl : ledgerAndPayments
+deactivate LedEnt
+
+opt evaluasi Graceful Fallback ke Mode Free (extend saat kuota/saldo Pro habis)
+  Ctrl -> WalEnt : checkAiAllowance(ownerId, isPaidModel)
+  activate WalEnt
+  WalEnt --> Ctrl : allowanceDecision(allowed, mustForceFreeModel)
+  deactivate WalEnt
+end
+
+Ctrl --> UI : billingDashboardPayload(200)
+deactivate Ctrl
+UI --> Owner : renderPlanStatusWalletFxAndHistory()
+deactivate UI
+@enduml

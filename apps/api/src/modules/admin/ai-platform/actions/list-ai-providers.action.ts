@@ -1,5 +1,4 @@
 import type { Tx } from "../../../../db/client";
-import { env } from "../../../../config/env";
 import type { AiProviderDriverType } from "../../../../adapters/ai/types";
 import type { AdminAiProviderItem } from "../ai-platform.types";
 
@@ -37,15 +36,6 @@ export async function listAiProvidersAction(tx: Tx): Promise<ListAiProvidersResu
     ORDER BY ap.is_active DESC, ap.created_at ASC;
   `;
 
-  const hasDbVercel = rows.some((r) => r.driver_type === "vercel_gateway");
-  const envKey = env.AI_PROVIDER_API_KEY?.trim() || "";
-  const envHint =
-    envKey.length > 8
-      ? `${envKey.slice(0, 4)}••••${envKey.slice(-4)}`
-      : envKey
-      ? "••••"
-      : null;
-
   return {
     providers: rows.map((r) => ({
       id: String(r.id),
@@ -67,13 +57,6 @@ export async function listAiProvidersAction(tx: Tx): Promise<ListAiProvidersResu
       createdAt: new Date(r.created_at).toISOString(),
       updatedAt: new Date(r.updated_at).toISOString(),
     })),
-    defaultEnvGateway:
-      !hasDbVercel && envKey.length > 0
-        ? {
-            baseUrl: env.AI_GATEWAY_URL,
-            hasApiKey: true,
-            apiKeyHint: envHint,
-          }
-        : null,
+    defaultEnvGateway: null,
   };
 }

@@ -1,0 +1,43 @@
+@startuml
+' Verified against: apps/api/src/routes/auth.ts, apps/api/src/modules/auth/auth.controller.ts, apps/api/src/lib/session.ts, apps/api/src/lib/session-revocation.ts
+title UCD-AUT-02 — Logout Sesi Web (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis / Admin Sistem|
+start
+:Mengklik tombol "Keluar" pada dashboard web;
+
+|Sistem Meseid|
+:Mengekstrak token sesi dari cookie atau header otorisasi;
+if () then ([token sesi ditemukan])
+  :Memverifikasi tanda tangan & sisa masa berlaku token;
+  :Mencabut identitas token ke daftar pencabutan sesi (lokal & terdistribusi);
+else ([token kosong / kedaluwarsa])
+  |Sistem Meseid|
+  :Melanjutkan pembersihan sesi secara idempoten;
+endif
+
+|Sistem Meseid|
+:Menghapus cookie sesi pada peramban;
+:Mencatat peristiwa logout & mengembalikan status berhasil;
+
+|Owner Bisnis / Admin Sistem|
+:Diarahkan kembali ke halaman login;
+stop
+@enduml

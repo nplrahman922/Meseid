@@ -1,5 +1,6 @@
 import type { Tx } from "../../../db/client";
 import { MidtransAdapter } from "../adapters/midtrans.adapter";
+import { publishAdminRealtimeEvent, publishOwnerRealtimeEvent } from "../../realtime";
 
 /**
  * Menarik status aktual transaksi pending dari Midtrans Status API (`/v2/{orderId}/status`)
@@ -97,6 +98,16 @@ export async function reconcilePendingOrderAction(
     `;
     activation = act?.fn_activate_subscription || { status: "activated" };
   }
+
+  publishOwnerRealtimeEvent(
+    ownerId,
+    ["langganan", "beranda", "persona", "auth"],
+    `midtrans_reconcile_${mappedStatus}`
+  );
+  publishAdminRealtimeEvent(
+    ["admin-overview", "admin-billing", "admin-owners"],
+    `midtrans_reconcile_${mappedStatus}`
+  );
 
   return {
     reconciled: true,

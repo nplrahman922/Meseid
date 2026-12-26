@@ -5,11 +5,23 @@ export interface QrPageParams {
   conflictReason?: string | null;
   phoneNumber?: string | null;
   qrUrl?: string;
-  internalSecret?: string;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export function renderQrPageHtml(params: QrPageParams): string {
-  const { sessionId, isConnected, isConflict, conflictReason, phoneNumber, qrUrl, internalSecret } = params;
+  const { isConnected, isConflict, conflictReason, phoneNumber, qrUrl } = params;
+  const safePhone = escapeHtml(phoneNumber || 'Nomor WhatsApp');
+  const safeReason = escapeHtml(
+    conflictReason || 'Nomor WhatsApp ini sudah terdaftar dan aktif pada akun bisnis lain di Meseid.'
+  );
 
   return `<!DOCTYPE html>
 <html lang="id">
@@ -66,38 +78,24 @@ export function renderQrPageHtml(params: QrPageParams): string {
 </head>
 <body>
   <div class="card">
-    <h1>📱 Meseid WhatsApp Bot</h1>
-    <p>Sesi: <code>${sessionId}</code></p>
+    <h1>Meseid WhatsApp Bot</h1>
     ${
       isConnected
         ? `
       <div style="margin: 2rem 0;">
-        <span class="badge badge-success">🟢 Terhubung Aktif</span>
-        <h3 style="margin-top: 1rem; color: #38bdf8;">${phoneNumber || 'Nomor WhatsApp'}</h3>
+        <span class="badge badge-success">Terhubung Aktif</span>
+        <h3 style="margin-top: 1rem; color: #38bdf8;">${safePhone}</h3>
         <p style="margin-top: 0.5rem;">Bot sudah siap mengirim dan menerima pesan transaksi.</p>
       </div>
       `
         : isConflict
         ? `
       <div style="margin: 2rem 0;">
-        <span class="badge" style="background: #854d0e; color: #fde047;">⚠️ Konflik Nomor WhatsApp</span>
+        <span class="badge" style="background: #854d0e; color: #fde047;">Konflik Nomor WhatsApp</span>
         <h3 style="margin-top: 1rem; color: #f87171;">Nomor Telah Terdaftar</h3>
-        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #cbd5e1;">${conflictReason || 'Nomor WhatsApp ini sudah aktif pada akun bisnis lain.'}</p>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #cbd5e1;">${safeReason}</p>
         <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #94a3b8;">Notifikasi keamanan telah dikirimkan ke nomor WhatsApp tersebut. Jika ini adalah nomor Anda, silakan putuskan sambungan dari akun lama terlebih dahulu.</p>
-        <button onclick="resetSession()" style="margin-top: 1.5rem; background: #3b82f6; color: white; border: none; padding: 0.6rem 1.25rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer;">
-          🔄 Coba Scan Ulang
-        </button>
       </div>
-      <script>
-        function resetSession() {
-          fetch('/whatsapp/session/reset/${sessionId}', {
-            method: 'POST',
-            headers: { 'x-internal-secret': '${internalSecret || ''}' }
-          })
-            .then(() => window.location.reload())
-            .catch(() => window.location.reload());
-        }
-      </script>
       `
         : qrUrl
         ? `

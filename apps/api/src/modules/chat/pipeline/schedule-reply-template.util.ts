@@ -117,3 +117,124 @@ export function buildDeleteConfirmReply(params: {
   const rangeStr = formatIndoDateRange(params.startAt, params.endAt, params.timeZone);
   return `🗑️ *Konfirmasi Hapus Jadwal*\n\nApakah ${params.salutation} yakin ingin membatalkan/menghapus agenda berikut?\n• Acara: ${params.title}\n• Waktu: ${rangeStr}\n\n👉 Ketik *Ya* untuk menghapus atau *Batal* untuk mempertahankan.`;
 }
+
+export function buildBatchDeleteConfirmReply(params: {
+  salutation: string;
+  items: Array<{ title: string; startAt: string; endAt: string }>;
+  timeZone: string;
+}): string {
+  const listText = params.items
+    .map((item, idx) => {
+      const rangeStr = formatIndoDateRange(item.startAt, item.endAt, params.timeZone);
+      return `${idx + 1}. *${item.title}*\n   • Waktu: ${rangeStr}`;
+    })
+    .join("\n");
+
+  return (
+    `🗑️ *Konfirmasi Hapus ${params.items.length} Jadwal Sekaligus*\n\n` +
+    `Apakah ${params.salutation} yakin ingin membatalkan/menghapus seluruh agenda berikut?\n\n` +
+    `${listText}\n\n` +
+    `👉 Ketik *Ya* untuk menghapus semuanya atau *Batal* untuk mempertahankan.`
+  );
+}
+
+export function buildBatchDeletedScheduleReply(params: {
+  salutation: string;
+  deleted: Array<{ title: string }>;
+  failed?: Array<{ title: string; reason: string }>;
+}): string {
+  const deletedLines = params.deleted.map((d, idx) => `${idx + 1}. ${d.title}`).join("\n");
+  const failedSection =
+    params.failed && params.failed.length > 0
+      ? `\n\n⚠️ *Sebagian gagal dihapus:*\n${params.failed.map((f) => `• ${f.title}: ${f.reason}`).join("\n")}`
+      : "";
+
+  return (
+    `✅ *${params.deleted.length} Jadwal Berhasil Dihapus!*\n\n` +
+    `Baik ${params.salutation}, seluruh agenda berikut telah dibatalkan dari Google Calendar dan kalender usaha Anda:\n\n` +
+    `${deletedLines}${failedSection}`
+  );
+}
+
+export function buildBatchReminderUpdatedReply(params: {
+  salutation: string;
+  items: Array<{ title: string; startAt: string; endAt: string; reminderSummary: string }>;
+  timeZone: string;
+}): string {
+  const lines = params.items
+    .map((item, idx) => {
+      const rangeStr = formatIndoDateRange(item.startAt, item.endAt, params.timeZone);
+      return `${idx + 1}. *${item.title}*\n   • Waktu: ${rangeStr}\n   • Pengingat Baru: ${item.reminderSummary}`;
+    })
+    .join("\n");
+
+  return (
+    `🔔 *Pengingat ${params.items.length} Jadwal Diperbarui!*\n\n` +
+    `Siap ${params.salutation}, pengingat seluruh agenda berikut telah disesuaikan:\n\n` +
+    `${lines}`
+  );
+}
+
+export function buildBatchDraftScheduleReply(params: {
+  salutation: string;
+  items: Array<{ title: string; startAt: string; endAt: string }>;
+  timeZone: string;
+  reminderSummary: string;
+  conflicts?: Array<{ title: string; conflictTitle: string }>;
+}): string {
+  const listText = params.items
+    .map((item, idx) => {
+      const rangeStr = formatIndoDateRange(item.startAt, item.endAt, params.timeZone);
+      return `${idx + 1}. *${item.title}*\n   • Waktu: ${rangeStr}`;
+    })
+    .join("\n");
+
+  const conflictSection =
+    params.conflicts && params.conflicts.length > 0
+      ? `\n\n⚠️ *Dilewati karena bentrok:*\n${params.conflicts
+          .map((c) => `• ${c.title} (bentrok dengan ${c.conflictTitle})`)
+          .join("\n")}`
+      : "";
+
+  return (
+    `📅 *Konfirmasi Draf ${params.items.length} Jadwal Sekaligus*\n\n` +
+    `Halo ${params.salutation}, berikut rincian ${params.items.length} agenda yang siap disimpan:\n\n` +
+    `${listText}\n\n` +
+    `• Pengingat: ${params.reminderSummary}${conflictSection}\n\n` +
+    `Apakah ${params.salutation} ingin saya simpan semuanya ke Google Calendar?\n` +
+    `👉 Ketik *Ya* untuk simpan semua, atau *Batal* untuk membatalkan.`
+  );
+}
+
+export function buildBatchConfirmedScheduleReply(params: {
+  salutation: string;
+  saved: Array<{ title: string; startAt: string; endAt: string; googleSynced: boolean }>;
+  failed?: Array<{ title: string; reason: string }>;
+  timeZone: string;
+  reminderSummary: string;
+}): string {
+  const syncedCount = params.saved.filter((s) => s.googleSynced).length;
+  const savedLines = params.saved
+    .map((item, idx) => {
+      const rangeStr = formatIndoDateRange(item.startAt, item.endAt, params.timeZone);
+      return `${idx + 1}. *${item.title}*\n   • Waktu: ${rangeStr}`;
+    })
+    .join("\n");
+
+  const failedSection =
+    params.failed && params.failed.length > 0
+      ? `\n\n⚠️ *Sebagian gagal disimpan:*\n${params.failed.map((f) => `• ${f.title}: ${f.reason}`).join("\n")}`
+      : "";
+
+  const syncNote =
+    syncedCount === params.saved.length
+      ? `\n\nSeluruh ${syncedCount} agenda resmi tersimpan di kalender usaha dan Google Calendar Anda. 👍`
+      : `\n\n${params.saved.length} agenda tersimpan di kalender usaha (${syncedCount}/${params.saved.length} tersinkron ke Google Calendar). 👍`;
+
+  return (
+    `✅ *${params.saved.length} Jadwal Berhasil Dikonfirmasi & Disimpan!*\n\n` +
+    `Siap ${params.salutation}, seluruh agenda berikut sudah dicatat:\n\n` +
+    `${savedLines}\n\n` +
+    `• Pengingat: ${params.reminderSummary}${failedSection}${syncNote}`
+  );
+}

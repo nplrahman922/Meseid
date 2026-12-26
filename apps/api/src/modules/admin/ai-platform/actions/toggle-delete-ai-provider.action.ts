@@ -1,4 +1,5 @@
 import type { Tx } from "../../../../db/client";
+import { invalidateDbProviderCache } from "../../../../adapters/ai/client/db-provider-resolver";
 
 export async function toggleAiProviderAction(
   tx: Tx,
@@ -26,6 +27,8 @@ export async function toggleAiProviderAction(
       ${tx.json({ provider_id: updated.id, provider_code: updated.provider_code, is_active: Boolean(isActive) })}
     );
   `;
+
+  invalidateDbProviderCache();
 
   return {
     id: String(updated.id),
@@ -67,6 +70,8 @@ export async function deleteAiProviderAction(
       ${tx.json({ provider_id: deleted.id, provider_code: deleted.provider_code })}
     );
   `;
+
+  invalidateDbProviderCache();
 
   return { id: String(deleted.id), providerCode: String(deleted.provider_code) };
 }

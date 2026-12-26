@@ -26,7 +26,7 @@
 			const res = await testTelegramConnection();
 			if (res.success && res.healthy) {
 				channelState.webhookStatus = 'healthy';
-				channelState.webhookDetail = `Bot @${res.bot?.username || channelState.botUsername} merespons OK (200)`;
+				channelState.webhookDetail = `Bot @${res.bot?.username || channelState.botUsername} aktif dan merespons dengan baik`;
 				testFeedback = {
 					type: 'success',
 					message: `Koneksi aktif! Bot @${res.bot?.username || 'Telegram'} berhasil merespons.`

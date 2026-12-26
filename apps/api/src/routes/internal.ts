@@ -4,6 +4,7 @@ import {
   checkChannelConflictController,
   handleWhatsAppLoggedOutController,
   listActiveChannelsController,
+  syncWhatsAppGroupsInternalController,
 } from "../modules/bot";
 import { internalIngestSystemLogController } from "../modules/admin/ops";
 
@@ -37,6 +38,19 @@ export const internalRoutes = new Elysia({ prefix: "/internal" })
     body: t.Object({
       session_id: t.String(),
       owner_id: t.Optional(t.String()),
+    }),
+  })
+  .post("/whatsapp/sync-groups", syncWhatsAppGroupsInternalController, {
+    body: t.Object({
+      session_id: t.String(),
+      owner_id: t.Optional(t.String()),
+      phone_number: t.Optional(t.String()),
+      groups: t.Array(
+        t.Object({
+          id: t.String(),
+          subject: t.Optional(t.String()),
+        })
+      ),
     }),
   })
   .post("/system-logs", internalIngestSystemLogController as any, {

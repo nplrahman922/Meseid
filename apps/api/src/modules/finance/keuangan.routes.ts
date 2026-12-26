@@ -1,4 +1,5 @@
 import { Elysia, t } from "elysia";
+import { enforceProSubscriptionGuard } from "../../middleware/require-pro-owner";
 import { listAccountsController } from "./controllers/list-accounts.controller";
 import { searchJournalsController } from "./controllers/search-journals.controller";
 import { postJournalController } from "./controllers/post-journal.controller";
@@ -30,6 +31,9 @@ const channelSchema = t.Optional(
 );
 
 export const keuanganRoutes = new Elysia({ prefix: "/keuangan" })
+  .onBeforeHandle(async (ctx: any) => {
+    return enforceProSubscriptionGuard(ctx);
+  })
   .get("/accounts", listAccountsController as any, {
     query: t.Optional(
       t.Object({

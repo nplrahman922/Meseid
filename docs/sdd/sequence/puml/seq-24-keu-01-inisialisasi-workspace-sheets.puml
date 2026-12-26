@@ -1,0 +1,119 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/actions/init-workspace.action.ts, apps/api/src/modules/documents/actions/bind-workspace.action.ts, apps/api/src/modules/documents/actions/resync-workspace.action.ts, apps/api/src/modules/finance/sync/workspace-resync.action.ts
+mainframe sd UCD-KEU-01 — Menghubungkan & Inisialisasi Workspace Sheets (01-05) (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:WorkspacePanel</u>" as UI
+control "<u>:WorkspaceController</u>" as Ctrl
+control "<u>:WorkspaceResyncAction</u>" as Resync
+participant "<u>:GoogleWorkspaceAPI</u>" as GDrive
+entity "<u>:GoogleConnection</u>" as ConnEnt
+entity "<u>:FinanceSheetBinding</u>" as BindEnt
+
+Owner -> UI : triggerWorkspaceAction(mode)
+activate UI
+UI -> Ctrl : handleWorkspaceRequest(ownerId, mode, payload)
+activate Ctrl
+
+break akun bukan Paket Pro
+  Ctrl --> UI : proRequiredError(403)
+  UI --> Owner : showProUpgradeModal()
+end
+
+Ctrl -> ConnEnt : resolveOwnerWorkspaceAuth(ownerId)
+activate ConnEnt
+break Google Drive belum terhubung atau scope drive.file hilang
+  ConnEnt --> Ctrl : authError(NOT_CONNECTED | NO_SCOPE)
+  Ctrl --> UI : driveScopeRequired(403)
+  UI --> Owner : showConnectGoogleDrivePrompt()
+end
+ConnEnt --> Ctrl : validAccessToken
+deactivate ConnEnt
+
+alt inisialisasi otomatis Workspace 01-05
+  Ctrl -> BindEnt : findExistingBinding(ownerId, fiscalYear)
+  activate BindEnt
+  BindEnt --> Ctrl : existingBinding / null
+  deactivate BindEnt
+  alt binding aktif & file 01 masih ada (!forceRecreate)
+    Ctrl --> UI : reusedExistingBinding(200)
+  else buat struktur folder & 4 workbook baru
+    Ctrl -> GDrive : ensureRootAndExportFolders(businessName)
+    activate GDrive
+    GDrive --> Ctrl : folderIds(rootId, export05Id)
+    deactivate GDrive
+    loop untuk setiap 4 blueprint workbook (01..04)
+      Ctrl -> GDrive : createSpreadsheetWithRow5Headers(blueprint)
+      activate GDrive
+      GDrive --> Ctrl : spreadsheetId
+      deactivate GDrive
+    end
+    Ctrl -> BindEnt : upsertConnectedBinding(ownerId, fiscalYear, ids)
+    activate BindEnt
+    BindEnt --> Ctrl : bindingSaved
+    deactivate BindEnt
+    Ctrl --> UI : workspaceInitialized(200, bindingSaved)
+  end
+else tautkan manual ID folder & spreadsheet eksisting
+  loop untuk setiap file/folder ID yang diberikan
+    Ctrl -> GDrive : verifyDriveFileMetadataAndMime(fileId)
+    activate GDrive
+    break berkas terhapus atau MIME tidak sesuai
+      GDrive --> Ctrl : invalidMetadata
+      Ctrl --> UI : bindValidationError(400)
+      UI --> Owner : showInvalidFileIdError()
+    end
+    GDrive --> Ctrl : metadataValid
+    deactivate GDrive
+  end
+  Ctrl -> BindEnt : upsertManualBinding(ownerId, fiscalYear, ids)
+  activate BindEnt
+  BindEnt --> Ctrl : bindingSaved
+  deactivate BindEnt
+  Ctrl --> UI : workspaceBound(200, bindingSaved)
+end
+
+opt pemulihan Self-Healing Resync (extend: verify / tab / full)
+  Owner -> UI : triggerWorkspaceResync(resyncMode, tabTitle)
+  UI -> Ctrl : resyncWorkspace(resyncMode, tabTitle)
+  Ctrl -> Resync : executeWorkspaceResyncWithLock(ownerId, resyncMode)
+  activate Resync
+  Resync -> GDrive : inspectOrRebuildBrokenTabs(binding, resyncMode)
+  activate GDrive
+  GDrive --> Resync : inspectionOrRebuildResult
+  deactivate GDrive
+  Resync -> BindEnt : updateBindingStatusAndFlushProjections(ownerId)
+  activate BindEnt
+  BindEnt --> Resync : resyncSummary
+  deactivate BindEnt
+  Resync --> Ctrl : resyncSummary
+  deactivate Resync
+  Ctrl --> UI : resyncCompleted(200, resyncSummary)
+end
+
+deactivate Ctrl
+UI --> Owner : showConnectedWorkspaceStatus()
+deactivate UI
+@enduml

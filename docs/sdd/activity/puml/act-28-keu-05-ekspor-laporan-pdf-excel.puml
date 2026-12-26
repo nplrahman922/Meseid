@@ -1,0 +1,59 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/export-finance-document.controller.ts, apps/api/src/modules/documents/actions/export-finance-document.action.ts, apps/api/src/modules/documents/renderers/finance-pdf.renderer.ts, apps/api/src/modules/documents/renderers/finance-xlsx.renderer.ts, apps/api/src/modules/finance/mcp/finance-export-doc-stager.helper.ts
+title UCD-KEU-05 — Mengekspor Laporan Keuangan (PDF 4 Skala & Excel 15 Tab) (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Memilih ekspor laporan keuangan (format PDF atau Excel) beserta periode (via Web atau Chat);
+
+|Sistem Meseid|
+:Memverifikasi akses Pro & validitas rentang tanggal periode;
+if () then ([bukan akun Pro atau tanggal tidak valid])
+  :Menolak ekspor & mengembalikan pesan kesalahan;
+  |Owner Pro|
+  :Melihat pesan error;
+  stop
+else ([valid])
+  |Sistem Meseid|
+  :Menentukan skala laporan (Harian, Mingguan, Bulanan, atau Tahunan);
+  :Memuat snapshot penuh data akuntansi (periode kini & pembanding sebelumnya);
+  if () then ([format = Excel (.xlsx)])
+    :Merender workbook Excel 15 tab tanpa sel tergabung beserta rumus aktif;
+  else ([format = PDF (.pdf)])
+    |Sistem Meseid|
+    :Merender dokumen PDF sesuai skala (Harian / Mingguan / Bulanan / Tahunan);
+  endif
+  |Sistem Meseid|
+  :Menghitung nomor versi berikutnya & menyimpan berkas lokal + checksum SHA-256;
+  if () then ([Google Drive terhubung & folder 05 tersedia])
+    |Google Drive|
+    :Mengunggah salinan berkas ekspor ke Folder 05 Arsip Laporan;
+    |Sistem Meseid|
+    :Menyimpan metadata dokumen & versi baru beserta tautan Drive;
+  else ([Google Drive belum terhubung])
+    |Sistem Meseid|
+    :Menyimpan metadata arsip lokal secara hybrid tanpa menggagalkan ekspor;
+  endif
+endif
+
+|Owner Pro|
+:Menerima tautan unduhan (Web) atau lampiran berkas laporan (Chat);
+stop
+@enduml

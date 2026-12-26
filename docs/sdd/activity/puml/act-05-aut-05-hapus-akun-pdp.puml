@@ -1,0 +1,64 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/profile/controllers/delete-account.controller.ts, apps/api/src/modules/owner/profile/actions/delete-account.action.ts, apps/api/src/modules/owner/profile/actions/cleanup-owner-artifacts.action.ts, apps/api/src/db/schema/04_functions/01_tenancy_and_ops.sql
+title UCD-AUT-05 — Menghapus Akun Permanen (UU PDP) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka kartu "Hapus Akun Permanen" di Pengaturan;
+:Mengetik frasa konfirmasi penghapusan & mengirim permintaan;
+
+|Sistem Meseid|
+:Mengumpulkan target pembersihan kanal & nama usaha;
+:Memverifikasi frasa konfirmasi ("HAPUS_DATA_SAYA" atau "HAPUS <NAMA USAHA>");
+if () then ([frasa tidak cocok])
+  :Menolak penghapusan tanpa mengubah data;
+  |Owner Bisnis|
+  :Melihat pesan frasa konfirmasi tidak sesuai;
+  stop
+else ([frasa cocok])
+  |Sistem Meseid|
+  :Menjalankan fungsi penghapusan permanen seluruh data tenant secara cascade;
+  :Menghapus akun pengguna & log terkait;
+endif
+
+|Sistem Meseid|
+fork
+  :Menghapus berkas fisik media KB & dokumen lokal tenant;
+fork again
+  if () then ([tidak ada kanal bot aktif])
+    :Melewati pemutusan sesi bot;
+  else ([memiliki sesi bot aktif])
+    |Sistem Meseid|
+    :Mengirim perintah hentikan sesi bot;
+    |WhatsApp / Telegram|
+    :Memutus koneksi & menghapus sesi kanal tenant;
+    |Sistem Meseid|
+    :Mencatat hasil pemutusan kanal bot;
+  endif
+end fork
+
+|Sistem Meseid|
+:Menghapus cookie sesi & mencatat audit penghapusan UU PDP;
+:Mengembalikan konfirmasi penghapusan berhasil;
+
+|Owner Bisnis|
+:Melihat konfirmasi akun terhapus & keluar dari sistem;
+stop
+@enduml

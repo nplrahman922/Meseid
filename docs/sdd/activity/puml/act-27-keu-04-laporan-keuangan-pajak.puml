@@ -1,0 +1,66 @@
+@startuml
+' Verified against: apps/api/src/modules/finance/actions/get-finance-reports.action.ts, apps/api/src/modules/finance/actions/get-tax-summary.action.ts, apps/api/src/modules/finance/actions/list-subledger.action.ts, apps/api/src/modules/finance/actions/list-assets.action.ts, apps/api/src/modules/finance/mcp/finance-report-formatter.helper.ts
+title UCD-KEU-04 — Melihat & Menganalisis Laporan Keuangan & Pajak (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Meminta laporan keuangan, pajak SPT, utang/piutang, atau aset tetap (Web atau Chat);
+
+|Sistem Meseid|
+:Memverifikasi akses Paket Pro & parameter periode/tahun pajak;
+if () then ([bukan Pro / parameter tidak valid])
+  :Menolak permintaan & mengirim pesan kesalahan;
+  |Owner Pro|
+  :Melihat pesan error akses / validasi;
+  stop
+else ([akses & parameter valid])
+  |Sistem Meseid|
+  if () then ([Laporan Keuangan / Pajak SPT])
+    if () then ([Laporan Keuangan SAK EMKM])
+      :Menghitung Laba Rugi, Neraca (cek keseimbangan), Neraca Saldo & Rasio DER secara deterministik;
+    else ([Ringkasan Pajak SPT PP 55])
+      |Sistem Meseid|
+      :Menghitung omzet kumulatif, batas bebas pajak 500 jt & status pembayaran PPh;
+    endif
+  else ([Buku Pembantu / Aset Tetap])
+    |Sistem Meseid|
+    if () then ([Utang / Piutang])
+      :Menghitung sisa tagihan & mengelompokkan umur utang/piutang (aging bucket);
+    else ([Daftar Aset Tetap])
+      |Sistem Meseid|
+      :Menghitung akumulasi penyusutan garis lurus & nilai buku aset tetap;
+    endif
+  endif
+endif
+
+|Sistem Meseid|
+if () then ([permintaan melalui Web Dashboard])
+  :Mengembalikan data laporan terstruktur ke Dashboard Keuangan;
+else ([permintaan melalui Chat Asisten])
+  |AI Provider|
+  :Menyusun narasi analisis ringkas berdasarkan angka deterministik sistem;
+  |Sistem Meseid|
+  :Mengembalikan laporan terformat + penegasan alat bantu akuntansi ke Chat;
+endif
+
+|Owner Pro|
+:Melihat laporan keuangan, pajak, atau analisis bisnis;
+stop
+@enduml

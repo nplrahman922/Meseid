@@ -6,6 +6,7 @@
 	import AiModelSelectionCard from './components/AiModelSelectionCard.svelte';
 	import { getOverviewDraft, saveOverviewDraft } from '../overview/overview-storage.service';
 	import { fetchJamOperasional } from '../jam-operasional/jam-operasional-api.service';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import type { BusinessHoursData } from '../jam-operasional/jam-operasional.types';
 	import type { BotPersonaData } from './persona-bot.types';
 
@@ -33,13 +34,13 @@
 		isCustomRulesEnabled: true
 	});
 
-	// State personalisasi untuk Admin Toko
 	let adminData = $state<BotPersonaData>({
 		botName: 'Admin Toko',
 		language: '',
 		speakingStyles: ['Ramah', 'Sopan', 'Informatif'],
 		customRules: ['Layani pertanyaan stok, harga, dan jam buka dengan cepat'],
-		isCustomRulesEnabled: true
+		isCustomRulesEnabled: true,
+		multiBubbleReplyEnabled: true
 	});
 
 	let isSaving = $state(false);
@@ -47,6 +48,7 @@
 	let adminModelName = $state('Nemotron 3.5 Free');
 	let businessHours = $state<BusinessHoursData | null>(null);
 	let ownerTimezone = $state('Asia/Jakarta');
+	let modelCardRefreshKey = $state(0);
 
 	// Reference ke komponen preview card untuk trigger simulasi otomatis
 	let previewCardRef: PersonaPreviewCard | undefined = $state();
@@ -88,9 +90,8 @@
 						if (Array.isArray(cfg.admin_custom_rules) && cfg.admin_custom_rules.length > 0) {
 							adminData.customRules = [...cfg.admin_custom_rules];
 						}
-						if (cfg.business_hours && typeof cfg.business_hours === 'object') {
-							businessHours = cfg.business_hours as BusinessHoursData;
-						}
+						if (typeof cfg.multi_bubble_reply_enabled === 'boolean') adminData.multiBubbleReplyEnabled = cfg.multi_bubble_reply_enabled;
+						if (cfg.business_hours && typeof cfg.business_hours === 'object') businessHours = cfg.business_hours as BusinessHoursData;
 						hasLoadedDb = true;
 					}
 				}
@@ -215,7 +216,8 @@
 				admin_bot_name: adminData.botName,
 				admin_language: adminData.language.trim() || 'auto',
 				speaking_styles: adminData.speakingStyles,
-				custom_rules: adminData.isCustomRulesEnabled ? adminData.customRules : []
+				custom_rules: adminData.isCustomRulesEnabled ? adminData.customRules : [],
+				multi_bubble_reply_enabled: adminData.multiBubbleReplyEnabled !== false
 			};
 
 			const res = await fetch('/api/owner/personalisasi', {
@@ -258,30 +260,18 @@
 		}
 	}
 
-	async function runSimulationApi(message: string): Promise<{ reply_text: string; model_name: string } | null> {
+	async function runSimulationApi(message: string): Promise<{ reply_text: string; reply_bubbles?: string[]; model_name: string } | null> {
 		try {
 			const res = await fetch('/api/owner/personalisasi/simulate', {
 				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					Accept: 'application/json'
-				},
+				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 				credentials: 'include',
-				body: JSON.stringify({
-					persona: activeTab,
-					message
-				})
+				body: JSON.stringify({ persona: activeTab, message })
 			});
-
 			if (res.ok) {
 				const json = await res.json();
 				const sim = json.data?.simulation || json.simulation;
-				if (sim) {
-					return {
-						reply_text: sim.reply_text,
-						model_name: sim.model_name
-					};
-				}
+				if (sim) return { reply_text: sim.reply_text, reply_bubbles: sim.reply_bubbles, model_name: sim.model_name };
 			}
 		} catch {
 			// Error handling
@@ -289,8 +279,22 @@
 		return null;
 	}
 
+	function handleModelUpdated(info: { role: 'assistant' | 'admin'; modelId: string; displayName: string }) {
+		if (info.role === 'assistant') assistantModelName = info.displayName;
+		else adminModelName = info.displayName;
+	}
+
 	onMount(() => {
 		loadSavedData();
+		return subscribeDomains(['persona', 'langganan', 'jam-operasional'], () => {
+			modelCardRefreshKey += 1;
+			fetchJamOperasional()
+				.then((jamData) => {
+					if (jamData?.business_hours) businessHours = jamData.business_hours;
+					if (jamData?.timezone) ownerTimezone = jamData.timezone;
+				})
+				.catch(() => {});
+		});
 	});
 </script>
 
@@ -359,6 +363,7 @@
 				bind:speakingStyles={adminData.speakingStyles}
 				bind:customRules={adminData.customRules}
 				bind:isCustomRulesEnabled={adminData.isCustomRulesEnabled}
+				bind:multiBubbleReplyEnabled={adminData.multiBubbleReplyEnabled}
 				{isSaving}
 				onSave={handleSavePersona}
 			/>
@@ -375,5 +380,8 @@
 	</div>
 
 	<!-- 4. Pilihan Mesin AI Bot Usaha (Zero Emoji + Clean SVGs) -->
-	<AiModelSelectionCard />
+	<AiModelSelectionCard
+		refreshTrigger={modelCardRefreshKey}
+		onModelUpdated={handleModelUpdated}
+	/>
 </div>

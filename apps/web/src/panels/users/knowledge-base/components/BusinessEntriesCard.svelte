@@ -143,12 +143,22 @@
 										<span>Hanya Asisten</span>
 									</span>
 								{:else}
-									<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-green-50 text-[#0E6B2B] border border-green-200" title="Dapat dijawab ke pelanggan umum">
-										<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-											<polyline points="20 6 9 17 4 12" />
-										</svg>
-										<span>Publik</span>
-									</span>
+									<div class="flex flex-col items-start gap-1">
+										<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-green-50 text-[#0E6B2B] border border-green-200" title="Dapat dijawab ke pelanggan umum">
+											<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+												<polyline points="20 6 9 17 4 12" />
+											</svg>
+											<span>Publik</span>
+										</span>
+										{#if item.send_as_separate_bubble}
+											<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-sky-50 text-sky-700 border border-sky-200" title="Dikirim sebagai bubble pesan terpisah">
+												<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+													<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+												</svg>
+												<span>Bubble Terpisah</span>
+											</span>
+										{/if}
+									</div>
 								{/if}
 							</td>
 							<td class="py-3 px-3 text-[#111111] max-w-xs">

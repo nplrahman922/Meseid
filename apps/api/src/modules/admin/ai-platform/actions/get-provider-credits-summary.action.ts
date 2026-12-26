@@ -90,38 +90,12 @@ export async function getProviderCreditsSummaryAction(tx: Tx) {
     local: { reqs: number; tokens: number; costUsd: number };
   }> = [];
 
-  const hasVercelRow = dbProviders.some(
-    (p) => detectProviderVendor(p.provider_code, p.driver_type, p.base_url) === "vercel"
-  );
-  const envVercelKey = (
-    process.env.AI_PROVIDER_API_KEY ||
-    process.env.AI_GATEWAY_API_KEY ||
-    ""
-  ).trim();
-
-  if (!hasVercelRow && envVercelKey) {
-    targets.push({
-      id: "builtin-vercel-gateway",
-      providerCode: "vercel_ai_gateway",
-      displayName: "Vercel AI Gateway (Default)",
-      driverType: "vercel_gateway",
-      baseUrl: "https://ai-gateway.vercel.sh/v1",
-      apiKey: envVercelKey,
-      isActive: true,
-      isBuiltInEnv: true,
-      local: builtInVercelUsage,
-    });
-  }
-
   for (const p of dbProviders) {
     let key = "";
     try {
       key = p.api_key_enc ? decryptBytes(p.api_key_enc) : "";
     } catch {
       key = "";
-    }
-    if (!key && p.driver_type === "vercel_gateway") {
-      key = envVercelKey;
     }
     const local = localByProviderId.get(String(p.id)) || { reqs: 0, tokens: 0, costUsd: 0 };
     targets.push({

@@ -1,0 +1,125 @@
+@startuml
+' Verified against: apps/api/src/routes/admin-governance.ts, apps/api/src/modules/admin/governance/actions/suspend-owner.action.ts, apps/api/src/modules/admin/governance/actions/unsuspend-owner.action.ts, apps/api/src/modules/admin/governance/actions/list-admin-audit-logs.action.ts
+mainframe sd UCD-ADM-06 — Menangguhkan & Memulihkan Akun Owner (Kanal 7)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:AdminSistem</u>" as Admin
+boundary "<u>:AdminGovernanceUI</u>" as UI
+control "<u>:AdminGovernanceController</u>" as Ctrl
+control "<u>:SuspendOrUnsuspendAction</u>" as GovAct
+participant "<u>:BotGateway</u>" as BotGw
+entity "<u>:OwnerAndUser</u>" as OwnerEnt
+entity "<u>:AdminAuditLog</u>" as AuditEnt
+
+alt tangguhkan akun Owner (Suspend)
+  Admin -> UI : submitSuspendOwner(ownerId, reason)
+  activate UI
+  UI -> Ctrl : suspendOwner(ownerId, reason)
+  activate Ctrl
+  Ctrl -> GovAct : suspendOwnerAction(ownerId, reason)
+  activate GovAct
+
+  break UUID tidak valid atau panjang alasan di luar 10..500 karakter
+    GovAct --> Ctrl : throwValidationError(400)
+    Ctrl --> UI : validationError(400)
+    UI --> Admin : showReasonValidationAlert()
+  end
+
+  GovAct -> OwnerEnt : findTargetOwnerAndRole(ownerId)
+  activate OwnerEnt
+  break tidak ditemukan (404), target adalah Admin (403), atau sudah suspended (400)
+    OwnerEnt --> GovAct : guardRejected
+    GovAct --> Ctrl : throwGovernanceGuardError()
+    Ctrl --> UI : errorResponse(400/403/404)
+    UI --> Admin : showSuspendGuardAlert()
+  end
+  OwnerEnt --> GovAct : activeOwnerTarget
+  deactivate OwnerEnt
+
+  GovAct -> OwnerEnt : executeFnSuspendOwner(ownerId, reason)
+  activate OwnerEnt
+  OwnerEnt -> AuditEnt : appendImmutableAuditLog("SUSPEND_OWNER", ownerId, reason)
+  activate AuditEnt
+  AuditEnt --> OwnerEnt : auditRecorded
+  deactivate AuditEnt
+  OwnerEnt --> GovAct : statusSuspended
+  deactivate OwnerEnt
+
+  opt putus sesi bot WhatsApp & Telegram aktif secara real-time (best-effort)
+    GovAct -> BotGw : disconnectWhatsappAndTelegramSessions(ownerId)
+    activate BotGw
+    BotGw --> GovAct : channelsDisconnectedStatus
+    deactivate BotGw
+  end
+
+  GovAct --> Ctrl : suspendResult(status="suspended", channelsDisconnected)
+  deactivate GovAct
+  Ctrl --> UI : suspendSuccess(200)
+  deactivate Ctrl
+  UI --> Admin : showOwnerSuspendedBadge()
+  deactivate UI
+else pulihkan akun Owner (Unsuspend)
+  Admin -> UI : submitUnsuspendOwner(ownerId, reason)
+  activate UI
+  UI -> Ctrl : unsuspendOwner(ownerId, reason)
+  activate Ctrl
+  Ctrl -> GovAct : unsuspendOwnerAction(ownerId, reason)
+  activate GovAct
+
+  break UUID invalid, alasan < 5 karakter, target tidak ada, atau status bukan suspended
+    GovAct --> Ctrl : throwUnsuspendError(400/404)
+    Ctrl --> UI : errorResponse(400/404)
+    UI --> Admin : showUnsuspendErrorAlert()
+  end
+
+  GovAct -> OwnerEnt : executeFnUnsuspendOwner(ownerId, reason)
+  activate OwnerEnt
+  OwnerEnt -> AuditEnt : appendImmutableAuditLog("UNSUSPEND_OWNER", ownerId, reason)
+  activate AuditEnt
+  AuditEnt --> OwnerEnt : auditRecorded
+  deactivate AuditEnt
+  OwnerEnt --> GovAct : statusActive
+  deactivate OwnerEnt
+
+  GovAct --> Ctrl : unsuspendResult(status="active")
+  deactivate GovAct
+  Ctrl --> UI : unsuspendSuccess(200)
+  deactivate Ctrl
+  UI --> Admin : showOwnerRestoredBadge()
+  deactivate UI
+else tinjau riwayat Audit Log Admin (Append-Only)
+  Admin -> UI : openAdminAuditLogs(filters)
+  activate UI
+  UI -> Ctrl : listAdminAuditLogs(filters)
+  activate Ctrl
+  Ctrl -> AuditEnt : queryImmutableAuditLogs(filters)
+  activate AuditEnt
+  AuditEnt --> Ctrl : auditLogRows[]
+  deactivate AuditEnt
+  Ctrl --> UI : auditLogsPayload(200)
+  deactivate Ctrl
+  UI --> Admin : renderAuditLogTable()
+  deactivate UI
+end
+@enduml

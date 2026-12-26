@@ -1,4 +1,4 @@
-import { env } from "../../../../config/env";
+import { verifyInternalSecret } from "../../../../lib/security-sanitize";
 import { enqueueSystemLogToDb } from "../../../../logs/db-log-sink";
 
 export async function internalIngestSystemLogController({
@@ -17,7 +17,7 @@ export async function internalIngestSystemLogController({
   set: { status?: number | string };
 }) {
   const secret = headers["x-internal-secret"];
-  if (!secret || secret !== env.INTERNAL_API_SECRET) {
+  if (!verifyInternalSecret(secret)) {
     set.status = 401;
     return { status: "error", message: "Unauthorized internal service" };
   }

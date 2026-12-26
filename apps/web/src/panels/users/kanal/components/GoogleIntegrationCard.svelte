@@ -19,8 +19,7 @@
 			timezone: 'Asia/Jakarta',
 			lastSyncedAt: '-',
 			calendarEnabled: false,
-			driveEnabled: false,
-			gmailEnabled: false
+			driveEnabled: false
 		}),
 		businessName = 'Usaha Anda',
 		onConnect,
@@ -79,7 +78,7 @@
 		{/if}
 	</div>
 
-	<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 		<!-- Box 1: Google Calendar -->
 		<div class="p-4 rounded-xl border border-[#E5E7EB] bg-white space-y-3">
 			<div class="flex items-center justify-between">
@@ -110,7 +109,7 @@
 			<div class="pt-2 border-t border-[#F3F4F6]">
 				{#if integrationState.driveEnabled}
 					<p class="text-[11px] font-inter text-[#6B7280] leading-relaxed">
-						Inisialisasi folder, tautan spreadsheet, dan sinkronisasi tersedia di menu <strong>Dokumen</strong>.
+						Penyiapan folder, tautan spreadsheet, dan sinkronisasi tersedia di menu <strong>Dokumen</strong>.
 					</p>
 				{:else}
 					<button
@@ -122,22 +121,6 @@
 					</button>
 				{/if}
 			</div>
-		</div>
-
-		<!-- Box 3: Gmail (opsional) -->
-		<div class="p-4 rounded-xl border border-[#E5E7EB] bg-white space-y-3">
-			<div class="flex items-center justify-between">
-				<span class="inline-flex h-5 px-2 items-center rounded-full text-[11px] font-medium {integrationState.gmailEnabled ? 'bg-[#E8F9E6] text-[#0E6B2B]' : 'bg-gray-100 text-[#6B7280]'}">
-					{integrationState.gmailEnabled ? 'Diizinkan' : 'Opsional'}
-				</span>
-				<div class="text-xs font-intel font-medium text-[#111111]">Gmail (opsional)</div>
-			</div>
-			<p class="text-xs font-inter text-[#4B5563] leading-relaxed">
-				Kirim laporan dari akun Google atas permintaan Anda.
-			</p>
-			<p class="text-[11px] font-inter text-[#6B7280] pt-2 border-t border-[#F3F4F6] leading-relaxed">
-				Tidak membaca inbox. Calendar dan Drive tetap dapat digunakan secara terpisah.
-			</p>
 		</div>
 	</div>
 

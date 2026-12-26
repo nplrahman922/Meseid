@@ -97,7 +97,7 @@ export async function resetModerationStrike(
 		});
 		const json = await res.json();
 		if (!res.ok || json.status !== 'ok') {
-			return { success: false, error: json.message || 'Gagal mereset strike.' };
+			return { success: false, error: json.message || 'Gagal mereset hitungan peringatan.' };
 		}
 		return { success: true };
 	} catch (err: any) {

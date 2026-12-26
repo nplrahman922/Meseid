@@ -49,12 +49,12 @@
 			} else {
 				isVerified = false;
 				verifiedUsername = '';
-				verifyError = res.error || 'Connection failed: Invalid token or bot unreachable.';
+				verifyError = res.error || 'Koneksi gagal: kode token tidak sesuai atau bot belum dapat dihubungi.';
 			}
 		} catch (err: any) {
 			isVerified = false;
 			verifiedUsername = '';
-			verifyError = err.message || 'Connection failed: Network error.';
+			verifyError = err.message || 'Koneksi gagal: terjadi gangguan jaringan.';
 		} finally {
 			isVerifying = false;
 		}
@@ -188,7 +188,7 @@
 				<p>2. Kirim perintah /newbot untuk memulai pembuatan bot.</p>
 				<p>3. Masukkan nama tampilan bot Anda (contoh: Asisten Toko Maju).</p>
 				<p>4. Masukkan username unik yang diakhiri kata bot (contoh: toko_maju_assistant_bot).</p>
-				<p>5. Salin HTTP API Token yang diberikan oleh BotFather.</p>
+				<p>5. Salin Kode Token Bot yang diberikan oleh BotFather.</p>
 				<p>6. Tempel token tersebut pada kolom di atas lalu klik Verifikasi.</p>
 				<div class="pt-1.5">
 					<button
@@ -222,7 +222,7 @@
 					<div class="space-y-2 text-neutral-700 text-xs">
 						<p>
 							<strong class="text-neutral-900">• Jaga Kerahasiaan Token:</strong>
-							Token API memberi kendali penuh atas bot Anda. Simpan dengan aman dan jangan bagikan ke pihak lain.
+							Kode Token Bot memberi kendali penuh atas bot Anda. Simpan dengan aman dan jangan bagikan ke pihak lain.
 						</p>
 						<p>
 							<strong class="text-neutral-900">• Pengaturan Privasi Grup:</strong>

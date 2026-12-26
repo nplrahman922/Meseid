@@ -1,0 +1,124 @@
+﻿@startuml
+' Verified against: apps/api/src/routes/auth.ts, apps/api/src/modules/auth/auth.controller.ts, apps/api/src/modules/auth/auth.model.ts, apps/api/src/adapters/oauth/google.ts
+mainframe sd UCD-AUT-01 â€” Login dengan Akun Google
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:Owner / Admin</u>" as User
+boundary "<u>:LoginPage</u>" as UI
+control "<u>:AuthController</u>" as Ctrl
+participant "<u>:GoogleOAuth</u>" as Google
+entity "<u>:UserAccount</u>" as UserEntity
+entity "<u>:OwnerTenant</u>" as OwnerEntity
+
+User -> UI : clickLoginWithGoogle()
+activate UI
+UI -> Ctrl : initiateGoogleLogin()
+activate Ctrl
+Ctrl -> Ctrl : generateAntiCsrfState()
+Ctrl --> UI : authorizationUrl
+deactivate Ctrl
+UI -> Google : requestUserConsent(state)
+activate Google
+Google --> User : showAccountConsentScreen()
+
+break pengguna menolak / membatalkan izin
+  User -> Google : denyConsent()
+  Google --> Ctrl : callbackError(access_denied)
+  deactivate Google
+  activate Ctrl
+  Ctrl --> UI : showLoginCancelled()
+  deactivate Ctrl
+  UI --> User : displayErrorMessage()
+end
+
+User -> Google : grantConsent()
+activate Google
+Google --> Ctrl : handleCallback(code, state)
+deactivate Google
+activate Ctrl
+Ctrl -> Ctrl : verifyAntiCsrfState(state)
+
+break state tidak valid (indikasi Login CSRF)
+  Ctrl --> UI : rejectInvalidState()
+  UI --> User : displaySecurityError()
+end
+
+Ctrl -> Google : exchangeCodeForProfile(code)
+activate Google
+Google --> Ctrl : verifiedProfile(sub, email, name, tokens)
+deactivate Google
+
+Ctrl -> UserEntity : findByGoogleOrEmail(sub, email)
+activate UserEntity
+UserEntity --> Ctrl : userRecord / null
+deactivate UserEntity
+
+break akun terdaftar â€” status ditangguhkan
+  Ctrl -> OwnerEntity : getSuspensionReason(userRecord)
+  activate OwnerEntity
+  OwnerEntity --> Ctrl : suspendedReason
+  deactivate OwnerEntity
+  Ctrl --> UI : showSuspendedScreen(suspendedReason)
+  UI --> User : displaySuspendedNotice()
+end
+
+alt pengguna baru (Owner)
+  Ctrl -> UserEntity : createUser(profile, role="owner")
+  activate UserEntity
+  UserEntity --> Ctrl : newUser
+  deactivate UserEntity
+  Ctrl -> OwnerEntity : createTenant(newUser)
+  activate OwnerEntity
+  OwnerEntity --> Ctrl : newOwner(onboarding=false)
+  deactivate OwnerEntity
+else pengguna baru (Admin Sistem)
+  Ctrl -> UserEntity : createUser(profile, role="admin")
+  activate UserEntity
+  UserEntity --> Ctrl : newAdmin
+  deactivate UserEntity
+else pengguna terdaftar aktif
+  opt token Google diterima & scope tidak turun
+    Ctrl -> OwnerEntity : syncProfileAndTokens(userRecord, tokens)
+    activate OwnerEntity
+    OwnerEntity --> Ctrl : activeOwner
+    deactivate OwnerEntity
+  end
+end
+
+Ctrl -> Ctrl : issueSecureSession(user, role)
+
+alt role == "admin"
+  Ctrl --> UI : redirect("/dashboard-admin")
+  UI --> User : displayAdminDashboard()
+else onboarding == false
+  Ctrl --> UI : redirect("/overview")
+  UI --> User : displayOnboardingForm()
+else owner aktif
+  Ctrl --> UI : redirect("/dashboard")
+  UI --> User : displayOwnerDashboard()
+end
+
+deactivate Ctrl
+deactivate UI
+@enduml

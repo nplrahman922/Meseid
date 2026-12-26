@@ -40,11 +40,10 @@ export class WhatsAppView {
   /**
    * Pesan status koneksi bot WhatsApp
    */
-  renderStatus(sessionId: string, phoneNumber: string, isConnected: boolean): string {
+  renderStatus(_sessionId: string, phoneNumber: string, isConnected: boolean): string {
     const statusIcon = isConnected ? '🟢 Terhubung (Online)' : '🟡 Menunggu Koneksi';
     return (
       `ℹ️ *Status WhatsApp Bot Meseid*\n\n` +
-      `• *ID Sesi*: \`${sessionId}\`\n` +
       `• *Nomor WhatsApp*: ${phoneNumber || 'Belum terautentikasi'}\n` +
       `• *Status Koneksi*: ${statusIcon}\n` +
       `• *Waktu Server*: ${new Date().toLocaleString('id-ID')}`

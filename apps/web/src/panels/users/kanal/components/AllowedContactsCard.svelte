@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { AccessRuleItem } from '../kanal.types';
+	import { syncOwnerWhatsappGroups } from '../kanal-bot.service';
 	import AccessRulesFilterBar from './AccessRulesFilterBar.svelte';
 	import AccessRulesTableRow from './AccessRulesTableRow.svelte';
 
@@ -28,6 +29,8 @@
 	let searchQuery = $state('');
 	let analyzingTargetId = $state<string | null>(null);
 	let assistantAccessNotice = $state<string | null>(null);
+	let isSyncingGroups = $state(false);
+	let groupSyncNotice = $state<{ type: 'success' | 'info' | 'error'; message: string } | null>(null);
 
 	let hasSharedAssistantAccess = $derived(
 		rules.some((r) => !r.is_owner && r.persona_mode === 'assistant' && r.status !== 'blocked')
@@ -70,6 +73,28 @@
 		} catch {
 			// Fallback
 		}
+	}
+
+	async function syncWhatsAppGroups(options?: { silent?: boolean }) {
+		if (isSyncingGroups) return;
+		isSyncingGroups = true;
+		if (!options?.silent) groupSyncNotice = null;
+		try {
+			const res = await syncOwnerWhatsappGroups();
+			if (!options?.silent) {
+				groupSyncNotice = {
+					type: !res.success ? 'error' : res.connected ? 'success' : 'info',
+					message: res.message
+				};
+			}
+		} finally {
+			isSyncingGroups = false;
+			await loadRulesFromApi();
+		}
+	}
+
+	async function refreshRulesWithSync() {
+		await syncWhatsAppGroups({ silent: true });
 	}
 
 	async function toggleGlobalAccess() {
@@ -179,8 +204,11 @@
 		rules = rules.map((r) => (r.id === id ? { ...r, isSelected: !r.isSelected } : r));
 	}
 
+	let lastHandledRefreshTrigger = 0;
 	$effect(() => {
-		if (refreshTrigger > 0) {
+		const nextTrigger = refreshTrigger;
+		if (nextTrigger > 0 && nextTrigger !== lastHandledRefreshTrigger) {
+			lastHandledRefreshTrigger = nextTrigger;
 			loadRulesFromApi();
 		}
 	});
@@ -201,15 +229,53 @@
 				Kelola izin interaksi bot, pemblokiran spam, dan peran Asisten vs Admin Toko di WhatsApp &amp; Telegram.
 			</p>
 		</div>
-		<button
-			type="button"
-			onclick={loadRulesFromApi}
-			class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-700 hover:bg-gray-50 cursor-pointer transition-colors self-start sm:self-auto"
-		>
-			<svg class="w-3.5 h-3.5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-			<span>Perbarui Data</span>
-		</button>
+		<div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+			<button
+				type="button"
+				disabled={isSyncingGroups}
+				onclick={() => syncWhatsAppGroups()}
+				class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C6F0C2] bg-[#E8F9E6]/60 text-xs font-medium text-[#0E6B2B] hover:bg-[#E8F9E6] cursor-pointer transition-colors disabled:opacity-50"
+			>
+				<svg class="w-3.5 h-3.5 {isSyncingGroups ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+					<circle cx="9" cy="7" r="4" />
+					<path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+					<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+				</svg>
+				<span>{isSyncingGroups ? 'Menyinkronkan...' : 'Sinkronkan Grup WA'}</span>
+			</button>
+			<button
+				type="button"
+				disabled={isSyncingGroups}
+				onclick={refreshRulesWithSync}
+				class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-700 hover:bg-gray-50 cursor-pointer transition-colors disabled:opacity-50"
+			>
+				<svg class="w-3.5 h-3.5 text-gray-500 {isSyncingGroups ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+				<span>Perbarui Data</span>
+			</button>
+		</div>
 	</div>
+
+	{#if groupSyncNotice}
+		<div
+			class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs {groupSyncNotice.type === 'success'
+				? 'bg-[#E8F9E6]/70 border-[#C6F0C2] text-[#0E6B2B]'
+				: groupSyncNotice.type === 'error'
+					? 'bg-red-50 border-red-200 text-red-700'
+					: 'bg-gray-50 border-gray-200 text-gray-700'}"
+		>
+			<span>{groupSyncNotice.message}</span>
+			<button
+				type="button"
+				onclick={() => (groupSyncNotice = null)}
+				aria-label="Tutup pemberitahuan sinkronisasi"
+				title="Tutup"
+				class="p-1 rounded hover:bg-black/5 cursor-pointer shrink-0"
+			>
+				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+			</button>
+		</div>
+	{/if}
 
 	<!-- Global Access Mode Toggle Box -->
 	<div class="flex items-center gap-3 p-3 bg-gray-50/70 rounded-xl border border-gray-200">
@@ -236,49 +302,19 @@
 	<!-- Assistant Mode Access Security Notice -->
 	{#if hasSharedAssistantAccess || assistantAccessNotice}
 		<div class="flex items-start gap-3 p-3.5 rounded-xl border border-amber-200 bg-amber-50/80 text-amber-950">
-			<svg
-				class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-				<line x1="12" y1="8" x2="12" y2="12" />
-				<line x1="12" y1="16" x2="12.01" y2="16" />
+			<svg class="w-4 h-4 text-amber-700 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
 			</svg>
 			<div class="text-[11px] leading-relaxed flex-1">
-				<p class="font-medium text-amber-900">
-					Perhatian Keamanan Akses Asisten Bisnis
-				</p>
+				<p class="font-medium text-amber-900">Perhatian Keamanan Akses Asisten Bisnis</p>
 				<p class="text-amber-800 mt-0.5">
 					{assistantAccessNotice ||
 						'Kontak atau grup dengan peran Asisten Bisnis memberikan akses penuh jadwal dan pencatatan keuangan (khusus akun Pro) kepada semua anggota di dalamnya. Pastikan hanya pemilik, partner usaha, atau tim internal terpercaya yang tergabung.'}
 				</p>
 			</div>
 			{#if assistantAccessNotice}
-				<button
-					type="button"
-					onclick={() => (assistantAccessNotice = null)}
-					aria-label="Tutup pemberitahuan"
-					title="Tutup pemberitahuan"
-					class="p-1 rounded-md text-amber-700 hover:bg-amber-100 cursor-pointer shrink-0 transition-colors"
-				>
-					<svg
-						class="w-3.5 h-3.5"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					>
-						<line x1="18" y1="6" x2="6" y2="18" />
-						<line x1="6" y1="6" x2="18" y2="18" />
-					</svg>
+				<button type="button" onclick={() => (assistantAccessNotice = null)} aria-label="Tutup pemberitahuan" title="Tutup pemberitahuan" class="p-1 rounded-md text-amber-700 hover:bg-amber-100 cursor-pointer shrink-0 transition-colors">
+					<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
 				</button>
 			{/if}
 		</div>

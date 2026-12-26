@@ -29,6 +29,7 @@ export async function exportOwnerDataAction(params: {
     profile,
     kbEntries,
     kbMedia,
+    kbSheets,
     channels,
     accessRules,
     conversations,
@@ -53,6 +54,12 @@ export async function exportOwnerDataAction(params: {
       SELECT id, kb_id, file_name, mime_type, byte_size, alt_description, sort_order, created_at
       FROM knowledge_base_media WHERE owner_id = ${ownerId}::uuid ORDER BY created_at ASC;
     `,
+    tx`
+      SELECT id, category, title, source_mode, spreadsheet_id, spreadsheet_url, sheet_name,
+             header_row_index, selected_columns, is_internal, is_active, ai_instructions,
+             sync_ttl_seconds, row_count, sync_status, last_synced_at, created_at, updated_at
+      FROM kb_sheet_sources WHERE owner_id = ${ownerId}::uuid ORDER BY created_at ASC;
+    `.catch(() => []),
     tx`
       SELECT id, channel, external_account_id, status, session_ref, created_at, updated_at
       FROM channel_connections WHERE owner_id = ${ownerId}::uuid ORDER BY created_at ASC;
@@ -129,6 +136,7 @@ export async function exportOwnerDataAction(params: {
     counts: {
       knowledge_base: kbEntries.length,
       knowledge_base_media: kbMedia.length,
+      knowledge_base_sheets: kbSheets.length,
       channels: channels.length,
       contacts: accessRules.length,
       conversation_messages: conversations.length,
@@ -144,7 +152,7 @@ export async function exportOwnerDataAction(params: {
     [
       { name: "manifest.json", content: safeJson(manifest) },
       { name: "profile.json", content: safeJson({ user, owner: profile.owner, bot_config: profile.botConfig }) },
-      { name: "knowledge_base.json", content: safeJson({ entries: kbEntries, media: kbMedia }) },
+      { name: "knowledge_base.json", content: safeJson({ entries: kbEntries, media: kbMedia, live_sheets: kbSheets }) },
       { name: "channels_and_contacts.json", content: safeJson({ connections: channels, contacts: accessRules }) },
       { name: "conversations.json", content: safeJson({ messages: conversations, chat_logs: chatLogs }) },
       { name: "schedules_and_bookings.json", content: safeJson({ schedules, bookings, reminders }) },

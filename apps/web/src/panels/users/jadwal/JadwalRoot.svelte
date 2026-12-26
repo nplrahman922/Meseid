@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import JadwalHeader from './components/JadwalHeader.svelte';
 	import GoogleCalendarSyncCard from './components/GoogleCalendarSyncCard.svelte';
 	import KalenderBulanCard from './components/KalenderBulanCard.svelte';
@@ -136,6 +137,7 @@
 			}
 		}
 		loadAllData(true);
+		return subscribeDomains(['jadwal', 'kanal'], () => loadAllData(false));
 	});
 
 	async function handleGoogleSync(silent = false) {

@@ -1,6 +1,13 @@
 import { env } from "../../config/env";
 import { createOAuthState, verifyOAuthState } from "../../lib/crypto";
-import { signSession, verifySession, SESSION_COOKIE_NAME, getSessionCookieOptions } from "../../lib/session";
+import {
+  signSession,
+  verifySession,
+  extractRawSessionToken,
+  SESSION_COOKIE_NAME,
+  getSessionCookieOptions,
+} from "../../lib/session";
+import { isSessionRevoked, revokeSession } from "../../lib/session-revocation";
 import { getGoogleOAuthAdapter } from "../../adapters/oauth/google";
 import { resolveRequestedGoogleFeatureScopes } from "./actions/verify-drive-scope.helper";
 import {
@@ -87,8 +94,13 @@ export async function googleAuthRedirectController({
   let existingScopes: string[] | null = null;
   if (query.features || query.scope) {
     const rawCookie = cookie[SESSION_COOKIE_NAME]?.value;
-    const activeSession = typeof rawCookie === "string" ? verifySession(rawCookie) : null;
-    if (activeSession?.role === "owner" && activeSession.ownerId && activeSession.userId) {
+    const activeSession =
+      typeof rawCookie === "string" ? verifySession(rawCookie) : null;
+    const isRevoked =
+      typeof rawCookie === "string" && activeSession
+        ? await isSessionRevoked(rawCookie, activeSession)
+        : false;
+    if (!isRevoked && activeSession?.role === "owner" && activeSession.ownerId && activeSession.userId) {
       try {
         existingScopes = await withOwnerContext(activeSession.ownerId, activeSession.userId, async (tx) => {
           const rows = await tx<{ scopes: string[]; status: string }[]>`
@@ -151,7 +163,8 @@ export async function googleAuthCallbackController({
   const cookieState = cookie.oauth_state?.value;
   const verifiedState = verifyOAuthState(state);
 
-  if (!verifiedState || (cookieState && cookieState !== state)) {
+  // Wajib cocok dengan cookie oauth_state untuk mencegah serangan Login CSRF
+  if (!verifiedState || !cookieState || cookieState !== state) {
     return handleInvalidOAuthState(set);
   }
 
@@ -276,12 +289,18 @@ export async function googleAuthCallbackController({
 
   cookie[SESSION_COOKIE_NAME].set({
     value: sessionToken,
-    ...getSessionCookieOptions(),
+    ...getSessionCookieOptions(userRole),
   });
 
   logAuthSuccess(userId, profile.email, userRole, ownerId, isNewTenant);
 
-  const stateReturnUrl = (verifiedState as any)?.returnUrl;
+  const rawStateReturnUrl = (verifiedState as any)?.returnUrl;
+  const stateReturnUrl =
+    typeof rawStateReturnUrl === "string" &&
+    rawStateReturnUrl.startsWith("/") &&
+    !rawStateReturnUrl.startsWith("//")
+      ? rawStateReturnUrl
+      : undefined;
   let redirectTo =
     userRole === "admin"
       ? "/dashboard-admin"
@@ -325,8 +344,25 @@ export async function googleAuthCallbackController({
 
 /**
  * Controller for POST /api/auth/logout
+ * Mencabut token sesi secara langsung di sisi server (Redis) dan menghapus cookie.
  */
-export function logoutController({ cookie }: { cookie: Record<string, any> }) {
+export async function logoutController({
+  cookie,
+  headers,
+}: {
+  cookie: Record<string, any>;
+  headers?: Record<string, string | undefined>;
+}) {
+  const cookieToken = cookie[SESSION_COOKIE_NAME]?.value;
+  const rawToken = extractRawSessionToken(
+    headers || {},
+    typeof cookieToken === "string" ? cookieToken : undefined
+  );
+  if (rawToken) {
+    const parsed = verifySession(rawToken);
+    await revokeSession(rawToken, parsed);
+  }
+
   cookie[SESSION_COOKIE_NAME]?.remove();
   logLogout();
   return successResponse(undefined, "Berhasil logout.");

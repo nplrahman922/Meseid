@@ -1,0 +1,117 @@
+@startuml
+' Verified against: apps/api/src/modules/billing/actions/create-midtrans-checkout.action.ts, apps/api/src/modules/billing/actions/handle-midtrans-webhook.action.ts, apps/api/src/modules/billing/actions/reconcile-pending-order.action.ts, apps/api/src/modules/billing/adapters/midtrans.adapter.ts, apps/api/src/db/schema/04_functions/07_billing_credit_fn.sql
+mainframe sd UCD-BIL-03 — Berlangganan Paket Pro (Saldo / Unlimited)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:LanggananSnapUI</u>" as UI
+control "<u>:BillingCheckoutController</u>" as Ctrl
+control "<u>:MidtransWebhookController</u>" as HookCtrl
+participant "<u>:MidtransGateway</u>" as Midtrans
+entity "<u>:PaymentHistory</u>" as PayEnt
+entity "<u>:SubscriptionAndWallet</u>" as SubEnt
+
+Owner -> UI : clickSubscribePro(billingPeriod)
+activate UI
+UI -> Ctrl : createMidtransCheckout(productType="subscription", billingPeriod)
+activate Ctrl
+Ctrl -> SubEnt : syncWalletAndLockFxQuote(ownerId, billingPeriod)
+activate SubEnt
+SubEnt --> Ctrl : lockedQuote(orderId, lockedAmountIdr, expires30m)
+deactivate SubEnt
+
+Ctrl -> PayEnt : expireOldPendingAndInsertNewOrder(ownerId, lockedQuote)
+activate PayEnt
+PayEnt --> Ctrl : pendingOrderRow
+deactivate PayEnt
+
+Ctrl -> Midtrans : createSnapTransaction(orderId, lockedAmountIdr, expiry=30m)
+activate Midtrans
+break gateway Midtrans gagal atau belum dikonfigurasi
+  Midtrans --> Ctrl : snapError(502/503)
+  Ctrl -> PayEnt : markOrderCancelled(orderId)
+  activate PayEnt
+  PayEnt --> Ctrl : cancelled
+  deactivate PayEnt
+  Ctrl --> UI : paymentGatewayError(502/503)
+  UI --> Owner : showCheckoutFailedNotice()
+end
+Midtrans --> Ctrl : snapTokenAndRedirectUrl
+deactivate Midtrans
+
+Ctrl --> UI : checkoutReady(200, orderId, snapToken)
+deactivate Ctrl
+
+Owner -> Midtrans : completePaymentInSnapModal(snapToken)
+activate Midtrans
+Midtrans -> HookCtrl : postWebhookNotification(orderId, statusCode, grossAmount, signatureKey)
+deactivate Midtrans
+activate HookCtrl
+
+HookCtrl -> HookCtrl : verifySha512TimingSafe(orderId, statusCode, grossAmount, secret)
+break tanda tangan SHA-512 tidak valid
+  HookCtrl --> Midtrans : rejectUnauthorized(401)
+end
+
+HookCtrl -> PayEnt : lockOrderForUpdateAndCheckAmount(orderId, grossAmount)
+activate PayEnt
+break order tidak ditemukan (404), nominal tidak cocok (400), atau monotone guard
+  PayEnt --> HookCtrl : guardRejectedOrIgnored
+  HookCtrl --> Midtrans : errorOrIgnoredAck()
+end
+PayEnt --> HookCtrl : orderLocked
+deactivate PayEnt
+
+HookCtrl -> PayEnt : updatePaymentStatusAndSignatureVerified(orderId, nextStatus)
+activate PayEnt
+PayEnt --> HookCtrl : updated
+deactivate PayEnt
+
+alt nextStatus == "settlement" atau "capture"
+  HookCtrl -> SubEnt : executeFnActivateSubscription(orderId)
+  activate SubEnt
+  SubEnt --> HookCtrl : subscriptionActivatedAndCycleGranted
+  deactivate SubEnt
+  HookCtrl -> HookCtrl : publishRealtimeEvents(ownerAndAdmin)
+else nextStatus == "deny" | "expire" | "cancel"
+  HookCtrl -> HookCtrl : recordFailedPaymentStatus()
+end
+
+HookCtrl --> Midtrans : webhookAck(200)
+deactivate HookCtrl
+
+opt owner kembali sebelum webhook tiba (rekonsiliasi manual)
+  UI -> Ctrl : reconcilePendingOrder(orderId)
+  activate Ctrl
+  Ctrl -> Midtrans : getTransactionStatus(orderId)
+  activate Midtrans
+  Midtrans --> Ctrl : liveTransactionStatus
+  deactivate Midtrans
+  Ctrl --> UI : reconciledResult(200)
+  deactivate Ctrl
+end
+
+UI --> Owner : showActiveProSubscriptionBadge()
+deactivate UI
+@enduml

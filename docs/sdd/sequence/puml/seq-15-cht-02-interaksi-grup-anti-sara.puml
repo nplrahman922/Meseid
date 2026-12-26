@@ -1,0 +1,95 @@
+@startuml
+' Verified against: apps/api/src/modules/chat/pipeline/access-gate.ts, apps/api/src/modules/chat/pipeline/group-trigger-evaluator.ts, apps/api/src/modules/chat/moderation/evaluate-text-moderation.action.ts, apps/api/src/modules/chat/moderation/hybrid-moderation.evaluator.ts, apps/api/src/modules/chat/moderation/record-moderation-violation.action.ts
+mainframe sd UCD-CHT-02 — Berinteraksi dengan Bot di Grup Aktif
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:AnggotaGrup</u>" as Member
+boundary "<u>:BotGateway</u>" as BotGw
+control "<u>:ChatService</u>" as ChatSvc
+control "<u>:AccessGateAndModeration</u>" as ModCtrl
+participant "<u>:AIProvider</u>" as AI
+entity "<u>:ChannelAccessRule</u>" as RuleEnt
+entity "<u>:ModerationLexicon</u>" as LexEnt
+entity "<u>:ModerationLog</u>" as ModLogEnt
+
+Member -> BotGw : sendGroupMessage(textOrAudio, mentionMeta)
+activate BotGw
+BotGw -> ChatSvc : processInboundMessage(groupPayload)
+activate ChatSvc
+ChatSvc -> ModCtrl : evaluateGroupAccess(owner, groupPayload)
+activate ModCtrl
+ModCtrl -> RuleEnt : findGroupRule(ownerId, groupChatId)
+activate RuleEnt
+RuleEnt --> ModCtrl : groupRule / null
+deactivate RuleEnt
+
+break grup belum terdaftar (auto-discover disabled), nonaktif, atau diblokir
+  ModCtrl --> ChatSvc : denied(inactiveOrPendingGroup)
+  ChatSvc --> BotGw : ignoredResponse()
+end
+
+opt moderasi grup anti-SARA aktif (extend)
+  ModCtrl -> LexEnt : getActiveLexiconsAndBannedWords(ownerId)
+  activate LexEnt
+  LexEnt --> ModCtrl : lexiconsAndCustomWords
+  deactivate LexEnt
+  ModCtrl -> ModCtrl : inspectTextOrAudioTranscript(content, lexicons)
+
+  alt pelanggaran soft-flag pada mode Smart AI
+    ModCtrl -> AI : verifyModerationContext(content, customInstructions)
+    activate AI
+    AI --> ModCtrl : verifierResult(isViolation, reason)
+    deactivate AI
+  end
+
+  break pelanggaran terkonfirmasi (hard-block atau AI verified)
+    ModCtrl --> ChatSvc : moderationViolation(warningReply, category)
+    ChatSvc -> ModLogEnt : incrementStrikeAndInsertViolationLog(ownerId, senderId, category)
+    activate ModLogEnt
+    ModLogEnt --> ChatSvc : strikeNumber
+    deactivate ModLogEnt
+    ChatSvc --> BotGw : sendModerationWarning(warningReply)
+    BotGw --> Member : deliverGroupModerationWarning()
+  end
+end
+
+ModCtrl -> ModCtrl : passesGroupTriggerGate(triggerMode, isMentioned, isReplyToBot)
+break tidak memenuhi syarat pemicu grup (mention/reply)
+  ModCtrl --> ChatSvc : denied(notMentionedOrReplied)
+  ChatSvc --> BotGw : ignoredResponse()
+end
+
+ModCtrl --> ChatSvc : allowed(personaMode, groupThreadContext)
+deactivate ModCtrl
+
+ChatSvc -> AI : executeGroupPersonaDiscussion(personaMode, groupContext)
+activate AI
+AI --> ChatSvc : groupReplyText
+deactivate AI
+
+ChatSvc --> BotGw : successGroupReply(groupReplyText)
+deactivate ChatSvc
+BotGw --> Member : deliverBotReplyInGroup()
+deactivate BotGw
+@enduml

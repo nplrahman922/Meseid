@@ -12,6 +12,7 @@ import {
   whatsAppBotManager,
 } from './whatsapp';
 import { renderQrPageHtml } from './whatsapp/views/qr-page.view';
+import { GroupDiscoveryHandler } from './whatsapp/events/group-discovery.handler';
 import { closeRedisClient } from './redis/client';
 import { createModuleLogger } from './logs';
 import { forwardBotLogToApi } from './logs/api-log-forwarder';
@@ -118,6 +119,12 @@ app.post('/telegram/webhook/:botId', async (c) => {
 
 // 4. WhatsApp Sesi & QR Monitoring Endpoint
 app.get('/whatsapp/qr/:sessionId', async (c) => {
+  const secret = c.req.header('x-internal-secret');
+  const expectedSecret = process.env.INTERNAL_API_SECRET;
+  if (expectedSecret && secret !== expectedSecret) {
+    return c.json({ error: 'unauthorized' }, 401);
+  }
+
   const sessionId = c.req.param('sessionId');
   const isJson =
     c.req.query('format') === 'json' ||
@@ -146,14 +153,14 @@ app.get('/whatsapp/qr/:sessionId', async (c) => {
       session = whatsAppBotManager.getSession(sessionId);
     } catch (err: any) {
       botLogger.error(`Gagal membuat sesi WhatsApp on-demand '${sessionId}'`, err);
-      return c.json({ error: `Gagal membuat sesi WhatsApp '${sessionId}': ${err.message}` }, 500);
+      return c.json({ error: 'Gagal membuat sesi WhatsApp.' }, 500);
     }
   }
 
   const qr = whatsAppBotManager.getQr(sessionId);
 
   if (!session) {
-    return c.json({ error: `Sesi WhatsApp '${sessionId}' tidak ditemukan` }, 404);
+    return c.json({ error: 'Sesi WhatsApp tidak ditemukan.' }, 404);
   }
 
   if (isJson) {
@@ -180,13 +187,18 @@ app.get('/whatsapp/qr/:sessionId', async (c) => {
     conflictReason: session.conflictReason,
     phoneNumber: session.phoneNumber,
     qrUrl,
-    internalSecret: process.env.INTERNAL_API_SECRET,
   });
 
   return c.html(html);
 });
 
 app.get('/whatsapp/status/:sessionId', async (c) => {
+  const secret = c.req.header('x-internal-secret');
+  const expectedSecret = process.env.INTERNAL_API_SECRET;
+  if (expectedSecret && secret !== expectedSecret) {
+    return c.json({ error: 'unauthorized' }, 401);
+  }
+
   const sessionId = c.req.param('sessionId');
   const session = whatsAppBotManager.getSession(sessionId);
 
@@ -205,6 +217,23 @@ app.get('/whatsapp/status/:sessionId', async (c) => {
     phoneNumber: session.phoneNumber || null,
     conflictReason: session.conflictReason || null,
   });
+});
+
+// 4b. WhatsApp Participating Groups Sync Endpoint (menarik daftar grup aktif langsung dari Baileys)
+app.get('/whatsapp/groups/:sessionId', async (c) => {
+  const secret = c.req.header('x-internal-secret');
+  const expectedSecret = process.env.INTERNAL_API_SECRET;
+  if (expectedSecret && secret !== expectedSecret) {
+    return c.json({ error: 'unauthorized' }, 401);
+  }
+  const sessionId = c.req.param('sessionId');
+  try {
+    const result = await GroupDiscoveryHandler.fetchGroupsForSession(sessionId);
+    return c.json({ sessionId, ...result });
+  } catch (err: any) {
+    botLogger.error(`Gagal mengambil daftar grup WhatsApp sesi '${sessionId}'`, err);
+    return c.json({ error: err.message }, 500);
+  }
 });
 
 // 5. WhatsApp Sesi Reset Endpoint (Memulai Siklus QR Baru untuk Scan HP)

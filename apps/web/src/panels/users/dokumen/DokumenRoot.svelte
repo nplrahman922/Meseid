@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { authState } from '../../../auth/authStore';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import DokumenHeader from './components/DokumenHeader.svelte';
 	import BuatLaporanCard from './components/BuatLaporanCard.svelte';
 	import GeneralDocStudioCard from './components/GeneralDocStudioCard.svelte';
@@ -57,9 +58,11 @@
 		}, 3500);
 	}
 
-	async function refreshAll() {
-		loadingDocs = true;
-		loadingWorkspace = true;
+	async function refreshAll(options?: { silent?: boolean }) {
+		if (!options?.silent) {
+			loadingDocs = true;
+			loadingWorkspace = true;
+		}
 		try {
 			const [docsRes, wsRes] = await Promise.allSettled([
 				fetchDocuments(selectedKind ? { kind: selectedKind } : {}),
@@ -67,18 +70,20 @@
 			]);
 			if (docsRes.status === 'fulfilled') {
 				records = docsRes.value;
-			} else {
+			} else if (!options?.silent) {
 				showToast(docsRes.reason?.message || 'Gagal memuat daftar dokumen.');
 			}
 			if (wsRes.status === 'fulfilled') {
 				workspaceStatus = wsRes.value;
-			} else {
+			} else if (!options?.silent) {
 				driveNoticeType = 'error';
 				driveNotice = wsRes.reason?.message || 'Gagal memuat status Google Drive.';
 			}
 		} finally {
-			loadingDocs = false;
-			loadingWorkspace = false;
+			if (!options?.silent) {
+				loadingDocs = false;
+				loadingWorkspace = false;
+			}
 		}
 	}
 
@@ -140,13 +145,13 @@
 			const res = await resyncWorkspace(payload);
 			if (res?.issues?.length && res?.bindingStatus !== 'connected') {
 				driveNoticeType = 'error';
-				driveNotice = `Ditemukan kendala pada Spreadsheet: ${res.issues.slice(0, 2).join(' | ')}. Gunakan tombol "Pulihkan dari DB" untuk menyusun ulang tab atau file.`;
+				driveNotice = `Ditemukan kendala pada Spreadsheet: ${res.issues.slice(0, 2).join(' | ')}. Gunakan tombol "Pulihkan Data" untuk menyusun ulang tab atau file.`;
 			} else if (payload.scope === 'tab' && payload.tabTitle) {
 				driveNoticeType = 'success';
-				driveNotice = `Tab ${payload.tabTitle} berhasil dipulihkan & disusun ulang dari database${res?.backupTabTitle ? ` (arsip lama: ${res.backupTabTitle})` : ''}.`;
+				driveNotice = `Tab ${payload.tabTitle} berhasil dipulihkan & disusun ulang dari data Meseid${res?.backupTabTitle ? ` (arsip lama: ${res.backupTabTitle})` : ''}.`;
 			} else if (payload.scope === 'full') {
 				driveNoticeType = 'success';
-				driveNotice = 'Seluruh 4 Spreadsheet (01–04) berhasil dibangun ulang dan diisi dari database.';
+				driveNotice = 'Seluruh 4 Spreadsheet (01–04) berhasil dibuat ulang dan diisi kembali dari data Meseid.';
 			} else {
 				driveNoticeType = 'success';
 				driveNotice = 'Verifikasi & sinkronisasi Google Drive selesai (semua tab sehat).';
@@ -161,7 +166,10 @@
 		}
 	}
 
-	onMount(refreshAll);
+	onMount(() => {
+		refreshAll();
+		return subscribeDomains(['dokumen', 'keuangan'], () => refreshAll({ silent: true }));
+	});
 </script>
 
 <div class="max-w-5xl mx-auto space-y-7 pb-14">
@@ -172,7 +180,7 @@
 			<div class="space-y-0.5">
 				<div class="font-semibold">Fitur Dokumen Bisnis &amp; Ekspor Laporan Khusus Paket Pro</div>
 				<p class="text-xs text-amber-800">
-					Inisialisasi 4 Spreadsheet Google Drive, ekspor PDF/Excel resmi, dan pembuatan Invoice/Penawaran/Kwitansi hanya aktif di Paket Pro. Arsip lama Anda tetap dapat diunduh di bawah.
+					Penyiapan 4 Spreadsheet Google Drive, ekspor PDF/Excel resmi, dan pembuatan Invoice/Penawaran/Kwitansi hanya aktif di Paket Pro. Arsip lama Anda tetap dapat diunduh di bawah.
 				</p>
 			</div>
 			<a

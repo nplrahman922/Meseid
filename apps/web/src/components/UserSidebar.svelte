@@ -4,6 +4,7 @@
 		label: string;
 		icon: string;
 		badge?: string;
+		proOnly?: boolean;
 	}
 
 	interface Props {
@@ -12,6 +13,7 @@
 		businessRole?: string;
 		userName?: string;
 		userRole?: string;
+		isPro?: boolean;
 		isOpen?: boolean;
 		onSelectTab?: (id: string) => void;
 		onClose?: () => void;
@@ -24,6 +26,7 @@
 		businessRole = 'Owner · Pemilik usaha',
 		userName = 'Pemilik Usaha',
 		userRole = 'Owner',
+		isPro = false,
 		isOpen = false,
 		onSelectTab,
 		onClose,
@@ -36,25 +39,95 @@
 		{ id: 'knowledge-base', label: 'Knowledge Base', icon: '/panel/knowlede-base.svg' },
 		{ id: 'persona-bot', label: 'Persona Bot', icon: '/panel/persona-bot.svg' },
 		{ id: 'jam-operasional', label: 'Jam Operasional', icon: '/panel/jam-operasional.svg' },
-		{ id: 'keuangan', label: 'Keuangan', icon: '/panel/keuangan.svg' }
+		{ id: 'keuangan', label: 'Keuangan', icon: '/panel/keuangan.svg', proOnly: true }
 	];
 
 	const group2: NavItem[] = [
-		{ id: 'dokumen', label: 'Dokumen', icon: '/panel/dokumen.svg' },
+		{ id: 'dokumen', label: 'Dokumen', icon: '/panel/dokumen.svg', proOnly: true },
 		{ id: 'jadwal', label: 'Jadwal', icon: '/panel/jam-operasional.svg' },
 		{ id: 'langganan', label: 'Langganan', icon: '/panel/langganan.svg' },
 		{ id: 'pengaturan', label: 'Pengaturan', icon: '/panel/pengaturan.svg' }
 	];
 
-	function handleItemClick(id: string) {
+	function isLockedItem(item: NavItem): boolean {
+		return Boolean(item.proOnly && !isPro);
+	}
+
+	function handleItemClick(item: NavItem) {
 		if (onSelectTab) {
-			onSelectTab(id);
+			onSelectTab(item.id);
 		}
 		if (onClose) {
 			onClose();
 		}
 	}
 </script>
+
+{#snippet navButton(item: NavItem)}
+	{@const locked = isLockedItem(item)}
+	{@const isActive = activeTab === item.id}
+	<button
+		type="button"
+		onclick={() => handleItemClick(item)}
+		title={locked ? `${item.label} terkunci — khusus Paket Pro` : item.label}
+		aria-label={locked ? `${item.label} (Terkunci, khusus Paket Pro)` : item.label}
+		class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-inter transition-all duration-150 cursor-pointer {locked
+			? isActive
+				? 'bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] font-medium'
+				: 'text-[#6B7280] hover:bg-[#FFFBEB] hover:text-[#92400E]'
+			: isActive
+				? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
+				: 'text-[#111111] hover:bg-[#F3F4F6] hover:text-[#0E6B2B]'}"
+	>
+		<span class="flex items-center gap-3.5 min-w-0">
+			<span class="w-5 h-5 flex items-center justify-center shrink-0">
+				<img
+					src={item.icon}
+					alt=""
+					class="w-4.5 h-4.5 object-contain"
+					style={locked
+						? 'filter: grayscale(1) opacity(0.5);'
+						: isActive
+							? ''
+							: 'filter: grayscale(1) opacity(0.85);'}
+				/>
+			</span>
+			<span class="truncate">{item.label}</span>
+		</span>
+
+		{#if locked}
+			<span
+				class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[10px] font-semibold shrink-0"
+				aria-hidden="true"
+			>
+				<svg
+					class="w-3 h-3"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<path d="M2 18h20" />
+					<path d="M4 15l2-9 6 4 6-4 2 9H4z" />
+				</svg>
+				<svg
+					class="w-3 h-3"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+					<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+				</svg>
+			</span>
+		{/if}
+	</button>
+{/snippet}
 
 <!-- Desktop Sidebar (Fixed left) -->
 <aside
@@ -84,24 +157,7 @@
 		<!-- Nav Group 1 -->
 		<nav class="space-y-1" aria-label="Main navigation">
 			{#each group1 as item}
-				<button
-					type="button"
-					onclick={() => handleItemClick(item.id)}
-					class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-inter transition-all duration-150 cursor-pointer {activeTab ===
-					item.id
-						? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-						: 'text-[#111111] hover:bg-[#F3F4F6] hover:text-[#0E6B2B]'}"
-				>
-					<span class="w-5 h-5 flex items-center justify-center shrink-0">
-						<img
-							src={item.icon}
-							alt=""
-							class="w-4.5 h-4.5 object-contain"
-							style={activeTab === item.id ? '' : 'filter: grayscale(1) opacity(0.85);'}
-						/>
-					</span>
-					<span>{item.label}</span>
-				</button>
+				{@render navButton(item)}
 			{/each}
 		</nav>
 
@@ -110,24 +166,7 @@
 			<!-- Nav Group 2 -->
 			<nav class="space-y-1" aria-label="Secondary navigation">
 				{#each group2 as item}
-					<button
-						type="button"
-						onclick={() => handleItemClick(item.id)}
-						class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-inter transition-all duration-150 cursor-pointer {activeTab ===
-						item.id
-							? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-							: 'text-[#111111] hover:bg-[#F3F4F6] hover:text-[#0E6B2B]'}"
-					>
-						<span class="w-5 h-5 flex items-center justify-center shrink-0">
-							<img
-								src={item.icon}
-								alt=""
-								class="w-4.5 h-4.5 object-contain"
-								style={activeTab === item.id ? '' : 'filter: grayscale(1) opacity(0.85);'}
-							/>
-						</span>
-						<span>{item.label}</span>
-					</button>
+					{@render navButton(item)}
 				{/each}
 			</nav>
 		</div>
@@ -141,10 +180,23 @@
 		<button
 			type="button"
 			onclick={onLogout}
-			class="font-inter text-xs text-[#6B7280] hover:text-[#EF4444] transition-colors flex items-center gap-1 cursor-pointer focus:outline-hidden"
+			class="font-inter text-xs text-[#6B7280] hover:text-[#EF4444] transition-colors flex items-center gap-1.5 cursor-pointer focus:outline-hidden"
 		>
 			<span>Keluar dari akun</span>
-			<span>↗</span>
+			<svg
+				class="w-3.5 h-3.5"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+				<polyline points="16 17 21 12 16 7" />
+				<line x1="21" y1="12" x2="9" y2="12" />
+			</svg>
 		</button>
 	</div>
 </aside>
@@ -202,24 +254,7 @@
 				<!-- Mobile Nav Group 1 -->
 				<nav class="space-y-1">
 					{#each group1 as item}
-						<button
-							type="button"
-							onclick={() => handleItemClick(item.id)}
-							class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-inter transition-colors {activeTab ===
-							item.id
-								? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-								: 'text-[#111111] hover:bg-[#F3F4F6]'}"
-						>
-							<span class="w-5 h-5 flex items-center justify-center shrink-0">
-								<img
-									src={item.icon}
-									alt=""
-									class="w-4.5 h-4.5 object-contain"
-									style={activeTab === item.id ? '' : 'filter: grayscale(1) opacity(0.85);'}
-								/>
-							</span>
-							<span>{item.label}</span>
-						</button>
+						{@render navButton(item)}
 					{/each}
 				</nav>
 
@@ -227,24 +262,7 @@
 				<div class="pt-2">
 					<nav class="space-y-1">
 						{#each group2 as item}
-							<button
-								type="button"
-								onclick={() => handleItemClick(item.id)}
-								class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-inter transition-colors {activeTab ===
-								item.id
-									? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-									: 'text-[#111111] hover:bg-[#F3F4F6]'}"
-							>
-								<span class="w-5 h-5 flex items-center justify-center shrink-0">
-									<img
-										src={item.icon}
-										alt=""
-										class="w-4.5 h-4.5 object-contain"
-										style={activeTab === item.id ? '' : 'filter: grayscale(1) opacity(0.85);'}
-									/>
-								</span>
-								<span>{item.label}</span>
-							</button>
+							{@render navButton(item)}
 						{/each}
 					</nav>
 				</div>
@@ -258,10 +276,23 @@
 				<button
 					type="button"
 					onclick={onLogout}
-					class="font-inter text-xs text-[#6B7280] hover:text-[#EF4444] transition-colors flex items-center gap-1"
+					class="font-inter text-xs text-[#6B7280] hover:text-[#EF4444] transition-colors flex items-center gap-1.5"
 				>
 					<span>Keluar dari akun</span>
-					<span>↗</span>
+					<svg
+						class="w-3.5 h-3.5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+						<polyline points="16 17 21 12 16 7" />
+						<line x1="21" y1="12" x2="9" y2="12" />
+					</svg>
 				</button>
 			</div>
 		</div>

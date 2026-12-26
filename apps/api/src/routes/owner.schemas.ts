@@ -21,6 +21,7 @@ export const updatePersonalisasiBodySchema = t.Object({
   allowed_contacts: t.Optional(t.Any()),
   allowed_groups: t.Optional(t.Any()),
   auto_reply_enabled: t.Optional(t.Boolean()),
+  multi_bubble_reply_enabled: t.Optional(t.Boolean()),
   business_hours: t.Optional(t.Any()),
   banned_words: t.Optional(t.Array(t.String())),
   group_moderation_enabled: t.Optional(t.Boolean()),

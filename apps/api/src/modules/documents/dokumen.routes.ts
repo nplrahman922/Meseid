@@ -1,4 +1,5 @@
 import { Elysia, t } from "elysia";
+import { enforceProSubscriptionGuard } from "../../middleware/require-pro-owner";
 import { getWorkspaceStatusController } from "./controllers/get-workspace-status.controller";
 import { initWorkspaceController } from "./controllers/init-workspace.controller";
 import { bindWorkspaceController } from "./controllers/bind-workspace.controller";
@@ -8,6 +9,13 @@ import { exportFinanceDocumentController } from "./controllers/export-finance-do
 import { downloadDocumentController } from "./controllers/download-document.controller";
 
 export const dokumenRoutes = new Elysia({ prefix: "/dokumen" })
+  .onBeforeHandle(async (ctx: any) => {
+    const pathname = new URL(ctx.request.url).pathname;
+    if (ctx.request.method === "GET" && pathname.endsWith("/dokumen/workspace/status")) {
+      return;
+    }
+    return enforceProSubscriptionGuard(ctx);
+  })
   .get("/workspace/status", getWorkspaceStatusController as any, {
     query: t.Object({
       fiscalYear: t.Optional(t.String()),

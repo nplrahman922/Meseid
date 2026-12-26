@@ -1,0 +1,113 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/jadwal/jadwal.routes.ts, apps/api/src/modules/owner/jadwal/actions/update-booking-settings.action.ts, apps/api/src/modules/owner/jadwal/actions/list-bookings.action.ts, apps/api/src/modules/owner/jadwal/actions/respond-booking.action.ts
+mainframe sd UCD-JDW-05 — Mengatur Saklar & Merespons Booking Pelanggan
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:BookingPanel</u>" as UI
+control "<u>:BookingController</u>" as Ctrl
+control "<u>:CreateScheduleAction</u>" as CreateSched
+participant "<u>:BotGateway</u>" as BotGw
+entity "<u>:BotConfig</u>" as BotEnt
+entity "<u>:Booking</u>" as BookEnt
+entity "<u>:Schedule</u>" as SchedEnt
+
+alt owner mengatur saklar booking pelanggan
+  Owner -> UI : toggleBookingSettings(enabled, config)
+  activate UI
+  UI -> Ctrl : updateBookingSettings(config)
+  activate Ctrl
+  Ctrl -> BotEnt : updateCustomerBookingConfig(ownerId, config)
+  activate BotEnt
+  BotEnt --> Ctrl : savedConfig
+  deactivate BotEnt
+  Ctrl --> UI : settingsSaved(200)
+  deactivate Ctrl
+  UI --> Owner : showBookingSwitchState()
+  deactivate UI
+else owner merespons pengajuan booking pelanggan
+  Owner -> UI : openPendingBookings()
+  activate UI
+  UI -> Ctrl : listBookings(status="pending")
+  activate Ctrl
+  Ctrl -> BookEnt : findOwnerBookings(ownerId)
+  activate BookEnt
+  BookEnt --> Ctrl : bookings[]
+  deactivate BookEnt
+  Ctrl --> UI : renderBookingQueue(bookings)
+  deactivate Ctrl
+
+  Owner -> UI : respondToBooking(bookingId, action, notes)
+  UI -> Ctrl : respondBooking(bookingId, action, notes)
+  activate Ctrl
+  Ctrl -> BookEnt : findBookingById(ownerId, bookingId)
+  activate BookEnt
+  break booking tidak ditemukan
+    BookEnt --> Ctrl : null
+    Ctrl --> UI : errorNotFound(404)
+    UI --> Owner : showNotFoundAlert()
+  end
+  BookEnt --> Ctrl : bookingRecord
+  deactivate BookEnt
+
+  alt action == "reject"
+    Ctrl -> BookEnt : markBookingRejected(bookingId, notes)
+    activate BookEnt
+    BookEnt --> Ctrl : rejectedBooking
+    deactivate BookEnt
+  else action == "approve"
+    Ctrl -> CreateSched : createScheduleAction(ownerId, bookingSlot, source="booking")
+    activate CreateSched
+    CreateSched -> SchedEnt : verifyFreeBusyAndInsertSchedule(bookingSlot)
+    activate SchedEnt
+    break jadwal bentrok saat menyetujui booking
+      SchedEnt --> CreateSched : conflictError
+      CreateSched --> Ctrl : throwConflict(409)
+      Ctrl --> UI : conflictError(409)
+      UI --> Owner : showSlotConflictAlert()
+    end
+    SchedEnt --> CreateSched : createdSchedule
+    deactivate SchedEnt
+    CreateSched --> Ctrl : createdSchedule
+    deactivate CreateSched
+
+    Ctrl -> BookEnt : markBookingApproved(bookingId, createdSchedule.id)
+    activate BookEnt
+    BookEnt --> Ctrl : approvedBooking
+    deactivate BookEnt
+  end
+
+  opt kirim notifikasi status booking ke pelanggan via chat
+    Ctrl -> BotGw : notifyCustomerBookingDecision(customerPhone, status)
+    activate BotGw
+    BotGw --> Ctrl : delivered
+    deactivate BotGw
+  end
+
+  Ctrl --> UI : respondBookingSuccess(200)
+  deactivate Ctrl
+  UI --> Owner : refreshBookingsAndCalendar()
+  deactivate UI
+end
+@enduml

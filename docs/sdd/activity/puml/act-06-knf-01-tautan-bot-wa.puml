@@ -1,0 +1,66 @@
+@startuml
+' Verified against: apps/api/src/routes/bot.ts, apps/api/src/modules/bot/bot.controller.ts, apps/api/src/modules/bot/controllers/disconnect-whatsapp.controller.ts, apps/api/src/modules/bot/actions/check-channel-conflict.action.ts, apps/bot/src/whatsapp/events/connection.handler.ts, apps/bot/src/whatsapp/events/connection-conflict.validator.ts
+title UCD-KNF-01 — Menautkan & Memutus Bot WhatsApp (QR) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Kanal Bot -> kartu WhatsApp;
+if () then ([memilih putuskan bot WhatsApp])
+  |Sistem Meseid|
+  :Menandai status kanal terputus & menghentikan sesi tenant;
+  |WhatsApp|
+  :Memutus perangkat tertaut & menghapus kredensial sesi;
+  |Owner Bisnis|
+  :Melihat status WhatsApp terputus;
+  stop
+else ([memilih tautkan / buat QR baru])
+  |Sistem Meseid|
+  :Membersihkan sesi lama & memulai inisialisasi sesi tenant;
+  |WhatsApp|
+  :Menerbitkan kode QR pairing baru;
+  |Sistem Meseid|
+  :Menampilkan kode QR & menerima polling status koneksi;
+endif
+
+|Owner Bisnis|
+:Memindai kode QR melalui aplikasi WhatsApp di ponsel;
+
+|WhatsApp|
+:Mengonfirmasi pairing & membuka koneksi sesi;
+
+|Sistem Meseid|
+:Memvalidasi konflik nomor WhatsApp antar-tenant;
+if () then ([nomor sudah aktif di akun bisnis lain])
+  :Mengirim pesan peringatan keamanan ke nomor tersebut;
+  :Memutus sesi & menghapus kredensial secara paksa;
+  :Menandai status konflik untuk ditampilkan ke dashboard;
+  |Owner Bisnis|
+  :Melihat peringatan konflik nomor WhatsApp;
+  stop
+else ([nomor bebas / reconnect pemilik sama])
+  |Sistem Meseid|
+  :Menyimpan status kanal terhubung & identitas nomor WA;
+  :Menjadwalkan sinkronisasi awal daftar grup WA;
+endif
+
+|Owner Bisnis|
+:Melihat status bot WhatsApp aktif & terhubung;
+stop
+@enduml

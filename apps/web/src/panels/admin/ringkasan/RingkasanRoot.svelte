@@ -6,6 +6,7 @@
 	import AiTelemetryCard from './components/AiTelemetryCard.svelte';
 	import RevenueAndHealthGrid from './components/RevenueAndHealthGrid.svelte';
 	import { fetchAdminOverview } from './ringkasan-api.service';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import type { AdminOverviewPayload, AdminOverviewPeriodKey } from './ringkasan.types';
 
 	interface Props {
@@ -19,17 +20,17 @@
 	let data = $state<AdminOverviewPayload | null>(null);
 	let loading = $state(true);
 	let errorMessage = $state<string | null>(null);
-	let lastHandledSignal = 0;
+	let lastHandledSignal = untrack(() => refreshSignal);
 
-	async function loadOverview(targetPeriod: AdminOverviewPeriodKey = period) {
-		loading = true;
+	async function loadOverview(targetPeriod: AdminOverviewPeriodKey = period, options?: { silent?: boolean }) {
+		if (!options?.silent) loading = true;
 		errorMessage = null;
 		try {
 			data = await fetchAdminOverview(targetPeriod);
 		} catch (err: any) {
-			errorMessage = err?.message || 'Gagal memuat ringkasan Admin.';
+			if (!options?.silent) errorMessage = err?.message || 'Gagal memuat ringkasan Admin.';
 		} finally {
-			loading = false;
+			if (!options?.silent) loading = false;
 		}
 	}
 
@@ -41,6 +42,7 @@
 
 	onMount(() => {
 		loadOverview(period);
+		return subscribeDomains(['admin-overview'], () => loadOverview(period, { silent: true }));
 	});
 
 	$effect(() => {

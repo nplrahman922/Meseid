@@ -1,0 +1,66 @@
+@startuml
+' Verified against: apps/api/src/modules/auth/auth.controller.ts, apps/api/src/modules/auth/actions/upsert-google-connection.action.ts, apps/api/src/modules/owner/jadwal/actions/get-google-status.action.ts, apps/api/src/modules/owner/jadwal/actions/select-google-calendar.action.ts, apps/api/src/modules/owner/jadwal/actions/disconnect-google.action.ts
+title UCD-JDW-01 — Menghubungkan Google Calendar (OAuth) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Jadwal -> Pengaturan Koneksi Google Calendar;
+:Memilih aksi (hubungkan OAuth baru, pilih kalender target, atau putuskan koneksi);
+
+|Sistem Meseid|
+if () then ([pilih kalender target lain])
+  :Mengambil daftar kalender aktif & menyimpan ID kalender pilihan Owner;
+  |Owner Bisnis|
+  :Melihat kalender target diperbarui;
+  stop
+else ([hubungkan baru / putuskan koneksi])
+  |Sistem Meseid|
+  if () then ([hubungkan Google Calendar baru])
+    :Menyusun state anti-CSRF & menggabungkan scope Calendar + scope Drive eksisting;
+  else ([putuskan koneksi])
+    |Sistem Meseid|
+    :Menghapus token tersimpan & menandai status koneksi revoked;
+    |Google Calendar|
+    :Mencabut validitas token akses OAuth;
+    |Owner Bisnis|
+    :Melihat status Google Calendar terputus;
+    stop
+  endif
+endif
+
+|Google Calendar|
+:Menampilkan layar persetujuan izin & mengembalikan kode otorisasi;
+
+|Sistem Meseid|
+:Memvalidasi state, menukar kode & mengevaluasi transisi scope;
+if () then ([state tidak valid / scope downgrade])
+  :Menolak penyimpanan token (mencegah penurunan izin);
+  |Owner Bisnis|
+  :Melihat notifikasi gagal koneksi kalender;
+  stop
+else ([scope valid & lengkap])
+  |Sistem Meseid|
+  :Mengenkripsi & menyimpan token OAuth beserta scope kalender aktif;
+endif
+
+|Owner Bisnis|
+:Melihat status Google Calendar terhubung pada tab Jadwal;
+stop
+@enduml

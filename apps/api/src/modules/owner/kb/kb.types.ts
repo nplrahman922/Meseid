@@ -20,6 +20,7 @@ export interface KnowledgeBaseRecord {
   title: string;
   content: string;
   is_internal: boolean;
+  send_as_separate_bubble: boolean;
   created_at: Date;
   updated_at: Date;
   media?: KnowledgeBaseMediaRecord[];
@@ -30,6 +31,7 @@ export interface CreateKnowledgeBaseInput {
   title: string;
   content: string;
   is_internal?: boolean;
+  send_as_separate_bubble?: boolean;
 }
 
 export interface UpdateKnowledgeBaseInput {
@@ -37,6 +39,7 @@ export interface UpdateKnowledgeBaseInput {
   title?: string;
   content?: string;
   is_internal?: boolean;
+  send_as_separate_bubble?: boolean;
 }
 
 export interface UploadKbMediaInput {

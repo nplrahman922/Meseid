@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { checkAuth } from '../../../auth/authStore';
+	import { authState, checkAuth } from '../../../auth/authStore';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import LanggananHeader from './components/LanggananHeader.svelte';
 	import StatusAndToggleCard from './components/StatusAndToggleCard.svelte';
 	import PaketPricingCards from './components/PaketPricingCards.svelte';
@@ -86,7 +87,7 @@
 				}
 			}
 
-			const [sumRes, pkgRes, payRes, ledRes] = await Promise.all([
+			const [sumSettled, pkgSettled, paySettled, ledSettled] = await Promise.allSettled([
 				fetchBillingSummary(),
 				fetchBillingPackages(),
 				fetchPaymentHistory(30),
@@ -94,18 +95,27 @@
 			]);
 
 			const prevPendingId = activePendingOrderId;
-			summary = sumRes;
-			packages = pkgRes;
-			payments = payRes || [];
-			ledger = ledRes || [];
+			if (sumSettled.status === 'fulfilled') summary = sumSettled.value;
+			if (pkgSettled.status === 'fulfilled') packages = pkgSettled.value;
+			if (paySettled.status === 'fulfilled') payments = paySettled.value || [];
+			if (ledSettled.status === 'fulfilled') ledger = ledSettled.value || [];
+
+			const failedCall = [sumSettled, pkgSettled, paySettled, ledSettled].find(
+				(r): r is PromiseRejectedResult => r.status === 'rejected'
+			);
+			if (failedCall && !options?.silent) {
+				showToast(failedCall.reason?.message || 'Sebagian data langganan gagal dimuat.');
+			}
 
 			const trackedId = lastCheckout?.orderId || prevPendingId;
+			let didRefreshAuth = false;
 			if (trackedId) {
 				const matched = payments.find((p) => p.orderId === trackedId);
 				if (matched && (matched.status === 'settlement' || matched.status === 'capture')) {
 					lastCheckout = null;
 					await checkAuth({ silent: true });
-					showToast(`✓ Pembayaran ${trackedId} berhasil! Saldo & status paket langsung aktif.`);
+					didRefreshAuth = true;
+					showToast(`Pembayaran ${trackedId} berhasil! Saldo & status paket langsung aktif.`);
 				} else if (
 					matched &&
 					(matched.status === 'expire' || matched.status === 'cancel' || matched.status === 'deny')
@@ -117,6 +127,19 @@
 				}
 			} else if (reconciledPaid) {
 				await checkAuth({ silent: true });
+				didRefreshAuth = true;
+			}
+
+			// Sinkronkan $authState global jika status Pro berubah lewat Admin / webhook sebelum tab dibuka
+			if (!didRefreshAuth && summary) {
+				const authIsPro =
+					$authState.subscription?.plan_name?.toLowerCase() === 'pro' &&
+					$authState.subscription?.status === 'active' &&
+					(!$authState.subscription?.current_period_end ||
+						new Date($authState.subscription.current_period_end).getTime() > Date.now());
+				if (Boolean(summary.wallet?.isPro) !== authIsPro) {
+					await checkAuth({ silent: true });
+				}
 			}
 		} catch (e: any) {
 			if (!options?.silent) {
@@ -151,7 +174,7 @@
 			const res = await createMidtransCheckout(params);
 			lastCheckout = res;
 			showToast(
-				`Quote Lock ${res.orderId} (Rp ${res.lockedAmountIdr.toLocaleString('id-ID')}) dibuat. Memantau pembayaran otomatis...`
+				`Tagihan ${res.orderId} (harga terkunci Rp ${res.lockedAmountIdr.toLocaleString('id-ID')}) dibuat. Memantau pembayaran otomatis...`
 			);
 			await loadAllBilling({ silent: true, checkOrderId: null });
 			if (res.redirectUrl && typeof window !== 'undefined') {
@@ -196,7 +219,11 @@
 
 		window.addEventListener('focus', handleReturnFocus);
 		document.addEventListener('visibilitychange', handleReturnFocus);
+		const unsubDomain = subscribeDomains(['langganan', 'auth'], () => {
+			loadAllBilling({ silent: true, checkOrderId: activePendingOrderId });
+		});
 		return () => {
+			unsubDomain();
 			window.removeEventListener('focus', handleReturnFocus);
 			document.removeEventListener('visibilitychange', handleReturnFocus);
 		};

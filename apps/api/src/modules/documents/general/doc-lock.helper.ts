@@ -81,7 +81,7 @@ export async function withDocumentLock<T>(
     }
 
     if (!acquired) {
-      throw new Error(`Timeout menunggu Redis lock untuk dokumen ${documentId}.`);
+      throw new Error("Dokumen sedang diproses oleh permintaan lain. Silakan coba lagi beberapa saat.");
     }
 
     try {

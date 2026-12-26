@@ -1,0 +1,79 @@
+@startuml
+' Verified against: apps/api/src/routes/admin.ts, apps/api/src/modules/admin/controllers/get-admin-overview.controller.ts, apps/api/src/modules/admin/actions/get-admin-overview-metrics.action.ts, apps/api/src/modules/admin/actions/list-admin-owners.action.ts, apps/api/src/modules/admin/actions/get-admin-owner-detail.action.ts
+mainframe sd UCD-ADM-01 — Melihat Ringkasan KPI & Daftar Owner (Kanal 1-2)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:AdminSistem</u>" as Admin
+boundary "<u>:AdminOverviewAndOwnersUI</u>" as UI
+control "<u>:AdminOverviewController</u>" as Ctrl
+control "<u>:ServicesHealthProbe</u>" as Probe
+entity "<u>:PlatformMetadataStore</u>" as MetaEnt
+
+Admin -> UI : openAdminChannel1Or2(queryParams)
+activate UI
+UI -> Ctrl : handleAdminReadRequest(queryParams)
+activate Ctrl
+
+break sesi tidak sah atau bukan peran Admin (401/403)
+  Ctrl --> UI : accessDenied(401/403)
+  UI --> Admin : redirectUnauthorized()
+end
+
+alt Kanal 1: Ringkasan KPI Platform (period=today|7d|30d|month)
+  Ctrl -> MetaEnt : aggregateOverviewMetricsMetadataOnly(periodRange)
+  activate MetaEnt
+  MetaEnt --> Ctrl : platformKpisAndAlerts
+  deactivate MetaEnt
+  Ctrl -> Probe : probeDbRedisAndBotGatewayHealth()
+  activate Probe
+  Probe --> Ctrl : liveServicesStatus
+  deactivate Probe
+  Ctrl --> UI : adminOverviewPayload(200)
+else Kanal 2: Daftar Direktori Owner (search, status, plan, sort, page)
+  Ctrl -> MetaEnt : listOwnersDirectoryPaginated(normalizedQuery)
+  activate MetaEnt
+  MetaEnt --> Ctrl : ownersPageAndSummary
+  deactivate MetaEnt
+  Ctrl --> UI : ownersListPayload(200)
+else Detail Metadata Owner (/owners/:ownerId)
+  break format ownerId bukan UUID valid (400)
+    Ctrl --> UI : invalidOwnerIdError(400)
+    UI --> Admin : showInvalidIdAlert()
+  end
+  Ctrl -> MetaEnt : getOwnerDetailMetadataOnly(ownerId)
+  activate MetaEnt
+  break owner tidak ditemukan (404)
+    MetaEnt --> Ctrl : null
+    Ctrl --> UI : ownerNotFound(404)
+    UI --> Admin : showNotFoundAlert()
+  end
+  MetaEnt --> Ctrl : ownerMetadataBundle
+  deactivate MetaEnt
+  Ctrl --> UI : ownerDetailPayload(200)
+end
+
+deactivate Ctrl
+UI --> Admin : renderAdminKpiOrOwnerDirectory()
+deactivate UI
+@enduml

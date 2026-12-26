@@ -1,0 +1,79 @@
+@startuml
+' Verified against: apps/api/src/modules/finance/actions/get-finance-reports.action.ts, apps/api/src/modules/finance/actions/get-tax-summary.action.ts, apps/api/src/modules/finance/actions/list-subledger.action.ts, apps/api/src/modules/finance/actions/list-assets.action.ts, apps/api/src/modules/finance/mcp/finance-report-formatter.helper.ts
+mainframe sd UCD-KEU-04 — Melihat & Menganalisis Laporan Keuangan & Pajak (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:WebOrChatBoundary</u>" as UI
+control "<u>:FinanceReportController</u>" as Ctrl
+control "<u>:FinanceReportFormatter</u>" as Fmt
+participant "<u>:AIProvider</u>" as AI
+entity "<u>:FinanceReportStore</u>" as RepEnt
+entity "<u>:TaxAndSubledgerStore</u>" as SubEnt
+
+Owner -> UI : requestFinancialReportOrTax(reportType, periodParams)
+activate UI
+UI -> Ctrl : queryFinanceAnalytics(ownerId, reportType, periodParams)
+activate Ctrl
+
+break akun bukan Paket Pro atau tahun pajak tidak valid
+  Ctrl --> UI : forbiddenOrBadRequest(403/400)
+  UI --> Owner : showErrorNotice()
+end
+
+alt jenis == Laporan Keuangan (Laba Rugi, Neraca, Neraca Saldo, Rasio)
+  Ctrl -> RepEnt : runDeterministicReportFunctions(ownerId, from, to, type)
+  activate RepEnt
+  RepEnt --> Ctrl : financialStatements(income, balanceSheet, trialBalance, ratios)
+  deactivate RepEnt
+else jenis == Ringkasan Pajak SPT Tahunan (PP 55 UMKM)
+  Ctrl -> SubEnt : runSptAnnualSummaryAndTaxPayments(ownerId, taxYear)
+  activate SubEnt
+  SubEnt --> Ctrl : taxSummary(exemptUnder500m, estimatedPph, paidPph)
+  deactivate SubEnt
+else jenis == Buku Pembantu Utang/Piutang atau Daftar Aset Tetap
+  Ctrl -> SubEnt : querySubledgerAgingOrFixedAssetSchedule(ownerId, filters)
+  activate SubEnt
+  SubEnt --> Ctrl : subledgerOrAssetSchedule
+  deactivate SubEnt
+end
+
+opt permintaan melalui Chat MCP (format ringkas & narasi AI)
+  Ctrl -> Fmt : formatSelectiveFinanceReport(reportData, requestedSections)
+  activate Fmt
+  Fmt --> Ctrl : deterministicReportText
+  deactivate Fmt
+  opt narasi analisis bisnis diminta oleh Owner
+    Ctrl -> AI : summarizeFinancialInsights(deterministicReportText)
+    activate AI
+    AI --> Ctrl : narrativeAnalysis
+    deactivate AI
+  end
+end
+
+Ctrl --> UI : financeReportResponse(200)
+deactivate Ctrl
+UI --> Owner : renderReportOrSendChatAnalysis()
+deactivate UI
+@enduml

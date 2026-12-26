@@ -1,0 +1,52 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/beranda/controllers/get-beranda-summary.controller.ts, apps/api/src/modules/owner/beranda/actions/get-beranda-summary.action.ts, apps/api/src/modules/owner/beranda/helpers/beranda-finance-aggregator.helper.ts, apps/api/src/modules/owner/beranda/helpers/beranda-activity-feed.helper.ts
+title UCD-BIL-01 — Melihat Ringkasan KPI Beranda (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka halaman Beranda Dashboard Owner;
+
+|Sistem Meseid|
+:Memverifikasi sesi Owner aktif;
+if () then ([sesi tidak sah / akun ditangguhkan])
+  :Menolak akses & mengarahkan ke halaman login / penangguhan;
+  |Owner Bisnis|
+  :Melihat status akses ditolak;
+  stop
+else ([sesi Owner sah])
+  |Sistem Meseid|
+  :Membaca zona waktu Owner, jam operasional & konfigurasi booking;
+  :Menentukan jendela tanggal bulan berjalan, pekan Senin-Minggu & status buka/tutup toko;
+  fork
+    :Menghitung saldo kas kumulatif, arus kas bersih bulan ini & tren keuangan 7 hari;
+  fork again
+    :Menghitung volume percakapan hari ini (WhatsApp & Telegram);
+  fork again
+    :Menghitung antrean aksi (booking pending, pertanyaan tak terjawab, pelanggaran grup hari ini);
+  fork again
+    :Mengumpulkan 6 aktivitas terbaru lintas modul (keuangan, chat, booking, dokumen, moderasi);
+  end fork
+  :Menggabungkan seluruh metrik KPI & mengirim respons ringkasan Beranda;
+endif
+
+|Owner Bisnis|
+:Melihat ringkasan KPI, grafik keuangan 7 hari, antrean aksi & aktivitas terbaru;
+stop
+@enduml

@@ -1,0 +1,106 @@
+@startuml
+' Verified against: docs/srs/SRS-meseid.md, apps/api/src/routes/index.ts, apps/api/src/db/schema/02_tables/
+title Data Flow Diagram Level 1 — 8 Modul Fungsional Sistem Meseid v2.0
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam RectangleBackgroundColor #FFFFFF
+skinparam RectangleBorderColor #111111
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #111111
+skinparam QueueBackgroundColor #F9FAFB
+skinparam QueueBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 22
+skinparam ranksep 90
+
+left to right direction
+
+' KOLOM 1 (KIRI): Seluruh Entitas Eksternal (Pengguna & Layanan Pihak Ketiga)
+package "Entitas Eksternal" {
+  rectangle "Owner Bisnis /\nOwner Pro" as E_OWNER
+  rectangle "Pembeli &\nAnggota Grup" as E_CHATUSER
+  rectangle "WhatsApp (Baileys)\n& Telegram Bot API" as E_BOT
+  rectangle "Google APIs\n(OAuth, Cal, Drive, Sheets)" as E_GOOGLE
+  rectangle "AI Provider\n(LLM / VLM / Audio)" as E_AI
+  rectangle "Midtrans &\nFX Oracle" as E_PAY
+  rectangle "Admin Sistem" as E_ADMIN
+}
+
+' KOLOM 2 (TENGAH): 8 Proses Modul SRS v2.0 (terurut vertikal 1.0 -> 8.0)
+package "Proses Fungsional Utama Meseid (8 Modul SRS v2.0)" {
+  usecase "1.0\nAutentikasi SSO,\nOnboarding & UU PDP" as P1
+  usecase "2.0\nKonfigurasi Kanal,\nDual Persona & KB" as P2
+  usecase "3.0\nPercakapan Multimodal,\nGuardrail & Anti-SARA" as P3
+  usecase "4.0\nPenjadwalan, Booking\n& Pengingat Otomatis" as P4
+  usecase "5.0\nPembukuan SAK EMKM,\nMCP & Sheets Sync" as P5
+  usecase "6.0\nDokumen Bisnis &\nKwitansi Berversi" as P6
+  usecase "7.0\nBilling, Kredit USD\nFIFO & Midtrans" as P7
+  usecase "8.0\nPanel Admin 7 Kanal\n& Tata Kelola" as P8
+}
+
+' KOLOM 3 (KANAN): 8 Data Store Terurut 1:1 (D1 -> D8)
+package "Data Store (PostgreSQL 16 RLS, Redis 7 & Storage)" {
+  queue "D1 | Users, Owners & Google OAuth" as D1
+  queue "D2 | Channels, Bot Configs & KB" as D2
+  queue "D3 | Inbound, Memory & Moderasi" as D3
+  queue "D4 | Schedules, Bookings & Reminders" as D4
+  queue "D5 | Jurnal SAK EMKM, Aset & Sheets" as D5
+  queue "D6 | Documents & Versions (Storage)" as D6
+  queue "D7 | Subscriptions, Wallet & Ledger" as D7
+  queue "D8 | AI Providers, Logs, Alerts & Audit" as D8
+}
+
+' Layout 3 kolom alami oleh left to right direction (tanpa hidden down yang memutar sumbu)
+
+' ALIRAN KOLOM 1 <-> KOLOM 2 (Entitas Eksternal <-> Proses)
+E_OWNER <--> P1 : SSO, profil, ekspor/hapus PDP
+E_OWNER <--> P2 : Tautan WA/TG, persona, KB
+E_OWNER <--> P4 : Jadwal & respons booking
+E_OWNER <--> P5 : Jurnal, OCR, laporan, pajak
+E_OWNER <--> P6 : Buat/edit/revert dokumen
+E_OWNER <--> P7 : Beranda KPI, checkout & top-up
+
+E_CHATUSER <--> P3 : Pesan DM/Grup, foto, audio
+E_CHATUSER <--> P4 : Ajukan booking & pengingat
+
+E_BOT <--> P2 : QR WA, OTP & webhook TG
+E_BOT <--> P3 : Pesan masuk & balasan bot
+E_BOT <-- P4 : Pengingat & notifikasi jadwal
+
+E_GOOGLE <--> P1 : OAuth 2.0 login & revoke
+E_GOOGLE <--> P4 : Sinkron 2-arah Calendar
+E_GOOGLE <--> P5 : 4 Workbook Sheets & arsip
+E_GOOGLE <-- P6 : Unggah arsip Drive (opsional)
+
+E_AI <--> P3 : Inferensi, guardrail, audio
+E_AI <--> P5 : OCR struk & 7 tool MCP
+E_AI <--> P6 : Ekstraksi field & revisi
+E_AI <--> P8 : Uji koneksi & sandbox preset
+
+E_PAY <--> P7 : Snap, Webhook SHA-512, FX
+E_PAY <--> P8 : Sinkron manual kurs FX
+
+E_ADMIN <--> P8 : Kelola AI, tarif, log, suspend
+
+' ALIRAN KOLOM 2 <-> KOLOM 3 (Proses <-> Data Store)
+P1 <--> D1 : Akun, profil & token OAuth
+P1 --> D2 : Provisioning & hapus PDP
+P2 <--> D2 : Kanal, aturan akses, KB & media
+P3 --> D2 : Baca persona & KB
+P3 <--> D3 : Idempoten, memori & strike
+P3 --> D7 : Cek kuota & potong kredit
+P3 --> D8 : Log pemakaian token AI
+P4 <--> D4 : Jadwal, booking & reminder
+P5 <--> D5 : Jurnal, aset, pajak & row map
+P5 --> D6 : Arsip ekspor PDF/Excel
+P6 <--> D6 : Metadata, versi & biner
+P7 <--> D7 : Langganan, payment & lot FIFO
+P8 <--> D8 : Provider/preset, log, alert, audit
+P8 <--> D1 : Metadata & status suspend
+P8 <--> D7 : Tarif, kuota Free & grant kredit
+@enduml

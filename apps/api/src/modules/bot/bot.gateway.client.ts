@@ -11,6 +11,14 @@ export interface WhatsappStatusResult {
   conflictReason?: string | null;
 }
 
+export interface WhatsappGroupsResult {
+  sessionId: string;
+  connected: boolean;
+  status: string;
+  groups: Array<{ id: string; subject?: string }>;
+  error?: string;
+}
+
 export interface TelegramVerifyResult {
   success: boolean;
   botId?: string;
@@ -28,6 +36,7 @@ export async function getWhatsappStatus(sessionId: string): Promise<WhatsappStat
       method: "GET",
       headers: {
         Accept: "application/json",
+        "x-internal-secret": env.INTERNAL_API_SECRET,
       },
     });
 
@@ -242,6 +251,49 @@ export async function checkTelegramBotRuntime(botId: string): Promise<{
   } catch (err: any) {
     return {
       active: false,
+      error: err.message,
+    };
+  }
+}
+
+/**
+ * Fetches all live participating WhatsApp groups for an active owner session from the Bot Gateway.
+ */
+export async function getWhatsappGroups(sessionId: string): Promise<WhatsappGroupsResult> {
+  try {
+    const res = await fetch(`${env.BOT_INTERNAL_URL}/whatsapp/groups/${encodeURIComponent(sessionId)}`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        "x-internal-secret": env.INTERNAL_API_SECRET,
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!res.ok) {
+      return {
+        sessionId,
+        connected: false,
+        status: "close",
+        groups: [],
+        error: `HTTP ${res.status}`,
+      };
+    }
+
+    const data = (await res.json()) as any;
+    return {
+      sessionId: data.sessionId || sessionId,
+      connected: Boolean(data.connected),
+      status: data.status || "close",
+      groups: Array.isArray(data.groups) ? data.groups : [],
+    };
+  } catch (err: any) {
+    gatewayLogger.warn(`Failed to fetch WhatsApp groups from Bot Gateway: ${err.message}`);
+    return {
+      sessionId,
+      connected: false,
+      status: "close",
+      groups: [],
       error: err.message,
     };
   }

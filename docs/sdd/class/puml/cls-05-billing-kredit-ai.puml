@@ -1,0 +1,176 @@
+@startuml
+' Verified against: apps/api/src/db/schema/02_tables/04_billing_ai.sql, apps/api/src/modules/billing/billing.routes.ts, apps/api/src/modules/billing/adapters/midtrans.adapter.ts, apps/api/src/modules/fx/actions/fetch-live-usd-idr.action.ts, apps/api/src/adapters/ai/ai.adapter.ts, apps/api/src/adapters/ai/client/db-provider-resolver.ts, apps/api/src/modules/admin/ai-platform/controllers/providers-crud.controller.ts
+title Class Diagram — Domain 5: Billing, Kredit USD FIFO, FX Oracle & AI Gateway Pure DB (cls-05)
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #111111
+skinparam PackageBackgroundColor #F9FAFB
+skinparam PackageBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 38
+skinparam ranksep 45
+
+package "Billing, Midtrans & FX Oracle (apps/api/src/modules/billing & fx)" {
+  class BillingController <<controller>> {
+    +getBillingSummary(req): WalletSnapshot
+    +listPackagesLiveIdr(req): PackagePrice[]
+    +createMidtransCheckout(req): CreateCheckoutResult
+    +handleMidtransWebhook(req): WebhookResult
+    +reconcileOrder(req): ReconcileResult
+  }
+
+  class MidtransAdapter <<adapter>> {
+    +isConfigured(): boolean
+    +verifySignature(params): boolean
+    +createSnapTransaction(payload): SnapResult
+    +getTransactionStatus(orderId): TxStatus
+  }
+
+  class FxOracleService <<service>> {
+    +startFxRateSyncScheduler(intervalHours)
+    +fetchLiveUsdIdrAction(tx): FxSyncOutcome
+    +getEffectiveFxRateAction(tx): FxQuoteResult
+    +computeLockedIdrAmount(usd, rate): number
+  }
+
+  class Plan <<entity>> {
+    +id: UUID
+    +name: gratis|pro
+    +display_name: string
+    +base_price_usd: numeric(18,6)
+    +monthly_credit_usd: numeric(18,6)
+    +features: jsonb
+  }
+
+  class Subscription <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +plan_id: UUID
+    +status: active|past_due|canceled|trialing
+    +current_period_start: timestamptz
+    +current_period_end: timestamptz
+  }
+
+  class PaymentHistory <<entity>> {
+    +id: UUID
+    +owner_id: UUID?
+    +order_id: string
+    +product_type: subscription|topup
+    +gross_amount: numeric(18,2)
+    +status: pending|settlement|deny|expire|cancel
+    +signature_verified: boolean
+  }
+
+  class CreditWallet <<entity>> {
+    +owner_id: UUID
+    +included_balance_usd: numeric(18,6)
+    +included_allowance_usd: numeric(18,6)
+    +daily_spent_usd: numeric(18,6)
+    +free_weekly_spent_usd: numeric(18,6)
+    +pro_is_unlimited: boolean
+  }
+
+  class CreditTopupLot <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +package_code: string
+    +source: topup|admin_grant|bonus
+    +purchased_usd: numeric(18,6)
+    +remaining_usd: numeric(18,6)
+    +expires_at: timestamptz
+    +status: active|exhausted|expired
+  }
+
+  class CreditLedger <<entity>> {
+    +id: UUID
+    +owner_id: UUID?
+    +request_id: string?
+    +entry_type: string
+    +amount_usd: numeric(18,6)
+    +billed_cost_usd: numeric(18,6)
+    +balance_after_usd: numeric(18,6)
+  }
+
+  class FxRate <<entity>> {
+    +id: UUID
+    +base_currency: string
+    +quote_currency: string
+    +rate: numeric(18,4)
+    +source: string
+    +is_valid: boolean
+    +fetched_at: timestamptz
+  }
+}
+
+package "Multi-Provider AI Gateway Pure DB (apps/api/src/adapters/ai)" {
+  class AiAdapter <<adapter>> {
+    +chat(options: AiChatOptions): AiResponse
+    +chatWithFallback(options, fallbacks): AiResponse
+    +extractChatResponse(text, persona, ctx): string
+    +distillConversationContext(history): string
+    +probeModelHealth(modelId, timeoutMs): Health
+  }
+
+  class DbProviderResolver <<service>> {
+    +resolveDbProviderForModel(modelId): ProviderConfig
+    +invalidateDbProviderCache(): void
+  }
+
+  class AiProvider <<entity>> {
+    +id: UUID
+    +provider_code: string
+    +driver_type: string
+    +base_url: string
+    +api_key_enc: bytea
+    +is_active: boolean
+    +last_test_status: healthy|error
+  }
+
+  class AiModelPreset <<entity>> {
+    +id: UUID
+    +preset_code: string
+    +tier_required: free|pro
+    +provider_id: UUID?
+    +model_id: string
+    +fallback_model_id: string?
+    +supports_vision: boolean
+    +supports_audio: boolean
+  }
+
+  class TokenUsageLog <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +request_id: string
+    +model: string
+    +feature: chat|ocr|report|audio|guardrail|moderation
+    +total_tokens: integer
+    +provider_cost_usd: numeric(18,6)
+    +billed_cost_usd: numeric(18,6)
+  }
+}
+
+BillingController --> MidtransAdapter : Snap & SHA-512
+BillingController --> FxOracleService : locks USD/IDR
+BillingController --> PaymentHistory : records orders
+BillingController --> Subscription : activates Pro
+BillingController --> CreditWallet : syncs & deducts
+FxOracleService --> FxRate : persists rate
+
+Plan "1" <-- "0..*" Subscription : defines tier
+CreditWallet "1" *-- "0..*" CreditTopupLot : FIFO lots
+CreditWallet "1" o-- "0..*" CreditLedger : immutable entries
+
+AiAdapter --> DbProviderResolver : resolves DB key
+DbProviderResolver --> AiProvider : decrypts key
+DbProviderResolver --> AiModelPreset : loads preset
+AiProvider "1" <-- "0..*" AiModelPreset : serves
+AiAdapter ..> TokenUsageLog : logs cost
+TokenUsageLog ..> CreditLedger : triggers deduction
+@enduml

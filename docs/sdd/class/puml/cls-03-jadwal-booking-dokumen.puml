@@ -1,0 +1,146 @@
+@startuml
+' Verified against: apps/api/src/db/schema/02_tables/02_operations.sql, apps/api/src/modules/owner/jadwal/jadwal.routes.ts, apps/api/src/modules/owner/jadwal/jadwal.types.ts, apps/api/src/modules/owner/jadwal/workers/dispatch-due-reminders.job.ts, apps/api/src/modules/documents/dokumen.routes.ts, apps/api/src/modules/documents/mcp/doc-mcp.executor.ts, apps/api/src/modules/documents/storage/document-storage.adapter.ts
+title Class Diagram — Domain 3: Penjadwalan, Booking & Dokumen Berversi (cls-03)
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #111111
+skinparam PackageBackgroundColor #F9FAFB
+skinparam PackageBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 40
+skinparam ranksep 45
+
+package "Modul Penjadwalan & Booking (apps/api/src/modules/owner/jadwal)" {
+  class JadwalController <<controller>> {
+    +getSchedules(req): ScheduleRecord[]
+    +createSchedule(req): ScheduleRecord
+    +deleteSchedule(req): void
+    +listBookings(req): BookingRecord[]
+    +respondBooking(req): BookingRecord
+    +syncGoogleCalendar(req): GoogleCalendarSyncResult
+  }
+
+  class JadwalActionService <<service>> {
+    +createScheduleAction(tx, ownerId, input)
+    +checkScheduleAvailabilityAction(tx, ownerId, start, end)
+    +findAvailableSlotsAction(tx, ownerId, fromDate)
+    +respondBookingAction(tx, ownerId, input)
+    +proposeBookingTimeAction(tx, ownerId, bookingId, input)
+    +syncGoogleCalendarAction(tx, ownerId)
+    +syncScheduleRemindersAction(tx, ownerId, scheduleId)
+  }
+
+  class ReminderSchedulerWorker <<service>> {
+    +startScheduleReminderScheduler(dispatchSec, syncMin)
+    +runDispatchDueRemindersJob(): Promise<void>
+    +runBackgroundGoogleSyncJob(): Promise<void>
+    +buildReminderDispatchText(row): string
+  }
+
+  class Schedule <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +google_event_id: string?
+    +title: string
+    +start_at: timestamptz
+    +end_at: timestamptz
+    +status: confirmed|cancelled|tentative
+    +source: chat|booking|dashboard
+    +origin_channel: whatsapp|telegram|web
+  }
+
+  class Booking <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +schedule_id: UUID?
+    +customer_name: string
+    +customer_phone: string
+    +service_name: string
+    +requested_start_at: timestamptz
+    +requested_end_at: timestamptz
+    +status: pending|approved|rejected|negotiating
+  }
+
+  class Reminder <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +schedule_id: UUID
+    +channel: whatsapp|telegram
+    +recipient: string
+    +remind_at: timestamptz
+    +lead_minutes: integer
+    +status: pending|sending|sent|failed|cancelled
+  }
+}
+
+package "Modul Dokumen & Arsip Berversi (apps/api/src/modules/documents)" {
+  class DokumenController <<controller>> {
+    +listDocuments(req): Document[]
+    +createTemplateDocument(req): Document
+    +patchDocumentFields(req): DocumentVersion
+    +revertDocumentVersion(req): DocumentVersion
+    +exportFinanceDocument(req): BinaryFile
+    +downloadDocument(req): Stream
+  }
+
+  class DokumenActionService <<service>> {
+    +createTemplateDocumentAction(tx, ownerId, input)
+    +patchDocumentFieldsLocked(ownerId, userId, input)
+    +revertDocumentVersionLocked(ownerId, userId, input)
+    +exportFinanceDocumentAction(tx, ownerId, input)
+    +executeDocMcpTool(ctx, tool, args)
+  }
+
+  class DocumentStorageAdapter <<adapter>> {
+    +saveDocumentBinary(ownerId, key, bytes)
+    +readDocumentBinary(key): Buffer
+    +uploadArchiveToDriveIfConnected(ownerId, file)
+  }
+
+  class Document <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +kind: laporan|invoice|quotation|receipt|struk
+    +title: string
+    +drive_file_id: string
+    +mime: string
+    +sync_status: current|outdated
+    +template_key: string?
+    +snapshot_json: jsonb
+  }
+
+  class DocumentVersion <<entity>> {
+    +id: UUID
+    +document_id: UUID
+    +version_no: integer
+    +local_storage_key: string
+    +checksum: string
+    +byte_size: integer
+    +diff_summary: jsonb
+    +change_note: string
+    +created_by: UUID?
+  }
+}
+
+JadwalController --> JadwalActionService : delegates
+JadwalActionService --> Schedule : manages
+JadwalActionService --> Booking : processes
+JadwalActionService --> Reminder : queues
+ReminderSchedulerWorker ..> Reminder : dispatches due
+ReminderSchedulerWorker ..> Schedule : syncs Calendar
+
+Schedule "1" *-- "0..*" Reminder : triggers
+Booking "0..*" --> "0..1" Schedule : confirms into
+
+DokumenController --> DokumenActionService : delegates
+DokumenActionService --> Document : creates / updates
+DokumenActionService --> DocumentStorageAdapter : persists binary
+Document "1" *-- "1..*" DocumentVersion : versions
+@enduml

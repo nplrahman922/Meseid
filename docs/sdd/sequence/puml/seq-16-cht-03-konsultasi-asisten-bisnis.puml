@@ -1,0 +1,106 @@
+@startuml
+' Verified against: apps/api/src/modules/chat/chat.service.ts, apps/api/src/modules/chat/pipeline/assistant-access.resolver.ts, apps/api/src/modules/chat/pipeline/media-preprocessor.ts, apps/api/src/modules/chat/pipeline/discussion-orchestrator.ts, apps/api/src/adapters/ai/client/web-search-tools.builder.ts, apps/api/src/modules/billing/actions/record-ai-usage-usd.action.ts
+mainframe sd UCD-CHT-03 — Berkonsultasi Asisten Bisnis (KB Internal & Web Search)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:BotGateway</u>" as BotGw
+control "<u>:ChatService</u>" as ChatSvc
+control "<u>:MediaPreprocessor</u>" as MediaCtrl
+control "<u>:DiscussionOrchestrator</u>" as Orch
+participant "<u>:AIProvider</u>" as AI
+entity "<u>:InternalKbAndContext</u>" as KbEnt
+entity "<u>:BillingWallet</u>" as BillEnt
+entity "<u>:ConversationStore</u>" as ConvEnt
+
+Owner -> BotGw : sendBusinessQuery(textOrMedia)
+activate BotGw
+BotGw -> ChatSvc : processInboundMessage(ownerPayload)
+activate ChatSvc
+ChatSvc -> KbEnt : verifyOwnerAndResolveAssistantPreset(ownerId)
+activate KbEnt
+KbEnt --> ChatSvc : assistantPreset(supportsAudio, supportsVision, supportsWebSearch)
+deactivate KbEnt
+
+opt pesan mengandung lampiran audio, foto, atau dokumen
+  ChatSvc -> MediaCtrl : preprocessMedia(attachments, assistantPreset, isPro)
+  activate MediaCtrl
+  break media tidak didukung preset atau dokumen butuh Paket Pro
+    MediaCtrl --> ChatSvc : earlyMediaBlockReply()
+    ChatSvc --> BotGw : sendUpgradeHintReply()
+    BotGw --> Owner : deliverUpgradeHint()
+  end
+  opt lampiran berupa voice note audio
+    MediaCtrl -> AI : transcribeAudio(audioBase64)
+    activate AI
+    AI --> MediaCtrl : transcribedText
+    deactivate AI
+  end
+  MediaCtrl --> ChatSvc : enrichedMessageAndMedia
+  deactivate MediaCtrl
+end
+
+ChatSvc -> KbEnt : loadFullContextPublicAndInternalKb(ownerId)
+activate KbEnt
+KbEnt --> ChatSvc : fullBusinessContext
+deactivate KbEnt
+
+ChatSvc -> BillEnt : checkAiAllowance(ownerId, isPaidModel)
+activate BillEnt
+break kuota harian Free atau kredit Pro habis
+  BillEnt --> ChatSvc : denied(blockReply)
+  ChatSvc --> BotGw : sendQuotaBlockReply()
+  BotGw --> Owner : deliverQuotaNotice()
+end
+BillEnt --> ChatSvc : allowed
+deactivate BillEnt
+
+ChatSvc -> Orch : executeAssistantDiscussion(fullBusinessContext, assistantPreset, msg)
+activate Orch
+opt preset mendukung Web Search & bukan mode foto/tool keuangan
+  Orch -> Orch : injectWebSearchToolConfig(assistantPreset)
+end
+Orch -> AI : executeChatCompletion(systemPrompt, kbInternal, tools)
+activate AI
+AI --> Orch : rawAssistantDraft
+deactivate AI
+Orch -> Orch : cleanCotAndValidateAssistantGuardrail(rawAssistantDraft)
+loop untuk setiap entri pemakaian token yang terkumpul
+  Orch -> BillEnt : recordAiUsageUsd(ownerId, model, tokens, costUsd)
+  activate BillEnt
+  BillEnt --> Orch : usageRecorded
+  deactivate BillEnt
+end
+Orch --> ChatSvc : assistantReply
+deactivate Orch
+
+ChatSvc -> ConvEnt : persistConversationAndChatLog(assistantReply)
+activate ConvEnt
+ConvEnt --> ChatSvc : persisted
+deactivate ConvEnt
+ChatSvc --> BotGw : successReply(assistantReply)
+deactivate ChatSvc
+BotGw --> Owner : deliverAssistantConsultationReply()
+deactivate BotGw
+@enduml

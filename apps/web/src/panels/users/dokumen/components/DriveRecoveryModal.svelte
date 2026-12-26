@@ -12,10 +12,10 @@
 	const TAB_OPTIONS = [
 		{ group: '01 Kas & Transaksi Harian', value: 'Buku_Kas', label: 'Buku_Kas (Mutasi Kas & Saldo)' },
 		{ group: '01 Kas & Transaksi Harian', value: 'Data_Jurnal', label: 'Data_Jurnal (Jurnal Umum Lengkap)' },
-		{ group: '01 Kas & Transaksi Harian', value: 'Manajemen_Bukti', label: 'Manajemen_Bukti (Audit Struk OCR)' },
+		{ group: '01 Kas & Transaksi Harian', value: 'Manajemen_Bukti', label: 'Manajemen_Bukti (Arsip Foto Struk)' },
 		{ group: '02 Utang, Piutang & Aset', value: 'Buku_Utang', label: 'Buku_Utang' },
 		{ group: '02 Utang, Piutang & Aset', value: 'Buku_Piutang', label: 'Buku_Piutang' },
-		{ group: '02 Utang, Piutang & Aset', value: 'Utang_Piutang', label: 'Utang_Piutang (Aging Schedule)' },
+		{ group: '02 Utang, Piutang & Aset', value: 'Utang_Piutang', label: 'Utang_Piutang (Rekap Jatuh Tempo)' },
 		{ group: '02 Utang, Piutang & Aset', value: 'Buku_Aset_Tetap', label: 'Buku_Aset_Tetap' },
 		{ group: '03 Laporan Keuangan', value: 'Buku_Besar', label: 'Buku_Besar' },
 		{ group: '03 Laporan Keuangan', value: 'Neraca_Saldo', label: 'Neraca_Saldo' },
@@ -55,12 +55,17 @@
 		<div class="bg-white rounded-2xl border border-[#E5E7EB] shadow-xl max-w-lg w-full p-5 sm:p-6 space-y-4">
 			<div class="flex items-start justify-between gap-3">
 				<div>
-					<h3 class="text-base font-semibold text-[#111111]">Pulihkan Spreadsheet dari Database</h3>
+					<h3 class="text-base font-semibold text-[#111111]">Pulihkan Spreadsheet dari Data Meseid</h3>
 					<p class="text-xs text-[#6B7280] mt-1">
-						Data transaksi aman di database Meseid. Gunakan pemulihan ini jika ada tab/tabel yang terhapus, bergeser, atau teredit salah secara manual.
+						Data transaksi Anda tetap tersimpan aman di sistem Meseid. Gunakan pemulihan ini jika ada tab/tabel yang terhapus, bergeser, atau teredit salah secara manual.
 					</p>
 				</div>
-				<button type="button" onclick={onClose} class="text-gray-400 hover:text-gray-600 text-lg leading-none cursor-pointer">&times;</button>
+				<button type="button" onclick={onClose} aria-label="Tutup" class="p-1 text-gray-400 hover:text-gray-600 cursor-pointer rounded-lg">
+					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="18" y1="6" x2="6" y2="18" />
+						<line x1="6" y1="6" x2="18" y2="18" />
+					</svg>
+				</button>
 			</div>
 
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -72,7 +77,7 @@
 						: 'border-[#E5E7EB] hover:bg-gray-50 text-[#4B5563]'}"
 				>
 					<div class="font-semibold">Pulihkan 1 Tab Rusak</div>
-					<div class="text-[11px] text-[#6B7280] mt-0.5">Arsipkan tab lama ke *_backup_rusak, lalu susun ulang bersih &amp; isi datanya dari DB.</div>
+					<div class="text-[11px] text-[#6B7280] mt-0.5">Simpan tab lama sebagai arsip cadangan, lalu susun ulang rapi &amp; isi kembali dari catatan Meseid.</div>
 				</button>
 				<button
 					type="button"
@@ -81,8 +86,8 @@
 						? 'border-amber-500 bg-amber-50 text-[#111111]'
 						: 'border-[#E5E7EB] hover:bg-gray-50 text-[#4B5563]'}"
 				>
-					<div class="font-semibold">Bangun Ulang 4 File (01–04)</div>
-					<div class="text-[11px] text-[#6B7280] mt-0.5">Buat ulang seluruh 4 Google Sheets baru dari PostgreSQL (jika file hilang/rusak total).</div>
+					<div class="font-semibold">Buat Ulang 4 File (01–04)</div>
+					<div class="text-[11px] text-[#6B7280] mt-0.5">Buat ulang seluruh 4 file Google Sheets baru dari catatan Meseid (jika file hilang atau rusak total).</div>
 				</button>
 			</div>
 
@@ -101,7 +106,7 @@
 				</div>
 			{:else}
 				<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
-					Sistem akan membuat ulang 4 spreadsheet baru (01–04) di folder Drive Meseid lalu menyusun kembali seluruh data transaksi, utang/piutang, aset, dan laporan dari PostgreSQL.
+					Sistem akan membuat ulang 4 spreadsheet baru (01–04) di folder Drive Meseid lalu menyusun kembali seluruh data transaksi, utang/piutang, aset, dan laporan dari data yang tersimpan di Meseid.
 				</div>
 			{/if}
 

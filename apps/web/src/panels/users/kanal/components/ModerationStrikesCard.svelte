@@ -127,22 +127,24 @@
 			const res = await resetModerationStrike(item.id);
 			if (res.success) {
 				feedback = {
-					text: `Strike untuk ${item.sender_name || item.sender_id} berhasil direset.`,
+					text: `Hitungan peringatan untuk ${item.sender_name || item.sender_id} berhasil direset.`,
 					isError: false
 				};
 				await loadStrikesAndBlocked();
 			} else {
-				feedback = { text: res.error || 'Gagal mereset strike.', isError: true };
+				feedback = { text: res.error || 'Gagal mereset hitungan peringatan.', isError: true };
 			}
 		}
 		pendingActionId = null;
 	}
 
+	let lastHandledBlockedTrigger = 0;
 	$effect(() => {
-		if (blockedRefreshTrigger > 0) {
-			fetchBlockedTargetKeys().then((set) => {
-				blockedKeys = set;
-			});
+		const nextTrigger = blockedRefreshTrigger;
+		if (nextTrigger > 0 && nextTrigger !== lastHandledBlockedTrigger) {
+			lastHandledBlockedTrigger = nextTrigger;
+			loadStrikesAndBlocked();
+			if (activeTab === 'logs') loadLogs();
 		}
 	});
 

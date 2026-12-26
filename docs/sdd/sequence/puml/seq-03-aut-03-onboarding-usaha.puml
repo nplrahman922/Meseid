@@ -1,0 +1,116 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/onboarding/controllers/submit-onboarding.controller.ts, apps/api/src/modules/owner/onboarding/actions/execute-onboarding.action.ts, apps/api/src/modules/owner/onboarding/controllers/dismiss-onboarding.controller.ts
+mainframe sd UCD-AUT-03 — Menyelesaikan Onboarding Usaha Baru
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:OnboardingWizard</u>" as UI
+control "<u>:OnboardingController</u>" as Ctrl
+control "<u>:ExecuteOnboardingAction</u>" as Exec
+entity "<u>:OwnerProfile</u>" as OwnerEnt
+entity "<u>:ChannelConnection</u>" as ChanEnt
+entity "<u>:BotConfig</u>" as BotEnt
+entity "<u>:KnowledgeBase</u>" as KbEnt
+
+Owner -> UI : openOnboardingPage()
+activate UI
+UI -> Ctrl : getOnboardingDetail()
+activate Ctrl
+Ctrl -> OwnerEnt : loadInitialProfile(ownerId)
+activate OwnerEnt
+OwnerEnt --> Ctrl : profileDetail
+deactivate OwnerEnt
+Ctrl --> UI : initialWizardState
+deactivate Ctrl
+
+alt owner memilih lewati onboarding
+  Owner -> UI : clickDismissOnboarding()
+  UI -> Ctrl : dismissOnboardingOffer()
+  activate Ctrl
+  Ctrl -> OwnerEnt : setOnboardingOfferPending(ownerId, false)
+  activate OwnerEnt
+  OwnerEnt --> Ctrl : dismissed
+  deactivate OwnerEnt
+  Ctrl --> UI : dismissSuccess(200)
+  deactivate Ctrl
+  UI --> Owner : redirect("/dashboard")
+else owner melengkapi & mengirim formulir
+  Owner -> UI : submitOnboardingForm(payload)
+  UI -> Ctrl : submitOnboarding(payload)
+  activate Ctrl
+  Ctrl -> Ctrl : validateBusinessAndTimezone(payload)
+
+  break input usaha atau zona waktu tidak valid
+    Ctrl --> UI : validationError(400)
+    UI --> Owner : displayValidationErrors()
+  end
+
+  Ctrl -> Exec : executeOnboardingTransaction(ownerId, payload)
+  activate Exec
+  Exec -> OwnerEnt : updateBusinessProfileAndComplete(ownerId, payload)
+  activate OwnerEnt
+  OwnerEnt --> Exec : ownerUpdated
+  deactivate OwnerEnt
+
+  opt connectedBots tidak kosong
+    loop untuk setiap bot pada connectedBots
+      Exec -> ChanEnt : checkCrossOwnerConflict(channel, externalId)
+      activate ChanEnt
+      ChanEnt --> Exec : conflictStatus
+      deactivate ChanEnt
+      break nomor WA atau bot Telegram aktif pada tenant lain
+        Exec --> Ctrl : throwChannelConflict()
+        Ctrl --> UI : conflictError(400)
+        UI --> Owner : displayConflictNotice()
+      end
+      Exec -> ChanEnt : releaseStaleAndUpsertChannel(ownerId, bot)
+      activate ChanEnt
+      ChanEnt --> Exec : channelSynced
+      deactivate ChanEnt
+    end
+  end
+
+  opt konfigurasi personalisasi disertakan
+    Exec -> Exec : compilePersonaPrompts(personalization)
+    Exec -> BotEnt : upsertDualPersonaConfig(ownerId, compiled)
+    activate BotEnt
+    BotEnt --> Exec : botConfigSaved
+    deactivate BotEnt
+  end
+
+  opt daftar knowledgeBase disertakan
+    Exec -> KbEnt : cleanSyncKnowledgeBase(ownerId, validItems)
+    activate KbEnt
+    KbEnt --> Exec : kbCount
+    deactivate KbEnt
+  end
+
+  Exec --> Ctrl : onboardingSummary
+  deactivate Exec
+  Ctrl --> UI : onboardingSuccess(200, summary)
+  deactivate Ctrl
+  UI --> Owner : redirect("/dashboard")
+end
+deactivate UI
+@enduml

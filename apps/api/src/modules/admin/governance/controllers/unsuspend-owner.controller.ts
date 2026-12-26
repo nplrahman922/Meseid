@@ -1,6 +1,7 @@
 import type { Tx } from "../../../../db/client";
 import { errorResponse, successResponse, type SetContext } from "../../../../logs";
 import { unsuspendOwnerAction } from "../actions/unsuspend-owner.action";
+import { publishOwnerRealtimeEvent } from "../../../realtime";
 
 export async function unsuspendOwnerController({
   runAdminTx,
@@ -17,6 +18,7 @@ export async function unsuspendOwnerController({
     const result = await runAdminTx((tx) =>
       unsuspendOwnerAction(tx, params.ownerId, body?.reason || "")
     );
+    publishOwnerRealtimeEvent(params.ownerId, ["auth"], "admin_unsuspend_owner", { immediate: true });
     return successResponse(
       { result },
       `Akun '${result.businessName}' berhasil diaktifkan kembali.`

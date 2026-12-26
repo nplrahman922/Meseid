@@ -6,7 +6,7 @@ import type {
   InboundMessagePayload,
   OutboundChatAttachment,
 } from '../models/types';
-import { sendWhatsAppImagesWithCaption } from './outbound-image.dispatcher';
+import { sendWhatsAppMultiBubbleResponse } from './whatsapp-multi-bubble.dispatcher';
 import { whatsAppView } from '../views/whatsapp.view';
 import { OutboundMentionBuilder } from '../formatters/outbound-mention.builder';
 import { getBotIdentifiers } from '../resolvers/jid-phone.resolver';
@@ -50,8 +50,9 @@ export class InboundReplyDispatcher {
     actionButtons?: ActionButton[];
     meta: InboundWhatsAppMeta;
     botPhoneNumber: string;
+    quoteOriginal?: boolean;
   }): Promise<void> {
-    const { sock, msg, replyText, actionButtons, meta, botPhoneNumber } = params;
+    const { sock, msg, replyText, actionButtons, meta, botPhoneNumber, quoteOriginal = true } = params;
     const fullMessage = whatsAppView.formatReplyWithActions(replyText, actionButtons);
     const sendPayload = OutboundMentionBuilder.build({
       isGroup: meta.isGroup,
@@ -64,7 +65,7 @@ export class InboundReplyDispatcher {
     await sock.sendMessage(
       meta.remoteJid,
       sendPayload,
-      meta.isGroup ? { quoted: msg } : undefined
+      meta.isGroup && quoteOriginal ? { quoted: msg } : undefined
     );
   }
 
@@ -99,7 +100,7 @@ export class InboundReplyDispatcher {
   }
 
   /**
-   * Mengirim balasan terkoordinasi: foto KB dulu (+ caption teks bila muat), atau teks lalu dokumen.
+   * Mengirim balasan terkoordinasi (1-3 bubble natural) beserta foto KB dan dokumen lampiran.
    */
   static async sendApiResponse(params: {
     sock: WASocket;
@@ -108,44 +109,10 @@ export class InboundReplyDispatcher {
     meta: InboundWhatsAppMeta;
     botPhoneNumber: string;
   }): Promise<void> {
-    const { sock, msg, response, meta, botPhoneNumber } = params;
-    const allAttachments = Array.isArray(response.attachments) ? response.attachments : [];
-    const imageAttachments = allAttachments.filter((a) => a.kind === 'image');
-    const docAttachments = allAttachments.filter((a) => a.kind !== 'image');
-
-    let textAlreadySent = false;
-    if (imageAttachments.length > 0) {
-      const imgRes = await sendWhatsAppImagesWithCaption({
-        sock,
-        msg,
-        imageAttachments,
-        replyText: response.reply_text,
-        actionButtons: response.action_buttons,
-        meta,
-        botPhoneNumber,
-      });
-      textAlreadySent = imgRes.textSentAsCaption;
-    }
-
-    if (response.reply_text && !textAlreadySent) {
-      await this.sendFormattedReply({
-        sock,
-        msg,
-        replyText: response.reply_text,
-        actionButtons: response.action_buttons,
-        meta,
-        botPhoneNumber,
-      });
-    }
-
-    if (docAttachments.length > 0) {
-      await this.sendDocumentAttachments({
-        sock,
-        msg,
-        attachments: docAttachments,
-        meta,
-      });
-    }
+    await sendWhatsAppMultiBubbleResponse(params, {
+      sendFormattedReply: (p) => this.sendFormattedReply(p),
+      sendDocumentAttachments: (p) => this.sendDocumentAttachments(p),
+    });
   }
 
   static async dispatchAndReply(

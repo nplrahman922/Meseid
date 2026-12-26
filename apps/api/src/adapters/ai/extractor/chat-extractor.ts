@@ -5,6 +5,7 @@ import { PersonaPromptBuilder } from '../prompt/persona-prompt.builder';
 import { ChatStylerFormatter } from '../formatter/chat-styler.formatter';
 import { modelProfilesRegistry } from '../eval/model-profiles.registry';
 import { extractKbMediaIdsFromOutput, stripLeakedKbMediaMarkers } from './kb-media-id.extractor';
+import { normalizeExtractedReplyBubbles } from './reply-bubbles.normalizer';
 import type { AiExtractionResult, AiTransactionItem, AiScheduleItem, BusinessContext } from '../types';
 
 const aiLogger = createModuleLogger('ai-chat-extractor');
@@ -257,11 +258,57 @@ export async function extractChatResponse(
     }
 
     let scheduleItem: AiScheduleItem | null = null;
+    const scheduleItems: AiScheduleItem[] = [];
     const allowedScheduleActions = isAssistantPersona
       ? ['create', 'delete', 'edit_reminder', 'confirm_pending', 'cancel_pending', 'none']
       : ['create', 'none'];
+
+    const parseScheduleArrayEntry = (rawObj: any): AiScheduleItem | null => {
+      if (!rawObj || typeof rawObj !== 'object') return null;
+      const actionVal = rawObj.action ? String(rawObj.action) : 'create';
+      const remMins = Array.isArray(rawObj.reminder_minutes)
+        ? rawObj.reminder_minutes
+            .map((n: any) => Number(n))
+            .filter((n: number) => Number.isFinite(n) && n >= 0)
+        : undefined;
+      if (actionVal === 'create' && rawObj.start_at) {
+        return {
+          action: 'create',
+          title: String(rawObj.title || 'Agenda Usaha'),
+          start_at: String(rawObj.start_at),
+          end_at: rawObj.end_at ? String(rawObj.end_at) : undefined,
+          notes: rawObj.notes ? String(rawObj.notes) : undefined,
+          reminder_minutes: remMins && remMins.length > 0 ? remMins : null,
+        };
+      }
+      if (actionVal === 'delete' || actionVal === 'edit_reminder') {
+        const target = rawObj.target_title || rawObj.title;
+        return {
+          action: actionVal,
+          title: target ? String(target) : undefined,
+          target_title: target ? String(target) : undefined,
+          reminder_minutes: remMins !== undefined ? remMins : rawObj.reminder_minutes === null ? null : undefined,
+        };
+      }
+      return null;
+    };
+
+    const rawSchedulesArray = Array.isArray(parsed?.schedules)
+      ? parsed.schedules
+      : Array.isArray(parsed?.schedule)
+      ? parsed.schedule
+      : null;
+
+    if (isAssistantPersona && rawSchedulesArray) {
+      for (const entry of rawSchedulesArray.slice(0, 15)) {
+        const parsedEntry = parseScheduleArrayEntry(entry);
+        if (parsedEntry) scheduleItems.push(parsedEntry);
+      }
+    }
+
     if (
       parsed?.schedule &&
+      !Array.isArray(parsed.schedule) &&
       typeof parsed.schedule === 'object' &&
       allowedScheduleActions.includes(parsed.schedule.action)
     ) {
@@ -272,14 +319,7 @@ export async function extractChatResponse(
         : undefined;
 
       if (parsed.schedule.action === 'create' && parsed.schedule.start_at) {
-        scheduleItem = {
-          action: 'create',
-          title: String(parsed.schedule.title || 'Agenda Usaha'),
-          start_at: String(parsed.schedule.start_at),
-          end_at: parsed.schedule.end_at ? String(parsed.schedule.end_at) : undefined,
-          notes: parsed.schedule.notes ? String(parsed.schedule.notes) : undefined,
-          reminder_minutes: remMins && remMins.length > 0 ? remMins : null,
-        };
+        scheduleItem = parseScheduleArrayEntry(parsed.schedule);
       } else if (isAssistantPersona && parsed.schedule.action === 'delete') {
         scheduleItem = {
           action: 'delete',
@@ -308,6 +348,12 @@ export async function extractChatResponse(
       }
     }
 
+    if (scheduleItems.length === 0 && scheduleItem?.action === 'create') {
+      scheduleItems.push(scheduleItem);
+    } else if (scheduleItems.length > 0 && !scheduleItem) {
+      scheduleItem = scheduleItems[0];
+    }
+
     const validIntents = isAssistantPersona
       ? ['expense', 'income', 'inquiry', 'schedule', 'general']
       : ['inquiry', 'schedule', 'general'];
@@ -317,17 +363,21 @@ export async function extractChatResponse(
     const resolvedSummary = (parsed && typeof parsed.summary === 'string') ? parsed.summary : 'Percakapan pengguna';
 
     const kbMediaIds = extractKbMediaIdsFromOutput(parsed, rawContent);
+    const multiBubbleActive = Boolean(persona === 'admin' && !businessContext?.isGroup && businessContext?.multiBubbleReplyEnabled);
+    const normalizedReply = hasValidReply
+      ? normalizeExtractedReplyBubbles({ rawBubbles: parsed?.reply_bubbles, fallbackReply: String(parsed.reply), multiBubbleEnabled: multiBubbleActive })
+      : { reply: 'Memproses perintah pembukuan...' };
 
     return {
-      reply: hasValidReply
-        ? ChatStylerFormatter.format(stripLeakedKbMediaMarkers(JsonParser.sanitizeRawAiReply(String(parsed.reply))))
-        : 'Memproses perintah pembukuan...',
+      reply: normalizedReply.reply,
+      ...(normalizedReply.replyBubbles ? { reply_bubbles: normalizedReply.replyBubbles } : {}),
       intent: resolvedIntent as any,
       sentiment: resolvedSentiment as any,
       summary: resolvedSummary,
       transaction: singleTransaction,
       transactions: transactionItems,
       schedule: scheduleItem,
+      ...(scheduleItems.length > 0 ? { schedules: scheduleItems } : {}),
       finance_mcp: isAssistantPersona
         ? (nativeToolCalls ? (nativeToolCalls.length === 1 ? nativeToolCalls[0] : nativeToolCalls) : parsed?.finance_mcp || null)
         : undefined,

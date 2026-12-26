@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import FxAndPlansSummaryCard from './components/FxAndPlansSummaryCard.svelte';
 	import EditPricingModal from './components/EditPricingModal.svelte';
 	import FreeQuotaPolicyCard from './components/FreeQuotaPolicyCard.svelte';
@@ -58,9 +59,9 @@
 	let reconcilingOrderId = $state<string | null>(null);
 
 	let payDebounce: ReturnType<typeof setTimeout> | undefined;
-	let lastHandledSignal = 0;
+	let lastHandledSignal = untrack(() => refreshSignal);
 
-	async function loadPayments(targetPage = payPage) {
+	async function loadPayments(targetPage = payPage, options?: { silent?: boolean }) {
 		try {
 			payments = await fetchAdminPayments({
 				status: payStatusFilter,
@@ -70,12 +71,14 @@
 			});
 			payPage = payments.pagination.page;
 		} catch (err: any) {
-			notice = { type: 'error', text: err?.message || 'Gagal memuat transaksi Midtrans.' };
+			if (!options?.silent) {
+				notice = { type: 'error', text: err?.message || 'Gagal memuat transaksi Midtrans.' };
+			}
 		}
 	}
 
-	async function loadAll() {
-		loading = true;
+	async function loadAll(options?: { silent?: boolean }) {
+		if (!options?.silent) loading = true;
 		try {
 			const [fxRes, polRes, ownerRes] = await Promise.all([
 				fetchFxAndPricing(),
@@ -85,11 +88,13 @@
 			pricingData = fxRes;
 			policies = polRes;
 			owners = ownerRes.items;
-			await loadPayments(payPage);
+			await loadPayments(payPage, options);
 		} catch (err: any) {
-			notice = { type: 'error', text: err?.message || 'Gagal memuat data Kuota & Paket.' };
+			if (!options?.silent) {
+				notice = { type: 'error', text: err?.message || 'Gagal memuat data Kuota & Paket.' };
+			}
 		} finally {
-			loading = false;
+			if (!options?.silent) loading = false;
 		}
 	}
 
@@ -208,6 +213,7 @@
 
 	onMount(() => {
 		loadAll();
+		return subscribeDomains(['admin-billing', 'admin-owners'], () => loadAll({ silent: true }));
 	});
 
 	onDestroy(() => {
@@ -246,7 +252,7 @@
 			<button
 				type="button"
 				disabled={loading}
-				onclick={loadAll}
+				onclick={() => loadAll()}
 				title="Muat ulang data"
 				aria-label="Muat ulang data"
 				class="self-start lg:self-auto p-2 text-[#4B5563] bg-white border border-[#E5E7EB] rounded-xl hover:bg-[#F9FAFB] hover:text-[#111111] cursor-pointer disabled:opacity-50 shrink-0"

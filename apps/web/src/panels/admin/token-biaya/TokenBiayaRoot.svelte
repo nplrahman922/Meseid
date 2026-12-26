@@ -7,6 +7,7 @@
 	import ModelUsageBreakdownTable from './components/ModelUsageBreakdownTable.svelte';
 	import TopTenantsUsageTable from './components/TopTenantsUsageTable.svelte';
 	import { fetchAdminProviderCredits, fetchAdminTokenAnalytics } from './token-biaya-api.service';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import type {
 		AdminProviderCreditsResponse,
 		AdminTokenAnalyticsPayload,
@@ -34,22 +35,22 @@
 	let creditsData = $state<AdminProviderCreditsResponse | null>(null);
 	let creditsLoading = $state(true);
 	let creditsError = $state<string | null>(null);
-	let lastHandledSignal = 0;
+	let lastHandledSignal = untrack(() => refreshSignal);
 
-	async function loadProviderCredits() {
-		creditsLoading = true;
+	async function loadProviderCredits(options?: { silent?: boolean }) {
+		if (!options?.silent) creditsLoading = true;
 		creditsError = null;
 		try {
 			creditsData = await fetchAdminProviderCredits();
 		} catch (err: any) {
-			creditsError = err?.message || 'Gagal memeriksa saldo kredit provider AI.';
+			if (!options?.silent) creditsError = err?.message || 'Gagal memeriksa saldo kredit provider AI.';
 		} finally {
-			creditsLoading = false;
+			if (!options?.silent) creditsLoading = false;
 		}
 	}
 
-	async function loadAnalytics() {
-		loading = true;
+	async function loadAnalytics(options?: { silent?: boolean }) {
+		if (!options?.silent) loading = true;
 		errorMessage = null;
 		try {
 			const res = await fetchAdminTokenAnalytics({
@@ -63,9 +64,9 @@
 			customFrom = res.period.fromDate;
 			customTo = res.period.toDate;
 		} catch (err: any) {
-			errorMessage = err?.message || 'Gagal memuat analitik token & biaya.';
+			if (!options?.silent) errorMessage = err?.message || 'Gagal memuat analitik token & biaya.';
 		} finally {
-			loading = false;
+			if (!options?.silent) loading = false;
 		}
 	}
 
@@ -96,6 +97,10 @@
 	onMount(() => {
 		loadAnalytics();
 		loadProviderCredits();
+		return subscribeDomains(['admin-tokens'], () => {
+			loadAnalytics({ silent: true });
+			loadProviderCredits({ silent: true });
+		});
 	});
 
 	$effect(() => {
@@ -125,7 +130,7 @@
 		onApplyCustomRange={handleApplyCustomRange}
 		onChangeFeature={handleChangeFeature}
 		onChangeBillingMode={handleChangeBillingMode}
-		onRefresh={loadAnalytics}
+		onRefresh={() => loadAnalytics()}
 	/>
 
 	{#if errorMessage}
@@ -133,7 +138,7 @@
 			<span>{errorMessage}</span>
 			<button
 				type="button"
-				onclick={loadAnalytics}
+				onclick={() => loadAnalytics()}
 				class="px-3 py-1 rounded-lg bg-white border border-red-200 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer shrink-0"
 			>
 				Coba Lagi
@@ -145,7 +150,7 @@
 		data={creditsData}
 		loading={creditsLoading}
 		error={creditsError}
-		onRefresh={loadProviderCredits}
+		onRefresh={() => loadProviderCredits()}
 		onOpenProvidersTab={() => onNavigateTab?.('provider-model-ai')}
 	/>
 

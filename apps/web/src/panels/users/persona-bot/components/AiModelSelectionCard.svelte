@@ -7,13 +7,17 @@
 	interface Props {
 		isPro?: boolean;
 		isAutoSelect?: boolean;
+		refreshTrigger?: number;
 		onSelectModel?: (modelId: string) => void;
+		onModelUpdated?: (info: { role: 'assistant' | 'admin'; modelId: string; displayName: string }) => void;
 	}
 
 	let {
 		isPro: propIsPro,
 		isAutoSelect = $bindable(false),
-		onSelectModel
+		refreshTrigger = 0,
+		onSelectModel,
+		onModelUpdated
 	}: Props = $props();
 
 	// Deteksi hak akses dari prop atau authState
@@ -163,13 +167,18 @@
 
 			if (res.ok) {
 				const botLabel = isAssistantTarget ? 'AI Asisten Pemilik' : 'AI Admin Toko';
+				onModelUpdated?.({
+					role: isAssistantTarget ? 'assistant' : 'admin',
+					modelId: targetIdentifier,
+					displayName: model.name
+				});
 				showToast(`Model ${botLabel} berhasil diatur ke: ${model.name}`, 'success');
 			} else {
 				const errData = await res.json().catch(() => ({}));
 				showToast(errData.message || 'Gagal mengubah model bot.', 'error');
 			}
 		} catch {
-			showToast('Gagal terhubung ke server untuk menyimpan model.', 'error');
+			showToast('Gagal terhubung ke layanan untuk menyimpan pilihan model.', 'error');
 		} finally {
 			isSaving = false;
 		}
@@ -184,6 +193,15 @@
 			model.id === targetId
 		);
 	}
+
+	let lastRefreshTrigger = 0;
+	$effect(() => {
+		const nextTrigger = refreshTrigger;
+		if (nextTrigger > 0 && nextTrigger !== lastRefreshTrigger) {
+			lastRefreshTrigger = nextTrigger;
+			loadModelsFromApi();
+		}
+	});
 
 	onMount(() => {
 		loadModelsFromApi();
@@ -260,7 +278,7 @@
 
 	{#if isUserPro && creditExhausted}
 		<div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900 leading-relaxed">
-			<strong>Saldo Kredit AI Pro $0.00{walletBalanceUsd !== null ? ` ($${walletBalanceUsd.toFixed(4)})` : ''}:</strong> Model AI berbayar dikunci sementara dan bot berjalan dengan <strong>Nemotron 3.5 Free</strong>. Fitur MCP Pembukuan &amp; Dokumen tetap aktif normal; lakukan Top-Up di tab Langganan untuk membuka kembali pilihan model Pro.
+			<strong>Saldo Kredit AI Pro $0.00{walletBalanceUsd !== null ? ` ($${walletBalanceUsd.toFixed(4)})` : ''}:</strong> Model AI berbayar dikunci sementara dan bot berjalan dengan <strong>Nemotron 3.5 Free</strong>. Fitur Pembukuan &amp; Dokumen tetap aktif normal; lakukan Top-Up di tab Langganan untuk membuka kembali pilihan model Pro.
 		</div>
 	{/if}
 
@@ -362,7 +380,9 @@
 	{#if toastMessage}
 		<div class="p-3 rounded-xl border text-xs flex items-center justify-between shadow-lg transition-all {toastType === 'success' ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : toastType === 'warning' ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-red-50 text-red-900 border-red-200'}">
 			<span>{toastMessage}</span>
-			<button type="button" onclick={() => toastMessage = ''} class="font-bold ml-2 text-gray-500 hover:text-gray-900 cursor-pointer">✕</button>
+			<button type="button" onclick={() => toastMessage = ''} aria-label="Tutup notifikasi" class="p-1 ml-2 text-gray-500 hover:text-gray-900 cursor-pointer rounded">
+				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+			</button>
 		</div>
 	{/if}
 </div>

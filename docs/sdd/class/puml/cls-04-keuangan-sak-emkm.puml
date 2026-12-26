@@ -1,0 +1,177 @@
+@startuml
+' Verified against: apps/api/src/db/schema/02_tables/03_finance.sql, apps/api/src/modules/finance/keuangan.routes.ts, apps/api/src/modules/finance/mcp/finance-mcp.executor.ts, apps/api/src/modules/finance/sync/journal-drive-sync.worker.ts, apps/api/src/modules/finance/sync/ripple-dirty-queue.worker.ts, apps/api/src/adapters/google-workspace/sheets-batch.client.ts
+title Class Diagram — Domain 4: Pembukuan SAK EMKM, MCP & Google Sheets Sync (cls-04)
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #111111
+skinparam PackageBackgroundColor #F9FAFB
+skinparam PackageBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 35
+skinparam ranksep 45
+
+package "Lapisan Layanan & MCP Keuangan (apps/api/src/modules/finance)" {
+  class KeuanganController <<controller>> {
+    +postJournal(req): JurnalUmum
+    +updateJournal(req): JurnalUmum
+    +deleteJournal(req): JurnalUmum
+    +settleSubledger(req): BukuPembantu
+    +getFinanceReports(req): ReportData
+    +updateTaxNtpn(req): FinanceTaxPayment
+  }
+
+  class FinanceMcpExecutor <<service>> {
+    +validateFinanceMcpCall(rawInvocation)
+    +evaluateFinanceMcpGate(tx, ownerId, params)
+    +executeFinanceMcpTool(ctx, rawInvocation)
+    +processFinancePendingReply(ctx, msg)
+    +evaluateOcrReceiptGuard(params)
+  }
+
+  class SheetsRippleSyncWorker <<service>> {
+    +syncOwnerWorkspaceAllSheets(ownerId, userId, year)
+    +enqueueFinanceRippleSync(ownerId, options)
+    +flushFinanceReportRipple(ownerId, userId, year)
+    +resolveTrackedSheetRow(tx, token, params)
+    +verifyRowChecksumMatch(expected, actual)
+  }
+
+  class GoogleWorkspaceAdapter <<adapter>> {
+    +createSpreadsheetWithTabs(token, spec)
+    +executeSpreadsheetBatchUpdate(token, id, reqs)
+    +batchUpdateSheetValues(token, id, values)
+    +ensureDriveFolder(token, name, parentId)
+    +uploadDriveBinaryFile(token, meta, bytes)
+  }
+}
+
+package "Entitas Akuntansi Double-Entry SAK EMKM (03_finance)" {
+  class Account <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +code: string
+    +name: string
+    +type: asset|liability|equity|revenue|expense
+    +normal_balance: debit|credit
+    +is_cash: boolean
+  }
+
+  class JurnalUmum <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +journal_number: string
+    +tx_date: date
+    +description: string
+    +source: text|ocr|manual
+    +kind: normal|reversal
+    +reverses_journal_id: UUID?
+  }
+
+  class JurnalBaris <<entity>> {
+    +id: UUID
+    +journal_id: UUID
+    +owner_id: UUID
+    +account_id: UUID
+    +debit: numeric(18,2)
+    +credit: numeric(18,2)
+    +memo: string?
+  }
+
+  class Party <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +type: customer|supplier
+    +name: string
+    +phone: string?
+  }
+
+  class BukuPembantu <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +party_id: UUID
+    +journal_line_id: UUID
+    +due_date: date?
+    +amount: numeric(18,2)
+    +settled_amount: numeric(18,2)
+    +status: unpaid|partially_paid|paid|overdue
+  }
+
+  class FixedAsset <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +account_id: UUID
+    +asset_code: string
+    +asset_name: string
+    +acquisition_cost: numeric(18,2)
+    +useful_life_months: integer
+    +depreciation_method: straight_line|none
+  }
+
+  class TransactionEvidence <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +journal_id: UUID
+    +document_id: UUID?
+    +evidence_type: receipt_photo|transfer_slip|invoice_pdf
+    +receipt_amount: numeric(18,2)
+    +ocr_confidence: numeric(5,2)
+    +verification_status: matched|mismatch|verified_by_owner
+  }
+
+  class FinanceSheetBinding <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +fiscal_year: integer
+    +sheet_01_id: string
+    +sheet_02_id: string
+    +sheet_03_id: string
+    +sheet_04_id: string
+    +export_folder_id: string
+    +binding_status: connected|sync_error|schema_corrupted
+  }
+
+  class FinanceSheetRowMap <<entity>> {
+    +id: UUID
+    +entity_type: journal_line|cash_entry|evidence|asset
+    +entity_id: UUID
+    +spreadsheet_id: string
+    +sheet_name: string
+    +last_known_row: integer
+    +row_checksum: string
+  }
+
+  class FinanceTaxPayment <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +tax_year: integer
+    +month_no: integer
+    +payment_status: unpaid|paid|exempt_under_500m
+    +ntpn_code: string?
+    +paid_amount: numeric(18,2)
+  }
+}
+
+KeuanganController --> JurnalUmum : posts / reverses
+KeuanganController --> FinanceTaxPayment : updates NTPN
+FinanceMcpExecutor --> JurnalUmum : 7 finance tools
+FinanceMcpExecutor ..> SheetsRippleSyncWorker : enqueues sync
+SheetsRippleSyncWorker --> GoogleWorkspaceAdapter : writes 4 workbooks
+SheetsRippleSyncWorker --> FinanceSheetBinding : reads workspace
+SheetsRippleSyncWorker --> FinanceSheetRowMap : tracks rows
+
+JurnalUmum "1" *-- "2..*" JurnalBaris : balanced debit=credit
+JurnalUmum "0..1" --> "0..1" JurnalUmum : reverses
+Account "1" <-- "0..*" JurnalBaris : classifies
+Account "1" <-- "0..*" FixedAsset : tracks asset
+JurnalBaris "1" <-- "0..1" BukuPembantu : subledger entry
+Party "1" <-- "0..*" BukuPembantu : debtor / creditor
+JurnalUmum "1" *-- "0..*" TransactionEvidence : attaches proof
+FinanceSheetBinding "1" o-- "0..*" FinanceSheetRowMap : maps cells
+@enduml

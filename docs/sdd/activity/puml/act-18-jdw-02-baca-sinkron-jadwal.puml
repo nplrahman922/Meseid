@@ -1,0 +1,55 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/jadwal/controllers/get-schedules.controller.ts, apps/api/src/modules/owner/jadwal/actions/get-schedules.action.ts, apps/api/src/modules/owner/jadwal/controllers/sync-google-calendar.controller.ts, apps/api/src/modules/owner/jadwal/actions/sync-google-calendar.action.ts, apps/api/src/modules/owner/jadwal/workers/background-google-sync.job.ts
+title UCD-JDW-02 — Membaca & Menyinkronkan Jadwal 2-Arah (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka halaman Jadwal atau menekan tombol "Sinkronkan Google Calendar";
+
+|Sistem Meseid|
+if () then ([hanya membaca daftar jadwal])
+  :Mengambil daftar jadwal terkonfirmasi sesuai rentang tanggal (atau default H-7);
+  |Owner Bisnis|
+  :Melihat kalender & daftar agenda bisnis;
+  stop
+else ([sinkronisasi 2-arah manual / berkala 5 menit])
+  |Sistem Meseid|
+  :Menentukan jendela sinkronisasi (H-7 hingga H+30) & zona waktu Owner;
+  |Google Calendar|
+  :Mengembalikan daftar event terbaru pada kalender aktif;
+  if () then ([token tidak valid / scope hilang / error API])
+    |Sistem Meseid|
+    :Membersihkan scope basi (bila 403) & mengembalikan pesan error sinkronisasi;
+    |Owner Bisnis|
+    :Melihat peringatan perlu hubungkan ulang Google Calendar;
+    stop
+  else ([daftar event berhasil diterima])
+    |Sistem Meseid|
+    :Membandingkan event Google terhadap jadwal lokal;
+    :Membuat atau memperbarui jadwal lokal serta menyinkronkan antrean pengingat;
+    :Membatalkan jadwal lokal yang sudah dihapus dari Google Calendar;
+    :Memperbarui waktu sinkronisasi terakhir & mengembalikan ringkasan perubahan;
+  endif
+endif
+
+|Owner Bisnis|
+:Melihat jadwal terbaru hasil sinkronisasi 2-arah;
+stop
+@enduml

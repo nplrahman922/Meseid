@@ -190,7 +190,7 @@
 
 	{#if hasUnsavedChanges}
 		<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-intel text-amber-800">
-			Perubahan jadwal belum disimpan ke server. Klik <strong>Simpan jam usaha</strong> sebelum berpindah halaman.
+			Perubahan jadwal belum disimpan. Klik <strong>Simpan jam usaha</strong> sebelum berpindah halaman.
 		</div>
 	{/if}
 
@@ -205,8 +205,11 @@
 			{isSaving ? 'Menyimpan...' : 'Simpan jam usaha'}
 		</button>
 		{#if isSaved}
-			<span class="text-xs font-intel text-[#0E6B2B] animate-pulse">
-				✓ Jam usaha berhasil disimpan
+			<span class="inline-flex items-center gap-1.5 text-xs font-intel text-[#0E6B2B] animate-pulse">
+				<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<polyline points="20 6 9 17 4 12" />
+				</svg>
+				<span>Jam usaha berhasil disimpan</span>
 			</span>
 		{/if}
 	</div>

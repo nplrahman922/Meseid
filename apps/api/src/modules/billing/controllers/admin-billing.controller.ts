@@ -8,6 +8,7 @@ import {
 import { adminGrantCreditAction, type AdminGrantCreditInput } from "../actions/admin-grant-credit.action";
 import { adminSetProModeAction, type AdminSetProModeInput } from "../actions/admin-set-pro-mode.action";
 import { BillingError } from "../billing.types";
+import { publishOwnerRealtimeEvent } from "../../realtime";
 
 export async function adminGrantCreditController({
   session,
@@ -26,6 +27,11 @@ export async function adminGrantCreditController({
     const adminEmail = session?.email || user?.email;
     const data = await runAdminTx((tx) =>
       adminGrantCreditAction(tx, { ...body, adminEmail })
+    );
+    publishOwnerRealtimeEvent(
+      body.ownerId,
+      ["langganan", "persona", "beranda", "auth"],
+      "admin_grant_credit"
     );
     return successResponse({ data }, "Kredit AI USD berhasil diberikan oleh Admin");
   } catch (err: any) {
@@ -92,6 +98,11 @@ export async function adminSetProModeController({
     const adminEmail = session?.email || user?.email;
     const data = await runAdminTx((tx) =>
       adminSetProModeAction(tx, { ...body, adminEmail })
+    );
+    publishOwnerRealtimeEvent(
+      body.ownerId,
+      ["langganan", "persona", "beranda", "auth"],
+      "admin_set_pro_mode"
     );
     return successResponse(
       { data },

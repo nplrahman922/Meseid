@@ -84,11 +84,11 @@
 						</span>
 					{:else if b?.binding_status === 'missing_or_trashed'}
 						<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700 border border-red-200">
-							File Drive Hilang / Di Trash
+							File Drive Hilang / Di Sampah
 						</span>
 					{:else if workspaceStatus?.hasDriveScope}
 						<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
-							Siap Diinisialisasi
+							Siap Disiapkan
 						</span>
 					{:else}
 						<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-600 border border-gray-200">
@@ -110,7 +110,7 @@
 							· Sinkron terakhir {new Date(b.last_synced_at).toLocaleString('id-ID')}
 						{/if}
 					{:else}
-						Akun Google siap ({workspaceStatus.accountEmail || 'Terhubung'}) · Klik <strong>Inisialisasi Folder Drive</strong> untuk membuat folder <strong>Drive Saya / Meseid / {displayBiz}</strong> beserta 4 spreadsheet pembukuan otomatis.
+						Akun Google siap ({workspaceStatus.accountEmail || 'Terhubung'}) · Klik <strong>Siapkan Folder Drive</strong> untuk membuat folder <strong>Drive Saya / Meseid / {displayBiz}</strong> beserta 4 spreadsheet pembukuan otomatis.
 					{/if}
 				</p>
 			</div>
@@ -156,7 +156,7 @@
 						<polyline points="1 4 1 10 7 10" />
 						<path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
 					</svg>
-					<span>Pulihkan dari DB</span>
+					<span>Pulihkan Data</span>
 				</button>
 				<button
 					type="button"
@@ -182,7 +182,7 @@
 						<line x1="12" y1="11" x2="12" y2="17" />
 						<line x1="9" y1="14" x2="15" y2="14" />
 					</svg>
-					<span>{busy ? 'Menyiapkan...' : 'Inisialisasi Folder Drive'}</span>
+					<span>{busy ? 'Menyiapkan...' : 'Siapkan Folder Drive'}</span>
 				</button>
 				<button
 					type="button"

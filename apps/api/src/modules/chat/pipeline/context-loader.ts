@@ -8,6 +8,8 @@ import { formatReminderSummaryLine } from "./schedule-reply-template.util";
 import { formatBusinessHoursForPrompt } from "./business-hours-context.formatter";
 import { findScopedPendingScheduleAction } from "./schedule-draft-scope.helper";
 import { findScopedCustomerBookingDraft } from "./booking-draft-scope.helper";
+import { KbSheetContextLoader } from "./kb-sheet-context.loader";
+import type { KbSheetSourceRecord } from "../../owner/kb/sheets/kb-sheet.types";
 import type { ChannelOwnerResolution } from "./owner-resolver";
 
 export interface LoadedChatContext {
@@ -18,6 +20,7 @@ export interface LoadedChatContext {
   ownerSalutation?: string;
   defaultReminderLabel?: string;
   hasKbMedia?: boolean;
+  multiBubbleReplyEnabled?: boolean;
 }
 
 export class ContextLoader {
@@ -28,7 +31,13 @@ export class ContextLoader {
   static async loadChatContext(
     owner: ChannelOwnerResolution,
     isOwner: boolean,
-    options?: { channel?: "whatsapp" | "telegram" | "web"; isGroup?: boolean; chatId?: string; senderId?: string }
+    options?: {
+      channel?: "whatsapp" | "telegram" | "web";
+      isGroup?: boolean;
+      chatId?: string;
+      senderId?: string;
+      userMessage?: string;
+    }
   ): Promise<LoadedChatContext> {
     const isGroup = Boolean(options?.isGroup);
     const channel = options?.channel || "whatsapp";
@@ -41,6 +50,9 @@ export class ContextLoader {
     let ownerSalutation: string | undefined;
     let defaultReminderLabel: string | undefined;
     let hasKbMedia = false;
+    let multiBubbleReplyEnabled = true;
+    let activeSheetSources: KbSheetSourceRecord[] = [];
+    const kbParts: string[] = [];
 
     const tz = normalizeOwnerTimezone(owner.owner_timezone);
 
@@ -55,10 +67,11 @@ export class ContextLoader {
         schedule_reminder_config: any;
         customer_booking_config: any;
         business_hours: any;
+        multi_bubble_reply_enabled?: boolean | null;
       }[]>`
         SELECT assistant_bot_name, admin_bot_name, admin_persona_prompt, assistant_persona_prompt,
                admin_language, assistant_language, schedule_reminder_config, customer_booking_config,
-               business_hours
+               business_hours, multi_bubble_reply_enabled
         FROM bot_configs
         WHERE owner_id = ${owner.owner_id}::uuid
         LIMIT 1;
@@ -78,6 +91,7 @@ export class ContextLoader {
         responseLanguage = isOwner
           ? botConfig.assistant_language || "auto"
           : botConfig.admin_language || "auto";
+        multiBubbleReplyEnabled = botConfig.multi_bubble_reply_enabled !== false;
         ownerSalutation = resolveOwnerSalutation({
           assistantPersonaPrompt: botConfig.assistant_persona_prompt,
           ownerName: owner.owner_name,
@@ -96,8 +110,8 @@ export class ContextLoader {
         defaultReminderLabel = "10 menit sebelumnya (Default) + tepat jam mulai";
       }
 
-      const kbRows = await tx<{ id?: string; category: string; title: string; content: string }[]>`
-        SELECT id, category, title, content
+      const kbRows = await tx<{ id?: string; category: string; title: string; content: string; send_as_separate_bubble?: boolean | null }[]>`
+        SELECT id, category, title, content, send_as_separate_bubble
         FROM knowledge_base
         WHERE owner_id = ${owner.owner_id}::uuid
           AND (${isOwner ? tx`true` : tx`is_internal = false`})
@@ -125,6 +139,24 @@ export class ContextLoader {
           list.push(m);
           mediaByKbId.set(m.kb_id, list);
         }
+      }
+
+      const sheetRegRows = await tx<{ exists: string | null }[]>`
+        SELECT to_regclass('public.kb_sheet_sources')::text AS exists;
+      `;
+      if (Array.isArray(sheetRegRows) && sheetRegRows[0]?.exists) {
+        activeSheetSources = await tx<KbSheetSourceRecord[]>`
+          SELECT id, owner_id, category, title, source_mode, spreadsheet_id, spreadsheet_url,
+                 sheet_name, sheet_gid, header_row_index, available_columns, selected_columns,
+                 is_internal, is_active, ai_instructions, sync_ttl_seconds, row_count,
+                 snapshot_rows, snapshot_text, sync_status, last_synced_at, last_sync_error,
+                 created_at, updated_at
+          FROM kb_sheet_sources
+          WHERE owner_id = ${owner.owner_id}::uuid
+            AND is_active = true
+            AND (${isOwner ? tx`true` : tx`is_internal = false`})
+          ORDER BY created_at ASC;
+        `;
       }
 
       const includeSchedules = isOwner || (!isGroup && bookingCfg.enabled);
@@ -157,7 +189,6 @@ export class ContextLoader {
         : null;
       const pendingDrafts = pendingAction ? [pendingAction] : [];
 
-      const kbParts: string[] = [];
       kbParts.push(formatBusinessHoursForPrompt(botConfig?.business_hours, tz));
       if (!isOwner) {
         kbParts.push(
@@ -180,27 +211,46 @@ export class ContextLoader {
       if (isOwner && pendingDrafts.length > 0) {
         const d = pendingDrafts[0]!;
         const p = typeof d.payload === "string" ? JSON.parse(d.payload) : d.payload;
-        const pRange =
-          p?.start_at && p?.end_at
-            ? formatIndoDateRange(new Date(p.start_at).toISOString(), new Date(p.end_at).toISOString(), tz)
-            : "";
-        kbParts.push(
-          `DRAF JADWAL MENUNGGU KONFIRMASI (${d.type}): "${p?.title || "Agenda"}" (${pRange}; start_at=${p?.start_at || ""}, end_at=${p?.end_at || ""}). Jika Owner menyetujui ("ya", "yes", "oke", "はい", "好") set schedule.action = "confirm_pending"; jika membatalkan set schedule.action = "cancel_pending"; jika mengubah jam/durasi draf (misal "ubah jadi 2 jam" atau "selesai jam 4") set schedule.action = "create" dengan tetap mempertahankan title & start_at draf ini (kecuali jam mulai ikut diubah) lalu hitung end_at barunya.`
-        );
+        if (Array.isArray(p?.items) && p.items.length > 1) {
+          const batchSummary = p.items
+            .map((it: any, idx: number) => {
+              const r =
+                it?.start_at && it?.end_at
+                  ? formatIndoDateRange(new Date(it.start_at).toISOString(), new Date(it.end_at).toISOString(), tz)
+                  : "";
+              return `${idx + 1}. "${it?.title || "Agenda"}" (${r})`;
+            })
+            .join("; ");
+          kbParts.push(
+            `DRAF MULTI-JADWAL MENUNGGU KONFIRMASI (${p.items.length} agenda): ${batchSummary}. Jika Owner menyetujui ("ya", "yes", "oke", "simpan semua") set schedule.action = "confirm_pending"; jika membatalkan set schedule.action = "cancel_pending".`
+          );
+        } else {
+          const pRange =
+            p?.start_at && p?.end_at
+              ? formatIndoDateRange(new Date(p.start_at).toISOString(), new Date(p.end_at).toISOString(), tz)
+              : "";
+          kbParts.push(
+            `DRAF JADWAL MENUNGGU KONFIRMASI (${d.type}): "${p?.title || "Agenda"}" (${pRange}; start_at=${p?.start_at || ""}, end_at=${p?.end_at || ""}). Jika Owner menyetujui ("ya", "yes", "oke", "はい", "好") set schedule.action = "confirm_pending"; jika membatalkan set schedule.action = "cancel_pending"; jika mengubah jam/durasi draf (misal "ubah jadi 2 jam" atau "selesai jam 4") set schedule.action = "create" dengan tetap mempertahankan title & start_at draf ini (kecuali jam mulai ikut diubah) lalu hitung end_at barunya.`
+          );
+        }
       }
       if (kbRows.length > 0) {
         kbParts.push(
           kbRows
             .map((kb) => {
+              const bubbleTag =
+                !isOwner && !isGroup && multiBubbleReplyEnabled && kb.send_as_separate_bubble
+                  ? " [BUBBLE_TERPISAH]"
+                  : "";
               const mediaList = kb.id ? mediaByKbId.get(kb.id) : undefined;
               if (mediaList && mediaList.length > 0 && kb.id) {
                 hasKbMedia = true;
                 const mediaDesc = mediaList
                   .map((m) => (m.alt_description ? `${m.file_name} (${m.alt_description})` : m.file_name))
                   .join(", ");
-                return `• [${kb.category.toUpperCase()}] ${kb.title} [KB_MEDIA_ID: ${kb.id} | Foto: ${mediaList.length} file (${mediaDesc})]: ${kb.content}`;
+                return `• [${kb.category.toUpperCase()}] ${kb.title}${bubbleTag} [KB_MEDIA_ID: ${kb.id} | Foto: ${mediaList.length} file (${mediaDesc})]: ${kb.content}`;
               }
-              return `• [${kb.category.toUpperCase()}] ${kb.title}: ${kb.content}`;
+              return `• [${kb.category.toUpperCase()}] ${kb.title}${bubbleTag}: ${kb.content}`;
             })
             .join("\n")
         );
@@ -229,6 +279,18 @@ export class ContextLoader {
       }
     });
 
+    // Lazy-refresh & format Live Spreadsheet KB sepenuhnya DI LUAR transaksi PostgreSQL
+    if (activeSheetSources.length > 0) {
+      const sheetBlocks = await KbSheetContextLoader.buildPromptBlocks(activeSheetSources, {
+        timezone: tz,
+        userMessage: options?.userMessage,
+      });
+      if (sheetBlocks.length > 0) {
+        kbParts.push(...sheetBlocks);
+        knowledgeBaseContext = kbParts.join("\n\n");
+      }
+    }
+
     return {
       botName,
       customPersonaPrompt,
@@ -237,6 +299,7 @@ export class ContextLoader {
       ownerSalutation,
       defaultReminderLabel,
       hasKbMedia,
+      multiBubbleReplyEnabled,
     };
   }
 }

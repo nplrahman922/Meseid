@@ -1,0 +1,114 @@
+@startuml
+' Verified against: apps/api/src/modules/finance/actions/post-journal.action.ts, apps/api/src/modules/finance/helpers/resolve-journal-lines.helper.ts, apps/api/src/modules/finance/mcp/finance-mcp.executor.ts, apps/api/src/modules/finance/mcp/finance-ocr.guard.ts, apps/api/src/modules/finance/mcp/finance-pending-action.handler.ts, apps/api/src/modules/finance/sync/journal-drive-sync.worker.ts
+mainframe sd UCD-KEU-02 — Mencatat Transaksi Keuangan Double-Entry (Web/Chat) (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:WebOrChatBoundary</u>" as UI
+control "<u>:FinanceControllerAndMcp</u>" as Ctrl
+control "<u>:PostJournalAction</u>" as PostAct
+participant "<u>:AIProvider</u>" as AI
+participant "<u>:GoogleSheetsAPI</u>" as Sheets
+entity "<u>:PendingAction</u>" as PendEnt
+entity "<u>:JournalAndLedger</u>" as JourEnt
+
+Owner -> UI : submitTransactionOrReceiptPhoto(input)
+activate UI
+UI -> Ctrl : handleRecordTransaction(ownerId, input)
+activate Ctrl
+
+break akun bukan Pro atau bukan persona Asisten Bisnis
+  Ctrl --> UI : proRequiredError(403)
+  UI --> Owner : showProFeatureGateNotice()
+end
+
+opt pencatatan melalui Chat AI dengan OCR & 7 Tool MCP (extend)
+  Ctrl -> AI : extractMcpFinanceToolAndOcr(message, photoBase64)
+  activate AI
+  AI --> Ctrl : mcpCall(finance_record_transaction, ocrData)
+  deactivate AI
+  Ctrl -> Ctrl : evaluateOcrReceiptGuard(ocrData, claimedAmount)
+  Ctrl -> PendEnt : stagePendingConfirmation(ownerId, preparedEntry)
+  activate PendEnt
+  PendEnt --> Ctrl : stagedDraft
+  deactivate PendEnt
+  Ctrl --> UI : sendConfirmationPrompt(stagedDraft)
+  UI --> Owner : deliverTransactionDraftPrompt()
+
+  Owner -> UI : replyConfirmOrCancel("Ya" / "Batal")
+  break owner membalas Batal
+    Ctrl -> PendEnt : markPendingCancelled(stagedDraft.id)
+    activate PendEnt
+    PendEnt --> Ctrl : cancelled
+    deactivate PendEnt
+    Ctrl --> UI : transactionCancelledReply()
+    UI --> Owner : deliverCancelledNotice()
+  end
+end
+
+Ctrl -> PostAct : postJournalAction(ownerId, journalPayload)
+activate PostAct
+PostAct -> JourEnt : resolveAndValidateJournalLines(ownerId, lines)
+activate JourEnt
+break kurang dari 2 baris, akun tidak aktif, atau Debit != Kredit
+  JourEnt --> PostAct : validationError
+  PostAct --> Ctrl : throwDoubleEntryError(400)
+  Ctrl --> UI : validationError(400)
+  UI --> Owner : showAccountingErrorAlert()
+end
+JourEnt --> PostAct : balancedSqlLines
+deactivate JourEnt
+
+PostAct -> JourEnt : executeFnPostJournalAndEvidence(ownerId, header, balancedSqlLines)
+activate JourEnt
+JourEnt --> PostAct : postedJournal(journalNo, subledgers)
+deactivate JourEnt
+
+PostAct -> JourEnt : markOverlappingReportArchivesOutdated(ownerId, txDate)
+activate JourEnt
+JourEnt --> PostAct : marked
+deactivate JourEnt
+
+opt Workspace Google Sheets terhubung (sinkronisasi asinkron ter-debounce)
+  PostAct -> Sheets : enqueueDriveTransactionSync(ownerId, txDate)
+  activate Sheets
+  Sheets --> PostAct : sheetProjectionSynced
+  deactivate Sheets
+end
+
+PostAct --> Ctrl : postedJournalResult
+deactivate PostAct
+
+opt konfirmasi berasal dari draf pending MCP
+  Ctrl -> PendEnt : markPendingConfirmed(stagedDraft.id)
+  activate PendEnt
+  PendEnt --> Ctrl : confirmed
+  deactivate PendEnt
+end
+
+Ctrl --> UI : transactionRecordedSuccess(201, postedJournalResult)
+deactivate Ctrl
+UI --> Owner : showPostedJournalNumberAndSummary()
+deactivate UI
+@enduml

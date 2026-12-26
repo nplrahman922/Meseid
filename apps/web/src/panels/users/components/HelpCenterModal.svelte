@@ -16,10 +16,9 @@
 
 	let { isOpen = false, onClose, onNavigateTab }: Props = $props();
 
-	const SUPPORT_WA_NUMBER = '6281522849183';
-	const SUPPORT_WA_URL = `https://wa.me/${SUPPORT_WA_NUMBER}?text=${encodeURIComponent(
-		'Halo Meseid, saya butuh bantuan terkait penggunaan dashboard usaha saya.'
-	)}`;
+	const SUPPORT_TELEGRAM_HANDLE = '@Meseid_ID_bot';
+	const SUPPORT_TELEGRAM_URL = 'https://t.me/Meseid_ID_bot';
+	const SUPPORT_EMAIL = 'idmeseid@gmail.com';
 
 	const HELP_TOPICS: HelpTopic[] = [
 		{
@@ -40,7 +39,7 @@
 			summary: 'Satu nomor WA / satu bot Telegram hanya bisa terhubung ke satu akun usaha.',
 			steps: [
 				'WhatsApp: buka menu Kanal, klik Hubungkan WhatsApp lalu pindai kode QR melalui Perangkat Tertaut di ponsel Anda.',
-				'Telegram: buat bot baru melalui @BotFather (/newbot), salin Token API berformat <angka>:<kode>, lalu klik Tautkan bot di kartu Telegram.',
+				'Telegram: buat bot baru melalui @BotFather (/newbot), salin Kode Token Bot berformat <angka>:<kode>, lalu klik Tautkan bot di kartu Telegram.',
 				'Aktifkan akses Asisten Pribadi Owner lewat tombol Tautkan via /otp agar Anda bisa mencatat keuangan langsung dari chat.'
 			],
 			targetTab: 'kanal',
@@ -65,7 +64,7 @@
 			steps: [
 				'Buka menu Persona Bot, atur nama asisten, sapaan, dan gaya bahasa (santai, ramah, atau formal).',
 				'Bedakan peran AI Admin Toko (untuk pelanggan) dan AI Asisten Pribadi (khusus Owner).',
-				'Pilih model AI gratis untuk operasional harian, atau model Pro untuk analisis struk (OCR), voice note, dan tugas lanjutan.'
+				'Pilih model AI gratis untuk operasional harian, atau model Pro untuk membaca foto struk, pesan suara, dan tugas lanjutan.'
 			],
 			targetTab: 'persona-bot',
 			targetLabel: 'Buka Persona Bot'
@@ -151,7 +150,7 @@
 							Pusat Bantuan Meseid
 						</h2>
 						<p class="text-xs font-inter text-[#6B7280]">
-							Pilih topik panduan cepat atau tanya langsung ke Asisten WhatsApp Meseid.
+							Pilih topik panduan cepat atau chat langsung ke Bot Telegram resmi Meseid.
 						</p>
 					</div>
 				</div>
@@ -189,7 +188,7 @@
 					<div class="md:col-span-2 space-y-1.5">
 						{#if filteredTopics.length === 0}
 							<p class="text-xs text-[#6B7280] p-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB]">
-								Topik tidak ditemukan. Coba hubungi Asisten WhatsApp Meseid di bawah.
+								Topik tidak ditemukan. Coba hubungi Bot Telegram Meseid di bawah.
 							</p>
 						{:else}
 							{#each filteredTopics as topic (topic.id)}
@@ -250,30 +249,36 @@
 					</div>
 				</div>
 
-				<!-- Direct WhatsApp Chatbot Support Banner -->
+				<!-- Direct Telegram Bot Support Banner -->
 				<div class="rounded-2xl border border-[#C6F0C2] bg-[#F0FDF4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 					<div class="flex items-start gap-3">
 						<div class="w-9 h-9 rounded-xl bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5">
 							<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+								<line x1="22" y1="2" x2="11" y2="13" />
+								<polygon points="22 2 15 22 11 13 2 9 22 2" />
 							</svg>
 						</div>
 						<div>
 							<div class="text-xs sm:text-sm font-semibold text-[#14532D]">
-								Butuh bantuan lebih lanjut? Tanya Chatbot WhatsApp Meseid
+								Butuh bantuan lebih lanjut? Chat Bot Telegram Meseid
 							</div>
 							<p class="text-xs text-[#166534] mt-0.5">
-								Chat langsung ke asisten resmi Meseid (+62 815-2284-9183) untuk panduan interaktif 24/7.
+								Tes atau chat langsung ke asisten resmi Meseid ({SUPPORT_TELEGRAM_HANDLE}) 24/7, atau kirim email ke
+								<a href={`mailto:${SUPPORT_EMAIL}`} class="font-semibold underline hover:text-[#14532D]">{SUPPORT_EMAIL}</a>.
 							</p>
 						</div>
 					</div>
 					<a
-						href={SUPPORT_WA_URL}
+						href={SUPPORT_TELEGRAM_URL}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
 					>
-						<span>Chat WhatsApp</span>
+						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="22" y1="2" x2="11" y2="13" />
+							<polygon points="22 2 15 22 11 13 2 9 22 2" />
+						</svg>
+						<span>Chat Telegram</span>
 						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<line x1="7" y1="17" x2="17" y2="7" />
 							<polyline points="7 7 17 7 17 17" />

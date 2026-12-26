@@ -1,0 +1,58 @@
+@startuml
+' Verified against: apps/api/src/modules/billing/actions/create-midtrans-checkout.action.ts, apps/api/src/modules/billing/actions/handle-midtrans-webhook.action.ts, apps/api/src/modules/billing/adapters/midtrans.adapter.ts, apps/api/src/db/schema/04_functions/07_billing_credit_fn.sql
+title UCD-BIL-04 — Melakukan Top-Up Kredit USD Tambahan (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Memilih paket Top-Up Kredit USD tambahan pada menu Langganan;
+
+|Sistem Meseid|
+:Menyinkronkan dompet & memverifikasi status langganan Pro aktif;
+if () then ([bukan akun Pro aktif])
+  :Menolak pembelian top-up (khusus Paket Pro);
+  |Owner Pro|
+  :Melihat pesan wajib berlangganan Pro terlebih dahulu;
+  stop
+else ([akun Pro aktif])
+  |Sistem Meseid|
+  :Memvalidasi paket top-up aktif, mengunci tarif IDR & kanal bayar yang diizinkan (mis. QRIS/E-Wallet);
+  :Menggugurkan order pending lama & menyimpan order top-up baru;
+  |Midtrans|
+  :Menerbitkan Snap Token dengan pembatasan kanal pembayaran paket;
+  |Owner Pro|
+  :Menyelesaikan pembayaran Top-Up melalui Midtrans Snap;
+  |Midtrans|
+  :Mengirim notifikasi Webhook SHA-512 ke sistem;
+  |Sistem Meseid|
+  :Memverifikasi tanda tangan SHA-512, nominal terkunci & status pembayaran;
+  if () then ([verifikasi gagal atau pembayaran tidak settlement])
+    :Menolak atau menyimpan status gagal tanpa menambah lot kredit;
+    stop
+  else ([settlement terverifikasi])
+    |Sistem Meseid|
+    :Menambahkan lot kredit baru (berlaku 90 hari, konsumsi FIFO) & mencatat buku besar kredit;
+    :Mempublikasikan pembaruan saldo real-time ke Dashboard Owner & Admin;
+  endif
+endif
+
+|Owner Pro|
+:Melihat penambahan saldo kredit USD & masa berlaku lot top-up;
+stop
+@enduml

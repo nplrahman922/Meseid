@@ -15,7 +15,7 @@ export async function getPersonalisasi(
            admin_bot_name, admin_persona_prompt, admin_language, persona_prompt,
            selected_model_id, assistant_model_id, admin_model_id,
            customer_access_mode, allowed_contacts,
-           allowed_groups, auto_reply_enabled, business_hours,
+           allowed_groups, auto_reply_enabled, multi_bubble_reply_enabled, business_hours,
            banned_words, group_moderation_enabled,
            group_moderation_mode, group_moderation_instructions,
            created_at, updated_at

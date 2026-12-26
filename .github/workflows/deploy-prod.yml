@@ -1,0 +1,39 @@
+name: Deploy Production (Meseid)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      services:
+        description: "Services to deploy (auto, all, api, web, bot)"
+        required: false
+        default: "auto"
+
+concurrency:
+  group: meseid-prod-deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Pre-Deploy CI Verification
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to Production Server
+    needs: verify
+    runs-on: [self-hosted, linux, meseid-prod]
+    steps:
+      - name: Checkout deploy scripts
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/deploy
+      - name: Run release deployment script
+        run: |
+          TARGET_REF="${GITHUB_REF_NAME:-${GITHUB_SHA}}"
+          if [[ "${GITHUB_REF}" == refs/heads/* ]]; then
+            TARGET_REF="${GITHUB_SHA}"
+          fi
+          SERVICES="${{ github.event.inputs.services || 'auto' }}"
+          bash ./scripts/deploy/deploy-release.sh "${TARGET_REF}" "${SERVICES}"

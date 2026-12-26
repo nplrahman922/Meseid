@@ -25,7 +25,7 @@ export async function fetchJamOperasional(): Promise<JamOperasionalData> {
 		const json = await res.json();
 		const result: JamOperasionalData | undefined = json.data ?? (json.business_hours ? json : undefined);
 		if (!result) {
-			throw new Error('Data jam operasional kosong dari server.');
+			throw new Error('Data jam operasional belum tersedia.');
 		}
 
 		return result;
@@ -60,7 +60,7 @@ export async function saveJamOperasional(
 		const json = await res.json();
 		const result: JamOperasionalData | undefined = json.data ?? (json.business_hours ? json : undefined);
 		if (!result) {
-			throw new Error('Gagal memperbarui konfigurasi di server.');
+			throw new Error('Gagal memperbarui pengaturan jam operasional.');
 		}
 
 		return result;

@@ -107,24 +107,34 @@
 
 				<ul class="space-y-2.5 text-xs text-[#374151]">
 					<li class="flex items-start gap-2.5">
-						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+						</span>
 						<span><strong>Asisten WhatsApp &amp; Telegram 24 Jam</strong> dengan model Nemotron Free ($0).</span>
 					</li>
 					<li class="flex items-start gap-2.5">
-						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+						</span>
 						<span><strong>Pengaman Anti-Spam &amp; Knowledge Base</strong> dasar untuk jawaban usaha.</span>
 					</li>
 					<li class="flex items-start gap-2.5">
-						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span class="w-4 h-4 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#16A34A] flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+						</span>
 						<span><strong>Jadwal &amp; Pengingat Dasar</strong> langsung dari percakapan pelanggan.</span>
 					</li>
 					<li class="flex items-start gap-2.5 text-[#9CA3AF]">
-						<span class="w-4 h-4 rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0 mt-0.5">✕</span>
-						<span>Scan Struk OCR, Voice Note, &amp; Web Search otomatis.</span>
+						<span class="w-4 h-4 rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+						</span>
+						<span>Baca Foto Struk, Pesan Suara (Voice Note), &amp; Pencarian Internet otomatis.</span>
 					</li>
 					<li class="flex items-start gap-2.5 text-[#9CA3AF]">
-						<span class="w-4 h-4 rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0 mt-0.5">✕</span>
-						<span>MCP Pembukuan SAK EMKM (Google Sheets 15 Tab) &amp; Ekspor PDF/Excel.</span>
+						<span class="w-4 h-4 rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+						</span>
+						<span>Pembukuan Otomatis SAK EMKM (Google Sheets 15 Tab) &amp; Ekspor PDF/Excel.</span>
 					</li>
 				</ul>
 			</div>
@@ -167,7 +177,7 @@
 						</span>
 					</div>
 					<p class="text-xs text-[#4B5563]">
-						Sudah termasuk <strong class="text-[#111111]">$2.00 kredit AI setiap 30 hari</strong> (otomatis rollover bahkan di paket tahunan).
+						Sudah termasuk <strong class="text-[#111111]">$2.00 kredit AI setiap 30 hari</strong> (terisi ulang otomatis setiap bulan meski berlangganan tahunan).
 					</p>
 				</div>
 
@@ -177,34 +187,44 @@
 						<div class="text-[11px] text-[#6B7280]">SAK EMKM 15 Tab</div>
 					</div>
 					<div class="rounded-xl border border-[#DCFCE7] bg-white p-2.5">
-						<div class="text-xs font-semibold text-[#111111]">Multimodal</div>
-						<div class="text-[11px] text-[#6B7280]">OCR &amp; Voice Note</div>
+						<div class="text-xs font-semibold text-[#111111]">Foto &amp; Suara</div>
+						<div class="text-[11px] text-[#6B7280]">Struk &amp; Voice Note</div>
 					</div>
 					<div class="rounded-xl border border-[#DCFCE7] bg-white p-2.5">
-						<div class="text-xs font-semibold text-[#111111]">Model Flagship</div>
+						<div class="text-xs font-semibold text-[#111111]">AI Kelas Atas</div>
 						<div class="text-[11px] text-[#6B7280]">GPT-4o &amp; Gemini</div>
 					</div>
 				</div>
 
 				<ul class="space-y-2.5 text-xs text-[#374151]">
 					<li class="flex items-start gap-2.5">
-						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
-						<span><strong>MCP Pembukuan SAK EMKM</strong> otomatis dari chat + sinkron Google Sheets 4 Workbook (15 Tab).</span>
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+						</span>
+						<span><strong>Pembukuan Otomatis SAK EMKM</strong> dari chat + sinkron ke 4 Google Sheets (15 Tab).</span>
 					</li>
 					<li class="flex items-start gap-2.5">
-						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+						</span>
 						<span><strong>Ekspor &amp; Kirim Dokumen Bisnis</strong> (Invoice, Kwitansi, PDF, Excel, DOCX langsung via WA).</span>
 					</li>
 					<li class="flex items-start gap-2.5">
-						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
-						<span><strong>Baca Foto Struk/Nota (OCR) &amp; Pesan Suara (Voice Note)</strong> + Web Search info terkini.</span>
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+						</span>
+						<span><strong>Baca Foto Struk/Nota &amp; Pesan Suara</strong> + Pencarian Info Internet terkini.</span>
 					</li>
 					<li class="flex items-start gap-2.5">
-						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+						</span>
 						<span><strong>Bebas Pilih Model AI Pro</strong> (Gemini Flash/Pro, GPT-4o) untuk Asisten Pribadi &amp; Admin Toko.</span>
 					</li>
 					<li class="flex items-start gap-2.5">
-						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+						<span class="w-4 h-4 rounded-full bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5">
+							<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+						</span>
 						<span><strong>Tetap Jalan Walau Saldo $0:</strong> otomatis turun aman ke Nemotron Free, Pembukuan &amp; Dokumen tetap aktif.</span>
 					</li>
 				</ul>
@@ -225,10 +245,10 @@
 						onclick={() => onSelectPro?.(isYearly ? 'yearly' : 'monthly')}
 						class="w-full px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#22C55E] hover:bg-[#16A34A] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
 					>
-						{busyOrder ? 'Membuat Checkout...' : buttonText}
+						{busyOrder ? 'Menyiapkan Pembayaran...' : buttonText}
 					</button>
 					<p class="text-[11px] text-[#6B7280] font-mono text-center">
-						Aktif otomatis · Quote Lock Midtrans berlaku 30 menit
+						Aktif otomatis · Harga Rupiah terkunci di Midtrans selama 30 menit
 					</p>
 				{/if}
 			</div>

@@ -1,0 +1,62 @@
+@startuml
+' Verified against: apps/api/src/routes/auth.ts, apps/api/src/modules/auth/auth.controller.ts, apps/api/src/lib/session.ts, apps/api/src/lib/session-revocation.ts
+mainframe sd UCD-AUT-02 — Logout Sesi Web
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:Owner / Admin</u>" as User
+boundary "<u>:DashboardNavbar</u>" as UI
+control "<u>:AuthController</u>" as Ctrl
+control "<u>:SessionRevocationService</u>" as RevSvc
+entity "<u>:RevocationCache</u>" as Cache
+
+User -> UI : clickLogout()
+activate UI
+UI -> Ctrl : requestLogout(sessionCookie)
+activate Ctrl
+Ctrl -> Ctrl : extractRawSessionToken(headers, cookie)
+
+opt token sesi tersedia
+  Ctrl -> Ctrl : verifySession(rawToken)
+  Ctrl -> RevSvc : revokeSession(rawToken, parsedPayload)
+  activate RevSvc
+  RevSvc -> Cache : storeLocalRevocation(revId, ttlSeconds)
+  activate Cache
+  Cache --> RevSvc : localStored
+  deactivate Cache
+  opt penyimpanan terdistribusi tersedia
+    RevSvc -> Cache : setDistributedRevocation(revId, ttlSeconds)
+    activate Cache
+    Cache --> RevSvc : distributedStored
+    deactivate Cache
+  end
+  RevSvc --> Ctrl : sessionRevoked
+  deactivate RevSvc
+end
+
+Ctrl -> Ctrl : clearSessionCookie()
+Ctrl --> UI : logoutSuccess(200)
+deactivate Ctrl
+UI --> User : redirectToLoginPage()
+deactivate UI
+@enduml

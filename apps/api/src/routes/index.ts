@@ -1,4 +1,5 @@
 import { Elysia } from "elysia";
+import { noCacheHeadersPlugin } from "../middleware/no-cache-headers.plugin";
 import { authRoutes } from "./auth";
 import { ownerRoutes } from "./owner";
 import { adminRoutes } from "./admin";
@@ -18,6 +19,7 @@ export * from "./internal";
  * Aggregated API Routes Plugin
  */
 export const apiRoutes = new Elysia({ prefix: "/api" })
+  .use(noCacheHeadersPlugin)
   .group("/auth", (app) => app.use(authRoutes))
   .group("/owner", (app) => app.use(ownerRoutes))
   .group("/admin", (app) => app.use(adminRoutes))

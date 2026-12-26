@@ -1,0 +1,149 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/jadwal/actions/create-schedule.action.ts, apps/api/src/modules/owner/jadwal/actions/check-schedule-availability.action.ts, apps/api/src/modules/chat/pipeline/schedule-owner-ai.executor.ts, apps/api/src/modules/chat/pipeline/schedule-batch.helper.ts, apps/api/src/modules/chat/pipeline/schedule-owner-fastpath.helper.ts, apps/api/src/modules/chat/pipeline/schedule-owner-confirmation.handler.ts
+mainframe sd UCD-JDW-03 — Membuat Jadwal (Tunggal & Batch via Web/Chat)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:Owner / AnggotaGrup</u>" as Actor
+boundary "<u>:WebOrChatBoundary</u>" as UI
+control "<u>:ScheduleControllerAndExecutor</u>" as Ctrl
+control "<u>:CreateScheduleAction</u>" as CreateAct
+participant "<u>:GoogleCalendarAPI</u>" as GCal
+entity "<u>:PendingAction</u>" as PendEnt
+entity "<u>:Schedule</u>" as SchedEnt
+entity "<u>:Reminder</u>" as RemEnt
+
+alt pembuatan jadwal langsung via Web Dashboard
+  Actor -> UI : submitNewSchedule(title, startAt, endAt)
+  activate UI
+  UI -> Ctrl : createSchedule(payload)
+  activate Ctrl
+  Ctrl -> CreateAct : createScheduleAction(ownerId, payload)
+  activate CreateAct
+  CreateAct -> SchedEnt : checkLocalOverlap(ownerId, startAt, endAt)
+  activate SchedEnt
+  SchedEnt --> CreateAct : localFree
+  deactivate SchedEnt
+  CreateAct -> GCal : queryFreeBusy(calId, startAt, endAt)
+  activate GCal
+  GCal --> CreateAct : freeBusyResult
+  deactivate GCal
+
+  break slot bentrok di lokal atau Google Calendar
+    CreateAct --> Ctrl : throwScheduleConflict(409)
+    Ctrl --> UI : conflictError(409)
+    UI --> Actor : displayConflictNotice()
+  end
+
+  opt Google Calendar terhubung
+    CreateAct -> GCal : insertCalendarEvent(calId, eventPayload)
+    activate GCal
+    GCal --> CreateAct : googleEventId
+    deactivate GCal
+  end
+
+  CreateAct -> SchedEnt : insertConfirmedSchedule(ownerId, payload, googleEventId)
+  activate SchedEnt
+  SchedEnt --> CreateAct : savedSchedule
+  deactivate SchedEnt
+  CreateAct -> RemEnt : syncScheduleReminders(savedSchedule)
+  activate RemEnt
+  RemEnt --> CreateAct : remindersCreated
+  deactivate RemEnt
+  CreateAct --> Ctrl : savedSchedule
+  deactivate CreateAct
+  Ctrl --> UI : scheduleCreated(201)
+  deactivate Ctrl
+  UI --> Actor : showNewScheduleOnCalendar()
+  deactivate UI
+else pembuatan jadwal tunggal / batch 2-langkah via Chat Bot
+  Actor -> UI : sendScheduleRequestChat(promptText)
+  activate UI
+  UI -> Ctrl : stageOwnerScheduleDraft(owner, payload, aiCandidates)
+  activate Ctrl
+
+  break grup mode admin (Opsi B) atau Google Calendar belum terhubung
+    Ctrl --> UI : rejectOrAskConnectCalendar()
+    UI --> Actor : deliverCalendarGuardReply()
+  end
+
+  loop untuk setiap kandidat jadwal (1 sampai maks. 15 item)
+    Ctrl -> GCal : checkAvailabilityWithFreeBusy(ownerId, item)
+    activate GCal
+    GCal --> Ctrl : availabilityResult
+    deactivate GCal
+  end
+
+  break seluruh kandidat bentrok
+    Ctrl --> UI : allSlotsConflictReply()
+    UI --> Actor : deliverConflictSummary()
+  end
+
+  Ctrl -> PendEnt : replaceScopedPendingAction(type="create_schedule", validItems, ttl15m)
+  activate PendEnt
+  PendEnt --> Ctrl : draftStaged
+  deactivate PendEnt
+  Ctrl --> UI : buildDraftConfirmationPrompt(validItems)
+  deactivate Ctrl
+  UI --> Actor : deliverDraftSummaryAskConfirm()
+
+  Actor -> UI : replyConfirmOrCancel("Ya" / "Batal")
+  UI -> Ctrl : tryProcessOwnerScheduleFastPath(owner, payload)
+  activate Ctrl
+  Ctrl -> PendEnt : findScopedPendingAction(ownerId, scope)
+  activate PendEnt
+  PendEnt --> Ctrl : pendingDraft
+  deactivate PendEnt
+
+  alt membalas Batal
+    Ctrl -> PendEnt : markPendingCancelled(pendingDraft.id)
+    activate PendEnt
+    PendEnt --> Ctrl : cancelled
+    deactivate PendEnt
+    Ctrl --> UI : cancelledReply()
+  else membalas Ya (Konfirmasi Fast-Path)
+    loop untuk setiap item pada pendingDraft (tunggal / batch)
+      Ctrl -> CreateAct : createScheduleAction(ownerId, item)
+      activate CreateAct
+      CreateAct -> GCal : insertCalendarEvent(calId, item)
+      activate GCal
+      GCal --> CreateAct : googleEventId
+      deactivate GCal
+      CreateAct -> SchedEnt : insertConfirmedScheduleAndReminders(item)
+      activate SchedEnt
+      SchedEnt --> CreateAct : created
+      deactivate SchedEnt
+      CreateAct --> Ctrl : itemSaved
+      deactivate CreateAct
+    end
+    Ctrl -> PendEnt : markPendingConfirmed(pendingDraft.id)
+    activate PendEnt
+    PendEnt --> Ctrl : confirmed
+    deactivate PendEnt
+    Ctrl --> UI : confirmedScheduleSummaryReply()
+  end
+  deactivate Ctrl
+  UI --> Actor : deliverFinalScheduleConfirmation()
+  deactivate UI
+end
+@enduml

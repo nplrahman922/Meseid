@@ -1,0 +1,36 @@
+name: Rollback Production (Meseid)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: "Git Tag atau Commit SHA tujuan rollback (contoh: v1.1.0)"
+        required: true
+      services:
+        description: "Services yang di-rollback"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - api web
+          - api
+          - web
+          - bot
+
+concurrency:
+  group: meseid-prod-deploy
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Rollback Production Server
+    runs-on: [self-hosted, linux, meseid-prod]
+    steps:
+      - name: Checkout rollback script
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/deploy
+      - name: Execute rollback script
+        run: |
+          bash ./scripts/deploy/rollback-release.sh "${{ inputs.target_ref }}" "${{ inputs.services }}"

@@ -75,7 +75,7 @@ export async function submitOnboarding(
 		if (!res.ok) {
 			return {
 				success: false,
-				error: json.message || 'Failed to persist onboarding setup.'
+				error: json.message || 'Gagal menyimpan pengaturan awal usaha.'
 			};
 		}
 
@@ -85,7 +85,7 @@ export async function submitOnboarding(
 		console.error('Error submitting onboarding setup:', err);
 		return {
 			success: false,
-			error: err.message || 'Network error while saving onboarding setup.'
+			error: err.message || 'Gangguan koneksi saat menyimpan pengaturan awal.'
 		};
 	}
 }

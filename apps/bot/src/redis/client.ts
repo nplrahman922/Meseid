@@ -51,13 +51,15 @@ export async function getRedisClient(): Promise<Redis | null> {
     await client.connect();
     await client.ping();
 
-    redisLogger.info(`Koneksi Redis aktif & siap melayani di ${redisUrl.replace(/:[^:@]+@/, ':***@')}`);
+    const maskedUrl = redisUrl.replace(/:[^:@]+@/, ':***@');
+    redisLogger.info(`Koneksi Redis aktif & siap melayani di ${maskedUrl}`);
     redisClient = client;
     isInitialized = true;
     return redisClient;
   } catch (err: any) {
+    const maskedUrl = redisUrl.replace(/:[^:@]+@/, ':***@');
     redisLogger.warn(
-      `Tidak dapat terhubung ke Redis server (${redisUrl}): ${err.message}. Otomatis fallback ke file storage lokal.`
+      `Tidak dapat terhubung ke Redis server (${maskedUrl}): ${err.message}. Otomatis fallback ke file storage lokal.`
     );
     redisClient = null;
     isInitialized = true;

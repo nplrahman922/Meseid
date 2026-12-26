@@ -1,5 +1,5 @@
 import type { Context } from "elysia";
-import { env } from "../../../config/env";
+import { verifyInternalSecret } from "../../../lib/security-sanitize";
 import { adminSql } from "../../../db/client";
 import { checkChannelConflict } from "../actions/check-channel-conflict.action";
 
@@ -19,7 +19,7 @@ export async function checkChannelConflictController(
   }>
 ) {
   const secretHeader = ctx.headers["x-internal-secret"];
-  if (!secretHeader || secretHeader !== env.INTERNAL_API_SECRET) {
+  if (!verifyInternalSecret(secretHeader)) {
     ctx.set.status = 401;
     return {
       status: "error",
@@ -48,6 +48,7 @@ export async function checkChannelConflictController(
 
   return {
     status: "ok",
-    ...result,
+    isConflict: result.isConflict,
+    reason: result.reason,
   };
 }

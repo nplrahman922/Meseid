@@ -1,0 +1,107 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/personalisasi/controllers/get-personalisasi.controller.ts, apps/api/src/modules/owner/personalisasi/controllers/update-personalisasi.controller.ts, apps/api/src/modules/owner/personalisasi/controllers/simulate-persona-chat.controller.ts, apps/api/src/modules/owner/personalisasi/actions/simulate-persona-chat.action.ts
+mainframe sd UCD-KNF-07 — Mengonfigurasi Dual Persona & Preset Model Free
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:PersonaBotRoot</u>" as UI
+control "<u>:PersonalisasiController</u>" as Ctrl
+control "<u>:SimulatePersonaAction</u>" as Sim
+participant "<u>:AIProvider</u>" as AI
+entity "<u>:BotConfig</u>" as BotEnt
+entity "<u>:AiModelPreset</u>" as PresetEnt
+entity "<u>:KnowledgeBase</u>" as KbEnt
+
+Owner -> UI : openPersonaBotPage()
+activate UI
+UI -> Ctrl : getPersonalisasi()
+activate Ctrl
+Ctrl -> BotEnt : findBotConfigAndExtractStyles(ownerId)
+activate BotEnt
+BotEnt --> Ctrl : dualPersonaConfig
+deactivate BotEnt
+Ctrl --> UI : renderPersonaForm(dualPersonaConfig)
+deactivate Ctrl
+
+Owner -> UI : saveDualPersona(formPayload)
+UI -> Ctrl : updatePersonalisasi(formPayload)
+activate Ctrl
+opt prompt mentah tidak diisi & gaya bicara/aturan diisi
+  Ctrl -> Ctrl : compilePersonaPrompt(styles, customRules)
+end
+opt field preset model disertakan
+  Ctrl -> PresetEnt : validatePresetTierAccess(ownerId, modelId)
+  activate PresetEnt
+  break model tidak ditemukan atau butuh paket Pro
+    PresetEnt --> Ctrl : throwModelAccessError(400/403)
+    Ctrl --> UI : modelAccessDenied(400/403)
+    UI --> Owner : showTierUpgradeNotice()
+  end
+  PresetEnt --> Ctrl : canonicalPreset
+  deactivate PresetEnt
+end
+Ctrl -> BotEnt : upsertDualPersonaConfig(ownerId, compiledPayload)
+activate BotEnt
+BotEnt --> Ctrl : configSaved
+deactivate BotEnt
+Ctrl --> UI : savePersonaSuccess(200)
+deactivate Ctrl
+
+opt owner menjalankan simulasi chat persona bot (extend)
+  Owner -> UI : sendSimulationMessage(persona, testMessage)
+  UI -> Ctrl : simulatePersonaChat(persona, testMessage)
+  activate Ctrl
+  break pesan uji kosong
+    Ctrl --> UI : badRequestError(400)
+    UI --> Owner : showEmptyMessageWarning()
+  end
+
+  Ctrl -> Sim : runSimulation(ownerId, persona, testMessage)
+  activate Sim
+  Sim -> KbEnt : loadChatContextAndOperatingHours(ownerId, persona)
+  activate KbEnt
+  KbEnt --> Sim : chatContext
+  deactivate KbEnt
+  Sim -> PresetEnt : resolveRuntimePresetAndCheckAllowance(ownerId, persona)
+  activate PresetEnt
+  PresetEnt --> Sim : allowanceResult(allowed, preset)
+  deactivate PresetEnt
+
+  alt kuota harian atau saldo AI habis
+    Sim --> Ctrl : quotaBlockReply
+  else kuota mencukupi
+    Sim -> AI : executeDiscussionLoop(chatContext, preset, testMessage)
+    activate AI
+    AI --> Sim : simulatedReply
+    deactivate AI
+    Sim --> Ctrl : simulationResult(replyText, modelName, botName)
+  end
+  deactivate Sim
+  Ctrl --> UI : renderSimulationBubble(200)
+  deactivate Ctrl
+end
+
+UI --> Owner : displayUpdatedPersonaOrPreview()
+deactivate UI
+@enduml

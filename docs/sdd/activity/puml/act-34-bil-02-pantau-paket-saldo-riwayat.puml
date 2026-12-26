@@ -1,0 +1,51 @@
+@startuml
+' Verified against: apps/api/src/modules/billing/actions/get-billing-summary.action.ts, apps/api/src/modules/billing/actions/list-packages-live-idr.action.ts, apps/api/src/modules/billing/actions/list-credit-ledger.action.ts, apps/api/src/modules/billing/actions/list-payment-history.action.ts, apps/api/src/modules/billing/actions/check-ai-allowance.action.ts, apps/api/src/modules/fx/actions/get-effective-fx-rate.action.ts
+title UCD-BIL-02 — Memantau Paket, Kuota/Saldo USD & Riwayat Bayar (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Langganan & Kredit AI pada Dashboard Owner;
+
+|Sistem Meseid|
+:Menjalankan lazy rollover dompet (reset kuota harian/mingguan Free, kadaluarsa lot top-up & siklus $2.00 Pro);
+:Memeriksa cache kurs USD/IDR efektif (< 6 jam);
+if () then ([cache & kurs DB masih segar])
+  :Menggunakan kurs FX efektif tersimpan;
+else ([kurs kedaluwarsa > 6 jam])
+  |FX Oracle|
+  :Mengambil kurs USD/IDR terbaru dengan penjaga anomali lonjakan > 10%;
+  |Sistem Meseid|
+  :Menyimpan kurs valid ke cache & basis data;
+endif
+
+|Sistem Meseid|
+:Menghitung harga IDR dinamis paket & top-up (manual override atau auto-FX dibulatkan kelipatan Rp 500);
+:Memuat status langganan, buku besar kredit (credit ledger) & riwayat pembayaran;
+if () then ([masa aktif Pro habis atau saldo kredit Pro = $0.00])
+  :Mengaktifkan mode Graceful Fallback ke preset model Free (fitur Pro aktif tetap terlindungi sesuai aturan);
+else ([kuota / saldo normal])
+  |Sistem Meseid|
+  :Menampilkan status paket & sisa kuota/saldo penuh;
+endif
+
+|Owner Bisnis|
+:Melihat ringkasan paket aktif, saldo USD, kurs IDR live, buku besar & riwayat transaksi;
+stop
+@enduml

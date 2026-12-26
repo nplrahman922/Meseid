@@ -14,6 +14,9 @@ import {
   toggleAdminPresetController,
   deleteAdminPresetController,
   testAdminPresetController,
+  getCopilotConfigController,
+  updateCopilotConfigController,
+  testCopilotToolCallingController,
 } from "../modules/admin/ai-platform";
 
 const providerBodySchema = t.Object({
@@ -109,4 +112,27 @@ export const adminAiPlatformRoutes = new Elysia()
   .post("/ai/presets/:id/test", testAdminPresetController as any, {
     params: t.Object({ id: t.String() }),
     body: t.Optional(t.Object({ prompt: t.Optional(t.String()) })),
+  })
+  .get("/ai/copilot-config", getCopilotConfigController as any)
+  .put("/ai/copilot-config", updateCopilotConfigController as any, {
+    body: t.Object({
+      isEnabled: t.Optional(t.Boolean()),
+      primaryProviderId: t.Optional(t.Union([t.String(), t.Null()])),
+      primaryModelId: t.Optional(t.Union([t.String(), t.Null()])),
+      fallbackProviderId: t.Optional(t.Union([t.String(), t.Null()])),
+      fallbackModelId: t.Optional(t.Union([t.String(), t.Null()])),
+      proDailyMessageLimit: t.Optional(t.Number()),
+      maxToolIterations: t.Optional(t.Number()),
+      maxOutputTokens: t.Optional(t.Number()),
+      temperature: t.Optional(t.Number()),
+      proposalTtlMinutes: t.Optional(t.Number()),
+    }),
+  })
+  .post("/ai/copilot-config/test", testCopilotToolCallingController as any, {
+    body: t.Optional(
+      t.Object({
+        primaryProviderId: t.Optional(t.Union([t.String(), t.Null()])),
+        primaryModelId: t.Optional(t.Union([t.String(), t.Null()])),
+      })
+    ),
   });

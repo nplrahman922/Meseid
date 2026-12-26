@@ -2,7 +2,10 @@ import { modelCatalog } from './catalog/model-catalog';
 import { syncModelsWithVercel as syncModelsFn } from './catalog/model-sync';
 import { executeChatCompletion } from './client/gateway-client';
 import { chatWithFallback as chatFallbackFn } from './client/chat-fallback';
-import { distillConversationContext as distillFn } from './distiller/memory-distiller';
+import {
+  distillConversationContext as distillFn,
+  type DistillConversationOptions,
+} from './distiller/memory-distiller';
 import { extractChatResponse as extractFn } from './extractor/chat-extractor';
 import { probeModelHealth as probeFn, testFreeModel as testModelFn } from './probe/model-probe';
 import { JsonParser } from './parser/json-parser';
@@ -57,9 +60,10 @@ export class AiAdapter {
 
   distillConversationContext(
     history: Array<{ role: 'user' | 'assistant'; content: string }>,
-    latestMessage?: string
+    latestMessage?: string,
+    modelOrOptions?: string | DistillConversationOptions
   ): Promise<string | null> {
-    return distillFn(history, latestMessage);
+    return distillFn(history, latestMessage, modelOrOptions);
   }
 
   extractChatResponse(

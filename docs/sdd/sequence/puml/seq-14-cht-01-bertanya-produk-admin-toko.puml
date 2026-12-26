@@ -1,0 +1,130 @@
+@startuml
+' Verified against: apps/bot/src/common/chat.pacer.ts, apps/api/src/modules/chat/chat.service.ts, apps/api/src/modules/chat/pipeline/access-gate.ts, apps/api/src/modules/chat/pipeline/operating-hours.evaluator.ts, apps/api/src/modules/chat/pipeline/discussion-orchestrator.ts, apps/api/src/modules/chat/pipeline/reply-finalizer.ts
+mainframe sd UCD-CHT-01 — Bertanya Produk & Info Toko (Admin Toko / KB Publik)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:Pembeli / AnggotaGrup</u>" as Customer
+boundary "<u>:BotGateway</u>" as BotGw
+control "<u>:ChatService</u>" as ChatSvc
+control "<u>:DiscussionOrchestrator</u>" as Orch
+participant "<u>:AIProvider</u>" as AI
+entity "<u>:AccessAndContext</u>" as CtxEnt
+entity "<u>:ConversationStore</u>" as ConvEnt
+entity "<u>:UnansweredQuestion</u>" as UnansEnt
+
+Customer -> BotGw : sendProductQuestion(message)
+activate BotGw
+loop akumulasi burst ChatPacer (15-20 detik) + presence composing
+  BotGw -> BotGw : debounceAndMergeBurst(message)
+end
+BotGw -> ChatSvc : processInboundMessage(payload)
+activate ChatSvc
+
+ChatSvc -> CtxEnt : resolveOwnerAndCheckIdempotency(payload)
+activate CtxEnt
+CtxEnt --> ChatSvc : ownerContext
+deactivate CtxEnt
+
+break kanal tidak terdaftar, akun suspended, atau pesan duplikat
+  ChatSvc --> BotGw : ignoredResponse()
+end
+
+ChatSvc -> CtxEnt : evaluateAccessGateAndOperatingHours(owner, payload)
+activate CtxEnt
+CtxEnt --> ChatSvc : gateDecision(allowed, outOfHours, persona="admin")
+deactivate CtxEnt
+
+break kontak diblokir atau tidak masuk whitelist
+  ChatSvc --> BotGw : ignoredResponse()
+end
+
+break di luar jam operasional atau ancaman keamanan
+  ChatSvc -> ConvEnt : persistQuickReply(outOfHoursOrSafetyReply)
+  activate ConvEnt
+  ConvEnt --> ChatSvc : persisted
+  deactivate ConvEnt
+  ChatSvc --> BotGw : sendEarlyReply()
+  BotGw --> Customer : deliverAutoReply()
+end
+
+ChatSvc -> CtxEnt : loadPublicKbAndCheckAiAllowance(ownerId)
+activate CtxEnt
+CtxEnt --> ChatSvc : publicKbContextAndAllowance
+deactivate CtxEnt
+
+break kuota AI habis (extend Fallback)
+  ChatSvc --> BotGw : quotaLimitFallbackReply()
+  BotGw --> Customer : deliverFallbackReply()
+end
+
+ChatSvc -> ConvEnt : readMemoryWindowAndSaveUserMsg(ownerId, threadId)
+activate ConvEnt
+ConvEnt --> ChatSvc : recentTurns
+deactivate ConvEnt
+
+ChatSvc -> Orch : executeDiscussionLoop(publicKbContext, recentTurns, msg)
+activate Orch
+Orch -> AI : generateDraftRound1(prompt, kbPublic)
+activate AI
+AI --> Orch : rawDraft1
+deactivate AI
+Orch -> Orch : cleanThinkingAndAuditGuardrail(rawDraft1)
+
+alt draf putaran 1 lolos guardrail
+  Orch -> Orch : flushCollectedAiUsage()
+else draf ditolak — jalankan putaran 2 atau catat pertanyaan tak terjawab
+  Orch -> AI : generateDraftRound2WithCritique(critiquePrompt)
+  activate AI
+  AI --> Orch : rawDraft2
+  deactivate AI
+  Orch -> Orch : cleanThinkingAndAuditGuardrail(rawDraft2)
+  opt putaran 2 gagal atau informasi tidak ada di KB (extend)
+    Orch -> UnansEnt : recordUnansweredQuestion(ownerId, question, reason)
+    activate UnansEnt
+    UnansEnt --> Orch : logged
+    deactivate UnansEnt
+  end
+  Orch -> Orch : flushCollectedAiUsage()
+end
+Orch --> ChatSvc : finalizedReply(replyText, kbMediaIds)
+deactivate Orch
+
+opt kbMediaIds relevan & lolos cooldown foto
+  ChatSvc -> CtxEnt : resolveKbMediaAttachments(ownerId, kbMediaIds)
+  activate CtxEnt
+  CtxEnt --> ChatSvc : mediaAttachments[]
+  deactivate CtxEnt
+end
+
+ChatSvc -> ConvEnt : persistAssistantReplyAndChatLog(replyText)
+activate ConvEnt
+ConvEnt --> ChatSvc : persisted
+deactivate ConvEnt
+ChatSvc --> BotGw : successReply(replyText, mediaAttachments)
+deactivate ChatSvc
+
+BotGw -> BotGw : calculateDynamicTypingDelay(replyLength)
+BotGw --> Customer : deliverAdminTokoReplyAndPhotos()
+deactivate BotGw
+@enduml

@@ -1,0 +1,62 @@
+@startuml
+' Verified against: apps/api/src/modules/chat/pipeline/schedule-customer-booking.handler.ts, apps/api/src/modules/chat/pipeline/schedule-customer-booking.executor.ts, apps/api/src/modules/chat/pipeline/customer-booking-intent.helper.ts, apps/api/src/modules/chat/pipeline/booking-owner-notifier.ts
+title UCD-JDW-06 — Mengajukan Booking Janji Temu (2-Langkah) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Pembeli|
+start
+:Mengirim permintaan booking janji temu beserta tanggal & jam via WhatsApp / Telegram;
+
+|Sistem Meseid|
+:Memeriksa apakah saklar booking pelanggan diaktifkan oleh Owner;
+if () then ([fitur booking nonaktif])
+  :Menjawab melalui Admin Toko bahwa layanan booking tidak aktif;
+  |Pembeli|
+  :Menerima informasi booking tidak tersedia;
+  stop
+else ([fitur booking aktif])
+  |AI Provider|
+  :Mengekstrak niat booking, layanan, tanggal, waktu & durasi;
+  |Sistem Meseid|
+  :Memeriksa ketersediaan slot pada jadwal lokal & Google Calendar;
+  |Google Calendar|
+  :Mengembalikan status FreeBusy slot yang diminta;
+  |Sistem Meseid|
+  if () then ([slot sudah terisi / bentrok])
+    :Mencari hingga 3 rekomendasi slot kosong terdekat;
+    :Mengirim pesan slot penuh beserta 3 alternatif jam kosong;
+    |Pembeli|
+    :Menerima rekomendasi slot alternatif;
+    stop
+  else ([slot tersedia])
+    |Sistem Meseid|
+    :Menyimpan draf booking 2-langkah & meminta konfirmasi Pembeli;
+    |Pembeli|
+    :Mengonfirmasi persetujuan pengajuan booking ("Ya");
+    |Sistem Meseid|
+    :Memverifikasi ulang ketersediaan slot & menyimpan booking berstatus pending;
+    :Mengirim notifikasi permintaan booking baru ke Owner;
+    :Mengirim balasan bahwa pengajuan booking menunggu persetujuan Owner;
+  endif
+endif
+
+|Pembeli|
+:Menerima status pengajuan booking pending;
+stop
+@enduml

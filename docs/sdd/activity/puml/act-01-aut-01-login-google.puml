@@ -1,0 +1,96 @@
+@startuml
+' Verified against: apps/api/src/routes/auth.ts, apps/api/src/modules/auth/auth.controller.ts, apps/api/src/modules/auth/auth.model.ts, apps/api/src/adapters/oauth/google.ts
+title UCD-AUT-01 — Login dengan Akun Google (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis / Admin Sistem|
+start
+:Membuka halaman login;
+:Memilih "Masuk dengan Google";
+
+|Sistem Meseid|
+:Menghasilkan parameter state anti-CSRF;
+:Mengarahkan ke halaman persetujuan Google;
+
+|Google OAuth 2.0|
+:Menampilkan pilihan akun Google & izin dasar;
+
+|Owner Bisnis / Admin Sistem|
+:Memilih akun & merespons persetujuan izin;
+if () then ([izin ditolak / batal])
+  |Sistem Meseid|
+  :Membatalkan proses login & menampilkan pesan error;
+  |Owner Bisnis / Admin Sistem|
+  :Melihat pesan gagal login;
+  stop
+else ([izin disetujui])
+  |Google OAuth 2.0|
+  :Mengembalikan kode otorisasi & state;
+endif
+
+|Sistem Meseid|
+:Memvalidasi parameter state anti-CSRF;
+if () then ([state tidak valid])
+  :Menolak permintaan, mencatat log & menampilkan pesan sesi tidak valid;
+  |Owner Bisnis / Admin Sistem|
+  :Melihat pesan verifikasi gagal;
+  stop
+else ([state valid])
+  |Sistem Meseid|
+  :Menukar kode otorisasi ke Google;
+endif
+
+|Google OAuth 2.0|
+:Memverifikasi kode & mengembalikan profil identitas;
+
+|Sistem Meseid|
+:Mencocokkan identitas pengguna di basis data;
+if () then ([pengguna baru])
+  :Membuat akun pengguna & tenant awal secara otomatis;
+else ([pengguna terdaftar])
+  |Sistem Meseid|
+  if () then ([akun ditangguhkan])
+    :Memblokir akses operasional & menampilkan layar akun ditangguhkan;
+    |Owner Bisnis / Admin Sistem|
+    :Melihat status akun ditangguhkan;
+    stop
+  else ([akun aktif])
+    |Sistem Meseid|
+    :Memuat profil & menyinkronkan data akun;
+  endif
+endif
+
+|Sistem Meseid|
+:Menerbitkan sesi autentikasi aman;
+if () then ([peran = Admin Sistem])
+  :Mengarahkan ke Dashboard Admin;
+else ([peran = Owner Bisnis])
+  |Sistem Meseid|
+  if () then ([belum onboarding])
+    :Mengarahkan ke halaman Onboarding Usaha;
+  else ([sudah onboarding])
+    |Sistem Meseid|
+    :Mengarahkan ke Dashboard Owner;
+  endif
+endif
+
+|Owner Bisnis / Admin Sistem|
+:Melihat halaman tujuan sesuai peran;
+stop
+@enduml

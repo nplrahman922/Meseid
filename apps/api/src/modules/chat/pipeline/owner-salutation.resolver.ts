@@ -12,13 +12,22 @@ export interface OwnerSalutationInput {
   senderName?: string | null;
 }
 
+function pickPrimarySalutationOption(raw: string): string {
+  const options = raw
+    .split(/\s+(?:atau|or)\s+|\s*\/\s*/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return options[0] || raw;
+}
+
 function cleanSalutation(raw?: string | null, fallbackName?: string | null): string | null {
   if (!raw) return null;
+  const primaryOption = pickPrimarySalutationOption(raw);
   const resolvedPlaceholder = fallbackName?.trim()
-    ? raw
+    ? primaryOption
         .replace(/\(\s*(?:nama\s*(?:whatsapp|wa)?|name)\s*\)/gi, ` ${fallbackName.trim()} `)
         .replace(/\{\s*(?:nama(?:_whatsapp)?|name)\s*\}/gi, ` ${fallbackName.trim()} `)
-    : raw
+    : primaryOption
         .replace(/\(\s*(?:nama\s*(?:whatsapp|wa)?|name)\s*\)/gi, " ")
         .replace(/\{\s*(?:nama(?:_whatsapp)?|name)\s*\}/gi, " ");
 

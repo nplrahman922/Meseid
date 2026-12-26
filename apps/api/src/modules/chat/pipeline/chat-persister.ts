@@ -10,6 +10,11 @@ import {
   resolveInboundPersistMetadata,
   type PersistInboundMetadataOptions,
 } from "./schedule-reply-metadata.helper";
+import {
+  publishAdminRealtimeEvent,
+  publishOwnerRealtimeEvent,
+  type OwnerRealtimeDomain,
+} from "../../realtime";
 
 const chatLogger = createModuleLogger("chat-persister");
 
@@ -62,6 +67,17 @@ export class ChatPersister {
         WHERE channel = ${payload.channel} AND external_message_id = ${payload.external_message_id};
       `;
     });
+
+    const ownerDomains: OwnerRealtimeDomain[] = ["beranda", "kanal", "langganan"];
+    const intent = String(aiResult.intent || "").toLowerCase();
+    if (intent.includes("transaction") || intent.includes("finance") || intent.includes("report")) {
+      ownerDomains.push("keuangan", "dokumen");
+    }
+    if (intent.includes("schedule") || intent.includes("booking")) {
+      ownerDomains.push("jadwal");
+    }
+    publishOwnerRealtimeEvent(owner.owner_id, ownerDomains, "chat_assistant_response");
+    publishAdminRealtimeEvent(["admin-overview", "admin-tokens"], "chat_assistant_response");
   }
 
   /**
@@ -121,6 +137,17 @@ export class ChatPersister {
         WHERE channel = ${payload.channel} AND external_message_id = ${payload.external_message_id};
       `;
     });
+
+    const ownerDomains: OwnerRealtimeDomain[] = ["beranda", "kanal"];
+    if (meta.intent === "transaction_confirm") {
+      ownerDomains.push("keuangan", "dokumen");
+    } else if (meta.intent === "schedule") {
+      ownerDomains.push("jadwal");
+    } else if (meta.intent === "quota_limit") {
+      ownerDomains.push("langganan", "persona");
+    }
+    publishOwnerRealtimeEvent(owner.owner_id, ownerDomains, `chat_${meta.intent}`);
+    publishAdminRealtimeEvent(["admin-overview"], `chat_${meta.intent}`);
   }
 
   /**
@@ -181,6 +208,9 @@ export class ChatPersister {
         WHERE channel = ${payload.channel} AND external_message_id = ${payload.external_message_id};
       `;
     });
+
+    publishOwnerRealtimeEvent(ownerId, ["kanal", "beranda"], "moderation_violation");
+    publishAdminRealtimeEvent(["admin-ops", "admin-overview"], "moderation_violation");
   }
 
   /**

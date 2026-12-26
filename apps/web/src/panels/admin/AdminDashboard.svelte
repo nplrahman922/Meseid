@@ -12,6 +12,8 @@
 	import PenangguhanAkunRoot from './penangguhan-akun/PenangguhanAkunRoot.svelte';
 	import { authState, checkAuth, logoutUser, requireAuth } from '../../auth/authStore';
 	import { formatAdminDateTime } from '../../lib/dateTime';
+	import { bumpAllAdminDomains } from '../../lib/realtime/refresh-store';
+	import { startRealtimeSync } from '../../lib/realtime/sse-client';
 
 	interface Props {
 		adminName?: string;
@@ -32,12 +34,14 @@
 	let isAuthorized = $state(false);
 	let currentDateTime = $state(formatAdminDateTime());
 	let clockInterval: ReturnType<typeof setInterval> | undefined;
+	let stopRealtime: (() => void) | null = null;
 
 	onMount(async () => {
 		// 1. Guard route: redirect if not logged in as admin
 		const ok = await requireAuth('admin');
 		if (ok) {
 			isAuthorized = true;
+			stopRealtime = startRealtimeSync('admin');
 		}
 
 		// 2. Real-time live clock ticking every second
@@ -50,6 +54,7 @@
 		if (clockInterval) {
 			clearInterval(clockInterval);
 		}
+		stopRealtime?.();
 	});
 
 	let activeTab = $state('ringkasan');
@@ -94,7 +99,7 @@
 	function handleRefresh() {
 		currentDateTime = formatAdminDateTime();
 		checkAuth({ silent: true });
-		overviewRefreshSignal += 1;
+		bumpAllAdminDomains(true);
 	}
 
 	let helpNotice = $state<string | null>(null);

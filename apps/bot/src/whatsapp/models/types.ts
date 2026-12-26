@@ -46,6 +46,7 @@ export interface OutboundChatAttachment {
 export interface InboundApiResponse {
   status: 'success' | 'error' | 'ignored';
   reply_text?: string;
+  reply_bubbles?: string[];
   action_buttons?: ActionButton[];
   attachments?: OutboundChatAttachment[];
   error?: string;

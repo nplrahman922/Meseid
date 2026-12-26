@@ -35,10 +35,10 @@ export class DefaultGoogleOAuthAdapter implements GoogleOAuthAdapter {
     redirectUriOverride?: string,
     scopes?: string[]
   ): string {
-    const requestedScopes =
-      scopes && scopes.length > 0
-        ? Array.from(new Set(["openid", "email", "profile", ...scopes])).join(" ")
-        : "openid email profile";
+    const hasFeatureScopes = Boolean(scopes && scopes.length > 0);
+    const requestedScopes = hasFeatureScopes
+      ? Array.from(new Set(["openid", "email", "profile", ...(scopes || [])])).join(" ")
+      : "openid email profile";
 
     const params = new URLSearchParams({
       client_id: env.GOOGLE_CLIENT_ID,
@@ -46,10 +46,15 @@ export class DefaultGoogleOAuthAdapter implements GoogleOAuthAdapter {
       response_type: "code",
       scope: requestedScopes,
       state,
-      access_type: "offline",
       include_granted_scopes: "true",
-      prompt: "consent",
     });
+
+    // Minta offline refresh token & layar consent hanya saat menghubungkan fitur Calendar/Drive.
+    // Login SSO harian biasa cukup autentikasi ringan tanpa layar izin berulang.
+    if (hasFeatureScopes) {
+      params.set("access_type", "offline");
+      params.set("prompt", "consent");
+    }
     return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
   }
 

@@ -13,6 +13,7 @@
 		initialCategory?: string;
 		initialContent?: string;
 		initialIsInternal?: boolean;
+		initialSendAsSeparateBubble?: boolean;
 		initialMedia?: KnowledgeBaseMedia[];
 		availableCategories?: string[];
 		onSave?: (payload: NewEntryPayload, pendingMedia: PendingMediaUpload[]) => Promise<void> | void;
@@ -27,6 +28,7 @@
 		initialCategory = 'Produk / Harga',
 		initialContent = '',
 		initialIsInternal = false,
+		initialSendAsSeparateBubble = false,
 		initialMedia = [],
 		availableCategories = ['Produk / Harga', 'Jam operasional', 'Produk', 'FAQ', 'Kebijakan'],
 		onSave,
@@ -40,6 +42,7 @@
 	let isCustomCat = $state(false);
 	let content = $state('');
 	let isInternal = $state(false);
+	let sendAsSeparateBubble = $state(false);
 	let existingMedia = $state<KnowledgeBaseMedia[]>([]);
 	let pendingUploads = $state<PendingMediaUpload[]>([]);
 	let isSaving = $state(false);
@@ -50,6 +53,7 @@
 			title = initialTitle;
 			content = initialContent;
 			isInternal = initialIsInternal ?? false;
+			sendAsSeparateBubble = initialSendAsSeparateBubble ?? false;
 			existingMedia = [...(initialMedia || [])];
 			pendingUploads = [];
 			errorMessage = '';
@@ -123,7 +127,8 @@
 						title: title.trim(),
 						category: finalCategory,
 						content: content.trim(),
-						is_internal: isInternal
+						is_internal: isInternal,
+						send_as_separate_bubble: isInternal ? false : sendAsSeparateBubble
 					},
 					pendingUploads
 				);
@@ -153,9 +158,14 @@
 					type="button"
 					onclick={onClose}
 					disabled={isSaving}
-					class="text-[#9CA3AF] hover:text-[#111111] text-lg font-bold p-1 cursor-pointer"
+					aria-label="Tutup modal"
+					title="Tutup"
+					class="text-[#9CA3AF] hover:text-[#111111] p-1 rounded-lg hover:bg-gray-100 cursor-pointer"
 				>
-					✕
+					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="18" y1="6" x2="6" y2="18" />
+						<line x1="6" y1="6" x2="18" y2="18" />
+					</svg>
 				</button>
 			</div>
 
@@ -247,6 +257,30 @@
 						<span class="font-medium text-[#111111]">Hanya untuk Asisten Bisnis (Internal / Rahasia)</span>
 						<p class="text-[11px] text-[#6B7280] leading-snug mt-0.5">
 							Jika dicentang, bot toko tidak akan memberikan jawaban ini ke pelanggan umum (hanya dipakai saat berkonsultasi dengan Owner).
+						</p>
+					</label>
+				</div>
+
+				<!-- Separate Chat Bubble Toggle (for Templates / Forms / QRIS) -->
+				<div class="flex items-start gap-2.5 p-3 rounded-xl border transition-opacity {isInternal ? 'bg-gray-50/60 border-[#E5E7EB] opacity-55' : 'bg-[#F0FDF4] border-[#BBF7D0]'}">
+					<input
+						id="entry-separate-bubble"
+						type="checkbox"
+						bind:checked={sendAsSeparateBubble}
+						disabled={isInternal}
+						class="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] text-[#0E6B2B] focus:ring-[#0E6B2B] cursor-pointer disabled:cursor-not-allowed"
+					/>
+					<label for="entry-separate-bubble" class="text-xs font-intel text-[#374151] {isInternal ? 'cursor-not-allowed' : 'cursor-pointer'}">
+						<span class="inline-flex items-center gap-1.5 font-medium text-[#111111]">
+							<svg class="w-3.5 h-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+								<path d="M8 9h8" />
+								<path d="M8 13h5" />
+							</svg>
+							<span>Kirim sebagai Bubble Pesan Terpisah</span>
+						</span>
+						<p class="text-[11px] text-[#6B7280] leading-snug mt-0.5">
+							Cocok untuk formulir pendaftaran, template pesan, atau instruksi QRIS agar terpisah dari kata pengantar admin dan mudah disalin pelanggan.
 						</p>
 					</label>
 				</div>

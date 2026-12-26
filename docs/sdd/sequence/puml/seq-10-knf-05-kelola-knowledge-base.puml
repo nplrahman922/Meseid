@@ -1,0 +1,130 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/kb/controllers/create-kb.controller.ts, apps/api/src/modules/owner/kb/controllers/upload-kb-media.controller.ts, apps/api/src/modules/owner/kb/actions/delete-kb.action.ts, apps/api/src/modules/owner/kb/controllers/list-unanswered-questions.controller.ts, apps/api/src/modules/owner/kb/controllers/resolve-unanswered-question.controller.ts
+mainframe sd UCD-KNF-05 — Mengelola Knowledge Base (Publik/Internal & Foto)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:KnowledgeBaseRoot</u>" as UI
+control "<u>:KbController</u>" as Ctrl
+entity "<u>:KnowledgeBase</u>" as KbEnt
+entity "<u>:KbMedia</u>" as MediaEnt
+entity "<u>:LocalStorage</u>" as FS
+entity "<u>:UnansweredQuestion</u>" as UnansEnt
+
+Owner -> UI : openKnowledgeBase()
+activate UI
+UI -> Ctrl : listKnowledgeBase(filters)
+activate Ctrl
+Ctrl -> KbEnt : findEntriesWithMedia(ownerId, filters)
+activate KbEnt
+KbEnt --> Ctrl : kbEntriesWithMedia
+deactivate KbEnt
+Ctrl --> UI : renderKbList(kbEntriesWithMedia)
+deactivate Ctrl
+
+alt tambah tunggal / impor batch CSV / sunting artikel
+  Owner -> UI : submitKbPayload(entries)
+  UI -> Ctrl : createOrUpdateKb(entries)
+  activate Ctrl
+  break judul atau konten kosong
+    Ctrl --> UI : validationError(400)
+    UI --> Owner : showValidationAlert()
+  end
+  Ctrl -> KbEnt : upsertOrBatchInsertKb(ownerId, entries)
+  activate KbEnt
+  KbEnt --> Ctrl : savedEntries
+  deactivate KbEnt
+  Ctrl --> UI : kbSaved(200/201)
+  deactivate Ctrl
+else hapus artikel KB beserta lampiran
+  Owner -> UI : confirmDeleteKb(kbId)
+  UI -> Ctrl : deleteKb(kbId)
+  activate Ctrl
+  Ctrl -> MediaEnt : deleteMediaRowsReturningKeys(ownerId, kbId)
+  activate MediaEnt
+  MediaEnt --> Ctrl : storageKeys[]
+  deactivate MediaEnt
+  Ctrl -> KbEnt : deleteKbEntry(ownerId, kbId)
+  activate KbEnt
+  KbEnt --> Ctrl : deleted
+  deactivate KbEnt
+  loop untuk setiap storageKey pada storageKeys
+    Ctrl -> FS : deleteKbMediaBinary(storageKey)
+    activate FS
+    FS --> Ctrl : unlinked
+    deactivate FS
+  end
+  Ctrl --> UI : kbDeleted(200)
+  deactivate Ctrl
+end
+
+opt kelola foto lampiran artikel KB
+  Owner -> UI : uploadKbPhoto(kbId, imageFile)
+  UI -> Ctrl : uploadKbMedia(kbId, imageFile)
+  activate Ctrl
+  Ctrl -> MediaEnt : countExistingMedia(ownerId, kbId)
+  activate MediaEnt
+  MediaEnt --> Ctrl : mediaCount
+  deactivate MediaEnt
+  break jumlah >= 3, MIME bukan JPG/PNG/WEBP, atau ukuran > 5 MB
+    Ctrl --> UI : mediaValidationError(400)
+    UI --> Owner : showMediaLimitError()
+  end
+  Ctrl -> FS : saveKbMediaBinary(ownerId, kbId, bytes)
+  activate FS
+  FS --> Ctrl : storageKey
+  deactivate FS
+  Ctrl -> MediaEnt : insertMediaMetadata(ownerId, kbId, storageKey)
+  activate MediaEnt
+  MediaEnt --> Ctrl : savedMedia
+  deactivate MediaEnt
+  Ctrl --> UI : mediaUploaded(201, savedMedia)
+  deactivate Ctrl
+end
+
+opt tinjau & selesaikan pertanyaan tak terjawab (extend)
+  Owner -> UI : openUnansweredQuestions()
+  UI -> Ctrl : listUnansweredQuestions(resolved=false)
+  activate Ctrl
+  Ctrl -> UnansEnt : findUnresolvedOrderedByFrequency(ownerId)
+  activate UnansEnt
+  UnansEnt --> Ctrl : unansweredList
+  deactivate UnansEnt
+  Ctrl --> UI : renderUnansweredCards(unansweredList)
+  deactivate Ctrl
+
+  Owner -> UI : resolveQuestion(questionId, resolvedByKbId)
+  UI -> Ctrl : resolveUnansweredQuestion(questionId, resolvedByKbId)
+  activate Ctrl
+  Ctrl -> UnansEnt : markResolved(ownerId, questionId, resolvedByKbId)
+  activate UnansEnt
+  UnansEnt --> Ctrl : resolvedRow
+  deactivate UnansEnt
+  Ctrl --> UI : questionResolved(200)
+  deactivate Ctrl
+end
+
+UI --> Owner : refreshKnowledgeBaseView()
+deactivate UI
+@enduml

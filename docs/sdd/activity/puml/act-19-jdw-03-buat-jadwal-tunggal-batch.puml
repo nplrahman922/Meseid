@@ -1,0 +1,76 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/jadwal/actions/create-schedule.action.ts, apps/api/src/modules/owner/jadwal/actions/check-schedule-availability.action.ts, apps/api/src/modules/chat/pipeline/schedule-owner-ai.executor.ts, apps/api/src/modules/chat/pipeline/schedule-batch.helper.ts, apps/api/src/modules/chat/pipeline/schedule-owner-fastpath.helper.ts, apps/api/src/modules/chat/pipeline/schedule-owner-confirmation.handler.ts
+title UCD-JDW-03 — Membuat Jadwal (Tunggal & Batch via Web/Chat) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner / Anggota Grup (Assistant)|
+start
+:Meminta pembuatan jadwal tunggal atau batch (via Web Dashboard atau Chat Bot);
+
+|Sistem Meseid|
+if () then ([melalui Chat Asisten (2-Langkah)])
+  :Memeriksa izin ruang chat (DM / Grup Assistant) & status koneksi Google Calendar;
+  if () then ([grup mode Admin / kalender belum terhubung])
+    :Menolak aksi kalender & mengirim pesan penjelasan;
+    |Owner / Anggota Grup (Assistant)|
+    :Melihat notifikasi tidak diizinkan / perlu tautkan kalender;
+    stop
+  else ([diizinkan & kalender aktif])
+    |Sistem Meseid|
+    :Mengekstrak 1 hingga 15 kandidat jadwal & memeriksa bentrok lokal;
+    |Google Calendar|
+    :Memeriksa ketersediaan slot FreeBusy seluruh kandidat;
+    |Sistem Meseid|
+    :Menyimpan draf pending (TTL 15 menit) & meminta konfirmasi cepat;
+    |Owner / Anggota Grup (Assistant)|
+    :Membalas "Ya" (konfirmasi Fast-Path) atau "Batal";
+    |Sistem Meseid|
+    if () then ([membalas Batal / kedaluwarsa])
+      :Membatalkan draf jadwal pending;
+      |Owner / Anggota Grup (Assistant)|
+      :Menerima pesan pembatalan draf;
+      stop
+    else ([membalas Ya])
+      |Sistem Meseid|
+      :Melanjutkan eksekusi penyimpanan jadwal terkonfirmasi;
+    endif
+  endif
+else ([melalui Web Dashboard])
+  |Sistem Meseid|
+  :Memvalidasi rentang waktu & memeriksa bentrok lokal;
+endif
+
+|Google Calendar|
+:Memverifikasi FreeBusy & membuat event kalender baru (bila terhubung);
+
+|Sistem Meseid|
+if () then ([slot bentrok])
+  :Menolak pembuatan jadwal & mengirim peringatan bentrok;
+  |Owner / Anggota Grup (Assistant)|
+  :Melihat peringatan konflik jadwal;
+  stop
+else ([slot tersedia & berhasil dibuat])
+  |Sistem Meseid|
+  :Menyimpan jadwal terkonfirmasi & menyusun antrean pengingat otomatis;
+endif
+
+|Owner / Anggota Grup (Assistant)|
+:Melihat konfirmasi jadwal tunggal / batch berhasil dibuat;
+stop
+@enduml

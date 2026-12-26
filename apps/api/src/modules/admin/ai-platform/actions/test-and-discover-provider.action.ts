@@ -1,6 +1,6 @@
 import type { Tx } from "../../../../db/client";
-import { env } from "../../../../config/env";
 import { decryptBytes } from "../../../../lib/crypto";
+import { redactSecrets, validateProviderBaseUrl } from "../../../../lib/security-sanitize";
 import type { DiscoveredProviderModel } from "../ai-platform.types";
 
 async function loadProviderCredentials(tx: Tx, providerId: string) {
@@ -17,8 +17,6 @@ async function loadProviderCredentials(tx: Tx, providerId: string) {
   let apiKey = "";
   if (row.api_key_enc) {
     apiKey = decryptBytes(row.api_key_enc);
-  } else if (row.driver_type === "vercel_gateway") {
-    apiKey = env.AI_PROVIDER_API_KEY || "";
   }
 
   const extraHeaders: Record<string, string> =
@@ -28,7 +26,7 @@ async function loadProviderCredentials(tx: Tx, providerId: string) {
     id: String(row.id),
     providerCode: String(row.provider_code),
     driverType: String(row.driver_type),
-    baseUrl: String(row.base_url).replace(/\/+$/, ""),
+    baseUrl: validateProviderBaseUrl(String(row.base_url)),
     apiKey,
     extraHeaders,
   };
@@ -61,7 +59,7 @@ export async function testAiProviderAction(tx: Tx, providerId: string) {
     latencyMs = Date.now() - start;
 
     if (!res.ok) {
-      const txt = await res.text().catch(() => "");
+      const txt = redactSecrets(await res.text().catch(() => ""));
       errorMsg = `HTTP ${res.status}: ${txt.slice(0, 200)}`;
     } else {
       const json = (await res.json().catch(() => ({}))) as any;
@@ -71,7 +69,7 @@ export async function testAiProviderAction(tx: Tx, providerId: string) {
     }
   } catch (err: any) {
     latencyMs = Date.now() - start;
-    errorMsg = err?.name === "AbortError" ? "Timeout > 12 detik" : err?.message || "Koneksi gagal";
+    errorMsg = err?.name === "AbortError" ? "Timeout > 12 detik" : redactSecrets(err?.message || "Koneksi gagal");
   } finally {
     clearTimeout(timer);
   }
@@ -123,7 +121,7 @@ export async function discoverProviderModelsAction(
       signal: controller.signal,
     });
     if (!res.ok) {
-      const txt = await res.text().catch(() => "");
+      const txt = redactSecrets(await res.text().catch(() => ""));
       throw new Error(`Provider mengembalikan HTTP ${res.status}: ${txt.slice(0, 180)}`);
     }
     const json = (await res.json()) as any;

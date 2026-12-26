@@ -127,12 +127,14 @@ export interface AiScheduleItem {
 
 export interface AiExtractionResult {
   reply: string;
+  reply_bubbles?: string[];
   intent: 'expense' | 'income' | 'inquiry' | 'schedule' | 'general';
   sentiment: 'positive' | 'neutral' | 'negative';
   summary: string;
   transaction: AiTransactionItem | null;
   transactions?: AiTransactionItem[];
   schedule?: AiScheduleItem | null;
+  schedules?: AiScheduleItem[];
   finance_mcp?: any;
   kb_media_ids?: string[];
   model_used: string;
@@ -225,6 +227,7 @@ export interface BusinessContext {
   supportsWebSearch?: boolean;
   injectedFinanceSkills?: string;
   hasKbMedia?: boolean;
+  multiBubbleReplyEnabled?: boolean;
   recentTurns?: ConversationTurn[];
 }
 

@@ -139,11 +139,15 @@
 				<!-- 6. WhatsApp connection and its risks (SPECIAL HIGHLIGHT) -->
 				<section class="p-5 rounded-2xl bg-amber-50/70 border-2 border-amber-300/80 space-y-4">
 					<div class="flex items-center gap-2.5 text-amber-900 font-intel font-semibold text-base">
-						<span class="text-xl">⚠️</span>
+						<svg class="w-5 h-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+							<line x1="12" y1="9" x2="12" y2="13" />
+							<line x1="12" y1="17" x2="12.01" y2="17" />
+						</svg>
 						<span>6. Koneksi WhatsApp dan Risikonya</span>
 					</div>
 					<p class="text-xs sm:text-sm text-amber-950 leading-relaxed">
-						<em>Harap baca bagian ini dengan saksama.</em> Layanan terhubung ke WhatsApp melalui <strong>Baileys</strong>, sebuah pustaka sumber terbuka (<em>open-source</em>) yang bekerja menggunakan protokol WhatsApp Web. Integrasi ini bukan WhatsApp Business Platform resmi, dan tidak dibuat, disetujui, maupun didukung oleh WhatsApp atau Meta.
+						<em>Harap baca bagian ini dengan saksama.</em> Layanan terhubung ke WhatsApp melalui teknologi koneksi pihak ketiga yang bekerja menggunakan jalur WhatsApp Web. Koneksi ini bukan WhatsApp Business Platform resmi, dan tidak dibuat, disetujui, maupun didukung oleh WhatsApp atau Meta.
 					</p>
 
 					<p class="text-xs font-semibold uppercase tracking-wider text-amber-900 font-intel">
@@ -288,7 +292,7 @@
 					</h4>
 					<p class="text-xs sm:text-sm font-intel text-neutral-700">
 						<strong>Meseid.company</strong><br />
-						Email: <a href="mailto:meseid@example.com" class="text-[#189b05] hover:underline">meseid@example.com</a>
+						Email: <a href="mailto:idmeseid@gmail.com" class="text-[#189b05] hover:underline">idmeseid@gmail.com</a>
 					</p>
 				</section>
 			</div>

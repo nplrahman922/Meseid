@@ -19,16 +19,18 @@ export async function batchInsertKnowledgeBase(
         category,
         title,
         content,
-        is_internal
+        is_internal,
+        send_as_separate_bubble
       )
       VALUES (
         ${ownerId}::uuid,
         ${item.category || 'faq'},
         ${item.title.trim()},
         ${item.content.trim()},
-        ${item.is_internal ?? false}
+        ${item.is_internal ?? false},
+        ${item.send_as_separate_bubble ?? false}
       )
-      RETURNING id, owner_id, category, title, content, is_internal, created_at, updated_at;
+      RETURNING id, owner_id, category, title, content, is_internal, send_as_separate_bubble, created_at, updated_at;
     `;
     inserted.push(row);
   }

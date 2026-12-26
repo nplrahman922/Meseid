@@ -2,6 +2,7 @@ import type { Tx } from "../../../db/client";
 import { createModuleLogger } from "../../../logs";
 import { MidtransAdapter } from "../adapters/midtrans.adapter";
 import { BillingError } from "../billing.types";
+import { publishAdminRealtimeEvent, publishOwnerRealtimeEvent } from "../../realtime";
 
 const webhookLogger = createModuleLogger("billing-midtrans-webhook");
 
@@ -56,7 +57,7 @@ export async function handleMidtransWebhookAction(
   }
 
   const [existing] = await tx<any[]>`
-    SELECT id, order_id, status, gross_amount, metadata
+    SELECT id, owner_id, order_id, status, gross_amount, metadata
     FROM payment_history
     WHERE order_id = ${payload.order_id}
     FOR UPDATE;
@@ -112,6 +113,16 @@ export async function handleMidtransWebhookAction(
     `;
     activation = actRow?.fn_activate_subscription || { status: "activated" };
   }
+
+  publishOwnerRealtimeEvent(
+    existing.owner_id,
+    ["langganan", "beranda", "persona", "auth"],
+    `midtrans_webhook_${nextStatus}`
+  );
+  publishAdminRealtimeEvent(
+    ["admin-overview", "admin-billing", "admin-owners"],
+    `midtrans_webhook_${nextStatus}`
+  );
 
   return {
     orderId: payload.order_id,

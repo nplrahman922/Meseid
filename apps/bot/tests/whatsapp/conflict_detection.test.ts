@@ -40,7 +40,7 @@ describe('WhatsApp Conflict Detection & Security Alert Suite', () => {
     );
 
     assert.strictEqual(result.isConflict, true);
-    assert.ok(result.reason?.includes('session_owner_a'));
+    assert.ok(result.reason?.includes('akun bisnis lain'));
   });
 
   it('harus mengizinkan koneksi jika sesi sama yang melakukan reconnect (nomor sama, sessionId sama)', async () => {

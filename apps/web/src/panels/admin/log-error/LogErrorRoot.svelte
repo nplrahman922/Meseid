@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import AlertsManagementCard from './components/AlertsManagementCard.svelte';
 	import SystemHealthTableCard from './components/SystemHealthTableCard.svelte';
 	import BotSessionsHealthCard from './components/BotSessionsHealthCard.svelte';
@@ -121,19 +122,32 @@
 		}
 	}
 
-	async function loadAll() {
+	async function loadAll(options?: { silent?: boolean }) {
+		if (options?.silent) {
+			await Promise.all([
+				fetchAdminAlerts({ status: alertStatusFilter, severity: alertSeverityFilter, limit: 60 }).then((r) => (alertsData = r)).catch(() => {}),
+				fetchAdminSystemLogs({ level: logLevelFilter, component: logComponentFilter, search: logSearch, limit: 80 }).then((r) => (logsData = r)).catch(() => {}),
+				fetchAdminChannelsHealth().then((r) => (channelsData = r)).catch(() => {}),
+				fetchModerationLexicons({ category: lexiconCategoryFilter }).then((r) => (lexiconsData = r)).catch(() => {})
+			]);
+			return;
+		}
 		await Promise.all([loadAlerts(), loadLogs(), loadChannels(), loadLexicons()]);
 	}
 
 	onMount(() => {
 		loadAll();
+		return subscribeDomains(['admin-ops'], () => loadAll({ silent: true }));
 	});
 
-	let lastRefresh = 0;
+	let lastRefresh = untrack(() => refreshSignal);
 	$effect(() => {
-		if (refreshSignal > 0 && refreshSignal !== lastRefresh) {
-			lastRefresh = refreshSignal;
-			loadAll();
+		const sig = refreshSignal;
+		if (sig > 0 && sig !== lastRefresh) {
+			lastRefresh = sig;
+			untrack(() => {
+				loadAll();
+			});
 		}
 	});
 
@@ -246,7 +260,7 @@
 			<button
 				type="button"
 				disabled={loadingAlerts || loadingLogs || loadingChannels || loadingLexicons}
-				onclick={loadAll}
+				onclick={() => loadAll()}
 				title="Muat ulang data"
 				aria-label="Muat ulang data"
 				class="self-start lg:self-auto p-2 text-[#4B5563] bg-white border border-[#E5E7EB] rounded-xl hover:bg-[#F9FAFB] hover:text-[#111111] cursor-pointer disabled:opacity-50 shrink-0"

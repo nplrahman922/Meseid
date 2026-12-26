@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 
@@ -39,6 +39,7 @@
 	// Daftar kotak form Knowledge Base (dapat bertambah / berkurang secara dinamis)
 	let cards = $state<KnowledgeBaseCard[]>([]);
 	let submitFeedback = $state(false);
+	let hasSynced = false;
 
 	// Validasi: minimal ada 1 kartu yang memiliki judul dan deskripsi/kategori
 	let isValid = $derived(
@@ -58,6 +59,7 @@
 				description: item.description || '',
 				onlyAssistant: item.onlyAssistant ?? true
 			}));
+			hasSynced = true;
 		} else {
 			// Mulai dengan 1 kotak form awal jika belum ada data
 			cards = [
@@ -73,7 +75,13 @@
 	});
 
 	$effect(() => {
-		if (initialItems.length > 0 && cards.length <= 1 && (!cards[0]?.title && !cards[0]?.description)) {
+		if (hasSynced || initialItems.length === 0) return;
+		const shouldHydrate = untrack(
+			() =>
+				cards.length === 0 ||
+				(cards.length === 1 && !cards[0]?.title && !cards[0]?.category && !cards[0]?.description)
+		);
+		if (shouldHydrate) {
 			cards = initialItems.map((item, idx) => ({
 				id: `kb-card-${idx + 1}-${Date.now()}`,
 				title: item.title || '',
@@ -81,6 +89,7 @@
 				description: item.description || '',
 				onlyAssistant: item.onlyAssistant ?? true
 			}));
+			hasSynced = true;
 		}
 	});
 
@@ -106,6 +115,7 @@
 	}
 
 	function triggerDraftSave() {
+		hasSynced = true;
 		const validItems: KnowledgeBaseItem[] = cards.map((c) => ({
 			title: c.title.trim(),
 			category: c.category.trim(),
@@ -303,9 +313,13 @@
 							>
 								<span>Khusus Asisten Internal (Rahasia Pemilik)</span>
 								<span
-									class="w-5 h-5 rounded-xs border border-neutral-400 flex items-center justify-center text-xs font-bold bg-white select-none shrink-0"
+									class="w-5 h-5 rounded-xs border border-neutral-400 flex items-center justify-center bg-white select-none shrink-0"
 								>
-									{card.onlyAssistant ? '✓' : ''}
+									{#if card.onlyAssistant}
+										<svg class="w-3.5 h-3.5 text-[#111111]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<polyline points="20 6 9 17 4 12" />
+										</svg>
+									{/if}
 								</span>
 							</div>
 
@@ -335,8 +349,11 @@
 					Simpan Draf
 				</button>
 				{#if submitFeedback}
-					<span class="text-xs text-[#1ED10E] mt-2 animate-in fade-in duration-150">
-						Draf basis pengetahuan tersimpan ({cards.length} topik) ✓
+					<span class="inline-flex items-center gap-1 text-xs text-[#1ED10E] mt-2 animate-in fade-in duration-150">
+						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<polyline points="20 6 9 17 4 12" />
+						</svg>
+						Draf basis pengetahuan tersimpan ({cards.length} topik)
 					</span>
 				{/if}
 			</div>

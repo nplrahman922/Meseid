@@ -1,0 +1,93 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/revert-document-version.controller.ts, apps/api/src/modules/documents/actions/revert-document-version.action.ts, apps/api/src/modules/documents/general/doc-lock.helper.ts, apps/api/src/modules/documents/general/doc-version-persister.helper.ts
+mainframe sd UCD-DOK-03 — Mengembalikan Versi Dokumen Sebelumnya (Revert) (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:DokumenVersionPanel</u>" as UI
+control "<u>:RevertDocumentController</u>" as Ctrl
+control "<u>:DocLockHelper</u>" as Lock
+control "<u>:DocVersionPersister</u>" as Persister
+participant "<u>:GoogleDriveAPI</u>" as GDrive
+entity "<u>:DocumentArchive</u>" as DocEnt
+entity "<u>:LocalStorage</u>" as FS
+
+Owner -> UI : clickRevertToVersion(documentId, targetVersionNo)
+activate UI
+UI -> Ctrl : revertDocumentVersion(ownerId, documentId, targetVersionNo)
+activate Ctrl
+
+break akun bukan Paket Pro atau targetVersionNo < 1
+  Ctrl --> UI : forbiddenOrValidationError(403/400)
+  UI --> Owner : showRevertErrorAlert()
+end
+
+Ctrl -> Lock : acquireDocumentLock(documentId, ttl=15s)
+activate Lock
+Lock --> Ctrl : lockAcquired
+deactivate Lock
+
+Ctrl -> DocEnt : lockDocAndFetchTargetVersionSnapshot(ownerId, documentId, targetVersionNo)
+activate DocEnt
+break dokumen atau snapshot versi target tidak ditemukan
+  DocEnt --> Ctrl : notFound(404)
+  Ctrl --> UI : errorNotFound(404)
+  UI --> Owner : showVersionNotFoundAlert()
+end
+DocEnt --> Ctrl : targetSnapshotAndNextVersionNo
+deactivate DocEnt
+
+opt snapshot terkini tersedia
+  Ctrl -> Ctrl : computeSnapshotDiff(currentSnapshot, targetSnapshot)
+end
+
+Ctrl -> Persister : renderAndSaveDocVersion(isNew=false, nextVersionNo, targetSnapshot, revertNote)
+activate Persister
+Persister -> FS : saveDocumentBinaryWithSha256(ownerId, renderedBytes)
+activate FS
+FS --> Persister : localKeyAndChecksum
+deactivate FS
+opt Google Drive terhubung
+  Persister -> GDrive : uploadRevertedVersionToFolder05(renderedBytes, fileName)
+  activate GDrive
+  GDrive --> Persister : driveMeta
+  deactivate GDrive
+end
+Persister -> DocEnt : updateCurrentDocAndAppendVersionRow(nextVersionNo, targetSnapshot)
+activate DocEnt
+DocEnt --> Persister : savedRevertedMeta
+deactivate DocEnt
+Persister --> Ctrl : savedRevertedMeta
+deactivate Persister
+
+Ctrl -> Lock : releaseDocumentLock(documentId)
+activate Lock
+Lock --> Ctrl : released
+deactivate Lock
+
+Ctrl --> UI : revertSuccess(200, savedRevertedMeta, revertedFromVersion=targetVersionNo)
+deactivate Ctrl
+UI --> Owner : showRevertedVersionHistory()
+deactivate UI
+@enduml

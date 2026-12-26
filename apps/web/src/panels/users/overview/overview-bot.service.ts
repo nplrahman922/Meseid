@@ -20,7 +20,7 @@ export async function sendOtpCode(
 		if (!res.ok) {
 			return {
 				success: false,
-				error: json.message || 'Failed to send verification code.'
+				error: json.message || 'Gagal mengirim kode verifikasi.'
 			};
 		}
 
@@ -32,7 +32,7 @@ export async function sendOtpCode(
 		console.error('Error sending OTP code:', err);
 		return {
 			success: false,
-			error: err.message || 'Network error while sending verification code.'
+			error: err.message || 'Gangguan koneksi saat mengirim kode verifikasi.'
 		};
 	}
 }
@@ -59,7 +59,7 @@ export async function verifyOtpCode(
 		if (!res.ok) {
 			return {
 				success: false,
-				error: json.message || 'Invalid or expired OTP code.'
+				error: json.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.'
 			};
 		}
 
@@ -68,7 +68,7 @@ export async function verifyOtpCode(
 		console.error('Error verifying OTP code:', err);
 		return {
 			success: false,
-			error: err.message || 'Network error while verifying code.'
+			error: err.message || 'Gangguan koneksi saat memeriksa kode OTP.'
 		};
 	}
 }
@@ -102,7 +102,7 @@ export async function fetchWhatsappStatus(sessionId?: string): Promise<{
 				status: 'close',
 				qr: null,
 				phoneNumber: null,
-				error: json.message || 'Failed to fetch WhatsApp status.'
+				error: json.message || 'Gagal memuat status WhatsApp.'
 			};
 		}
 
@@ -148,7 +148,40 @@ export async function resetWhatsappSession(sessionId?: string): Promise<{
 		if (!res.ok || json.status !== 'ok') {
 			return {
 				success: false,
-				error: json.message || 'Failed to reset WhatsApp session.'
+				error: json.message || 'Gagal memulai ulang sesi WhatsApp.'
+			};
+		}
+
+		return { success: true };
+	} catch (err: any) {
+		return { success: false, error: err.message };
+	}
+}
+
+/**
+ * Disconnects and purges the authenticated owner's WhatsApp bot session.
+ */
+export async function disconnectWhatsappSession(): Promise<{
+	success: boolean;
+	error?: string;
+}> {
+	try {
+		const res = await fetch('/api/bot/whatsapp/disconnect', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				Accept: 'application/json'
+			},
+			credentials: 'include',
+			body: JSON.stringify({})
+		});
+
+		const json = await res.json();
+		const isSuccess = res.ok && (json.status === 'ok' || json.success === true);
+		if (!isSuccess) {
+			return {
+				success: false,
+				error: json.message || 'Gagal memutuskan koneksi bot WhatsApp.'
 			};
 		}
 
@@ -183,7 +216,7 @@ export async function verifyTelegramToken(token: string): Promise<{
 		if (!res.ok || json.status !== 'ok') {
 			return {
 				success: false,
-				error: json.message || 'Invalid Telegram bot token.'
+				error: json.message || 'Kode token bot Telegram tidak valid.'
 			};
 		}
 
@@ -196,7 +229,7 @@ export async function verifyTelegramToken(token: string): Promise<{
 	} catch (err: any) {
 		return {
 			success: false,
-			error: err.message || 'Network error while verifying Telegram token.'
+			error: err.message || 'Gangguan koneksi saat memverifikasi token Telegram.'
 		};
 	}
 }
@@ -233,7 +266,7 @@ export async function verifyTelegramOtpCode(
 	} catch (err: any) {
 		return {
 			success: false,
-			error: err.message || 'Network error while verifying Telegram OTP.'
+			error: err.message || 'Gangguan koneksi saat memverifikasi kode OTP Telegram.'
 		};
 	}
 }

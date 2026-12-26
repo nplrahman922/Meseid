@@ -1,0 +1,55 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/jam-operasional/controllers/get-jam-operasional.controller.ts, apps/api/src/modules/owner/jam-operasional/controllers/update-jam-operasional.controller.ts, apps/api/src/modules/owner/jam-operasional/actions/get-jam-operasional.action.ts, apps/api/src/modules/owner/jam-operasional/actions/update-jam-operasional.action.ts
+title UCD-KNF-06 — Mengatur Jam Operasional & Hari Libur (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Jam Operasional;
+
+|Sistem Meseid|
+:Memuat profil zona waktu & konfigurasi jam operasional saat ini;
+if () then ([belum ada jadwal tersimpan])
+  :Menyiapkan jadwal operasional bawaan usaha;
+else ([jadwal tersimpan ditemukan])
+  |Sistem Meseid|
+  :Menormalisasi format jam 24-jam & daftar pengecualian;
+endif
+
+|Owner Bisnis|
+:Mengatur saklar 24 jam, jadwal 7 hari, hari libur khusus & pesan di luar jam kerja;
+:Mengklik "Simpan Perubahan";
+
+|Sistem Meseid|
+:Memvalidasi format waktu buka/tutup (00:00–23:59) tiap hari & pengecualian;
+if () then ([format waktu tidak valid])
+  :Menolak penyimpanan & mengirim pesan kesalahan format jam;
+  |Owner Bisnis|
+  :Melihat pesan error & memperbaiki jam operasional;
+  stop
+else ([seluruh waktu valid])
+  |Sistem Meseid|
+  :Menyimpan konfigurasi jam operasional & status balasan otomatis;
+  :Memuat ulang konfigurasi terbaru & mengembalikan status berhasil;
+endif
+
+|Owner Bisnis|
+:Melihat konfirmasi jam operasional tersimpan;
+stop
+@enduml

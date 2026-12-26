@@ -1,0 +1,61 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/profile/controllers/export-account.controller.ts, apps/api/src/modules/owner/profile/actions/export-account-data.action.ts, apps/api/src/modules/owner/profile/helpers/zip-archive.builder.ts
+title UCD-AUT-04 — Mengekspor Arsip Data Pribadi (.zip) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Pengaturan & memilih "Ekspor Data Pribadi";
+
+|Sistem Meseid|
+:Memverifikasi sesi Owner aktif;
+if () then ([tidak sah / ditangguhkan])
+  :Menolak permintaan ekspor;
+  |Owner Bisnis|
+  :Melihat pesan akses ditolak;
+  stop
+else ([sesi sah])
+  |Sistem Meseid|
+  :Menyiapkan transaksi baca khusus tenant (RLS);
+endif
+
+|Sistem Meseid|
+fork
+  :Mengambil data profil usaha, konfigurasi bot & Knowledge Base;
+fork again
+  :Mengambil data kanal, aturan kontak & riwayat percakapan;
+fork again
+  :Mengambil data jadwal, booking, keuangan & arsip dokumen;
+end fork
+:Menyusun manifest UU PDP & 7 berkas JSON domain;
+:Mengompresi seluruh berkas menjadi arsip ZIP;
+if () then ([gagal membuat arsip])
+  :Mengembalikan pesan gagal ekspor;
+  |Owner Bisnis|
+  :Melihat notifikasi gagal ekspor;
+  stop
+else ([arsip berhasil dibentuk])
+  |Sistem Meseid|
+  :Mengirim aliran unduhan berkas ZIP tanpa cache;
+endif
+
+|Owner Bisnis|
+:Menerima & menyimpan berkas arsip data pribadi (.zip);
+stop
+@enduml

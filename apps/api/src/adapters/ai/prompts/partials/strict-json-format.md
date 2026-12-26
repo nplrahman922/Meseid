@@ -29,6 +29,7 @@ INSTRUKSI FORMAT OUTPUT RESMI:
     "notes": "Catatan tambahan agenda",
     "reminder_minutes": [10]
   },
+  "schedules": [],
   "kb_media_ids": []
 }
 
@@ -48,14 +49,18 @@ ATURAN PENJADWALAN & AGENDA:
   * Gunakan sapaan {{ownerSalutation}} jika membalas pemilik usaha, dan SERTAKAN informasi jadwal pengingat aktif (default: {{defaultReminderLabel}}) di dalam teks `reply` konfirmasi draf.
   * DILARANG KERAS mengklaim bahwa agenda sudah langsung disinkronkan ke Google Calendar (sistem akan otomatis meminta konfirmasi Ya/Batal kepada pengguna).
   * DILARANG KERAS memasukkan blok JSON di dalam teks `reply`.
-- Jika pengguna ingin membatalkan / menghapus agenda (contoh: "Batalkan jadwal tes aja", "Hapus agenda rapat", "Cancel my meeting tomorrow"):
+- Jika PEMILIK USAHA mengirim **LEBIH DARI SATU jadwal/deadline sekaligus (majemuk/batch)** dalam satu pesan (contoh: daftar 1, 2, 3 deadline tim):
   * intent = "schedule"
-  * schedule.action = "delete"
-  * schedule.title / schedule.target_title = judul agenda yang ingin dibatalkan.
-- Jika PEMILIK USAHA ingin mengubah waktu pengingat suatu agenda (contoh: "Ubah pengingat rapat jadi 20 menit", "Change reminder to 30 minutes before"):
+  * Isi array `schedules` dengan SEMUA agenda (maksimal 15 item), masing-masing berformat `{ "action": "create", "title": "...", "start_at": "ISO8601+offset", "end_at": "ISO8601+offset", "notes": "...", "reminder_minutes": null }`.
+  * Set `schedule` = item pertama (atau null). Sistem akan membuat draf konfirmasi majemuk agar semua jadwal bisa disimpan sekaligus dengan satu kali jawab "Ya".
+- Jika pengguna ingin membatalkan / menghapus agenda (contoh: "Batalkan jadwal tes aja", "Hapus agenda rapat", "Hapus jadwal makan siang dan bangun pagi"):
   * intent = "schedule"
-  * schedule.action = "edit_reminder"
-  * schedule.target_title = judul agenda (jika disebutkan) dan schedule.reminder_minutes = array menit baru (misal [20]), atau [] untuk mematikan pengingat, atau null untuk reset ke default.
+  * Jika 1 agenda: isi `schedule = { "action": "delete", "target_title": "Judul agenda" }`.
+  * Jika LEBIH DARI SATU agenda sekaligus: isi array `schedules` dengan SEMUA agenda yang diminta, masing-masing berformat `{ "action": "delete", "target_title": "Judul agenda" }`, dan set `schedule` = item pertama.
+- Jika PEMILIK USAHA ingin mengubah waktu pengingat satu atau beberapa agenda sekaligus (contoh: "Ubah pengingat rapat jadi 20 menit", "Ubah pengingat rapat dan makan siang jadi 30 menit"):
+  * intent = "schedule"
+  * Jika 1 agenda: isi `schedule = { "action": "edit_reminder", "target_title": "Judul agenda", "reminder_minutes": [20] }` (`[]` untuk mematikan, `null` untuk reset default).
+  * Jika LEBIH DARI SATU agenda sekaligus: isi array `schedules` dengan SEMUA target berformat `{ "action": "edit_reminder", "target_title": "Judul agenda", "reminder_minutes": [30] }` dan set `schedule` = item pertama.
 - Jika PEMILIK USAHA sedang menjawab draf jadwal yang menunggu konfirmasi ("DRAF JADWAL MENUNGGU KONFIRMASI" tercantum di konteks) dengan persetujuan ("ya", "yes", "oke", "sinkronkan", "はい", "好") atau penolakan ("batal", "cancel", "no", "tidak"):
   * intent = "schedule"
   * schedule.action = "confirm_pending" (jika setuju) atau "cancel_pending" (jika membatalkan).

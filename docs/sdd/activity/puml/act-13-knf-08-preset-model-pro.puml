@@ -1,0 +1,65 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/personalisasi/controllers/get-available-models.controller.ts, apps/api/src/modules/owner/personalisasi/controllers/update-personalisasi.controller.ts, apps/api/src/modules/owner/personalisasi/presets/actions/validate-preset-tier-access.action.ts
+title UCD-KNF-08 — Memilih Preset Model AI & Multimodal (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Membuka katalog pilihan Model AI pada menu Persona Bot;
+
+|Sistem Meseid|
+:Memeriksa status langganan Pro, saldo kredit USD & katalog preset aktif;
+:Menandai aksesibilitas tiap preset (LLM, VLM, LMM) & pilihan aktif per persona;
+
+|Owner Pro|
+:Memilih preset model AI Pro / Multimodal & menyimpan pilihan;
+
+|Sistem Meseid|
+:Memvalidasi keberadaan preset aktif pada katalog sistem;
+if () then ([preset tidak ditemukan / nonaktif])
+  :Menolak pilihan & mengembalikan pesan model tidak ditemukan;
+  |Owner Pro|
+  :Melihat pesan preset tidak tersedia;
+  stop
+else ([preset aktif ditemukan])
+  |Sistem Meseid|
+  :Memverifikasi status langganan Pro & kecukupan saldo kredit USD;
+  if () then ([paket masih Free])
+    :Menolak akses & menampilkan ajakan upgrade Paket Pro;
+    |Owner Pro|
+    :Melihat pesan fitur khusus Pro;
+    stop
+  else ([akun berstatus Pro])
+    |Sistem Meseid|
+    if () then ([saldo kredit Pro = $0.00])
+      :Mengunci model sementara ke preset Free & meminta Top-Up kredit;
+      |Owner Pro|
+      :Melihat peringatan saldo habis perlu Top-Up;
+      stop
+    else ([saldo tersedia / Unlimited])
+      |Sistem Meseid|
+      :Menyimpan pilihan preset model Pro pada konfigurasi persona bot;
+    endif
+  endif
+endif
+
+|Owner Pro|
+:Melihat preset model Pro & fitur multimodal aktif;
+stop
+@enduml

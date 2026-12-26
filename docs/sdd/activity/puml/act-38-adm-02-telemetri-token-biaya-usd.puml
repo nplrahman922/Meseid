@@ -1,0 +1,54 @@
+@startuml
+' Verified against: apps/api/src/modules/admin/controllers/get-admin-token-analytics.controller.ts, apps/api/src/modules/admin/actions/get-admin-token-summary.action.ts, apps/api/src/modules/admin/actions/list-admin-model-telemetry.action.ts, apps/api/src/modules/admin/actions/list-admin-top-token-owners.action.ts, apps/api/src/modules/admin/ai-platform/actions/get-provider-credits-summary.action.ts
+title UCD-ADM-02 — Memantau Telemetri Token & Biaya USD/IDR (Kanal 3) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Admin Sistem|
+start
+:Membuka Kanal 3 Telemetri Token & Biaya AI serta memilih filter periode, fitur & mode billing;
+
+|Sistem Meseid|
+:Memverifikasi peran Admin Sistem & menormalisasi rentang tanggal WIB;
+if () then ([bukan Admin / sesi tidak sah])
+  :Menolak akses telemetri;
+  |Admin Sistem|
+  :Melihat status akses ditolak;
+  stop
+else ([Admin terverifikasi])
+  |Sistem Meseid|
+  :Mengagregasi ringkasan token, biaya provider vs tagihan USD/IDR, latensi p95 & rekonsiliasi buku besar kredit;
+  :Menghitung rincian telemetri per model AI, per fitur & 15 tenant pengguna token tertinggi;
+  if () then ([memuat kartu saldo live provider AI])
+    :Mendekripsi API key provider aktif & memeriksa saldo kredit vendor secara paralel;
+    |AI Provider|
+    :Mengembalikan sisa saldo kredit vendor (atau status console-only / error per kartu);
+    |Sistem Meseid|
+    :Menggabungkan saldo live vendor dengan pemakaian 30 hari terakhir;
+  else ([hanya analitik token lokal])
+    |Sistem Meseid|
+    :Menyiapkan grafik tren harian & tabel model;
+  endif
+  |Sistem Meseid|
+  :Mengembalikan payload analitik token & biaya lengkap;
+endif
+
+|Admin Sistem|
+:Melihat dasbor telemetri token, margin USD/IDR, p95 latensi & saldo provider;
+stop
+@enduml

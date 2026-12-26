@@ -1,0 +1,65 @@
+@startuml
+' Verified against: apps/api/src/routes/admin-ai-platform.ts, apps/api/src/modules/admin/ai-platform/actions/upsert-ai-provider.action.ts, apps/api/src/modules/admin/ai-platform/actions/test-and-discover-provider.action.ts, apps/api/src/modules/admin/ai-platform/actions/upsert-admin-preset.action.ts, apps/api/src/modules/admin/ai-platform/actions/manage-admin-preset.action.ts, apps/api/src/modules/admin/actions/upsert-moderation-lexicon.action.ts
+title UCD-ADM-03 — Mengelola Provider, Preset AI & Leksikon (Kanal 4) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Admin Sistem|
+start
+:Membuka Kanal 4 Platform AI & Kamus Moderasi Global;
+:Memilih domain pengelolaan (Provider AI, Preset Model AI, atau Leksikon Anti-SARA);
+
+|Sistem Meseid|
+if () then ([Kelola Leksikon Anti-SARA])
+  :Menormalisasi istilah (SARA/profanity/spam), menyimpan perubahan, mencatat Audit Log & reset cache;
+else ([Kelola Provider AI atau Preset Model])
+  |Sistem Meseid|
+  if () then ([Kelola Provider AI (Pure DB)])
+    :Memvalidasi URL anti-SSRF, proteksi rotasi kunci & relasi preset aktif;
+    if () then ([validasi gagal / masih dipakai preset])
+      :Menolak mutasi provider & mengirim pesan error;
+      |Admin Sistem|
+      :Melihat pesan error provider;
+      stop
+    else ([valid])
+      |AI Provider|
+      :Merespons uji koneksi / discover katalog /models (bila aksi uji);
+      |Sistem Meseid|
+      :Mengenkripsi API key, menyimpan perubahan, mencatat Audit Log & reset cache provider;
+    endif
+  else ([Kelola Preset Model AI])
+    |Sistem Meseid|
+    :Memeriksa guard preset Free aktif terakhir & jumlah tenant pengguna preset;
+    if () then ([melanggar guard Free])
+      :Menolak penonaktifan atau penghapusan preset;
+      |Admin Sistem|
+      :Melihat peringatan perlindungan preset;
+      stop
+    else ([valid])
+      |AI Provider|
+      :Mengeksekusi uji sandbox completion & batas TPM (bila aksi uji);
+      |Sistem Meseid|
+      :Menyimpan preset, menyinkronkan harga katalog model & mencatat Audit Log Admin;
+    endif
+  endif
+endif
+
+|Admin Sistem|
+:Melihat perubahan Provider, Preset AI, atau Leksikon aktif di seluruh platform;
+stop
+@enduml

@@ -1,0 +1,125 @@
+@startuml
+' Verified against: apps/api/src/routes/admin-ops.ts, apps/api/src/modules/admin/ops/actions/channels-health.action.ts, apps/api/src/modules/admin/ops/actions/list-and-purge-logs.action.ts, apps/api/src/modules/admin/ops/actions/get-live-components-health.action.ts, apps/api/src/modules/admin/ops/actions/list-and-manage-alerts.action.ts, apps/api/src/logs/db-log-sink.ts
+mainframe sd UCD-ADM-05 — Memantau Kesehatan Kanal, Log Error & Reset (Kanal 6)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:AdminSistem</u>" as Admin
+boundary "<u>:AdminOpsUI</u>" as UI
+control "<u>:AdminOpsController</u>" as Ctrl
+participant "<u>:BotAndServiceProbes</u>" as Probe
+entity "<u>:ChannelMetadata</u>" as ChanEnt
+entity "<u>:SystemLog</u>" as LogEnt
+entity "<u>:SystemAlert</u>" as AlertEnt
+entity "<u>:AdminAuditLog</u>" as AuditEnt
+
+Admin -> UI : openAdminOpsChannel6(tab)
+activate UI
+
+alt pantau kesehatan kanal & reset kanal stale
+  UI -> Ctrl : listAdminChannelsHealth()
+  activate Ctrl
+  Ctrl -> ChanEnt : queryAllChannelsMetadataNonSecret()
+  activate ChanEnt
+  ChanEnt --> Ctrl : channelsHealthSummary
+  deactivate ChanEnt
+  Ctrl --> UI : renderChannelsHealth(200)
+  deactivate Ctrl
+
+  opt admin mereset kanal stale milik tenant
+    Admin -> UI : clickResetStaleChannel(ownerId, channelType)
+    UI -> Ctrl : resetStaleChannel(ownerId, channelType)
+    activate Ctrl
+    Ctrl -> ChanEnt : markChannelDisconnectedOrRevoked(ownerId, channelType)
+    activate ChanEnt
+    break tenant atau koneksi kanal tidak ditemukan (404)
+      ChanEnt --> Ctrl : notFound(404)
+      Ctrl --> UI : errorNotFound(404)
+      UI --> Admin : showChannelNotFoundAlert()
+    end
+    ChanEnt --> Ctrl : resetDone
+    deactivate ChanEnt
+    Ctrl -> AuditEnt : insertAdminAuditLog("RESET_STALE_CHANNEL")
+    activate AuditEnt
+    AuditEnt --> Ctrl : logged
+    deactivate AuditEnt
+    Ctrl --> UI : resetSuccess(200)
+    deactivate Ctrl
+  end
+else pantau 8 komponen live, log error & purge log lama
+  UI -> Ctrl : listSystemLogsAndComponents(filters)
+  activate Ctrl
+  Ctrl -> LogEnt : queryRedactedSystemLogs(filters)
+  activate LogEnt
+  LogEnt --> Ctrl : logsAnd24hSummary
+  deactivate LogEnt
+  Ctrl -> Probe : probe8LiveSystemComponents()
+  activate Probe
+  Probe --> Ctrl : componentHealthCards
+  deactivate Probe
+  Ctrl --> UI : logsAndHealthPayload(200)
+  deactivate Ctrl
+
+  opt admin menjalankan purge log melewati masa retensi (7-365 hari)
+    Admin -> UI : clickPurgeOldLogs(retentionDays)
+    UI -> Ctrl : purgeOldLogs(retentionDays)
+    activate Ctrl
+    loop hapus per batch 5.000 baris via sp_purge_old_logs
+      Ctrl -> LogEnt : purgeBatchExpiredLogs(retentionDays)
+      activate LogEnt
+      LogEnt --> Ctrl : deletedBatchCount
+      deactivate LogEnt
+    end
+    Ctrl -> AuditEnt : insertAdminAuditLog("PURGE_OLD_LOGS")
+    activate AuditEnt
+    AuditEnt --> Ctrl : logged
+    deactivate AuditEnt
+    Ctrl --> UI : purgeSuccess(200)
+    deactivate Ctrl
+  end
+end
+
+opt kelola Alert Gangguan Sistem (extend — manual & auto-alert komponen kritis)
+  Admin -> UI : openOrUpdateAlert(alertAction, alertId, status)
+  UI -> Ctrl : manageSystemAlert(alertAction, alertId, status)
+  activate Ctrl
+  Ctrl -> AlertEnt : listCreateOrUpdateAlertStatus(alertAction, alertId, status)
+  activate AlertEnt
+  break alert tidak ditemukan (404) atau payload tidak valid (400)
+    AlertEnt --> Ctrl : alertError(400/404)
+    Ctrl --> UI : errorResponse(400/404)
+    UI --> Admin : showAlertErrorNotice()
+  end
+  AlertEnt --> Ctrl : savedAlert
+  deactivate AlertEnt
+  Ctrl -> AuditEnt : insertAdminAuditLog("CREATE_OR_UPDATE_ALERT")
+  activate AuditEnt
+  AuditEnt --> Ctrl : logged
+  deactivate AuditEnt
+  Ctrl --> UI : alertUpdatedSuccess(200)
+  deactivate Ctrl
+end
+
+UI --> Admin : renderUpdatedOpsDashboard()
+deactivate UI
+@enduml

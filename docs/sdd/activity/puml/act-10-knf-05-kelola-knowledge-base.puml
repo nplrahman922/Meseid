@@ -1,0 +1,71 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/kb/controllers/create-kb.controller.ts, apps/api/src/modules/owner/kb/controllers/upload-kb-media.controller.ts, apps/api/src/modules/owner/kb/actions/delete-kb.action.ts, apps/api/src/modules/owner/kb/controllers/list-unanswered-questions.controller.ts, apps/api/src/modules/owner/kb/controllers/resolve-unanswered-question.controller.ts
+title UCD-KNF-05 — Mengelola Knowledge Base (Publik/Internal & Foto) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Knowledge Base;
+
+|Sistem Meseid|
+:Memuat daftar artikel KB (Publik/Internal) beserta lampiran foto;
+
+|Owner Bisnis|
+:Memilih operasi (CRUD/CSV artikel, foto lampiran, atau pertanyaan tak terjawab);
+
+|Sistem Meseid|
+if () then ([kelola artikel KB])
+  if () then ([tambah / impor CSV / sunting])
+    :Memvalidasi judul & isi artikel tidak kosong;
+    if () then ([validasi gagal])
+      :Mengembalikan pesan kesalahan isian KB;
+      |Owner Bisnis|
+      :Memperbaiki isian KB;
+      stop
+    else ([valid])
+      |Sistem Meseid|
+      :Menyimpan atau memperbarui artikel Knowledge Base;
+    endif
+  else ([hapus artikel KB])
+    |Sistem Meseid|
+    :Menghapus artikel beserta seluruh berkas foto terkait;
+  endif
+else ([kelola foto / pertanyaan tak terjawab])
+  |Sistem Meseid|
+  if () then ([unggah / hapus foto KB])
+    :Memvalidasi kuota maks. 3 foto, tipe JPG/PNG/WEBP & ukuran maks. 5 MB;
+    if () then ([melanggar batas / format])
+      :Menolak unggahan & mengirim pesan validasi;
+      |Owner Bisnis|
+      :Melihat pesan batas lampiran foto;
+      stop
+    else ([lampiran sah])
+      |Sistem Meseid|
+      :Menyimpan atau menghapus berkas foto & metadata lampiran;
+    endif
+  else ([selesaikan pertanyaan tak terjawab])
+    |Sistem Meseid|
+    :Memuat daftar pertanyaan tak terjawab & menandai selesai dengan tautan ID KB;
+  endif
+endif
+
+|Owner Bisnis|
+:Melihat daftar Knowledge Base terbaru;
+stop
+@enduml

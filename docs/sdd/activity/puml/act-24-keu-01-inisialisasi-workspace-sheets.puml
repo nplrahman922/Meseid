@@ -1,0 +1,58 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/actions/init-workspace.action.ts, apps/api/src/modules/documents/actions/bind-workspace.action.ts, apps/api/src/modules/documents/actions/resync-workspace.action.ts, apps/api/src/modules/finance/sync/workspace-resync.action.ts
+title UCD-KEU-01 — Menghubungkan & Inisialisasi Workspace Sheets (01-05) (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Membuka menu Keuangan / Dokumen -> Workspace Google Sheets;
+:Memilih aksi (inisialisasi otomatis, tautkan manual, atau Self-Healing Resync);
+
+|Sistem Meseid|
+:Memverifikasi status langganan Pro & izin akses Google Drive (drive.file);
+if () then ([bukan Pro / izin Drive belum aktif])
+  :Menolak operasi & mengirim pesan upgrade Pro / hubungkan Drive;
+  |Owner Pro|
+  :Melihat pesan syarat Pro atau tautkan Drive;
+  stop
+else ([Pro aktif & izin Drive sah])
+  |Sistem Meseid|
+  :Menyiapkan token OAuth & menentukan mode operasi Workspace;
+endif
+
+|Sistem Meseid|
+if () then ([mode Self-Healing Resync])
+  :Mengakuisisi kunci sinkronisasi terdistribusi (single-flight lock);
+  |Google Drive & Sheets|
+  :Memeriksa struktur header baris 5, merge sel & membangun ulang tab rusak non-destruktif;
+  |Sistem Meseid|
+  :Memproyeksikan ulang baris jurnal & laporan ke Sheets serta melepas kunci;
+else ([inisialisasi otomatis / tautkan manual])
+  |Sistem Meseid|
+  :Menentukan binding eksisting atau daftar ID folder & 4 file Sheets;
+  |Google Drive & Sheets|
+  :Membuat folder & 4 workbook 01-04 (otomatis) atau memverifikasi MIME berkas (manual);
+  |Sistem Meseid|
+  :Menyimpan binding ID folder & spreadsheet tahun buku;
+endif
+
+|Owner Pro|
+:Melihat status Workspace Google Sheets 01-05 terhubung & siap pakai;
+stop
+@enduml

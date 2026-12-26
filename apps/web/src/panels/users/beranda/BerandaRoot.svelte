@@ -10,6 +10,7 @@
 	import UpcomingSchedulesCard from './components/UpcomingSchedulesCard.svelte';
 	import ActionQueueCard from './components/ActionQueueCard.svelte';
 	import { authState, checkAuth } from '../../../auth/authStore';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import { dismissOnboardingOffer } from '../overview/overview-api.service';
 	import { fetchSchedules, fetchBookings, fetchGoogleStatus } from '../jadwal/jadwal-api.service';
 	import { fetchKanalStatus } from '../kanal/kanal-bot.service';
@@ -70,8 +71,8 @@
 		channels.filter((c) => c.channel !== 'google' && c.status === 'disconnected').length
 	);
 
-	async function loadBeranda() {
-		loading = true;
+	async function loadBeranda(options?: { silent?: boolean }) {
+		if (!options?.silent) loading = true;
 		loadError = '';
 		try {
 			const [berandaRes, billingRes, gStatus, kanalRes] = await Promise.all([
@@ -137,25 +138,29 @@
 					channel: 'telegram',
 					name: 'Telegram Bot',
 					status: tg?.status === 'connected' ? 'connected' : 'disconnected',
-					detail: tg?.status === 'connected' ? `${tg.botUsername || 'Terhubung'} · Polling aktif` : 'Belum terhubung'
+					detail: tg?.status === 'connected' ? `${tg.botUsername || 'Terhubung'} · Aktif menerima pesan` : 'Belum terhubung'
 				},
 				{
 					channel: 'google',
 					name: 'Google & Jam Layanan',
 					status: gStatus?.connected ? 'connected' : 'disconnected',
 					detail: gStatus?.connected
-						? `Calendar (${gStatus.calendarId || 'primary'})`
+						? `Google Calendar (${!gStatus.calendarId || gStatus.calendarId === 'primary' ? 'Utama' : gStatus.calendarId})`
 						: 'Google Calendar belum terhubung',
 					badgeText: hoursDetail
 				}
 			];
 		} finally {
-			loading = false;
+			if (!options?.silent) loading = false;
 		}
 	}
 
 	onMount(() => {
 		loadBeranda();
+		return subscribeDomains(
+			['beranda', 'kanal', 'keuangan', 'jadwal', 'kb', 'langganan', 'dokumen', 'pengaturan'],
+			() => loadBeranda({ silent: true })
+		);
 	});
 
 	function handleNavigate(tabId: string) {
@@ -188,7 +193,7 @@
 		{loading}
 		onOpenFinance={() => handleNavigate('keuangan')}
 		onOpenKanal={() => handleNavigate('kanal')}
-		onRefresh={loadBeranda}
+		onRefresh={() => loadBeranda()}
 	/>
 
 	{#if showFirstTimeOnboarding}

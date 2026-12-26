@@ -6,6 +6,8 @@
 	import EmptyState501 from '../../components/EmptyState501.svelte';
 	import BotUnconfiguredBanner from './components/BotUnconfiguredBanner.svelte';
 	import OwnerSuspendedScreen from './components/OwnerSuspendedScreen.svelte';
+	import ProFeatureLockScreen from './components/ProFeatureLockScreen.svelte';
+	import TimezoneSyncBanner from './components/TimezoneSyncBanner.svelte';
 	import HelpCenterModal from './components/HelpCenterModal.svelte';
 	import BerandaRoot from './beranda/BerandaRoot.svelte';
 	import KanalRoot from './kanal/KanalRoot.svelte';
@@ -17,9 +19,13 @@
 	import JadwalRoot from './jadwal/JadwalRoot.svelte';
 	import LanggananRoot from './langganan/LanggananRoot.svelte';
 	import PengaturanRoot from './pengaturan/PengaturanRoot.svelte';
+	import CopilotSidebarDrawer from './copilot/CopilotSidebarDrawer.svelte';
+	import { copilotDrawerOpen, toggleCopilotDrawer } from './copilot/copilot.store';
 	import { authState, checkAuth, logoutUser, requireAuth } from '../../auth/authStore';
-	import { formatUserDateTime, getTimezoneCode } from '../../lib/dateTime';
+	import { formatUserDateTime } from '../../lib/dateTime';
 	import { updateOwnerProfile } from './pengaturan/pengaturan-api.service';
+	import { bumpAllOwnerDomains, subscribeDomains } from '../../lib/realtime/refresh-store';
+	import { startRealtimeSync } from '../../lib/realtime/sse-client';
 
 	interface Props {
 		businessName?: string;
@@ -45,9 +51,10 @@
 	let isTzBannerDismissed = $state(false);
 	let isSyncingTz = $state(false);
 	let detectedBrowserTz = $state('');
-	// Option 1: Navbar clock consistently reflects user's local device/browser timezone (e.g. WITA)
 	let currentDateTime = $state(formatUserDateTime());
 	let clockInterval: ReturnType<typeof setInterval> | undefined;
+	let stopRealtime: (() => void) | null = null;
+	let unsubBannerRefresh: (() => void) | null = null;
 
 	let shouldSuggestTimezoneSync = $derived(
 		Boolean(
@@ -77,7 +84,8 @@
 			const res = await fetch('/api/owner/onboarding-status', {
 				method: 'GET',
 				headers: { Accept: 'application/json' },
-				credentials: 'include'
+				credentials: 'include',
+				cache: 'no-store'
 			});
 			if (res.ok) {
 				const json = await res.json();
@@ -99,39 +107,41 @@
 	}
 
 	onMount(async () => {
-		// 1. Guard route: redirect if not logged in as owner
 		const ok = await requireAuth('owner');
 		if (ok) {
 			isAuthorized = true;
 			if ($authState.owner?.status !== 'suspended') {
 				await checkBotConfigStatus();
 			}
+			stopRealtime = startRealtimeSync('owner', {
+				onAuthInvalidated: () => {
+					if ($authState.owner?.status !== 'suspended') checkBotConfigStatus();
+				}
+			});
+			unsubBannerRefresh = subscribeDomains(['kanal', 'auth'], () => {
+				if ($authState.owner?.status !== 'suspended') checkBotConfigStatus();
+			});
 		}
 
-		// 2. Synchronize activeTab from URL search params if present
 		if (typeof window !== 'undefined') {
 			try {
 				detectedBrowserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
 			} catch {
 				detectedBrowserTz = '';
 			}
-			const params = new URLSearchParams(window.location.search);
-			const tabParam = params.get('tab');
-			if (tabParam && tabLabels[tabParam]) {
-				activeTab = tabParam;
-			}
+			const tabParam = new URLSearchParams(window.location.search).get('tab');
+			if (tabParam && tabLabels[tabParam]) activeTab = tabParam;
 		}
 
-		// 3. Real-time live clock ticking every second (auto-detects local browser timezone WITA/WIB/WIT)
 		clockInterval = setInterval(() => {
 			currentDateTime = formatUserDateTime();
 		}, 1000);
 	});
 
 	onDestroy(() => {
-		if (clockInterval) {
-			clearInterval(clockInterval);
-		}
+		if (clockInterval) clearInterval(clockInterval);
+		stopRealtime?.();
+		unsubBannerRefresh?.();
 	});
 
 	const tabLabels: Record<string, string> = {
@@ -163,7 +173,15 @@
 		propBusinessName || $authState.owner?.business_name || 'Bisnis Saya'
 	);
 	let computedUserName = $derived(
-		propUserName || ($authState.user?.email ? $authState.user.email.split('@')[0] : 'Pemilik Usaha')
+		propUserName ||
+			$authState.owner?.owner_name?.trim() ||
+			($authState.user?.email ? $authState.user.email.split('@')[0] : 'Pemilik Usaha')
+	);
+	let isPro = $derived(
+		$authState.subscription?.plan_name?.toLowerCase() === 'pro' &&
+			$authState.subscription?.status === 'active' &&
+			(!$authState.subscription?.current_period_end ||
+				new Date($authState.subscription.current_period_end).getTime() > Date.now())
 	);
 
 	function handleSelectTab(id: string) {
@@ -187,6 +205,13 @@
 
 	function handleHelpClick() {
 		isHelpModalOpen = true;
+	}
+
+	function handleManualRefresh() {
+		currentDateTime = formatUserDateTime();
+		checkAuth({ silent: true });
+		checkBotConfigStatus();
+		bumpAllOwnerDomains(true);
 	}
 
 	async function handleLogout() {
@@ -230,6 +255,7 @@
 			{businessRole}
 			userName={computedUserName}
 			{userRole}
+			{isPro}
 			isOpen={isMobileSidebarOpen}
 			onSelectTab={handleSelectTab}
 			onClose={closeMobileSidebar}
@@ -242,8 +268,12 @@
 			<UserNavbar
 				breadcrumb={breadcrumbText}
 				dateText={currentDateTime}
+				{isPro}
+				isCopilotOpen={$copilotDrawerOpen}
 				onToggleSidebar={toggleMobileSidebar}
+				onToggleCopilot={toggleCopilotDrawer}
 				onHelpClick={handleHelpClick}
+				onRefresh={handleManualRefresh}
 			/>
 
 			<!-- Canvas / Page Content -->
@@ -260,32 +290,12 @@
 
 				<!-- Suggestion Banner: Deteksi Zona Waktu Perangkat Berbeda dari Default Asia/Jakarta -->
 				{#if shouldSuggestTimezoneSync}
-					<div class="w-full max-w-5xl mx-auto mb-6">
-						<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
-							<span>
-								Perangkat Anda terdeteksi berada di zona waktu
-								<strong>{detectedBrowserTz} ({getTimezoneCode(detectedBrowserTz)})</strong>,
-								sedangkan profil usaha masih memakai <strong>Asia/Jakarta (WIB)</strong>.
-							</span>
-							<div class="flex items-center gap-2 shrink-0">
-								<button
-									type="button"
-									disabled={isSyncingTz}
-									onclick={handleSyncBrowserTimezone}
-									class="px-3 py-1.5 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
-								>
-									{isSyncingTz ? 'Menyimpan...' : `Ubah ke ${getTimezoneCode(detectedBrowserTz)}`}
-								</button>
-								<button
-									type="button"
-									onclick={() => (isTzBannerDismissed = true)}
-									class="px-2.5 py-1.5 text-xs text-amber-800 hover:bg-amber-100 rounded-lg cursor-pointer"
-								>
-									Nanti
-								</button>
-							</div>
-						</div>
-					</div>
+					<TimezoneSyncBanner
+						detectedTimezone={detectedBrowserTz}
+						isSyncing={isSyncingTz}
+						onSync={handleSyncBrowserTimezone}
+						onDismiss={() => (isTzBannerDismissed = true)}
+					/>
 				{/if}
 
 				{#if activeTab === 'beranda'}
@@ -321,6 +331,12 @@
 						userName={computedUserName}
 						role={userRole}
 						dateText={currentDateTime}
+					/>
+				{:else if (activeTab === 'keuangan' || activeTab === 'dokumen') && !isPro}
+					<ProFeatureLockScreen
+						feature={activeTab}
+						onUpgrade={() => handleSelectTab('langganan')}
+						onBack={() => handleSelectTab('beranda')}
 					/>
 				{:else if activeTab === 'keuangan'}
 					<KeuanganRoot
@@ -363,6 +379,13 @@
 				{/if}
 			</main>
 		</div>
+
+		<CopilotSidebarDrawer
+			{activeTab}
+			businessName={computedBusinessName}
+			{isPro}
+			onUpgradePro={() => handleSelectTab('langganan')}
+		/>
 	</div>
 
 	<HelpCenterModal

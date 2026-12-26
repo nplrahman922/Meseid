@@ -1,59 +1,116 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { adminSql } from "./client";
 
+/**
+ * Deterministic execution order for the separated database schema layers,
+ * followed by incremental post-v1.0.0 migrations.
+ */
+export const SCHEMA_STAGES = [
+  "01_helpers",
+  "02_tables",
+  "03_views",
+  "04_functions",
+  "05_triggers",
+  "06_security",
+  "07_seeds",
+  "migrations",
+] as const;
+
+const MIGRATION_LOCK_KEY = 734918203; // Stable advisory lock ID for Meseid migrations
+
+export interface SchemaFileEntry {
+  key: string;
+  absolutePath: string;
+  content: string;
+  checksum: string;
+}
+
+export function collectSchemaFiles(baseDir = path.join(__dirname, "schema")): SchemaFileEntry[] {
+  const entries: SchemaFileEntry[] = [];
+
+  for (const stage of SCHEMA_STAGES) {
+    const stageDir = path.join(baseDir, stage);
+    if (!fs.existsSync(stageDir)) {
+      continue;
+    }
+
+    const files = fs
+      .readdirSync(stageDir)
+      .filter((file) => file.endsWith(".sql"))
+      .sort();
+
+    for (const file of files) {
+      const absolutePath = path.join(stageDir, file);
+      const content = fs.readFileSync(absolutePath, "utf-8");
+      const checksum = crypto.createHash("sha256").update(content, "utf-8").digest("hex");
+      entries.push({
+        key: `${stage}/${file}`,
+        absolutePath,
+        content,
+        checksum,
+      });
+    }
+  }
+
+  return entries;
+}
+
 export async function runMigrations() {
-  console.log(">> [Meseid Migrations] Starting database migrations...");
+  console.log(">> [Meseid Migrations] Starting modular database schema migration...");
+  let lockAcquired = false;
 
   try {
-    // 1. Ensure migrations tracking table exists
+    await adminSql`SELECT pg_advisory_lock(${MIGRATION_LOCK_KEY});`;
+    lockAcquired = true;
+
     await adminSql`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id SERIAL PRIMARY KEY,
         name TEXT NOT NULL UNIQUE,
+        checksum TEXT,
         applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
     `;
 
-    // 2. Read migration directory
-    const migrationsDir = path.join(__dirname, "migrations");
-    if (!fs.existsSync(migrationsDir)) {
-      fs.mkdirSync(migrationsDir, { recursive: true });
-    }
+    await adminSql`
+      ALTER TABLE schema_migrations ADD COLUMN IF NOT EXISTS checksum TEXT;
+    `;
 
-    const files = fs
-      .readdirSync(migrationsDir)
-      .filter((file) => file.endsWith(".sql"))
-      .sort();
-
-    if (files.length === 0) {
-      console.log(">> [Meseid Migrations] No migration files found.");
+    const entries = collectSchemaFiles();
+    if (entries.length === 0) {
+      console.log(">> [Meseid Migrations] No schema SQL files found.");
       return;
     }
 
-    // 3. Get applied migrations
-    const appliedRows = await adminSql<{ name: string }[]>`
-      SELECT name FROM schema_migrations;
+    const appliedRows = await adminSql<{ name: string; checksum: string | null }[]>`
+      SELECT name, checksum FROM schema_migrations;
     `;
-    const appliedSet = new Set(appliedRows.map((r) => r.name));
+    const appliedMap = new Map(appliedRows.map((r) => [r.name, r.checksum]));
 
-    // 4. Run unapplied migrations one transaction per file
     let newlyApplied = 0;
-    for (const file of files) {
-      if (appliedSet.has(file)) {
+    for (const entry of entries) {
+      if (appliedMap.has(entry.key)) {
+        const recordedChecksum = appliedMap.get(entry.key);
+        if (recordedChecksum && recordedChecksum !== entry.checksum) {
+          console.warn(
+            `>> [Meseid Migrations] Warning: checksum drift detected for already-applied file ${entry.key}`
+          );
+        }
         continue;
       }
 
-      console.log(`>> [Meseid Migrations] Applying: ${file}...`);
-      const filePath = path.join(migrationsDir, file);
-      const sqlContent = fs.readFileSync(filePath, "utf-8");
-
+      console.log(`>> [Meseid Migrations] Applying: ${entry.key}...`);
       await adminSql.begin(async (tx) => {
-        await tx.unsafe(sqlContent);
-        await tx`INSERT INTO schema_migrations (name) VALUES (${file});`;
+        await tx.unsafe(entry.content);
+        await tx`
+          INSERT INTO schema_migrations (name, checksum)
+          VALUES (${entry.key}, ${entry.checksum});
+        `;
       });
 
-      console.log(`>> [Meseid Migrations] ✔ Applied: ${file}`);
+      console.log(`>> [Meseid Migrations] Applied: ${entry.key}`);
       newlyApplied++;
     }
 
@@ -61,16 +118,19 @@ export async function runMigrations() {
       console.log(">> [Meseid Migrations] Database is already up to date.");
     } else {
       console.log(
-        `>> [Meseid Migrations] Successfully applied ${newlyApplied} migration(s).`
+        `>> [Meseid Migrations] Successfully applied ${newlyApplied} schema file(s).`
       );
     }
   } catch (err) {
-    console.error(">> [Meseid Migrations] ❌ Migration failed:", err);
+    console.error(">> [Meseid Migrations] Migration failed:", err);
     throw err;
+  } finally {
+    if (lockAcquired) {
+      await adminSql`SELECT pg_advisory_unlock(${MIGRATION_LOCK_KEY});`.catch(() => {});
+    }
   }
 }
 
-// Execute directly if run as main
 if (import.meta.main) {
   runMigrations()
     .then(async () => {

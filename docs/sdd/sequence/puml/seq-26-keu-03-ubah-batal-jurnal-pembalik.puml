@@ -1,0 +1,116 @@
+@startuml
+' Verified against: apps/api/src/modules/finance/actions/update-journal.action.ts, apps/api/src/modules/finance/actions/delete-journal.action.ts, apps/api/src/modules/finance/mcp/finance-update-stager.helper.ts, apps/api/src/modules/finance/mcp/finance-delete-stager.helper.ts, apps/api/src/modules/finance/mcp/finance-pending-action.handler.ts
+mainframe sd UCD-KEU-03 — Mengubah & Membatalkan Transaksi (Jurnal Pembalik) (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:WebOrChatBoundary</u>" as UI
+control "<u>:JournalMutationController</u>" as Ctrl
+control "<u>:UpdateOrDeleteJournalAction</u>" as MutAct
+participant "<u>:GoogleSheetsAPI</u>" as Sheets
+entity "<u>:PendingAction</u>" as PendEnt
+entity "<u>:JournalAndSubledger</u>" as JourEnt
+entity "<u>:FixedAsset</u>" as AssetEnt
+
+Owner -> UI : requestUpdateOrCancelJournal(targetRef, changes)
+activate UI
+UI -> Ctrl : handleJournalMutation(ownerId, targetRef, changes)
+activate Ctrl
+
+opt mutasi melalui Chat MCP (disambiguasi & konfirmasi 2-langkah)
+  Ctrl -> JourEnt : findActiveJournalCandidates(ownerId, query)
+  activate JourEnt
+  JourEnt --> Ctrl : candidates[]
+  deactivate JourEnt
+  Ctrl -> PendEnt : stageDisambiguationOrConfirmPending(candidates)
+  activate PendEnt
+  PendEnt --> Ctrl : stagedPending
+  deactivate PendEnt
+  Ctrl --> UI : sendConfirmationPrompt(candidates)
+  UI --> Owner : deliverMutationConfirmPrompt()
+  Owner -> UI : replyConfirmOrCancel("Ya" / "Batal")
+  break owner membalas Batal
+    Ctrl -> PendEnt : markPendingCancelled(stagedPending.id)
+    activate PendEnt
+    PendEnt --> Ctrl : cancelled
+    deactivate PendEnt
+    Ctrl --> UI : mutationCancelledReply()
+    UI --> Owner : deliverCancelledNotice()
+  end
+end
+
+Ctrl -> MutAct : executeMutation(ownerId, journalId, changes)
+activate MutAct
+MutAct -> JourEnt : fetchOriginalAndCheckGuards(ownerId, journalId)
+activate JourEnt
+break jurnal tidak ditemukan (404), sudah dibalik, atau cicilan sudah terbayar (409)
+  JourEnt --> MutAct : guardFailure(404/409)
+  MutAct --> Ctrl : throwFinanceError(404/409)
+  Ctrl --> UI : errorResponse(404/409)
+  UI --> Owner : showJournalLockedOrNotFoundAlert()
+end
+JourEnt --> MutAct : originalJournal
+deactivate JourEnt
+
+alt aksi == Ubah / Koreksi Transaksi (Atomic Reverse + Repost)
+  MutAct -> JourEnt : validateReplacementLines(lines)
+  activate JourEnt
+  JourEnt --> MutAct : balancedLines
+  deactivate JourEnt
+  MutAct -> JourEnt : executeFnReverseAndRepostAtomic(ownerId, journalId, balancedLines)
+  activate JourEnt
+  JourEnt --> MutAct : reversalAndReplacementJournals
+  deactivate JourEnt
+  opt jurnal merupakan pembelian aset tetap
+    MutAct -> AssetEnt : rebindFixedAssetToNewJournal(oldId, newId, newCost)
+    activate AssetEnt
+    AssetEnt --> MutAct : reboundAssets
+    deactivate AssetEnt
+  end
+else aksi == Batalkan / Hapus Transaksi (Reverse-Only)
+  MutAct -> JourEnt : executeFnReverseJournal(ownerId, journalId, reason)
+  activate JourEnt
+  JourEnt --> MutAct : reversalJournalAndVoidedSubledgers
+  deactivate JourEnt
+end
+
+MutAct -> JourEnt : markOutdatedReportArchives(ownerId, txDate)
+activate JourEnt
+JourEnt --> MutAct : marked
+deactivate JourEnt
+
+opt Workspace Google Sheets terhubung
+  MutAct -> Sheets : enqueueDriveTransactionSync(ownerId, txDate)
+  activate Sheets
+  Sheets --> MutAct : sheetsSynced
+  deactivate Sheets
+end
+
+MutAct --> Ctrl : mutationResult
+deactivate MutAct
+Ctrl --> UI : mutationSuccess(200, mutationResult)
+deactivate Ctrl
+UI --> Owner : showReversalJournalSummary()
+deactivate UI
+@enduml

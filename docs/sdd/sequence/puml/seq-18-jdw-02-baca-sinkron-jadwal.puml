@@ -1,0 +1,107 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/jadwal/controllers/get-schedules.controller.ts, apps/api/src/modules/owner/jadwal/actions/get-schedules.action.ts, apps/api/src/modules/owner/jadwal/controllers/sync-google-calendar.controller.ts, apps/api/src/modules/owner/jadwal/actions/sync-google-calendar.action.ts, apps/api/src/modules/owner/jadwal/workers/background-google-sync.job.ts
+mainframe sd UCD-JDW-02 — Membaca & Menyinkronkan Jadwal 2-Arah
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:JadwalDashboard</u>" as UI
+control "<u>:JadwalSyncController</u>" as Ctrl
+control "<u>:SyncGoogleCalendarAction</u>" as SyncAct
+participant "<u>:GoogleCalendarAPI</u>" as GCal
+entity "<u>:Schedule</u>" as SchedEnt
+entity "<u>:Reminder</u>" as RemEnt
+
+alt owner membaca daftar jadwal lokal
+  Owner -> UI : openScheduleCalendar(timeMin, timeMax)
+  activate UI
+  UI -> Ctrl : getSchedules(timeMin, timeMax)
+  activate Ctrl
+  Ctrl -> SchedEnt : queryConfirmedSchedules(ownerId, timeMin, timeMax)
+  activate SchedEnt
+  SchedEnt --> Ctrl : schedules[]
+  deactivate SchedEnt
+  Ctrl --> UI : schedulesPayload(200)
+  deactivate Ctrl
+  UI --> Owner : renderCalendarEvents()
+  deactivate UI
+else sinkronisasi 2-arah (manual atau job latar 5 menit)
+  Owner -> UI : clickSyncGoogleCalendar()
+  activate UI
+  UI -> Ctrl : syncGoogleCalendar()
+  activate Ctrl
+  Ctrl -> SyncAct : executeTwoWaySync(ownerId)
+  activate SyncAct
+  SyncAct -> GCal : listCalendarEvents(calId, nowMinus7d, nowPlus30d)
+  activate GCal
+  break token tidak valid, scope hilang, atau koneksi belum aktif
+    GCal --> SyncAct : syncError(TOKEN_INVALID | NO_SCOPE | NOT_CONNECTED)
+    SyncAct --> Ctrl : throwGoogleSyncError(400/401/502)
+    Ctrl --> UI : syncErrorResponse()
+    UI --> Owner : showReconnectCalendarNotice()
+  end
+  GCal --> SyncAct : googleEvents[]
+  deactivate GCal
+
+  SyncAct -> SchedEnt : fetchLocalSyncedSchedulesInWindow(ownerId)
+  activate SchedEnt
+  SchedEnt --> SyncAct : existingLocalMap
+  deactivate SchedEnt
+
+  loop untuk setiap event dari Google Calendar
+    alt event berstatus cancelled
+      SyncAct -> SchedEnt : markScheduleCancelled(ownerId, googleEventId)
+      activate SchedEnt
+      SchedEnt --> SyncAct : cancelled
+      deactivate SchedEnt
+    else event baru atau mengalami perubahan waktu/judul
+      SyncAct -> SchedEnt : upsertScheduleFromGoogle(ownerId, event)
+      activate SchedEnt
+      SchedEnt --> SyncAct : upsertedSchedule
+      deactivate SchedEnt
+      SyncAct -> RemEnt : syncScheduleReminders(upsertedSchedule)
+      activate RemEnt
+      RemEnt --> SyncAct : remindersSynced
+      deactivate RemEnt
+    end
+  end
+
+  loop untuk setiap jadwal lokal yang tidak lagi ada di Google Calendar
+    SyncAct -> SchedEnt : markScheduleCancelled(ownerId, staleScheduleId)
+    activate SchedEnt
+    SchedEnt --> SyncAct : cancelled
+    deactivate SchedEnt
+    SyncAct -> RemEnt : cancelPendingReminders(staleScheduleId)
+    activate RemEnt
+    RemEnt --> SyncAct : cancelled
+    deactivate RemEnt
+  end
+
+  SyncAct --> Ctrl : syncSummary(created, updated, cancelled, conflictsSkipped)
+  deactivate SyncAct
+  Ctrl --> UI : syncSuccess(200, syncSummary)
+  deactivate Ctrl
+  UI --> Owner : refreshCalendarWithSyncSummary()
+  deactivate UI
+end
+@enduml

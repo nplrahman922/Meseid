@@ -1,7 +1,7 @@
 import { withSystemContext } from "../../../db/client";
 import { aiAdapter } from "../../../adapters/ai";
 import { saveConversationMessage, getRecentConversationHistory } from "../conversation.model";
-import type { ConversationTurn } from "../../../adapters/ai/types";
+import type { AiProviderRuntimeConfig, ConversationTurn } from "../../../adapters/ai/types";
 import type { InboundMessageInput } from "../chat.schema";
 import { isGroupTarget, resolveConversationThreadId } from "./group-thread.util";
 
@@ -12,8 +12,8 @@ export interface MemoryWindowResult {
 
 export class MemoryWindowReader {
   /**
-   * Mengambil riwayat percakapan terkini, menyusun memory digest jika percakapan >= 3 pesan,
-   * dan mencatat pesan user baru ke tabel conversation_messages.
+   * Mengambil riwayat percakapan terkini, mencatat pesan user baru ke PostgreSQL dalam transaksi singkat,
+   * lalu menyusun memory digest DI LUAR transaksi DB agar panggilan AI tidak pernah memicu idle_in_transaction timeout.
    */
   static async processUserMemory(
     payload: InboundMessageInput,
@@ -21,9 +21,15 @@ export class MemoryWindowReader {
     isOwner: boolean,
     persona: "assistant" | "admin",
     effectiveMessage?: string,
-    options?: { isVerifiedOwnerSender?: boolean }
+    options?: {
+      isVerifiedOwnerSender?: boolean;
+      distillModel?: string;
+      distillProviderConfig?: AiProviderRuntimeConfig;
+      distillTierPolicy?: "free_only" | "paid_allowed";
+    }
   ): Promise<MemoryWindowResult> {
     let recentTurns: ConversationTurn[] = [];
+    let historySnapshot: ConversationTurn[] = [];
     let memoryDigest: string | undefined;
     const isVerifiedOwner = options?.isVerifiedOwnerSender ?? isOwner;
     const rawUserMessage = effectiveMessage?.trim() || payload.text?.trim() || "";
@@ -45,6 +51,7 @@ export class MemoryWindowReader {
       ? "thread_all_personas"
       : "thread_admin_safe";
 
+    // 1. Transaksi DB singkat (<5ms): hanya baca history + simpan pesan user, lalu langsung tutup koneksi
     await withSystemContext(async (tx) => {
       const history = await getRecentConversationHistory(tx, {
         ownerId,
@@ -56,14 +63,11 @@ export class MemoryWindowReader {
         historyScope,
       });
 
-      recentTurns = history.slice(-8).map((h) => ({
+      historySnapshot = history.map((h) => ({
         role: h.role,
         content: h.content,
       }));
-
-      if (history.length >= 3) {
-        memoryDigest = (await aiAdapter.distillConversationContext(history)) || undefined;
-      }
+      recentTurns = historySnapshot.slice(-8);
 
       await saveConversationMessage(tx, {
         ownerId,
@@ -75,6 +79,17 @@ export class MemoryWindowReader {
         content: userMessage,
       });
     });
+
+    // 2. Panggilan AI Memory Distiller berjalan DI LUAR transaksi PostgreSQL menggunakan model aktif owner
+    if (historySnapshot.length >= 3) {
+      memoryDigest =
+        (await aiAdapter.distillConversationContext(historySnapshot, rawUserMessage, {
+          modelOverride: options?.distillModel,
+          providerConfig: options?.distillProviderConfig,
+          tierPolicy: options?.distillTierPolicy,
+          timeoutMs: 12000,
+        })) || undefined;
+    }
 
     return {
       recentTurns,

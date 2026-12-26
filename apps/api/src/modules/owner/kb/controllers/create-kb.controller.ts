@@ -16,6 +16,7 @@ export async function createKnowledgeBaseController({
     title: string;
     content: string;
     is_internal?: boolean;
+    send_as_separate_bubble?: boolean;
   };
   owner: { id: string };
   runOwnerTx: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
@@ -34,6 +35,7 @@ export async function createKnowledgeBaseController({
       title: body.title,
       content: body.content,
       is_internal: body.is_internal ?? false,
+      send_as_separate_bubble: body.send_as_separate_bubble ?? false,
     });
   });
 

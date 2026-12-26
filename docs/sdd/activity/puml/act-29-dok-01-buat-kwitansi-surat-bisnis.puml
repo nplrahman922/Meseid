@@ -1,0 +1,82 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/create-template-document.controller.ts, apps/api/src/modules/documents/actions/create-template-document.action.ts, apps/api/src/modules/documents/mcp/doc-mcp.executor.ts, apps/api/src/modules/documents/general/doc-version-persister.helper.ts
+title UCD-DOK-01 — Membuat Kwitansi & Surat Bisnis dari Template (AI/Web) (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Meminta pembuatan kwitansi, invoice, atau surat penawaran (via Web atau Chat AI);
+
+|Sistem Meseid|
+:Memverifikasi akses Paket Pro & memuat identitas usaha default Owner;
+if () then ([bukan akun Pro])
+  :Menolak akses pembuatan dokumen bisnis;
+  |Owner Pro|
+  :Melihat pesan fitur khusus Pro;
+  stop
+else ([akun Pro aktif])
+  |Sistem Meseid|
+  if () then ([melalui Chat AI (2-Langkah Konfirmasi)])
+    |AI Provider|
+    :Mengekstrak jenis template, penerima, daftar item & nominal dari pesan Owner;
+    |Sistem Meseid|
+    :Memvalidasi snapshot kanonik & meminta konfirmasi Owner sebelum merender;
+    |Owner Pro|
+    :Membalas "Ya" (konfirmasi) atau "Batal";
+    |Sistem Meseid|
+    if () then ([membalas Batal])
+      :Membatalkan draf pembuatan dokumen;
+      |Owner Pro|
+      :Menerima pesan pembuatan dibatalkan;
+      stop
+    else ([membalas Ya])
+      |Sistem Meseid|
+      :Melanjutkan pembuatan & rendering dokumen;
+    endif
+  else ([melalui Web Dashboard])
+    |Sistem Meseid|
+    :Memvalidasi jenis template, tanggal, penerima & daftar item formulir;
+  endif
+
+  |Sistem Meseid|
+  if () then ([isian template tidak lengkap / nominal tidak valid])
+    :Mengembalikan pesan kesalahan validasi;
+    |Owner Pro|
+    :Memperbaiki isian dokumen;
+    stop
+  else ([snapshot kanonik valid])
+    |Sistem Meseid|
+    :Menghasilkan nomor dokumen otomatis, subtotal, pajak, total & terbilang (kwitansi);
+    :Merender berkas PDF atau DOCX & menyimpan snapshot versi 1 (lokal + SHA-256);
+    if () then ([Google Drive terhubung])
+      |Google Drive|
+      :Mengunggah salinan dokumen versi 1 ke Folder 05;
+    else ([Drive tidak terhubung])
+      |Sistem Meseid|
+      :Menyimpan di arsip lokal saja (hybrid);
+    endif
+    |Sistem Meseid|
+    :Mencatat metadata dokumen & versi 1 (serta mengirim lampiran ke chat bila dari Chat AI);
+  endif
+endif
+
+|Owner Pro|
+:Menerima dokumen PDF/DOCX versi 1 siap pakai;
+stop
+@enduml

@@ -1,5 +1,5 @@
 import type { Context } from "elysia";
-import { env } from "../../../config/env";
+import { verifyInternalSecret } from "../../../lib/security-sanitize";
 import { adminSql } from "../../../db/client";
 import { generateTelegramOtp } from "../actions/generate-telegram-otp.action";
 
@@ -14,7 +14,7 @@ export async function generateTelegramOtpController(
   }>
 ) {
   const secretHeader = ctx.headers["x-internal-secret"];
-  if (!secretHeader || secretHeader !== env.INTERNAL_API_SECRET) {
+  if (!verifyInternalSecret(secretHeader)) {
     ctx.set.status = 401;
     return {
       status: "error",

@@ -228,3 +228,53 @@ export async function verifyOwnerTelegramOtp(
 		return { success: false, error: err.message };
 	}
 }
+
+/**
+ * Pulls live participating WhatsApp groups from Bot Gateway into channel_access_rules.
+ */
+export async function syncOwnerWhatsappGroups(): Promise<{
+	success: boolean;
+	connected: boolean;
+	syncedCount: number;
+	insertedCount: number;
+	message: string;
+}> {
+	try {
+		const res = await fetch('/api/owner/kanal/sync-whatsapp-groups', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+			credentials: 'include',
+			body: JSON.stringify({})
+		});
+		const json = await res.json().catch(() => null);
+		if (!res.ok || json?.status !== 'ok') {
+			return {
+				success: false,
+				connected: false,
+				syncedCount: 0,
+				insertedCount: 0,
+				message: json?.message || 'Gagal menyinkronkan daftar grup WhatsApp.'
+			};
+		}
+		const data = json.data || {};
+		return {
+			success: true,
+			connected: Boolean(data.connected),
+			syncedCount: Number(data.synced_count || 0),
+			insertedCount: Number(data.inserted_count || 0),
+			message:
+				json.message ||
+				(data.connected
+					? `Berhasil menyinkronkan ${data.synced_count ?? 0} grup WhatsApp.`
+					: 'WhatsApp belum terhubung.')
+		};
+	} catch {
+		return {
+			success: false,
+			connected: false,
+			syncedCount: 0,
+			insertedCount: 0,
+			message: 'Terjadi kesalahan jaringan saat menyinkronkan grup WhatsApp.'
+		};
+	}
+}

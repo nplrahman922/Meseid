@@ -1,0 +1,145 @@
+@startuml
+' Verified against: apps/api/src/routes/bot.ts, apps/api/src/modules/bot/bot.controller.ts, apps/api/src/modules/bot/actions/generate-telegram-otp.action.ts, apps/api/src/modules/bot/actions/verify-telegram-otp.action.ts, apps/api/src/modules/bot/actions/disconnect-telegram.action.ts, apps/bot/src/telegram/controllers/command.controller.ts
+mainframe sd UCD-KNF-03 — Menautkan Bot Telegram & Verifikasi OTP Owner
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:TelegramCard</u>" as UI
+control "<u>:BotController</u>" as ApiCtrl
+control "<u>:TelegramBotManager</u>" as TgMgr
+participant "<u>:TelegramBotAPI</u>" as TgApi
+entity "<u>:ChannelConnection</u>" as ChanEnt
+entity "<u>:ChannelLinkCode</u>" as OtpEnt
+entity "<u>:ChannelAccessRule</u>" as RuleEnt
+
+alt owner menautkan bot Telegram & verifikasi OTP
+  Owner -> UI : submitBotToken(rawToken)
+  activate UI
+  UI -> ApiCtrl : verifyTelegramToken(rawToken)
+  activate ApiCtrl
+  ApiCtrl -> ApiCtrl : normalizeTelegramToken(rawToken)
+
+  break format token tidak valid
+    ApiCtrl --> UI : invalidTokenError(400)
+    UI --> Owner : showTokenFormatError()
+  end
+
+  ApiCtrl -> ChanEnt : checkCrossOwnerConflict(botId, ownerId)
+  activate ChanEnt
+  ChanEnt --> ApiCtrl : conflictStatus
+  deactivate ChanEnt
+
+  break bot Telegram sudah aktif di akun bisnis lain
+    ApiCtrl --> UI : conflictError(409)
+    UI --> Owner : showChannelConflictNotice()
+  end
+
+  ApiCtrl -> TgMgr : verifyAndRegisterBot(cleanToken)
+  activate TgMgr
+  TgMgr -> TgApi : getMe(cleanToken)
+  activate TgApi
+  break token ditolak Telegram API
+    TgApi --> TgMgr : unauthorized(401)
+    TgMgr --> ApiCtrl : invalidBotToken()
+    ApiCtrl --> UI : invalidTokenError(400)
+    UI --> Owner : showInvalidTokenAlert()
+  end
+  TgApi --> TgMgr : botInfo(botId, username)
+  deactivate TgApi
+  TgMgr -> TgMgr : startPollingOrSetWebhook(botId)
+  TgMgr --> ApiCtrl : registered(botInfo)
+  deactivate TgMgr
+
+  ApiCtrl -> ChanEnt : encryptAndUpsertTelegramChannel(ownerId, botId, token)
+  activate ChanEnt
+  ChanEnt --> ApiCtrl : channelConnected
+  deactivate ChanEnt
+  ApiCtrl --> UI : tokenVerified(200, botInfo)
+  deactivate ApiCtrl
+
+  Owner -> TgApi : sendPrivateCommand("/otp")
+  activate TgApi
+  TgApi --> TgMgr : onOtpCommand(botId, chatId, chatType)
+  deactivate TgApi
+  activate TgMgr
+  break perintah /otp dikirim dari grup (bukan DM)
+    TgMgr -> TgApi : replyPrivateChatOnlyWarning(chatId)
+    activate TgApi
+    TgApi --> TgMgr : sent
+    deactivate TgApi
+  end
+  TgMgr -> ApiCtrl : generateTelegramOtp(botId, chatId)
+  activate ApiCtrl
+  ApiCtrl -> OtpEnt : invalidateOldAndInsertHashedOtp(ownerId, chatId, ttl5m)
+  activate OtpEnt
+  OtpEnt --> ApiCtrl : plainOtp6Digits
+  deactivate OtpEnt
+  ApiCtrl --> TgMgr : otpCode
+  deactivate ApiCtrl
+  TgMgr -> TgApi : replyOtpCodeToOwner(chatId, otpCode)
+  activate TgApi
+  TgApi --> Owner : deliverOtpMessage(otpCode)
+  deactivate TgApi
+  deactivate TgMgr
+
+  Owner -> UI : submitOtpCode(code6Digits)
+  UI -> ApiCtrl : verifyTelegramOtp(code6Digits)
+  activate ApiCtrl
+  ApiCtrl -> OtpEnt : verifyAndConsumeOtp(ownerId, hashedCode)
+  activate OtpEnt
+  break kode OTP salah atau kedaluwarsa
+    OtpEnt --> ApiCtrl : invalidOrExpired
+    ApiCtrl --> UI : invalidOtpError(400)
+    UI --> Owner : showInvalidOtpNotice()
+  end
+  OtpEnt --> ApiCtrl : verifiedChatId
+  deactivate OtpEnt
+
+  ApiCtrl -> RuleEnt : appendAllowedContactAndUpsertOwnerRule(ownerId, verifiedChatId)
+  activate RuleEnt
+  RuleEnt --> ApiCtrl : ownerRuleActive
+  deactivate RuleEnt
+  ApiCtrl --> UI : otpVerifiedSuccess(200, verifiedChatId)
+  deactivate ApiCtrl
+  UI --> Owner : showTelegramVerifiedBadge()
+  deactivate UI
+else owner memutus bot Telegram
+  Owner -> UI : clickDisconnectTelegram()
+  activate UI
+  UI -> ApiCtrl : disconnectTelegram()
+  activate ApiCtrl
+  ApiCtrl -> ChanEnt : updateStatus(ownerId, "disconnected")
+  activate ChanEnt
+  ChanEnt --> ApiCtrl : updated
+  deactivate ChanEnt
+  ApiCtrl -> TgMgr : stopTelegramBot(botId)
+  activate TgMgr
+  TgMgr --> ApiCtrl : stopped
+  deactivate TgMgr
+  ApiCtrl --> UI : disconnectSuccess(200)
+  deactivate ApiCtrl
+  UI --> Owner : showDisconnectedState()
+  deactivate UI
+end
+@enduml

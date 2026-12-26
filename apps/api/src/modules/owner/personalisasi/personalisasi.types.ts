@@ -26,6 +26,7 @@ export interface BotConfigRecord {
   allowed_contacts: any;
   allowed_groups: any;
   auto_reply_enabled: boolean;
+  multi_bubble_reply_enabled?: boolean;
   banned_words?: string[];
   group_moderation_enabled?: boolean;
   group_moderation_mode?: "smart_ai" | "strict";
@@ -57,6 +58,7 @@ export interface UpdatePersonalisasiInput {
   allowed_contacts?: any;
   allowed_groups?: any;
   auto_reply_enabled?: boolean;
+  multi_bubble_reply_enabled?: boolean;
   banned_words?: string[];
   group_moderation_enabled?: boolean;
   group_moderation_mode?: "smart_ai" | "strict";

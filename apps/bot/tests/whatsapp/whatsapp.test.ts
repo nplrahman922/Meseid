@@ -22,13 +22,14 @@ describe('WhatsApp Module Suite (MVC + Router)', () => {
       assert.ok(output.includes('Foto Struk'));
     });
 
-    it('renderStatus menampilkan status online / menunggu koneksi', () => {
-      const onlineStatus = whatsAppView.renderStatus('session_test', '628123456789', true);
-      assert.ok(onlineStatus.includes('session_test'));
+    it('renderStatus menampilkan status online / menunggu koneksi tanpa membocorkan ID sesi', () => {
+      const onlineStatus = whatsAppView.renderStatus('owner_1234_secret', '628123456789', true);
+      assert.ok(!onlineStatus.includes('owner_1234_secret'));
       assert.ok(onlineStatus.includes('628123456789'));
       assert.ok(onlineStatus.includes('🟢 Terhubung (Online)'));
 
-      const offlineStatus = whatsAppView.renderStatus('session_test', '', false);
+      const offlineStatus = whatsAppView.renderStatus('owner_1234_secret', '', false);
+      assert.ok(!offlineStatus.includes('owner_1234_secret'));
       assert.ok(offlineStatus.includes('🟡 Menunggu Koneksi'));
     });
 

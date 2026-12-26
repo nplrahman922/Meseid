@@ -13,3 +13,8 @@ export * from "./actions/probe-provider-credits.helper";
 export * from "./actions/get-provider-credits-summary.action";
 export * from "./controllers/presets-crud.controller";
 export * from "./controllers/presets-test.controller";
+export * from "./copilot-config.types";
+export * from "./actions/get-copilot-platform-config.action";
+export * from "./actions/update-copilot-platform-config.action";
+export * from "./actions/test-copilot-tool-calling.action";
+export * from "./controllers/copilot-config.controller";

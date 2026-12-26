@@ -1,0 +1,70 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/beranda/controllers/get-beranda-summary.controller.ts, apps/api/src/modules/owner/beranda/actions/get-beranda-summary.action.ts, apps/api/src/modules/owner/beranda/helpers/beranda-finance-aggregator.helper.ts, apps/api/src/modules/owner/beranda/helpers/beranda-activity-feed.helper.ts
+mainframe sd UCD-BIL-01 — Melihat Ringkasan KPI Beranda
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:BerandaPage</u>" as UI
+control "<u>:BerandaController</u>" as Ctrl
+control "<u>:GetBerandaSummaryAction</u>" as Action
+entity "<u>:OwnerAndBotConfig</u>" as CfgEnt
+entity "<u>:FinanceStore</u>" as FinEnt
+entity "<u>:OpsAndActivityStore</u>" as OpsEnt
+
+Owner -> UI : openBerandaDashboard()
+activate UI
+UI -> Ctrl : getBerandaSummary()
+activate Ctrl
+
+break sesi tidak sah atau akun ditangguhkan
+  Ctrl --> UI : unauthorizedOrSuspended(401/403)
+  UI --> Owner : redirectToLoginOrSuspended()
+end
+
+Ctrl -> Action : getBerandaSummaryAction(ownerId)
+activate Action
+Action -> CfgEnt : loadTimezoneHoursAndBookingConfig(ownerId)
+activate CfgEnt
+CfgEnt --> Action : ownerAndHoursConfig
+deactivate CfgEnt
+Action -> Action : buildDateWindowsAndStoreStatus(ownerAndHoursConfig)
+
+Action -> FinEnt : aggregateMonthCashAnd7DayTrend(ownerId, dateWindow)
+activate FinEnt
+FinEnt --> Action : financeKpisAndWeeklySeries
+deactivate FinEnt
+
+Action -> OpsEnt : queryTodayChatsActionQueueAndRecentActivities(ownerId, limit=6)
+activate OpsEnt
+OpsEnt --> Action : chatsQueueAndTop6Feed
+deactivate OpsEnt
+
+Action --> Ctrl : berandaSummaryPayload
+deactivate Action
+
+Ctrl --> UI : berandaSummaryResponse(200, berandaSummaryPayload)
+deactivate Ctrl
+UI --> Owner : renderKpiCardsChartsAndFeed()
+deactivate UI
+@enduml

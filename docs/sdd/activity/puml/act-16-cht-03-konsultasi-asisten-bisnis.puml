@@ -1,0 +1,56 @@
+@startuml
+' Verified against: apps/api/src/modules/chat/chat.service.ts, apps/api/src/modules/chat/pipeline/assistant-access.resolver.ts, apps/api/src/modules/chat/pipeline/media-preprocessor.ts, apps/api/src/modules/chat/pipeline/discussion-orchestrator.ts, apps/api/src/adapters/ai/client/web-search-tools.builder.ts, apps/api/src/modules/billing/actions/record-ai-usage-usd.action.ts
+title UCD-CHT-03 — Berkonsultasi Asisten Bisnis (KB Internal & Web Search) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Mengirim pertanyaan bisnis (teks, voice note, foto, atau dokumen) ke bot;
+
+|Sistem Meseid|
+:Memverifikasi identitas Owner & mengaktifkan persona Asisten Bisnis (24/7 bypass jam kerja);
+:Menentukan preset model AI aktif & memproses media lampiran;
+if () then ([lampiran audio / foto / dokumen tidak didukung paket atau model])
+  :Mengembalikan pesan penolakan ramah beserta saran upgrade Pro;
+  |Owner Bisnis|
+  :Menerima pesan kebutuhan fitur Pro / model multimodal;
+  stop
+else ([input siap diproses])
+  |Sistem Meseid|
+  :Memuat KB Publik + KB Internal, jadwal 14 hari & memori percakapan;
+  :Memeriksa kecukupan kuota harian Free atau saldo kredit USD Pro;
+  if () then ([kuota / saldo tidak mencukupi])
+    :Mengirim balasan batas kuota / kredit;
+    |Owner Bisnis|
+    :Menerima notifikasi batas pemakaian AI;
+    stop
+  else ([pemakaian AI diizinkan])
+    |AI Provider|
+    :Memproses konsultasi Asisten Bisnis (mengaktifkan Web Search bila didukung preset);
+    |Sistem Meseid|
+    :Membersihkan artefak reasoning & memvalidasi via Guardrail (izin data internal);
+    :Mencatat pemakaian token & mendebit kredit USD secara atomik;
+    :Menyimpan riwayat percakapan & mengirim jawaban ke kanal chat;
+  endif
+endif
+
+|Owner Bisnis|
+:Menerima jawaban konsultasi Asisten Bisnis;
+stop
+@enduml

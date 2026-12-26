@@ -1,0 +1,116 @@
+@startuml
+' Verified against: apps/api/src/modules/auth/auth.controller.ts, apps/api/src/modules/auth/actions/upsert-google-connection.action.ts, apps/api/src/modules/owner/jadwal/actions/get-google-status.action.ts, apps/api/src/modules/owner/jadwal/actions/select-google-calendar.action.ts, apps/api/src/modules/owner/jadwal/actions/disconnect-google.action.ts
+mainframe sd UCD-JDW-01 — Menghubungkan Google Calendar (OAuth)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:JadwalGoogleCard</u>" as UI
+control "<u>:AuthAndJadwalController</u>" as Ctrl
+participant "<u>:GoogleOAuthAndCalendar</u>" as Google
+entity "<u>:GoogleConnection</u>" as ConnEnt
+
+alt owner menghubungkan Google Calendar via OAuth 2.0
+  Owner -> UI : clickConnectGoogleCalendar()
+  activate UI
+  UI -> Ctrl : initiateGoogleOAuth(features="calendar")
+  activate Ctrl
+  Ctrl -> ConnEnt : readExistingScopes(ownerId)
+  activate ConnEnt
+  ConnEnt --> Ctrl : existingScopes
+  deactivate ConnEnt
+  Ctrl -> Ctrl : mergeCalendarAndExistingDriveScopes(existingScopes)
+  Ctrl --> UI : redirectAuthorizationUrl(state, scopes)
+  deactivate Ctrl
+  UI -> Google : requestCalendarConsent(state, scopes)
+  activate Google
+  Google --> Owner : showCalendarConsentScreen()
+  Owner -> Google : grantCalendarAccess()
+  Google --> Ctrl : oauthCallback(code, state)
+  deactivate Google
+  activate Ctrl
+
+  break parameter state tidak valid atau error OAuth
+    Ctrl --> UI : redirectWithError("oauth_failed")
+    UI --> Owner : showOAuthErrorBanner()
+  end
+
+  Ctrl -> Google : exchangeCodeForTokens(code)
+  activate Google
+  Google --> Ctrl : tokens(accessToken, refreshToken, scopes)
+  deactivate Google
+
+  Ctrl -> ConnEnt : evaluateScopeTransitionAndUpsert(ownerId, tokens)
+  activate ConnEnt
+  break terdeteksi penurunan scope (scope downgrade)
+    ConnEnt --> Ctrl : rejectDowngrade()
+    Ctrl --> UI : redirectWithError("scope_downgrade_prevented")
+    UI --> Owner : showScopeDowngradeAlert()
+  end
+  ConnEnt --> Ctrl : encryptedConnectionSaved
+  deactivate ConnEnt
+  Ctrl --> UI : redirect("/dashboard?tab=jadwal")
+  deactivate Ctrl
+  UI --> Owner : showCalendarConnectedBadge()
+  deactivate UI
+else owner memilih kalender target non-primary
+  Owner -> UI : openCalendarSelector()
+  activate UI
+  UI -> Ctrl : listGoogleCalendars()
+  activate Ctrl
+  Ctrl -> Google : fetchCalendarList(accessToken)
+  activate Google
+  Google --> Ctrl : calendars[]
+  deactivate Google
+  Ctrl --> UI : renderCalendarOptions(calendars)
+  deactivate Ctrl
+  Owner -> UI : selectTargetCalendar(calendarId)
+  UI -> Ctrl : selectGoogleCalendar(calendarId)
+  activate Ctrl
+  Ctrl -> ConnEnt : updateSelectedCalendarId(ownerId, calendarId)
+  activate ConnEnt
+  ConnEnt --> Ctrl : updated
+  deactivate ConnEnt
+  Ctrl --> UI : calendarSelected(200)
+  deactivate Ctrl
+  UI --> Owner : showSelectedCalendar()
+  deactivate UI
+else owner memutus koneksi Google Calendar
+  Owner -> UI : clickDisconnectGoogle()
+  activate UI
+  UI -> Ctrl : disconnectGoogleCalendar()
+  activate Ctrl
+  Ctrl -> Google : revokeOAuthToken(token)
+  activate Google
+  Google --> Ctrl : revoked
+  deactivate Google
+  Ctrl -> ConnEnt : markRevokedAndClearTokens(ownerId)
+  activate ConnEnt
+  ConnEnt --> Ctrl : revoked
+  deactivate ConnEnt
+  Ctrl --> UI : disconnected(200)
+  deactivate Ctrl
+  UI --> Owner : showDisconnectedCalendarState()
+  deactivate UI
+end
+@enduml

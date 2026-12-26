@@ -50,6 +50,7 @@ export interface OutboundChatAttachment {
 export interface InboundChatResult {
   status: "success" | "error" | "ignored";
   reply_text?: string;
+  reply_bubbles?: string[];
   action_buttons?: Array<{
     label: string;
     callback_data: string;

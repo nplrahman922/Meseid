@@ -1,0 +1,73 @@
+@startuml
+' Verified against: apps/api/src/modules/finance/actions/update-journal.action.ts, apps/api/src/modules/finance/actions/delete-journal.action.ts, apps/api/src/modules/finance/mcp/finance-update-stager.helper.ts, apps/api/src/modules/finance/mcp/finance-delete-stager.helper.ts, apps/api/src/modules/finance/mcp/finance-pending-action.handler.ts
+title UCD-KEU-03 — Mengubah & Membatalkan Transaksi (Jurnal Pembalik) (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Memilih ubah atau batalkan transaksi keuangan (Web Dashboard atau Chat MCP);
+
+|Sistem Meseid|
+:Memverifikasi akses Paket Pro & memeriksa guard jurnal (ada, bukan reversal, belum lunas cicilan);
+if () then ([tidak ditemukan / jurnal terkunci])
+  :Menolak mutasi demi integritas audit akuntansi;
+  |Owner Pro|
+  :Melihat pesan error atau jurnal terkunci;
+  stop
+else ([transaksi sah untuk dimutasi])
+  |Sistem Meseid|
+  if () then ([melalui Chat MCP (2-Langkah)])
+    :Menampilkan kandidat/ringkasan mutasi & meminta konfirmasi Owner;
+    |Owner Pro|
+    :Memilih kandidat (bila > 1) & membalas "Ya" atau "Batal";
+    |Sistem Meseid|
+    if () then ([membalas Batal])
+      :Membatalkan draf mutasi pending;
+      |Owner Pro|
+      :Menerima pesan mutasi dibatalkan;
+      stop
+    else ([membalas Ya])
+      |Sistem Meseid|
+      :Melanjutkan eksekusi mutasi terkonfirmasi;
+    endif
+  else ([melalui Web Dashboard])
+    |Sistem Meseid|
+    :Langsung memproses mutasi formulir web;
+  endif
+endif
+
+|Sistem Meseid|
+if () then ([aksi = Ubah / Koreksi Jurnal])
+  :Memvalidasi baris pengganti, membuat jurnal pembalik & posting jurnal baru atomik;
+  :Menautkan ulang aset tetap terkait (bila pembelian aset);
+else ([aksi = Batalkan / Hapus Transaksi])
+  |Sistem Meseid|
+  :Membuat jurnal pembalik permanen & menandai buku pembantu terkait void;
+endif
+
+|Sistem Meseid|
+:Menandai arsip laporan periode terdampak menjadi outdated;
+
+|Google Drive & Sheets|
+:Menyinkronkan jurnal pembalik & proyeksi terbaru ke Google Sheets;
+
+|Owner Pro|
+:Melihat konfirmasi nomor jurnal pembalik / pengganti berhasil dibuat;
+stop
+@enduml

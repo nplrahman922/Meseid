@@ -35,7 +35,7 @@ export interface DiscussionInput {
     defaultReminderLabel?: string;
     injectedFinanceSkills?: string;
     financeTools?: any[];
-    hasKbMedia?: boolean;
+    hasKbMedia?: boolean; multiBubbleReplyEnabled?: boolean;
   };
   memory: {
     memoryDigest?: string;
@@ -118,7 +118,7 @@ export class DiscussionOrchestrator {
         isGroup: input.isGroup,
         injectedFinanceSkills:
           input.persona === "assistant" ? input.chatContext.injectedFinanceSkills : undefined,
-        hasKbMedia: input.chatContext.hasKbMedia,
+        hasKbMedia: input.chatContext.hasKbMedia, multiBubbleReplyEnabled: input.chatContext.multiBubbleReplyEnabled,
         recentTurns: input.memory.recentTurns,
       },
       input.effectiveModel,
@@ -183,7 +183,7 @@ export class DiscussionOrchestrator {
       responseLanguage: input.chatContext.responseLanguage,
       hasPhotoAttachment,
       customPersonaPrompt: input.chatContext.customPersonaPrompt,
-      supportsWebSearch: assistantWebSearchEnabled,
+      supportsWebSearch: assistantWebSearchEnabled, kbMediaIds: aiResult.kb_media_ids, recentTurns: input.memory.recentTurns,
     });
     if (audit.usage) {
       queuedUsage.push({
@@ -234,7 +234,7 @@ export class DiscussionOrchestrator {
       await flush();
       return {
         reply: audit.correctedReply,
-        aiResult: { ...aiResult, kb_media_ids: undefined },
+        aiResult: { ...aiResult, kb_media_ids: undefined, reply_bubbles: undefined },
         audit,
         roundsCount: 1,
       };
@@ -248,7 +248,7 @@ export class DiscussionOrchestrator {
       await flush();
       return {
         reply: audit.correctedReply,
-        aiResult: { ...aiResult, kb_media_ids: undefined },
+        aiResult: { ...aiResult, kb_media_ids: undefined, reply_bubbles: undefined },
         audit,
         roundsCount: 1,
       };
@@ -289,7 +289,7 @@ export class DiscussionOrchestrator {
           responseLanguage: input.chatContext.responseLanguage,
           timezone: input.owner.owner_timezone || undefined,
           isGroup: input.isGroup,
-          hasKbMedia: input.chatContext.hasKbMedia,
+          hasKbMedia: input.chatContext.hasKbMedia, multiBubbleReplyEnabled: input.chatContext.multiBubbleReplyEnabled,
           recentTurns: input.memory.recentTurns,
         },
         input.effectiveModel,
@@ -324,7 +324,7 @@ export class DiscussionOrchestrator {
         responseLanguage: input.chatContext.responseLanguage,
         hasPhotoAttachment,
         customPersonaPrompt: input.chatContext.customPersonaPrompt,
-        supportsWebSearch: assistantWebSearchEnabled,
+        supportsWebSearch: assistantWebSearchEnabled, kbMediaIds: refinedResult.kb_media_ids, recentTurns: input.memory.recentTurns,
       });
       if (auditRound2.usage) {
         queuedUsage.push({
@@ -375,7 +375,7 @@ export class DiscussionOrchestrator {
 
       return {
         reply: fallbackReply,
-        aiResult: { ...refinedResult, kb_media_ids: undefined },
+        aiResult: { ...refinedResult, kb_media_ids: undefined, reply_bubbles: undefined },
         audit: auditRound2,
         roundsCount: 2,
       };
@@ -390,7 +390,7 @@ export class DiscussionOrchestrator {
       });
       return {
         reply: safeEmergencyReply,
-        aiResult: { ...aiResult, kb_media_ids: undefined },
+        aiResult: { ...aiResult, kb_media_ids: undefined, reply_bubbles: undefined },
         audit,
         roundsCount: 1,
       };

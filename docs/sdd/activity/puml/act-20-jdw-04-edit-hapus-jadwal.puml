@@ -1,0 +1,77 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/jadwal/actions/update-schedule-reminder.action.ts, apps/api/src/modules/owner/jadwal/actions/delete-schedule.action.ts, apps/api/src/modules/chat/pipeline/schedule-owner-ai.executor.ts, apps/api/src/modules/chat/pipeline/schedule-batch-mutation.helper.ts, apps/api/src/modules/chat/pipeline/schedule-owner-confirmation.handler.ts
+title UCD-JDW-04 — Mengedit & Menghapus Jadwal (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Memilih aksi ubah pengingat jadwal atau hapus/batalkan jadwal (Web atau Chat);
+
+|Sistem Meseid|
+if () then ([ubah pengaturan pengingat agenda])
+  :Mencari jadwal aktif sesuai ID atau kata kunci (terisolasi ruang chat);
+  if () then ([jadwal tidak ditemukan])
+    :Mengembalikan pesan agenda aktif tidak ditemukan;
+    |Owner Bisnis|
+    :Melihat notifikasi agenda tidak ditemukan;
+    stop
+  else ([agenda ditemukan])
+    |Sistem Meseid|
+    :Memperbarui override menit pengingat & membangun ulang antrean pengingat;
+    |Owner Bisnis|
+    :Melihat konfirmasi pengingat jadwal diperbarui;
+    stop
+  endif
+else ([hapus / batalkan jadwal])
+  |Sistem Meseid|
+  if () then ([melalui Chat (2-Langkah Konfirmasi)])
+    :Mencocokkan 1 hingga 15 target jadwal aktif & menyimpan draf hapus pending;
+    |Owner Bisnis|
+    :Membalas "Ya" untuk mengonfirmasi penghapusan atau "Batal";
+    |Sistem Meseid|
+    if () then ([membalas Batal])
+      :Membatalkan draf hapus pending;
+      |Owner Bisnis|
+      :Menerima pesan pembatalan;
+      stop
+    else ([membalas Ya])
+      |Sistem Meseid|
+      :Mengeksekusi penghapusan seluruh target jadwal;
+    endif
+  else ([melalui Web Dashboard (langsung)])
+    |Sistem Meseid|
+    :Memverifikasi kepemilikan jadwal target;
+  endif
+
+  |Sistem Meseid|
+  if () then ([jadwal tertaut Google Calendar])
+    |Google Calendar|
+    :Menghapus event dari Google Calendar;
+  else ([jadwal lokal saja])
+    |Sistem Meseid|
+    :Melewati penghapusan eksternal;
+  endif
+  |Sistem Meseid|
+  :Menandai jadwal & seluruh antrean pengingat pending menjadi cancelled;
+endif
+
+|Owner Bisnis|
+:Melihat konfirmasi jadwal berhasil dihapus/dibatalkan;
+stop
+@enduml

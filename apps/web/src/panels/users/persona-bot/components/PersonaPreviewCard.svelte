@@ -8,7 +8,7 @@
 		activeModelName?: string;
 		businessHours?: BusinessHoursData | null;
 		timezone?: string;
-		onRunSimulation: (message: string) => Promise<{ reply_text: string; model_name: string } | null>;
+		onRunSimulation: (message: string) => Promise<{ reply_text: string; reply_bubbles?: string[]; model_name: string } | null>;
 	}
 
 	let {
@@ -26,6 +26,7 @@
 	interface ChatItem {
 		question: string;
 		answer: string;
+		bubbles?: string[];
 		modelName: string;
 		timeText: string;
 	}
@@ -81,6 +82,7 @@
 				currentChat = {
 					question: trimmed,
 					answer: res.reply_text,
+					bubbles: Array.isArray(res.reply_bubbles) && res.reply_bubbles.length > 1 ? res.reply_bubbles : undefined,
 					modelName: res.model_name || activeModelName,
 					timeText: timeStr
 				};
@@ -153,34 +155,40 @@
 				</div>
 			</div>
 
-			<!-- Bot Answer Bubble -->
-			<div class="flex justify-start">
-				<div class="max-w-[85%] bg-[#E8F9E6] border border-[#C6F0C2] rounded-2xl rounded-tl-xs p-3.5 space-y-1.5 shadow-2xs">
-					<div class="flex items-center justify-between gap-2">
-						<span class="text-[11px] font-intel font-semibold text-[#0E6B2B]">
-							{botName} · {role === 'assistant' ? 'Asisten Pribadi' : 'Admin Toko'}
-						</span>
-						<span class="text-[10px] font-mono text-[#0E6B2B]/75">
-							{displayChat.modelName}
-						</span>
-					</div>
-
-					{#if isLoading}
-						<div class="flex items-center gap-2 py-2 text-xs text-[#0E6B2B] font-intel">
+			<!-- Bot Answer Bubble(s) -->
+			{#if isLoading}
+				<div class="flex justify-start">
+					<div class="max-w-[85%] bg-[#E8F9E6] border border-[#C6F0C2] rounded-2xl rounded-tl-xs p-3.5 space-y-1.5 shadow-2xs">
+						<div class="flex items-center gap-2 py-1 text-xs text-[#0E6B2B] font-intel">
 							<svg class="animate-spin h-3.5 w-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
 							<span>AI sedang menyusun jawaban berdasarkan persona...</span>
 						</div>
-					{:else}
-						<p class="text-xs font-inter text-[#111111] leading-relaxed whitespace-pre-wrap">
-							{displayChat.answer}
-						</p>
-					{/if}
-
-					<div class="text-[10px] font-intel text-right text-gray-400 pt-0.5">
-						{displayChat.timeText}
 					</div>
 				</div>
-			</div>
+			{:else}
+				{#each (displayChat.bubbles && displayChat.bubbles.length > 1 ? displayChat.bubbles : [displayChat.answer]) as bubbleText, bIdx}
+					<div class="flex justify-start">
+						<div class="max-w-[85%] bg-[#E8F9E6] border border-[#C6F0C2] rounded-2xl rounded-tl-xs p-3.5 space-y-1.5 shadow-2xs">
+							{#if bIdx === 0}
+								<div class="flex items-center justify-between gap-2">
+									<span class="text-[11px] font-intel font-semibold text-[#0E6B2B]">
+										{botName} · {role === 'assistant' ? 'Asisten Pribadi' : 'Admin Toko'}
+									</span>
+									<span class="text-[10px] font-mono text-[#0E6B2B]/75">
+										{displayChat.modelName}
+									</span>
+								</div>
+							{/if}
+							<p class="text-xs font-inter text-[#111111] leading-relaxed whitespace-pre-wrap">
+								{bubbleText}
+							</p>
+							<div class="text-[10px] font-intel text-right text-gray-400 pt-0.5">
+								{displayChat.timeText}
+							</div>
+						</div>
+					</div>
+				{/each}
+			{/if}
 		</div>
 	</div>
 

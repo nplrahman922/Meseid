@@ -75,13 +75,17 @@
 				<h3 class="text-base font-intel font-semibold text-[#111111]">
 					Tautkan Folder &amp; Spreadsheet Google Drive
 				</h3>
-				<button type="button" onclick={onClose} class="text-xs text-[#6B7280] hover:text-[#111111] cursor-pointer">
-					Tutup ✕
+				<button type="button" onclick={onClose} class="inline-flex items-center gap-1 text-xs text-[#6B7280] hover:text-[#111111] cursor-pointer">
+					<span>Tutup</span>
+					<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="18" y1="6" x2="6" y2="18" />
+						<line x1="6" y1="6" x2="18" y2="18" />
+					</svg>
 				</button>
 			</div>
 
 			<p class="text-xs text-[#4B5563] leading-relaxed">
-				Tempel tautan URL atau ID folder dan spreadsheet Google Drive yang sudah ada agar Meseid menyinkronkan data pembukuan ke file tersebut.
+				Tempel tautan (link) folder dan spreadsheet Google Drive yang sudah ada agar Meseid menyinkronkan data pembukuan ke file tersebut.
 			</p>
 
 			{#if errMsg}
@@ -96,24 +100,24 @@
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<label class="block space-y-1">
 						<span class="font-medium text-[#111111]">01 Kas &amp; Jurnal</span>
-						<input bind:value={s01Input} placeholder="URL / ID Sheet 01" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
+						<input bind:value={s01Input} placeholder="Tautan Spreadsheet 01" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 					</label>
 					<label class="block space-y-1">
 						<span class="font-medium text-[#111111]">02 Utang, Piutang &amp; Aset</span>
-						<input bind:value={s02Input} placeholder="URL / ID Sheet 02" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
+						<input bind:value={s02Input} placeholder="Tautan Spreadsheet 02" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 					</label>
 					<label class="block space-y-1">
 						<span class="font-medium text-[#111111]">03 Laporan Keuangan</span>
-						<input bind:value={s03Input} placeholder="URL / ID Sheet 03" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
+						<input bind:value={s03Input} placeholder="Tautan Spreadsheet 03" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 					</label>
 					<label class="block space-y-1">
 						<span class="font-medium text-[#111111]">04 Helper SPT PP 55</span>
-						<input bind:value={s04Input} placeholder="URL / ID Sheet 04" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
+						<input bind:value={s04Input} placeholder="Tautan Spreadsheet 04" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 					</label>
 				</div>
 				<label class="block space-y-1">
 					<span class="font-medium text-[#111111]">05 Folder Arsip Laporan (PDF / XLSX)</span>
-					<input bind:value={exportInput} placeholder="URL / ID Folder 05" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
+					<input bind:value={exportInput} placeholder="Tautan Folder 05" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 				</label>
 			</div>
 

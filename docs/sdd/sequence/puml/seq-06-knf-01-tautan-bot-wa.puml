@@ -1,0 +1,118 @@
+@startuml
+' Verified against: apps/api/src/routes/bot.ts, apps/api/src/modules/bot/bot.controller.ts, apps/api/src/modules/bot/controllers/disconnect-whatsapp.controller.ts, apps/api/src/modules/bot/actions/check-channel-conflict.action.ts, apps/bot/src/whatsapp/events/connection.handler.ts, apps/bot/src/whatsapp/events/connection-conflict.validator.ts
+mainframe sd UCD-KNF-01 — Menautkan & Memutus Bot WhatsApp (QR)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:WhatsAppCard</u>" as UI
+control "<u>:BotController</u>" as ApiCtrl
+control "<u>:WhatsAppBotManager</u>" as BotMgr
+participant "<u>:WhatsAppServer</u>" as WA
+entity "<u>:ChannelConnection</u>" as ChanEnt
+
+alt owner memutus koneksi WhatsApp
+  Owner -> UI : clickDisconnectWhatsapp()
+  activate UI
+  UI -> ApiCtrl : disconnectWhatsapp()
+  activate ApiCtrl
+  ApiCtrl -> ChanEnt : updateStatus(ownerId, "disconnected")
+  activate ChanEnt
+  ChanEnt --> ApiCtrl : updated
+  deactivate ChanEnt
+  ApiCtrl -> BotMgr : stopAndPurgeSession(sessionId)
+  activate BotMgr
+  BotMgr -> WA : logoutSession()
+  activate WA
+  WA --> BotMgr : loggedOut
+  deactivate WA
+  BotMgr --> ApiCtrl : sessionStopped
+  deactivate BotMgr
+  ApiCtrl --> UI : disconnectSuccess(200)
+  deactivate ApiCtrl
+  UI --> Owner : showDisconnectedState()
+  deactivate UI
+else owner menautkan bot WhatsApp via QR
+  Owner -> UI : clickGenerateQr()
+  activate UI
+  UI -> ApiCtrl : resetWhatsappSession()
+  activate ApiCtrl
+  ApiCtrl -> ChanEnt : markDisconnectedAndSetRef(ownerId, sessionRef)
+  activate ChanEnt
+  ChanEnt --> ApiCtrl : updated
+  deactivate ChanEnt
+  ApiCtrl -> BotMgr : resetSession(sessionId)
+  activate BotMgr
+  BotMgr -> WA : initPairingSocket(sessionId)
+  activate WA
+  WA --> BotMgr : emitQrCode(qr)
+  deactivate WA
+  BotMgr --> ApiCtrl : qrSessionReady
+  deactivate BotMgr
+  ApiCtrl --> UI : resetAccepted(200)
+  deactivate ApiCtrl
+
+  loop polling status hingga open, conflict, atau timeout
+    UI -> ApiCtrl : getWhatsappStatus()
+    activate ApiCtrl
+    ApiCtrl -> BotMgr : fetchQrAndStatus(sessionId)
+    activate BotMgr
+    BotMgr --> ApiCtrl : statusPayload(status, qr, conflictReason)
+    deactivate BotMgr
+    ApiCtrl --> UI : renderQrOrStatus()
+    deactivate ApiCtrl
+  end
+
+  Owner -> WA : scanQrOnMobile()
+  activate WA
+  WA --> BotMgr : onConnectionOpen(phoneNumber)
+  deactivate WA
+  activate BotMgr
+  BotMgr -> ApiCtrl : checkChannelConflict(phoneNumber, sessionId, ownerId)
+  activate ApiCtrl
+  ApiCtrl -> ChanEnt : findActiveOwnerByPhone(phoneNumber)
+  activate ChanEnt
+  ChanEnt --> ApiCtrl : conflictResult
+  deactivate ChanEnt
+
+  break nomor aktif pada akun bisnis berbeda
+    ApiCtrl --> BotMgr : conflictDetected(true)
+    BotMgr -> WA : sendSecurityAlertAndLogout(phoneNumber)
+    activate WA
+    WA --> BotMgr : forcedLogoutDone
+    deactivate WA
+    BotMgr -> BotMgr : purgeSessionAndMarkConflict()
+  end
+
+  ApiCtrl -> ChanEnt : upsertConnectedChannel(ownerId, phoneNumber, sessionRef)
+  activate ChanEnt
+  ChanEnt --> ApiCtrl : channelConnected
+  deactivate ChanEnt
+  ApiCtrl --> BotMgr : conflictDetected(false)
+  deactivate ApiCtrl
+  BotMgr -> BotMgr : scheduleInitialGroupDiscovery(sessionId)
+  deactivate BotMgr
+  UI --> Owner : showConnectedWhatsappBadge()
+  deactivate UI
+end
+@enduml

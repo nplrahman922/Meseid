@@ -48,7 +48,6 @@ export interface GoogleIntegrationState {
 	lastSyncedAt: string;
 	calendarEnabled: boolean;
 	driveEnabled: boolean;
-	gmailEnabled: boolean;
 	driveBindingStatus?: 'uninitialized' | 'connected' | 'schema_corrupted' | 'missing_or_trashed' | 'sync_error';
 	driveRootFolderId?: string | null;
 	sheet01Id?: string | null;

@@ -54,7 +54,7 @@
 			<div class="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-3 text-xs text-amber-900">
 				<p class="font-semibold">Top-Up Terbuka Setelah Upgrade Pro</p>
 				<p class="leading-relaxed">
-					Paket Gratis tidak membutuhkan isi ulang saldo. Aktifkan Pro UMKM ($5.00/bln, sudah termasuk $2.00 kredit) untuk membuka Top-Up USD dan model flagship.
+					Paket Gratis tidak membutuhkan isi ulang saldo. Aktifkan Pro UMKM ($5.00/bln, sudah termasuk $2.00 kredit) untuk membuka Top-Up USD dan pilihan AI kelas atas.
 				</p>
 				<button
 					type="button"
@@ -68,7 +68,7 @@
 			<div class="rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] p-4 space-y-2 text-xs text-[#166534]">
 				<p class="font-semibold">Tidak Memerlukan Top-Up Kredit</p>
 				<p class="leading-relaxed">
-					Akun Anda berada dalam mode <strong>Pro Unlimited</strong> yang dikelola Admin. Seluruh model AI Pro dan fitur multimodal berjalan tanpa batas kuota saldo.
+					Akun Anda berada dalam mode <strong>Pro Unlimited</strong> yang dikelola Admin. Seluruh model AI Pro serta fitur baca foto struk &amp; pesan suara berjalan tanpa batas kuota saldo.
 				</p>
 			</div>
 		{:else}

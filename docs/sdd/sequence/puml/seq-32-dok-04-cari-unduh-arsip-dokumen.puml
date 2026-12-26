@@ -1,0 +1,101 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/list-documents.controller.ts, apps/api/src/modules/documents/actions/list-documents.action.ts, apps/api/src/modules/documents/controllers/download-document.controller.ts, apps/api/src/modules/documents/actions/download-document.action.ts, apps/api/src/modules/documents/storage/document-storage.adapter.ts
+mainframe sd UCD-DOK-04 — Mencari & Mengunduh Riwayat Arsip Dokumen Berversi (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:ArsipDokumenPage</u>" as UI
+control "<u>:DocumentsArchiveController</u>" as Ctrl
+entity "<u>:DocumentArchive</u>" as DocEnt
+entity "<u>:DocumentVersion</u>" as VerEnt
+entity "<u>:LocalStorage</u>" as FS
+
+Owner -> UI : searchDocumentArchive(kind, syncStatus, dateRange, query)
+activate UI
+UI -> Ctrl : listDocuments(ownerId, filters)
+activate Ctrl
+
+break akun bukan Paket Pro
+  Ctrl --> UI : proRequiredError(403)
+  UI --> Owner : showProRequiredAlert()
+end
+
+Ctrl -> DocEnt : queryFilteredDocuments(ownerId, filters, limit)
+activate DocEnt
+DocEnt --> Ctrl : matchedDocs[]
+deactivate DocEnt
+
+alt daftar dokumen kosong
+  Ctrl --> UI : emptyList(200, [])
+else ditemukan dokumen yang cocok
+  Ctrl -> VerEnt : batchQueryVersionsByDocumentIds(docIds)
+  activate VerEnt
+  VerEnt --> Ctrl : allVersions[]
+  deactivate VerEnt
+  Ctrl -> Ctrl : groupVersionsAndAttachLatestNo(matchedDocs, allVersions)
+  Ctrl --> UI : archiveListWithVersions(200)
+end
+deactivate Ctrl
+UI --> Owner : renderDocumentArchiveList()
+
+opt owner memilih mengunduh berkas versi tertentu atau terbaru
+  Owner -> UI : clickDownloadDocument(documentId, optionalVersionNo)
+  UI -> Ctrl : downloadDocument(ownerId, documentId, optionalVersionNo)
+  activate Ctrl
+  Ctrl -> DocEnt : verifyOwnedDocument(ownerId, documentId)
+  activate DocEnt
+  break dokumen tidak ditemukan atau bukan milik tenant
+    DocEnt --> Ctrl : null
+    Ctrl --> UI : errorNotFound(404)
+    UI --> Owner : showDocumentNotFoundAlert()
+  end
+  DocEnt --> Ctrl : docRow
+  deactivate DocEnt
+
+  Ctrl -> VerEnt : findRequestedOrLatestVersion(documentId, optionalVersionNo)
+  activate VerEnt
+  break versi tidak ditemukan atau localStorageKey kosong
+    VerEnt --> Ctrl : null
+    Ctrl --> UI : downloadError(404/400)
+    UI --> Owner : showVersionMissingAlert()
+  end
+  VerEnt --> Ctrl : versionRow(localStorageKey, checksum)
+  deactivate VerEnt
+
+  Ctrl -> FS : resolveTenantSafePathAndReadBinary(ownerId, localStorageKey)
+  activate FS
+  break path traversal ditolak atau berkas fisik hilang
+    FS --> Ctrl : fileReadError(400)
+    Ctrl --> UI : downloadError(400)
+    UI --> Owner : showFileUnavailableAlert()
+  end
+  FS --> Ctrl : fileBytes
+  deactivate FS
+
+  Ctrl --> UI : streamBinaryResponse(200, fileBytes, versionHeader, checksumHeader)
+  deactivate Ctrl
+  UI --> Owner : saveDownloadedDocument()
+end
+deactivate UI
+@enduml

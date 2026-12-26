@@ -195,7 +195,7 @@
 		try {
 			const res = await sendOtpCode(fullPhoneNumber, 'whatsapp');
 			if (!res.success) {
-				phoneError = res.error || 'Failed to send verification code. Please check your phone number.';
+				phoneError = res.error || 'Gagal mengirim kode verifikasi. Periksa kembali nomor ponsel Anda.';
 				return;
 			}
 			otpError = '';
@@ -205,7 +205,7 @@
 			notifyUpdate();
 			setTimeout(() => otpComponent?.focusFirst(), 100);
 		} catch (err: any) {
-			phoneError = err.message || 'Failed to send verification code.';
+			phoneError = err.message || 'Gagal mengirim kode verifikasi.';
 		} finally {
 			isSendingOtp = false;
 		}
@@ -219,7 +219,7 @@
 			const code = otpDigits.join('');
 			const res = await verifyOtpCode(fullPhoneNumber, code);
 			if (!res.success) {
-				otpError = res.error || 'Invalid or expired OTP code.';
+				otpError = res.error || 'Kode OTP tidak valid atau sudah kedaluwarsa.';
 				return;
 			}
 			phoneVerified = true;
@@ -230,7 +230,7 @@
 				onNext();
 			}
 		} catch (err: any) {
-			otpError = err.message || 'Failed to verify OTP code.';
+			otpError = err.message || 'Gagal memverifikasi kode OTP.';
 		} finally {
 			isVerifying = false;
 		}

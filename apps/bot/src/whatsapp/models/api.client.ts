@@ -3,6 +3,11 @@ import { createModuleLogger } from '../../logs';
 
 const apiClientLogger = createModuleLogger('whatsapp-api-client');
 
+export interface DiscoveredWhatsAppGroup {
+  id: string;
+  subject?: string;
+}
+
 export class ApiClient {
   private apiUrl: string;
   private internalSecret: string;
@@ -158,6 +163,42 @@ export class ApiClient {
       apiClientLogger.warn(
         `Gagal mengirim notifikasi WhatsApp logged out ke API: ${err.message}`
       );
+      return false;
+    }
+  }
+
+  /**
+   * Menyetor daftar grup WhatsApp yang diikuti bot ke API agar muncul di panel Kanal untuk aktivasi.
+   */
+  async syncWhatsAppGroups(payload: {
+    session_id: string;
+    owner_id?: string;
+    phone_number?: string;
+    groups: DiscoveredWhatsAppGroup[];
+  }): Promise<boolean> {
+    if (!payload.groups || payload.groups.length === 0) return true;
+    const targetUrl = `${this.apiUrl}/api/internal/whatsapp/sync-groups`;
+    try {
+      const response = await fetch(targetUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-secret': this.internalSecret,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        apiClientLogger.warn(
+          `Gagal sinkronisasi grup WhatsApp ke API (${targetUrl}): status ${response.status} ${errText}`
+        );
+        return false;
+      }
+
+      return true;
+    } catch (err: any) {
+      apiClientLogger.warn(`Gagal mengirim daftar grup WhatsApp ke API: ${err.message}`);
       return false;
     }
   }

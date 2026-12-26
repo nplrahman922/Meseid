@@ -17,9 +17,11 @@ export async function getOwnerSubscriptionTierAction(
       current_period_end: Date | null;
     }[]
   >`
-    SELECT p.name AS plan_name, p.display_name, s.status, s.current_period_end
+    SELECT p.name AS plan_name, p.display_name, s.status, s.current_period_end,
+           COALESCE(w.pro_is_unlimited, false) AS pro_is_unlimited
     FROM subscriptions s
     JOIN plans p ON p.id = s.plan_id
+    LEFT JOIN credit_wallets w ON w.owner_id = s.owner_id
     WHERE s.owner_id = ${ownerId}::uuid
     LIMIT 1;
   `;
@@ -35,13 +37,14 @@ export async function getOwnerSubscriptionTierAction(
   }
 
   const now = new Date();
+  const isUnlimitedPro = Boolean((sub as any).pro_is_unlimited);
   const isPeriodValid = !sub.current_period_end || new Date(sub.current_period_end) > now;
-  const isActive = sub.status === "active" && isPeriodValid;
-  const isPro = isActive && sub.plan_name.toLowerCase() === "pro";
+  const isActive = isUnlimitedPro || (sub.status === "active" && isPeriodValid);
+  const isPro = isUnlimitedPro || (isActive && sub.plan_name.toLowerCase() === "pro");
 
   return {
-    plan_name: sub.plan_name,
-    display_name: sub.display_name,
+    plan_name: isUnlimitedPro ? "pro" : sub.plan_name,
+    display_name: isUnlimitedPro ? "Pro Unlimited" : sub.display_name,
     is_active: isActive,
     is_pro: isPro,
     current_period_end: sub.current_period_end,

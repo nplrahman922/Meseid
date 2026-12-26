@@ -1,0 +1,95 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/export-finance-document.controller.ts, apps/api/src/modules/documents/actions/export-finance-document.action.ts, apps/api/src/modules/documents/renderers/finance-pdf.renderer.ts, apps/api/src/modules/documents/renderers/finance-xlsx.renderer.ts, apps/api/src/modules/finance/mcp/finance-export-doc-stager.helper.ts
+mainframe sd UCD-KEU-05 — Mengekspor Laporan Keuangan (PDF 4 Skala & Excel 15 Tab) (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:ExportFinanceBoundary</u>" as UI
+control "<u>:ExportFinanceController</u>" as Ctrl
+control "<u>:ExportFinanceAction</u>" as ExpAct
+control "<u>:FinanceRenderer</u>" as Rend
+participant "<u>:GoogleDriveAPI</u>" as GDrive
+entity "<u>:FinanceDataStore</u>" as FinEnt
+entity "<u>:DocumentArchive</u>" as DocEnt
+entity "<u>:LocalStorage</u>" as FS
+
+Owner -> UI : requestExportFinanceReport(periodStart, periodEnd, format)
+activate UI
+UI -> Ctrl : exportFinanceDocument(payload)
+activate Ctrl
+
+break akun bukan Pro atau rentang periode tidak valid
+  Ctrl --> UI : forbiddenOrValidationError(403/400)
+  UI --> Owner : showExportErrorAlert()
+end
+
+Ctrl -> ExpAct : exportFinanceDocumentAction(ownerId, payload)
+activate ExpAct
+ExpAct -> ExpAct : resolveReportGranularity(periodStart, periodEnd)
+ExpAct -> FinEnt : loadFinanceExportSnapshot(ownerId, currentAndPrevPeriod)
+activate FinEnt
+FinEnt --> ExpAct : accountingSnapshot
+deactivate FinEnt
+
+alt format == "xlsx"
+  ExpAct -> Rend : renderFinanceXlsx15Tabs(accountingSnapshot)
+  activate Rend
+  Rend --> ExpAct : xlsxBuffer
+  deactivate Rend
+else format == "pdf"
+  ExpAct -> Rend : renderFinancePdfByScale(granularity, accountingSnapshot)
+  activate Rend
+  Rend --> ExpAct : pdfBuffer
+  deactivate Rend
+end
+
+ExpAct -> DocEnt : lockExistingAndComputeNextVersion(ownerId, period, format)
+activate DocEnt
+DocEnt --> ExpAct : nextVersionNo
+deactivate DocEnt
+
+ExpAct -> FS : saveDocumentBinaryWithSha256(ownerId, fileBytes)
+activate FS
+FS --> ExpAct : localKeyAndChecksum
+deactivate FS
+
+opt Google Drive terhubung & folder 05 tersedia
+  ExpAct -> GDrive : uploadBinaryToExportFolder05(fileBytes, fileName)
+  activate GDrive
+  GDrive --> ExpAct : driveFileIdAndWebLink
+  deactivate GDrive
+end
+
+ExpAct -> DocEnt : upsertDocumentAndInsertVersion(metadata, nextVersionNo, checksum)
+activate DocEnt
+DocEnt --> ExpAct : savedArchiveMeta
+deactivate DocEnt
+
+ExpAct --> Ctrl : exportResult(savedArchiveMeta, driveUploaded)
+deactivate ExpAct
+Ctrl --> UI : exportSuccess(200, exportResult)
+deactivate Ctrl
+UI --> Owner : deliverDownloadOrChatAttachment()
+deactivate UI
+@enduml

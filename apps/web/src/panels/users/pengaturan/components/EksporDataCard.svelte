@@ -32,7 +32,7 @@
 	</h2>
 
 	<p class="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-		Unduh salinan profil usaha, konfigurasi bot, Knowledge Base, riwayat percakapan, jadwal, pembukuan, dan metadata dokumen yang tersimpan pada akun Anda (.zip).
+		Unduh salinan profil usaha, pengaturan bot, Knowledge Base, riwayat percakapan, jadwal, pembukuan, dan riwayat dokumen yang tersimpan pada akun Anda (.zip).
 	</p>
 
 	<!-- Callout Status -->
@@ -46,7 +46,7 @@
 		{#if exportStatus === 'not_requested'}
 			Permintaan belum dibuat. Klik tombol di bawah untuk mengemas dan mengunduh arsip data akun Anda secara langsung (khusus Owner terverifikasi).
 		{:else if exportStatus === 'processing'}
-			Sedang mengemas salinan data dan berkas usaha Anda dari database...
+			Sedang mengemas salinan data dan berkas usaha Anda dari akun Meseid...
 		{:else if exportStatus === 'error'}
 			{errorMessage}
 		{:else}

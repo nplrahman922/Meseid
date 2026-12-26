@@ -1,0 +1,61 @@
+@startuml
+' Verified against: apps/api/src/routes/admin.ts, apps/api/src/modules/admin/controllers/get-admin-overview.controller.ts, apps/api/src/modules/admin/actions/get-admin-overview-metrics.action.ts, apps/api/src/modules/admin/actions/list-admin-owners.action.ts, apps/api/src/modules/admin/actions/get-admin-owner-detail.action.ts
+title UCD-ADM-01 — Melihat Ringkasan KPI & Daftar Owner (Kanal 1-2) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Admin Sistem|
+start
+:Membuka Dashboard Admin (Kanal 1 Ringkasan KPI atau Kanal 2 Daftar Owner);
+
+|Sistem Meseid|
+:Memverifikasi peran Admin Sistem & mengaktifkan konteks metadata-only;
+if () then ([bukan Admin / sesi tidak sah])
+  :Menolak akses panel Admin;
+  |Admin Sistem|
+  :Diarahkan ke halaman login / ditolak;
+  stop
+else ([Admin terverifikasi])
+  |Sistem Meseid|
+  if () then ([Kanal 1: Ringkasan KPI])
+    :Mengagregasi jumlah tenant, kanal aktif, pendapatan IDR, biaya AI & alert terbuka;
+    :Menjalankan live probe kesehatan basis data, cache & Bot Gateway;
+  else ([Kanal 2: Direktori / Detail Owner])
+    |Sistem Meseid|
+    if () then ([Daftar Direktori Owner])
+      :Memfilter & mengurutkan daftar Owner (pencarian, status, paket, paginasi) tanpa isi chat/KB/keuangan;
+    else ([Detail 1 Owner])
+      |Sistem Meseid|
+      :Memvalidasi UUID & memuat metadata langganan, dompet, kanal, pemakaian 30 hari & 10 pembayaran;
+      if () then ([UUID tidak valid / tidak ditemukan])
+        :Mengembalikan pesan kesalahan (400 / 404);
+        |Admin Sistem|
+        :Melihat notifikasi Owner tidak ditemukan;
+        stop
+      else ([Owner ditemukan])
+        |Sistem Meseid|
+        :Menyiapkan payload detail metadata Owner;
+      endif
+    endif
+  endif
+endif
+
+|Admin Sistem|
+:Melihat KPI platform, daftar direktori, atau detail metadata Owner;
+stop
+@enduml

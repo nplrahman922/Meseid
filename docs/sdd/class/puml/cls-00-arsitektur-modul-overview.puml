@@ -1,0 +1,131 @@
+@startuml
+' Verified against: apps/api/src/index.ts, apps/api/src/routes/index.ts, apps/api/src/modules/realtime/bus/realtime-event.bus.ts, apps/bot/src/index.ts, apps/web/src/lib/
+title Class Diagram — Peta Arsitektur Layer & Integrasi 8 Modul Meseid (cls-00)
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #111111
+skinparam PackageBackgroundColor #F9FAFB
+skinparam PackageBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 40
+skinparam ranksep 48
+
+package "Presentation & Gateway Layer" {
+  class WebDashboardApp <<boundary>> {
+    +SvelteKit5Routes
+    +OwnerDashboardPages
+    +Admin7ChannelPages
+    +sseSubscribe(domain)
+  }
+
+  class BotGatewayService <<boundary>> {
+    +WhatsAppBotManager (Baileys v7)
+    +TelegramBotManager (grammY)
+    +ChatPacer (Debounce DM/Grup)
+    +sendMessage(payload)
+  }
+}
+
+package "API Core — ElysiaJS REST & SSE (apps/api/src)" {
+  class ElysiaApiRouter <<controller>> {
+    +authRoutes (/api/auth)
+    +ownerRoutes (/api/owner)
+    +botRoutes (/api/bot)
+    +chatRoutes (/api/chat/inbound)
+    +adminRoutes (/api/admin/*)
+    +internalRoutes (/api/internal/*)
+  }
+
+  class RealtimeEventBus <<service>> {
+    +subscribeRealtimeChannel(key, listener)
+    +publishRealtimeChannelEvent(params)
+    +getRealtimeBusStats()
+  }
+
+  class AuthTenancyModule <<service>> {
+    +OAuth SSO & Provisioning
+    +Onboarding & UU PDP Export/Erasure
+    +Kanal, Dual Persona & KB
+  }
+
+  class ChatModerationModule <<service>> {
+    +ChatService Pipeline
+    +GuardrailService (Circuit Breaker)
+    +HybridModerationEvaluator (Anti-SARA)
+  }
+
+  class OperationsModule <<service>> {
+    +Jadwal, Booking & Reminder Worker
+    +Dokumen Berversi (PDF / DOCX)
+  }
+
+  class FinanceSakEmkmModule <<service>> {
+    +Double-Entry Journal & Reversal
+    +FinanceMcpExecutor (7+3 Tools)
+    +SheetsRippleSyncWorker (4 Workbooks)
+  }
+
+  class BillingAiPlatformModule <<service>> {
+    +Midtrans Checkout & SHA-512 Webhook
+    +CreditWallet FIFO & FX Oracle
+    +Admin 7-Channel & AI Gateway Pure DB
+  }
+}
+
+package "Adapters & Persistence Layer" {
+  class ExternalAdapters <<adapter>> {
+    +DefaultGoogleOAuthAdapter
+    +GoogleWorkspaceAdapter (Cal/Drive/Sheets)
+    +AiAdapter (Pure DB Provider Resolver)
+    +MidtransAdapter
+  }
+
+  class PostgresRlsRepository <<entity>> {
+    +51 Tabel Produksi (PostgreSQL 16)
+    +meseid_owner_ctx (Isolasi owner_id)
+    +meseid_admin_ctx (Metadata-Only)
+    +meseid_system_ctx (Worker/Webhook)
+  }
+
+  class RedisStateStore <<adapter>> {
+    +BaileysAuthState (owner_<id>)
+    +SyncLocks & Cache
+    +PubSub Realtime Channel
+  }
+}
+
+WebDashboardApp --> ElysiaApiRouter : HTTPS REST / SSE
+BotGatewayService <--> ElysiaApiRouter : Internal HTTP
+BotGatewayService --> RedisStateStore : auth state sync
+
+ElysiaApiRouter --> AuthTenancyModule
+ElysiaApiRouter --> ChatModerationModule
+ElysiaApiRouter --> OperationsModule
+ElysiaApiRouter --> FinanceSakEmkmModule
+ElysiaApiRouter --> BillingAiPlatformModule
+ElysiaApiRouter --> RealtimeEventBus
+
+ChatModerationModule ..> OperationsModule : jadwal / dokumen
+ChatModerationModule ..> FinanceSakEmkmModule : MCP & OCR
+ChatModerationModule ..> BillingAiPlatformModule : allowance & cost
+
+AuthTenancyModule --> ExternalAdapters
+ChatModerationModule --> ExternalAdapters
+OperationsModule --> ExternalAdapters
+FinanceSakEmkmModule --> ExternalAdapters
+BillingAiPlatformModule --> ExternalAdapters
+
+AuthTenancyModule --> PostgresRlsRepository
+ChatModerationModule --> PostgresRlsRepository
+OperationsModule --> PostgresRlsRepository
+FinanceSakEmkmModule --> PostgresRlsRepository
+BillingAiPlatformModule --> PostgresRlsRepository
+RealtimeEventBus --> RedisStateStore : optional pub/sub
+@enduml

@@ -1,0 +1,89 @@
+@startuml
+' Verified against: apps/api/src/routes/admin-billing.ts, apps/api/src/modules/billing/actions/admin-pricing.action.ts, apps/api/src/modules/billing/actions/admin-free-policy.action.ts, apps/api/src/modules/billing/actions/admin-grant-credit.action.ts, apps/api/src/modules/billing/actions/admin-set-pro-mode.action.ts, apps/api/src/modules/fx/actions/fetch-live-usd-idr.action.ts
+mainframe sd UCD-ADM-04 — Mengelola Tarif Paket, Kuota Gratis & Kurs FX (Kanal 5)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:AdminSistem</u>" as Admin
+boundary "<u>:AdminBillingUI</u>" as UI
+control "<u>:AdminBillingController</u>" as Ctrl
+participant "<u>:FxOracleAPI</u>" as FxApi
+entity "<u>:PricingAndFxStore</u>" as PriceEnt
+entity "<u>:FreePolicyAndWallet</u>" as WalEnt
+entity "<u>:AdminAuditLog</u>" as AuditEnt
+
+Admin -> UI : triggerAdminBillingOperation(opType, payload)
+activate UI
+UI -> Ctrl : handleAdminBilling(opType, payload)
+activate Ctrl
+
+alt ubah atau reset tarif paket Pro / Top-Up
+  break paket Gratis (immutable) atau harga manual < Rp 1.000
+    Ctrl --> UI : pricingValidationError(400)
+    UI --> Admin : showPricingErrorAlert()
+  end
+  Ctrl -> PriceEnt : updateOrResetPricingToAutoFx(payload)
+  activate PriceEnt
+  PriceEnt --> Ctrl : updatedPricing
+  deactivate PriceEnt
+  Ctrl -> AuditEnt : insertAdminAuditLog("UPDATE_OR_RESET_PRICING")
+  activate AuditEnt
+  AuditEnt --> Ctrl : logged
+  deactivate AuditEnt
+else kelola kebijakan kuota gratis (global / per-owner)
+  Ctrl -> WalEnt : upsertFreeQuotaPolicy(payload)
+  activate WalEnt
+  WalEnt --> Ctrl : policySaved
+  deactivate WalEnt
+  Ctrl -> AuditEnt : insertAdminAuditLog("UPSERT_FREE_QUOTA_POLICY")
+  activate AuditEnt
+  AuditEnt --> Ctrl : logged
+  deactivate AuditEnt
+else grant kredit USD manual atau ubah mode Pro Unlimited
+  break nominal kredit di luar ($0..$1000] atau owner tidak ditemukan
+    Ctrl --> UI : invalidGrantOrOwnerError(400/404)
+    UI --> Admin : showGrantErrorAlert()
+  end
+  Ctrl -> WalEnt : executeFnAdminAdjustCreditOrSetProUnlimited(ownerId, payload)
+  activate WalEnt
+  WalEnt --> Ctrl : walletAndLedgerUpdated
+  deactivate WalEnt
+  Ctrl -> Ctrl : publishOwnerRealtimeEvent(ownerId)
+else sinkronisasi kurs FX Oracle (berkala / on-demand)
+  loop iterasi 4 sumber publik FX Oracle
+    Ctrl -> FxApi : fetchUsdIdrRate(providerUrl)
+    activate FxApi
+    FxApi --> Ctrl : rateSample
+    deactivate FxApi
+  end
+  Ctrl -> PriceEnt : validateBoundsAnomalyAndPersistFxRate(rateSample)
+  activate PriceEnt
+  PriceEnt --> Ctrl : effectiveFxResult
+  deactivate PriceEnt
+end
+
+Ctrl --> UI : adminBillingSuccess(200)
+deactivate Ctrl
+UI --> Admin : refreshBillingAndFxDashboard()
+deactivate UI
+@enduml

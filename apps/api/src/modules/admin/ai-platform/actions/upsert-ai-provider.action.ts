@@ -1,5 +1,7 @@
 import type { Tx } from "../../../../db/client";
 import { encryptBytes } from "../../../../lib/crypto";
+import { validateProviderBaseUrl } from "../../../../lib/security-sanitize";
+import { invalidateDbProviderCache } from "../../../../adapters/ai/client/db-provider-resolver";
 import {
   ALLOWED_DRIVER_TYPES,
   maskApiKeyHint,
@@ -40,10 +42,7 @@ export async function upsertAiProviderAction(
     throw new Error(`Tipe driver provider '${input.driverType}' tidak didukung.`);
   }
 
-  const baseUrl = (input.baseUrl || "").trim().replace(/\/+$/, "");
-  if (!/^https?:\/\/.+/i.test(baseUrl)) {
-    throw new Error("Base URL harus diawali http:// atau https:// yang valid.");
-  }
+  const baseUrl = validateProviderBaseUrl(input.baseUrl || "");
 
   const extraHeaders = normalizeHeaders(input.extraHeaders);
   const isActive = input.isActive !== undefined ? Boolean(input.isActive) : true;
@@ -51,9 +50,21 @@ export async function upsertAiProviderAction(
 
   let row: any;
   if (input.id) {
-    const [existing] = await tx<any[]>`SELECT id FROM ai_providers WHERE id = ${input.id}::uuid LIMIT 1;`;
+    const [existing] = await tx<{ id: string; base_url: string; has_api_key: boolean }[]>`
+      SELECT id, base_url, (api_key_enc IS NOT NULL) AS has_api_key
+      FROM ai_providers
+      WHERE id = ${input.id}::uuid
+      LIMIT 1;
+    `;
     if (!existing) {
       throw new Error("Provider AI tidak ditemukan.");
+    }
+
+    const existingBaseUrl = String(existing.base_url || "").trim().replace(/\/+$/, "");
+    if (existingBaseUrl !== baseUrl && existing.has_api_key && !trimmedKey && !input.clearApiKey) {
+      throw new Error(
+        "Perubahan Base URL pada provider yang sudah memiliki API key wajib menyertakan API key baru atau mencentang hapus API key demi mencegah kebocoran kredensial."
+      );
     }
 
     if (trimmedKey) {
@@ -135,6 +146,8 @@ export async function upsertAiProviderAction(
       })}
     );
   `;
+
+  invalidateDbProviderCache();
 
   return {
     id: String(row.id),

@@ -15,6 +15,7 @@
 		updateOwnerProfile
 	} from './pengaturan-api.service';
 	import { authState, checkAuth } from '../../../auth/authStore';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 
 	interface Props {
 		businessName?: string;
@@ -73,7 +74,7 @@
 		});
 	});
 
-	onMount(async () => {
+	async function loadProfile() {
 		try {
 			const profile = await fetchOwnerProfile();
 			ownerEmail = profile.user?.email || ownerEmail;
@@ -91,6 +92,13 @@
 		} catch (err: any) {
 			console.warn('Gagal memuat profil usaha:', err);
 		}
+	}
+
+	onMount(() => {
+		loadProfile();
+		return subscribeDomains(['pengaturan', 'auth'], () => {
+			if (!isSavingOwner && !isSavingBusiness) loadProfile();
+		});
 	});
 
 	function showToast(msg: string) {

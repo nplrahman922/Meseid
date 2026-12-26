@@ -1,0 +1,81 @@
+@startuml
+' Verified against: apps/api/src/modules/finance/actions/post-journal.action.ts, apps/api/src/modules/finance/helpers/resolve-journal-lines.helper.ts, apps/api/src/modules/finance/mcp/finance-mcp.executor.ts, apps/api/src/modules/finance/mcp/finance-ocr.guard.ts, apps/api/src/modules/finance/mcp/finance-pending-action.handler.ts, apps/api/src/modules/finance/sync/journal-drive-sync.worker.ts
+title UCD-KEU-02 — Mencatat Transaksi Keuangan Double-Entry (Web/Chat) (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Menginput transaksi keuangan (Web Dashboard) atau mengirim teks/foto nota via Chat Bot;
+
+|Sistem Meseid|
+:Memverifikasi gerbang Pro (dan persona Asisten jika lewat Chat);
+if () then ([bukan akun Pro / bukan Asisten])
+  :Menolak pencatatan transaksi;
+  |Owner Pro|
+  :Melihat pesan fitur khusus Pro;
+  stop
+else ([akses Pro sah])
+  |Sistem Meseid|
+  if () then ([melalui Chat Bot (7 Tool MCP & OCR)])
+    |AI Provider|
+    :Mengekstrak rincian akun, nominal & hasil OCR foto nota (bila ada);
+    |Sistem Meseid|
+    :Mengevaluasi OCR Guard (selisih nominal / keyakinan rendah) & menyusun baris jurnal;
+    :Menyimpan draf konfirmasi 2-langkah & menampilkan ringkasan transaksi;
+    |Owner Pro|
+    :Membalas "Ya" (konfirmasi) atau "Batal";
+    |Sistem Meseid|
+    if () then ([membalas Batal])
+      :Membatalkan draf transaksi pending;
+      |Owner Pro|
+      :Menerima pesan pencatatan dibatalkan;
+      stop
+    else ([membalas Ya])
+      |Sistem Meseid|
+      :Melanjutkan posting jurnal terkonfirmasi;
+    endif
+  else ([melalui Web Dashboard])
+    |Sistem Meseid|
+    :Langsung memvalidasi baris jurnal dari formulir web;
+  endif
+
+  |Sistem Meseid|
+  :Memvalidasi minimal 2 baris, akun COA aktif & keseimbangan Debit = Kredit;
+  if () then ([jurnal tidak seimbang / akun tidak valid])
+    :Menolak penyimpanan jurnal & mengirim pesan error akuntansi;
+    |Owner Pro|
+    :Memperbaiki nominal atau akun jurnal;
+    stop
+  else ([jurnal seimbang & valid])
+    |Sistem Meseid|
+    :Menyimpan jurnal umum, baris jurnal, buku pembantu & bukti transaksi secara atomik;
+    :Menandai arsip laporan periode terdampak menjadi outdated;
+    fork
+      :Mengembalikan konfirmasi nomor jurnal & ringkasan saldo ke Owner;
+    fork again
+      |Google Drive & Sheets|
+      :Menyinkronkan baris jurnal & proyeksi laporan ke Workspace Sheets (asinkron);
+    end fork
+  endif
+endif
+
+|Owner Pro|
+:Melihat transaksi tercatat dengan nomor jurnal resmi;
+stop
+@enduml

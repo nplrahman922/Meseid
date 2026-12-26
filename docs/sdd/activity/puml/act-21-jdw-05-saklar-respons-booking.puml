@@ -1,0 +1,63 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/jadwal/jadwal.routes.ts, apps/api/src/modules/owner/jadwal/actions/update-booking-settings.action.ts, apps/api/src/modules/owner/jadwal/actions/list-bookings.action.ts, apps/api/src/modules/owner/jadwal/actions/respond-booking.action.ts
+title UCD-JDW-05 — Mengatur Saklar & Merespons Booking Pelanggan (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Jadwal -> Pengaturan & Daftar Booking Pelanggan;
+:Memilih ubah saklar booking atau merespons pengajuan booking pending;
+
+|Sistem Meseid|
+if () then ([mengatur saklar booking])
+  :Menyimpan status aktif booking, durasi default & catatan instruksi;
+else ([merespons pengajuan booking])
+  |Sistem Meseid|
+  :Memverifikasi keberadaan data booking milik Owner;
+  if () then ([booking tidak ditemukan])
+    :Mengembalikan pesan data booking tidak ditemukan;
+    |Owner Bisnis|
+    :Melihat notifikasi error;
+    stop
+  else ([booking ditemukan])
+    |Sistem Meseid|
+    if () then ([aksi = Reject])
+      :Memperbarui status booking menjadi rejected beserta catatan alasan;
+    else ([aksi = Approve])
+      |Sistem Meseid|
+      :Memeriksa bentrok FreeBusy & membuat jadwal resmi baru;
+      if () then ([slot bentrok])
+        :Menolak persetujuan karena bentrok jadwal;
+        |Owner Bisnis|
+        :Melihat peringatan konflik jadwal;
+        stop
+      else ([jadwal berhasil dibuat])
+        |Sistem Meseid|
+        :Memperbarui status booking menjadi approved & menautkan ID jadwal;
+      endif
+    endif
+    |WhatsApp / Telegram|
+    :Mengirim notifikasi keputusan booking ke pelanggan (opsional);
+  endif
+endif
+
+|Owner Bisnis|
+:Melihat status pengaturan atau keputusan booking terbaru;
+stop
+@enduml

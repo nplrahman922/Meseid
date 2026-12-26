@@ -15,10 +15,12 @@
 		getTzShortLabel,
 	} from '../jadwal/jadwal-api.service';
 	import { fetchWorkspaceStatus } from '../dokumen/dokumen-api.service';
+	import { bumpDomains, subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import type {
 		WhatsAppChannelState,
 		TelegramChannelState,
 		GoogleIntegrationState,
+		ConnectionLogItem,
 	} from './kanal.types';
 
 	interface Props {
@@ -67,14 +69,16 @@
 		timezone: 'Asia/Jakarta',
 		lastSyncedAt: '-',
 		calendarEnabled: false,
-		driveEnabled: false,
-		gmailEnabled: false
+		driveEnabled: false
 	});
 
 	let pollTimer: ReturnType<typeof setInterval> | null = null;
+	let lastCheckedAt = $state('');
 
 	async function loadStatus() {
 		try {
+			const prevWaStatus = waState.status;
+			const prevTgStatus = tgState.status;
 			const [res, gStatus, wsStatus] = await Promise.all([
 				fetchKanalStatus(),
 				fetchGoogleStatus().catch(() => null),
@@ -94,7 +98,17 @@
 				tgState.botId = d.telegram.botId;
 				tgState.botUsername = d.telegram.botUsername || (d.telegram.status === 'connected' ? 'Bot Telegram Terdaftar' : '');
 				tgState.tokenMasked = d.telegram.tokenMasked || '';
+
+				if (
+					(prevWaStatus !== 'connected' && d.whatsapp.status === 'connected') ||
+					(prevTgStatus !== 'connected' && d.telegram.status === 'connected')
+				) {
+					accessRulesRefreshKey += 1;
+					moderationBlockedRefreshKey += 1;
+					bumpDomains(['kanal', 'beranda'], { immediate: true });
+				}
 			}
+			lastCheckedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 			if (gStatus) {
 				const tz = gStatus.timezone || 'Asia/Jakarta';
 				const tzAbbr = getTzShortLabel(tz);
@@ -109,7 +123,6 @@
 						: '-',
 					calendarEnabled: Boolean(gStatus.connected && gStatus.hasCalendarScope),
 					driveEnabled: Boolean(wsStatus?.hasDriveScope ?? (gStatus.connected && gStatus.scopes.some((s) => s.includes('drive')))),
-					gmailEnabled: Boolean(gStatus.connected && gStatus.scopes.some((s) => s.includes('gmail'))),
 					driveBindingStatus: wsStatus?.binding?.binding_status || 'uninitialized',
 					driveRootFolderId: wsStatus?.binding?.drive_root_folder_id || null,
 					sheet01Id: wsStatus?.binding?.sheet_01_id || null,
@@ -163,13 +176,35 @@
 		}
 	});
 
-	onMount(async () => {
-		await loadStatus();
+	onMount(() => {
+		loadStatus();
+		return subscribeDomains(['kanal'], async () => {
+			await loadStatus();
+			accessRulesRefreshKey += 1;
+			moderationBlockedRefreshKey += 1;
+		});
 	});
 
 	onDestroy(() => {
 		stopPolling();
 	});
+
+	let connectionLogs = $derived<ConnectionLogItem[]>([
+		{
+			id: 'live-status',
+			timestamp: lastCheckedAt || 'Baru saja',
+			title: 'Status kanal diperbarui',
+			description: `WhatsApp: ${waState.status === 'connected' ? `Terhubung (${waState.phoneNumber || 'aktif'})` : waState.status} · Telegram: ${tgState.status === 'connected' ? tgState.botUsername || 'Terhubung' : 'Belum terhubung'}`
+		},
+		{
+			id: 'google-status',
+			timestamp: googleState.lastSyncedAt !== '-' ? googleState.lastSyncedAt : (lastCheckedAt || 'Baru saja'),
+			title: googleState.status === 'connected' ? 'Integrasi Google aktif' : 'Integrasi Google belum terhubung',
+			description: googleState.status === 'connected'
+				? `Akun ${googleState.accountEmail || 'Google'} · Calendar: ${googleState.calendarEnabled ? 'Aktif' : 'Nonaktif'} · Drive: ${googleState.driveEnabled ? 'Aktif' : 'Nonaktif'}`
+				: 'Hubungkan Google untuk mengaktifkan Calendar & Drive pembukuan.'
+		}
+	]);
 
 	let connectionSummary = $derived.by(() => {
 		const parts: string[] = [];
@@ -230,5 +265,5 @@
 	/>
 
 	<!-- Full-width Connection Audit Logs Card -->
-	<ConnectionLogsCard />
+	<ConnectionLogsCard logs={connectionLogs} />
 </div>

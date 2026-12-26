@@ -1,0 +1,65 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/list-documents.controller.ts, apps/api/src/modules/documents/actions/list-documents.action.ts, apps/api/src/modules/documents/controllers/download-document.controller.ts, apps/api/src/modules/documents/actions/download-document.action.ts, apps/api/src/modules/documents/storage/document-storage.adapter.ts
+title UCD-DOK-04 — Mencari & Mengunduh Riwayat Arsip Dokumen Berversi (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Membuka Pusat Arsip Dokumen (atau mencari dokumen lewat Chat AI);
+:Memasukkan filter jenis dokumen, status sinkronisasi, rentang tanggal, atau kata kunci;
+
+|Sistem Meseid|
+:Memverifikasi akses Paket Pro & mencari daftar dokumen milik tenant;
+if () then ([bukan akun Pro])
+  :Menolak akses arsip dokumen;
+  |Owner Pro|
+  :Melihat pesan fitur khusus Pro;
+  stop
+else ([akun Pro aktif])
+  |Sistem Meseid|
+  if () then ([tidak ada dokumen yang cocok])
+    :Mengembalikan daftar arsip kosong;
+    |Owner Pro|
+    :Melihat tampilan arsip kosong;
+    stop
+  else ([ditemukan dokumen yang cocok])
+    |Sistem Meseid|
+    :Memuat riwayat versi tiap dokumen & menampilkannya (urut terbaru);
+  endif
+endif
+
+|Owner Pro|
+:Memilih unduh dokumen (versi terbaru atau versi historis vN tertentu);
+
+|Sistem Meseid|
+:Memverifikasi kepemilikan dokumen, keberadaan versi & keamanan path penyimpanan lokal;
+if () then ([dokumen / versi / berkas fisik tidak ditemukan])
+  :Mengembalikan pesan berkas tidak ditemukan;
+  |Owner Pro|
+  :Melihat notifikasi gagal unduh;
+  stop
+else ([berkas valid & tersedia])
+  |Sistem Meseid|
+  :Mengirim aliran unduhan biner disertai header versi & checksum SHA-256;
+endif
+
+|Owner Pro|
+:Menerima & menyimpan berkas dokumen hasil unduhan;
+stop
+@enduml

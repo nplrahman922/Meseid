@@ -82,7 +82,7 @@ export async function withFinanceSyncLock<T>(
     }
 
     if (!acquired) {
-      throw new Error(`Timeout menunggu Redis sync lock untuk owner ${ownerId}.`);
+      throw new Error("Sinkronisasi keuangan sedang diproses oleh permintaan lain. Silakan coba lagi beberapa saat.");
     }
 
     try {

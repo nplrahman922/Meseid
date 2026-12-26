@@ -34,7 +34,7 @@ export async function initWorkspace(fiscalYear?: number): Promise<WorkspaceStatu
 		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 		body: JSON.stringify(fiscalYear ? { fiscalYear } : {}),
 	});
-	return parseJson(res, 'Gagal menginisialisasi folder Meseid di Google Drive');
+	return parseJson(res, 'Gagal menyiapkan folder Meseid di Google Drive');
 }
 
 export async function bindWorkspace(payload: {

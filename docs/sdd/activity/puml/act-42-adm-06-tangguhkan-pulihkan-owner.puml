@@ -1,0 +1,61 @@
+@startuml
+' Verified against: apps/api/src/routes/admin-governance.ts, apps/api/src/modules/admin/governance/actions/suspend-owner.action.ts, apps/api/src/modules/admin/governance/actions/unsuspend-owner.action.ts, apps/api/src/modules/admin/governance/actions/list-admin-audit-logs.action.ts
+title UCD-ADM-06 — Menangguhkan & Memulihkan Akun Owner (Kanal 7) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Admin Sistem|
+start
+:Membuka Kanal 7 Tata Kelola & Audit Log Admin;
+:Memilih aksi (tangguhkan Owner, pulihkan Owner, atau tinjau Audit Log);
+
+|Sistem Meseid|
+if () then ([tinjau Audit Log Admin])
+  :Memuat daftar jejak Audit Log Admin (append-only) sesuai filter & paginasi;
+  |Admin Sistem|
+  :Melihat riwayat Audit Log Admin;
+  stop
+else ([tangguhkan / pulihkan akun Owner])
+  |Sistem Meseid|
+  :Memvalidasi UUID, panjang alasan, peran non-Admin & status target saat ini;
+endif
+
+|Sistem Meseid|
+if () then ([validasi / guard status gagal])
+  :Menolak mutasi tata kelola & mengirim pesan kesalahan;
+  |Admin Sistem|
+  :Melihat pesan error validasi tata kelola;
+  stop
+else ([target sah untuk dimutasi])
+  |Sistem Meseid|
+  if () then ([aksi = Pulihkan (Unsuspend)])
+    :Memulihkan status akun menjadi aktif & mencatat Audit Log Admin (append-only);
+  else ([aksi = Tangguhkan (Suspend)])
+    |Sistem Meseid|
+    :Mengeksekusi penangguhan akun atomik & mencatat Audit Log Admin (append-only);
+    |WhatsApp / Telegram|
+    :Memutus sesi bot WhatsApp & Telegram milik Owner secara real-time (best-effort);
+    |Sistem Meseid|
+    :Menyusun ringkasan status penangguhan & pemutusan kanal;
+  endif
+endif
+
+|Admin Sistem|
+:Melihat status akun Owner terbaru & jejak Audit Log Admin;
+stop
+@enduml

@@ -1,15 +1,26 @@
 import postgres from "postgres";
 
-const rawDbUrl =
-  process.env.DATABASE_URL ||
-  "postgresql://meseid:ganti-dengan-password-kuat@127.0.0.1:5432/meseid";
-const DATABASE_URL = rawDbUrl.replace("@localhost:", "@127.0.0.1:");
+const isProduction = process.env.NODE_ENV === "production";
 
-const rawAppDbUrl =
-  process.env.APP_DATABASE_URL ||
-  "postgresql://meseid_app:meseid_app_secret_pass_123@127.0.0.1:5432/meseid";
-const APP_DATABASE_URL = rawAppDbUrl.replace("@localhost:", "@127.0.0.1:");
+function resolveRequiredUrl(envKey: "DATABASE_URL" | "APP_DATABASE_URL", devFallback: string): string {
+  const value = process.env[envKey]?.trim();
+  if (value) {
+    return value.replace("@localhost:", "@127.0.0.1:");
+  }
+  if (isProduction) {
+    throw new Error(`[Meseid DB] Missing required environment variable ${envKey} in production.`);
+  }
+  return devFallback;
+}
 
+const DATABASE_URL = resolveRequiredUrl(
+  "DATABASE_URL",
+  "postgresql://meseid:ganti-dengan-password-kuat@127.0.0.1:5432/meseid"
+);
+const APP_DATABASE_URL = resolveRequiredUrl(
+  "APP_DATABASE_URL",
+  "postgresql://meseid_app:meseid_app_secret_pass_123@127.0.0.1:5432/meseid"
+);
 
 /**
  * Superuser / Migration SQL client.
@@ -41,6 +52,12 @@ export type ContextRole =
   | "meseid_admin_ctx"
   | "meseid_system_ctx";
 
+const ALLOWED_PG_ROLES = new Set([
+  "meseid_owner_ctx",
+  "meseid_admin_ctx",
+  "meseid_system_ctx",
+]);
+
 export interface ContextOptions {
   role: ContextRole;
   ownerId?: string | null;
@@ -59,18 +76,14 @@ export async function withContext<T>(
     ? options.role
     : `meseid_${options.role}_ctx`;
 
+  if (!ALLOWED_PG_ROLES.has(roleName)) {
+    throw new Error(`[Meseid DB] Unauthorized PostgreSQL context role: ${roleName}`);
+  }
+
   const result = await appSql.begin(async (tx) => {
     await tx.unsafe(`SET LOCAL ROLE ${roleName}`);
-    if (options.ownerId) {
-      await tx`SELECT set_config('app.owner_id', ${options.ownerId}, true)`;
-    } else {
-      await tx`SELECT set_config('app.owner_id', '', true)`;
-    }
-    if (options.userId) {
-      await tx`SELECT set_config('app.user_id', ${options.userId}, true)`;
-    } else {
-      await tx`SELECT set_config('app.user_id', '', true)`;
-    }
+    await tx`SELECT set_config('app.owner_id', ${options.ownerId ?? ""}, true)`;
+    await tx`SELECT set_config('app.user_id', ${options.userId ?? ""}, true)`;
     return await fn(tx);
   });
   return result as T;
@@ -78,7 +91,6 @@ export async function withContext<T>(
 
 /**
  * Executes a callback within a transaction scoped to a specific owner (tenant).
- * Applies 'SET LOCAL ROLE meseid_owner_ctx' and sets 'app.owner_id' and 'app.user_id'.
  */
 export async function withOwnerContext<T>(
   ownerId: string,
@@ -90,7 +102,6 @@ export async function withOwnerContext<T>(
 
 /**
  * Executes a callback within an admin context.
- * Applies 'SET LOCAL ROLE meseid_admin_ctx' and sets 'app.user_id'.
  */
 export async function withAdminContext<T>(
   userId: string,
@@ -101,7 +112,6 @@ export async function withAdminContext<T>(
 
 /**
  * Executes a callback within a system background context (message pipeline, webhooks, scheduler).
- * Applies 'SET LOCAL ROLE meseid_system_ctx'.
  */
 export async function withSystemContext<T>(
   fn: (tx: Tx) => Promise<T>
@@ -115,9 +125,6 @@ export type MaintenanceProcedureCall =
 
 /**
  * Executes a maintenance stored procedure outside of a transaction block.
- * Procedures that manage their own transactions via internal COMMIT statements
- * (such as sp_purge_old_logs) must not be called inside a transaction (i.e. not in withContext).
- * Only permitted procedures from an explicit allow-list with typed arguments are accepted.
  */
 export async function runMaintenanceProcedure(
   call: MaintenanceProcedureCall,
@@ -135,4 +142,3 @@ export async function runMaintenanceProcedure(
     throw new Error(`Procedure not permitted: ${(call as any).procedure}`);
   }
 }
-

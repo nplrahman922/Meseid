@@ -1,0 +1,103 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/patch-document-fields.controller.ts, apps/api/src/modules/documents/actions/patch-document-fields.action.ts, apps/api/src/modules/documents/general/doc-lock.helper.ts, apps/api/src/modules/documents/general/doc-version-persister.helper.ts
+mainframe sd UCD-DOK-02 — Menyunting Field Isi Dokumen Bisnis (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:DokumenEditorBoundary</u>" as UI
+control "<u>:PatchDocumentController</u>" as Ctrl
+control "<u>:DocLockHelper</u>" as Lock
+control "<u>:DocVersionPersister</u>" as Persister
+participant "<u>:GoogleDriveAPI</u>" as GDrive
+entity "<u>:DocumentArchive</u>" as DocEnt
+entity "<u>:LocalStorage</u>" as FS
+
+Owner -> UI : submitDocumentFieldEdits(documentId, patchedFields)
+activate UI
+UI -> Ctrl : patchDocumentFields(ownerId, documentId, patchedFields)
+activate Ctrl
+
+break akun bukan Paket Pro
+  Ctrl --> UI : proRequiredError(403)
+  UI --> Owner : showProRequiredAlert()
+end
+
+Ctrl -> Lock : acquireDocumentLock(documentId, ttl=15s)
+activate Lock
+loop coba kunci terdistribusi tiap 50ms hingga diperoleh atau batas 10 detik
+  Lock -> Lock : tryAcquireLockToken(documentId)
+end
+break timeout 10 detik — dokumen sedang diproses permintaan lain
+  Lock --> Ctrl : throwLockTimeout(400)
+  Ctrl --> UI : lockBusyError(400)
+  UI --> Owner : showDocumentBusyNotice()
+end
+Lock --> Ctrl : lockAcquired
+deactivate Lock
+
+Ctrl -> DocEnt : lockDocumentRowAndReadSnapshot(ownerId, documentId)
+activate DocEnt
+break dokumen tidak ditemukan (404) atau bukan dokumen template (400)
+  DocEnt --> Ctrl : notFoundOrNonTemplate
+  Ctrl --> UI : errorResponse(404/400)
+  UI --> Owner : showEditNotAllowedAlert()
+end
+DocEnt --> Ctrl : currentDocAndNextVersionNo
+deactivate DocEnt
+
+Ctrl -> Ctrl : applySnapshotPatchAndComputeDiff(currentSnapshot, patchedFields)
+break field tidak valid atau tidak ada perubahan efektif (diff kosong)
+  Ctrl --> UI : validationError(400)
+  UI --> Owner : showNoChangeOrInvalidFieldNotice()
+end
+
+Ctrl -> Persister : renderAndSaveDocVersion(isNew=false, nextVersionNo, updatedSnapshot, diffSummary)
+activate Persister
+Persister -> FS : saveDocumentBinaryWithSha256(ownerId, renderedBytes)
+activate FS
+FS --> Persister : localKeyAndChecksum
+deactivate FS
+opt Google Drive terhubung
+  Persister -> GDrive : uploadNewVersionToFolder05(renderedBytes, fileName)
+  activate GDrive
+  GDrive --> Persister : driveMeta
+  deactivate GDrive
+end
+Persister -> DocEnt : updateDocumentAndInsertVersionRow(nextVersionNo, updatedSnapshot, diffSummary)
+activate DocEnt
+DocEnt --> Persister : savedVersionMeta
+deactivate DocEnt
+Persister --> Ctrl : savedVersionMeta
+deactivate Persister
+
+Ctrl -> Lock : releaseDocumentLock(documentId)
+activate Lock
+Lock --> Ctrl : released
+deactivate Lock
+
+Ctrl --> UI : patchDocumentSuccess(200, savedVersionMeta)
+deactivate Ctrl
+UI --> Owner : showUpdatedVersionAndDiffSummary()
+deactivate UI
+@enduml

@@ -101,11 +101,11 @@ describe('Bot Gateway Group Readiness Suite', () => {
       assert.equal(chatCalls[1].text, '/help');
 
       // Pastikan di DM perilaku /start tetap memanggil commandController
-      const dmHello: WAMessage = {
+      const dmStart: WAMessage = {
         key: { id: 'wa-dm-1', remoteJid: '62812@s.whatsapp.net', fromMe: false },
-        message: { conversation: 'halo' },
+        message: { conversation: '/start' },
       };
-      await whatsAppRouter.handleUpsert(dummySock, { type: 'notify', messages: [dmHello] }, 's1', '628999', true);
+      await whatsAppRouter.handleUpsert(dummySock, { type: 'notify', messages: [dmStart] }, 's1', '628999', true);
       assert.equal(cmdCalls, 1);
     } finally {
       waCommandController.handleStart = origStart;

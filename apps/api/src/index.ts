@@ -2,6 +2,7 @@ import { Elysia } from "elysia";
 import { env } from "./config/env";
 import { apiRoutes } from "./routes";
 import { createModuleLogger, errorResponse } from "./logs";
+import { redactSecrets } from "./lib/security-sanitize";
 import { enqueueSystemLogToDb } from "./logs/db-log-sink";
 import { startAiModelSyncScheduler } from "./lib/scheduler";
 import { startScheduleReminderScheduler } from "./lib/schedule-reminder.scheduler";
@@ -14,8 +15,9 @@ export const app = new Elysia()
     const segments = url.pathname.replace(/^\//, "").split("/");
     const moduleName = segments[0] === "api" && segments[1] ? segments[1] : "system";
     const moduleLogger = createModuleLogger(moduleName);
+    const safeErrMessage = redactSecrets(error instanceof Error ? error.message : String(error || ""));
 
-    moduleLogger.error(`[System Error] ${code} on ${request.method} ${url.pathname}`, error, {
+    moduleLogger.error(`[System Error] ${code} on ${request.method} ${url.pathname}: ${safeErrMessage}`, undefined, {
       code,
       path: url.pathname,
       method: request.method,
@@ -30,7 +32,9 @@ export const app = new Elysia()
       return errorResponse(
         set,
         "VALIDATION_ERROR",
-        error.message || "Validasi parameter gagal.",
+        env.NODE_ENV === "production"
+          ? "Validasi parameter permintaan gagal."
+          : safeErrMessage || "Validasi parameter gagal.",
         400
       );
     }
@@ -38,13 +42,23 @@ export const app = new Elysia()
     return errorResponse(
       set,
       "INTERNAL_SERVER_ERROR",
-      error.message || "Terjadi kesalahan internal pada server.",
+      env.NODE_ENV === "production"
+        ? "Terjadi kesalahan internal pada server."
+        : safeErrMessage || "Terjadi kesalahan internal pada server.",
       500
     );
   })
   .get("/", () => "Meseid API Service")
-  .get("/health", () => ({ status: "ok" }))
-  .get("/api/health", () => ({ status: "ok" }))
+  .get("/health", () => ({
+    status: "ok",
+    version: process.env.APP_VERSION || "dev",
+    commit: process.env.APP_COMMIT_SHA || "local",
+  }))
+  .get("/api/health", () => ({
+    status: "ok",
+    version: process.env.APP_VERSION || "dev",
+    commit: process.env.APP_COMMIT_SHA || "local",
+  }))
   .use(apiRoutes);
 
 if (import.meta.main) {

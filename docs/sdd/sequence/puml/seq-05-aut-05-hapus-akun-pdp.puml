@@ -1,0 +1,93 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/profile/controllers/delete-account.controller.ts, apps/api/src/modules/owner/profile/actions/delete-account.action.ts, apps/api/src/modules/owner/profile/actions/cleanup-owner-artifacts.action.ts, apps/api/src/db/schema/04_functions/01_tenancy_and_ops.sql
+mainframe sd UCD-AUT-05 — Menghapus Akun Permanen (UU PDP)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:HapusDataUuPdpCard</u>" as UI
+control "<u>:DeleteAccountController</u>" as Ctrl
+control "<u>:CleanupArtifactsAction</u>" as Cleanup
+participant "<u>:BotGateway</u>" as BotGw
+entity "<u>:OwnerTenant</u>" as OwnerEnt
+entity "<u>:LocalStorage</u>" as FS
+
+Owner -> UI : submitDeleteAccount(confirmPhrase)
+activate UI
+UI -> Ctrl : deleteOwnerAccount(confirmPhrase)
+activate Ctrl
+
+break frasa konfirmasi kosong
+  Ctrl --> UI : validationError(400)
+  UI --> Owner : displayConfirmationRequired()
+end
+
+Ctrl -> Cleanup : collectCleanupTargets(ownerId)
+activate Cleanup
+Cleanup -> OwnerEnt : readBusinessNameAndChannels(ownerId)
+activate OwnerEnt
+OwnerEnt --> Cleanup : cleanupTargets
+deactivate OwnerEnt
+Cleanup --> Ctrl : cleanupTargets
+deactivate Cleanup
+
+Ctrl -> Ctrl : verifyConfirmPhrase(confirmPhrase, businessName)
+break frasa konfirmasi tidak cocok
+  Ctrl --> UI : confirmationMismatch(400)
+  UI --> Owner : displayInvalidPhraseNotice()
+end
+
+Ctrl -> OwnerEnt : executeDeleteOwnerData(ownerId)
+activate OwnerEnt
+OwnerEnt --> Ctrl : tenantAndUserCascadeDeleted
+deactivate OwnerEnt
+
+Ctrl -> Cleanup : cleanupExternalArtifacts(ownerId, cleanupTargets)
+activate Cleanup
+opt tenant memiliki sesi WhatsApp aktif
+  Cleanup -> BotGw : stopWhatsappSession(whatsappSessionId)
+  activate BotGw
+  BotGw --> Cleanup : waStopped
+  deactivate BotGw
+end
+loop untuk setiap botId pada telegramBotIds
+  Cleanup -> BotGw : stopTelegramBot(botId)
+  activate BotGw
+  BotGw --> Cleanup : tgStopped
+  deactivate BotGw
+end
+loop untuk setiap direktori lokal (kb-media, documents)
+  Cleanup -> FS : removeTenantDirectory(dirPath)
+  activate FS
+  FS --> Cleanup : dirRemoved
+  deactivate FS
+end
+Cleanup --> Ctrl : artifactsCleaned
+deactivate Cleanup
+
+Ctrl -> Ctrl : clearSessionCookie()
+Ctrl --> UI : deleteAccountSuccess(200)
+deactivate Ctrl
+UI --> Owner : redirectToLandingPage()
+deactivate UI
+@enduml

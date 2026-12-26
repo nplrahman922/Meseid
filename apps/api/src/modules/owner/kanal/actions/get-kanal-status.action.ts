@@ -1,4 +1,5 @@
-import { Tx } from "../../../../db/client";
+import { Tx, withSystemContext } from "../../../../db/client";
+import { checkChannelConflict } from "../../../bot/actions/check-channel-conflict.action";
 import { getWhatsappStatus } from "../../../bot/bot.gateway.client";
 import {
   maskTelegramToken,
@@ -66,6 +67,17 @@ export async function getKanalStatusAction(
   let waStatus: "connected" | "disconnected" | "connecting" | "qr_ready" | "conflict" = "disconnected";
   if (liveWa.status === "open") {
     waStatus = "connected";
+    // Self-healing: jika live gateway sudah 'open' tetapi status DB masih 'disconnected' atau nomor berubah,
+    // sinkronkan kembali agar pesan masuk owner/grup tidak tertolak oleh OwnerResolver.
+    const cleanLivePhone = (liveWa.phoneNumber || "").replace(/[^0-9]/g, "");
+    if (
+      cleanLivePhone &&
+      (!waConn || waConn.status !== "connected" || waConn.external_account_id !== cleanLivePhone)
+    ) {
+      await withSystemContext((sysTx) =>
+        checkChannelConflict(sysTx, "whatsapp", cleanLivePhone, targetWaSession, ownerId)
+      ).catch(() => {});
+    }
   } else if (liveWa.status === "conflict") {
     waStatus = "conflict";
   } else if (liveWa.status === "qr_ready") {

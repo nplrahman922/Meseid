@@ -92,6 +92,16 @@ export class PromptEngine {
       partials.push(readMarkdown(join(PARTIALS_DIR, 'kb-media-guide.md')));
     }
 
+    // Panduan balasan multi-bubble natural khusus Admin Toko di chat pribadi
+    if (
+      persona === 'admin' &&
+      !businessContext?.isGroup &&
+      businessContext?.multiBubbleReplyEnabled &&
+      modelProfile?.promptStyle !== 'plain_text_regex'
+    ) {
+      partials.push(readMarkdown(join(PARTIALS_DIR, 'multi-bubble-guide.md')));
+    }
+
     // Partials Penambahan Konteks Khusus (Few-Shot untuk Model Asing/Qwen)
     if (modelProfile?.requiresFewShot) {
       const fewShotFile = persona === 'assistant' ? 'few-shot-qwen.md' : 'few-shot-qwen-admin.md';

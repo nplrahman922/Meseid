@@ -34,7 +34,7 @@ export async function checkChannelConflict(
       ? sessionId.replace(/^owner_/, "").replace(/_/g, "-")
       : undefined);
 
-  // Cari apakah ada data koneksi untuk nomor ini
+  // Cari apakah ada koneksi AKTIF (status = 'connected') untuk nomor ini
   const rows = await tx<
     {
       id: string;
@@ -53,6 +53,7 @@ export async function checkChannelConflict(
     FROM channel_connections cc
     JOIN owners o ON o.id = cc.owner_id
     WHERE cc.channel = ${channel}
+      AND cc.status = 'connected'
       AND (
         cc.external_account_id = ${cleanId}
         OR cc.external_account_id = ${cleanId + '@s.whatsapp.net'}
@@ -62,13 +63,33 @@ export async function checkChannelConflict(
   `;
 
   if (rows.length === 0) {
-    // Nomor baru belum pernah terdaftar: daftarkan langsung jika ada owner yang sah
+    // Nomor belum terhubung aktif ke bisnis mana pun: daftarkan / alihkan kepemilikan ke owner yang sah
     if (resolvedOwnerId) {
+      // 1. Pastikan 1 owner hanya memiliki 1 baris aktif untuk channel yang sama (anti-duplikasi saat ganti nomor QR)
+      await tx`
+        DELETE FROM channel_connections
+        WHERE owner_id = ${resolvedOwnerId}::uuid
+          AND channel = ${channel}
+          AND external_account_id != ${cleanId};
+      `;
+
+      // 2. Hapus baris lama (disconnected / owner nonaktif) milik owner lain untuk nomor ini
+      // agar INSERT tidak bentrok dengan trigger immutability owner_id (P0001) pada UPDATE.
+      await tx`
+        DELETE FROM channel_connections
+        WHERE channel = ${channel}
+          AND (external_account_id = ${cleanId} OR external_account_id = ${cleanId + "@s.whatsapp.net"})
+          AND owner_id != ${resolvedOwnerId}::uuid;
+      `;
+
       await tx`
         INSERT INTO channel_connections (owner_id, channel, external_account_id, session_ref, status)
         VALUES (${resolvedOwnerId}::uuid, ${channel}, ${cleanId}, ${sessionId || null}, 'connected')
         ON CONFLICT (channel, external_account_id)
-        DO UPDATE SET status = 'connected', session_ref = EXCLUDED.session_ref, updated_at = now();
+        DO UPDATE SET
+          status = 'connected',
+          session_ref = EXCLUDED.session_ref,
+          updated_at = now();
       `;
     }
     return { isConflict: false };
@@ -88,8 +109,8 @@ export async function checkChannelConflict(
     return { isConflict: false };
   }
 
-  // 3. Jika session_ref cocok persis dengan sesi yang terdaftar
-  if (sessionId && existing.session_ref === sessionId) {
+  // 3. Jika resolvedOwnerId tidak tersedia, cocokkan session_ref non-default secara ketat
+  if (!resolvedOwnerId && sessionId && sessionId !== "default" && existing.session_ref === sessionId) {
     await tx`
       UPDATE channel_connections
       SET status = 'connected',
@@ -113,7 +134,6 @@ export async function checkChannelConflict(
   return {
     isConflict: true,
     existingOwnerId: existing.owner_id,
-    businessName: existing.business_name,
-    reason: `Nomor ini sudah terdaftar aktif pada bisnis '${existing.business_name}'.`,
+    reason: "Nomor ini sudah terdaftar aktif pada akun bisnis lain di Meseid.",
   };
 }

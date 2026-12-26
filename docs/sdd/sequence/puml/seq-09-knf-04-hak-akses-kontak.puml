@@ -1,0 +1,112 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/kanal/actions/list-access-rules.action.ts, apps/api/src/modules/owner/kanal/controllers/toggle-global-access.controller.ts, apps/api/src/modules/owner/kanal/controllers/upsert-access-rule.controller.ts, apps/api/src/modules/owner/kanal/controllers/analyze-contact-behavior.controller.ts, apps/api/src/modules/owner/kanal/actions/analyze-contact-behavior.action.ts
+mainframe sd UCD-KNF-04 — Mengatur Hak Akses Kontak (Whitelist/Blacklist)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:AllowedContactsCard</u>" as UI
+control "<u>:KanalAccessController</u>" as Ctrl
+control "<u>:AnalyzeBehaviorAction</u>" as Profiler
+participant "<u>:AIProvider</u>" as AI
+entity "<u>:BotConfig</u>" as BotEnt
+entity "<u>:ChannelAccessRule</u>" as RuleEnt
+entity "<u>:ConversationMessage</u>" as MsgEnt
+
+Owner -> UI : openAccessRulesTab()
+activate UI
+UI -> Ctrl : listAccessRules(filters)
+activate Ctrl
+Ctrl -> RuleEnt : queryAccessRulesAndGlobalMode(ownerId, filters)
+activate RuleEnt
+RuleEnt --> Ctrl : rulesAndMode
+deactivate RuleEnt
+Ctrl --> UI : renderAccessRulesTable(rulesAndMode)
+deactivate Ctrl
+
+alt owner mengubah mode akses global
+  Owner -> UI : selectGlobalMode("open" | "whitelist")
+  UI -> Ctrl : toggleGlobalAccess(mode)
+  activate Ctrl
+  Ctrl -> BotEnt : updateCustomerAccessMode(ownerId, mode)
+  activate BotEnt
+  BotEnt --> Ctrl : modeUpdated
+  deactivate BotEnt
+  Ctrl --> UI : globalModeSaved(200)
+  deactivate Ctrl
+else owner menambah atau mengubah aturan kontak
+  Owner -> UI : saveContactRule(targetId, status, personaMode, label)
+  UI -> Ctrl : upsertAccessRule(payload)
+  activate Ctrl
+  Ctrl -> RuleEnt : checkIfPrimaryOwnerContact(ownerId, targetId)
+  activate RuleEnt
+  RuleEnt --> Ctrl : isOwner
+  deactivate RuleEnt
+
+  break mencoba memblokir kontak utama Owner
+    Ctrl --> UI : ownerProtectedError(400)
+    UI --> Owner : showOwnerProtectionAlert()
+  end
+
+  Ctrl -> RuleEnt : upsertContactRule(ownerId, payload)
+  activate RuleEnt
+  RuleEnt --> Ctrl : savedRule
+  deactivate RuleEnt
+  Ctrl --> UI : ruleSaved(200)
+  deactivate Ctrl
+end
+
+opt owner menjalankan analisis profil perilaku kontak (extend)
+  Owner -> UI : clickAnalyzeContactBehavior(channel, targetId)
+  UI -> Ctrl : analyzeContactBehavior(channel, targetId)
+  activate Ctrl
+  Ctrl -> Profiler : executeBehaviorAnalysis(ownerId, channel, targetId)
+  activate Profiler
+  Profiler -> MsgEnt : fetchLast20Messages(ownerId, targetId)
+  activate MsgEnt
+  MsgEnt --> Profiler : recentMessages
+  deactivate MsgEnt
+
+  alt kontak adalah Owner atau riwayat pesan kosong
+    Profiler -> Profiler : buildDefaultLabelAndSummary()
+  else tersedia riwayat percakapan
+    Profiler -> Profiler : checkAllowanceAndResolveModel(ownerId)
+    Profiler -> AI : executeChatCompletion(contactProfilerPrompt, recentMessages)
+    activate AI
+    AI --> Profiler : rawProfileJson
+    deactivate AI
+    Profiler -> Profiler : cleanThinkingAndParseSummary(rawProfileJson)
+  end
+
+  Profiler -> RuleEnt : updateBehaviorSummary(ownerId, targetId, label, summary)
+  activate RuleEnt
+  RuleEnt --> Profiler : updatedRule
+  deactivate RuleEnt
+  Profiler --> Ctrl : behaviorProfile
+  deactivate Profiler
+  Ctrl --> UI : behaviorAnalysisResult(200, behaviorProfile)
+  deactivate Ctrl
+  UI --> Owner : showContactBehaviorBadge()
+end
+deactivate UI
+@enduml

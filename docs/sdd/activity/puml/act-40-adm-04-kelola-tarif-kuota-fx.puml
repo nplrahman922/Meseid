@@ -1,0 +1,65 @@
+@startuml
+' Verified against: apps/api/src/routes/admin-billing.ts, apps/api/src/modules/billing/actions/admin-pricing.action.ts, apps/api/src/modules/billing/actions/admin-free-policy.action.ts, apps/api/src/modules/billing/actions/admin-grant-credit.action.ts, apps/api/src/modules/billing/actions/admin-set-pro-mode.action.ts, apps/api/src/modules/fx/actions/fetch-live-usd-idr.action.ts
+title UCD-ADM-04 — Mengelola Tarif Paket, Kuota Gratis & Kurs FX (Kanal 5) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Admin Sistem|
+start
+:Membuka Kanal 5 Billing, Tarif Paket, Kuota Gratis & Kurs FX;
+:Memilih aksi (tarif paket, kuota gratis, grant kredit / Pro Unlimited, atau sinkron FX);
+
+|Sistem Meseid|
+if () then ([tarif paket / kuota gratis / grant kredit])
+  if () then ([ubah / reset tarif paket])
+    :Memvalidasi bukan paket Gratis & harga manual >= Rp 1.000;
+    if () then ([validasi tarif gagal])
+      :Menolak perubahan tarif;
+      |Admin Sistem|
+      :Melihat pesan error tarif;
+      stop
+    else ([valid])
+      |Sistem Meseid|
+      :Menyimpan tarif paket baru (manual / Auto-FX) & mencatat Audit Log Admin;
+    endif
+  else ([kuota gratis / grant kredit / Pro Unlimited])
+    |Sistem Meseid|
+    if () then ([atur kebijakan kuota gratis])
+      :Menyimpan kebijakan kuota harian/mingguan Free & mencatat Audit Log Admin;
+    else ([grant kredit USD / Pro Unlimited])
+      |Sistem Meseid|
+      :Mengeksekusi mutasi dompet/langganan atomik, mencatat buku besar & kirim update real-time;
+    endif
+  endif
+else ([sinkronisasi kurs FX Oracle])
+  |FX Oracle|
+  :Mengambil sampel kurs USD/IDR dari hingga 4 sumber publik;
+  |Sistem Meseid|
+  :Memeriksa rentang wajar (Rp 10.000-35.000) & penjaga anomali lonjakan > 10%;
+  if () then ([anomali tanpa konfirmasi lintas sumber])
+    :Menolak kurs anomali & mempertahankan kurs valid sebelumnya;
+  else ([kurs valid])
+    |Sistem Meseid|
+    :Menyimpan kurs FX baru ke basis data & cache;
+  endif
+endif
+
+|Admin Sistem|
+:Melihat pembaruan tarif, kuota gratis, kredit Owner, atau kurs FX aktif;
+stop
+@enduml

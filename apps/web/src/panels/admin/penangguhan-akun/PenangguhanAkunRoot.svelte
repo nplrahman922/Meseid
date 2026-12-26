@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import SuspendOwnerFormCard from './components/SuspendOwnerFormCard.svelte';
 	import SuspendedOwnersListCard from './components/SuspendedOwnersListCard.svelte';
 	import AdminAuditLogTableCard from './components/AdminAuditLogTableCard.svelte';
@@ -78,19 +79,37 @@
 		}
 	}
 
-	async function loadAll() {
+	async function loadAll(options?: { silent?: boolean }) {
+		if (options?.silent) {
+			await Promise.all([
+				Promise.all([fetchOwnersByStatus('active', 100), fetchOwnersByStatus('suspended', 100)])
+					.then(([a, s]) => {
+						activeOwners = a.items || [];
+						suspendedOwners = s.items || [];
+					})
+					.catch(() => {}),
+				fetchAdminAuditLogs({ action: auditActionFilter, search: auditSearch, page: auditPage, limit: 25 })
+					.then((r) => (auditData = r))
+					.catch(() => {})
+			]);
+			return;
+		}
 		await Promise.all([loadOwners(), loadAuditLogs()]);
 	}
 
 	onMount(() => {
 		loadAll();
+		return subscribeDomains(['admin-governance', 'admin-owners'], () => loadAll({ silent: true }));
 	});
 
-	let lastRefresh = 0;
+	let lastRefresh = untrack(() => refreshSignal);
 	$effect(() => {
-		if (refreshSignal > 0 && refreshSignal !== lastRefresh) {
-			lastRefresh = refreshSignal;
-			loadAll();
+		const sig = refreshSignal;
+		if (sig > 0 && sig !== lastRefresh) {
+			lastRefresh = sig;
+			untrack(() => {
+				loadAll();
+			});
 		}
 	});
 
@@ -138,7 +157,7 @@
 			<button
 				type="button"
 				disabled={loadingOwners || loadingAudit}
-				onclick={loadAll}
+				onclick={() => loadAll()}
 				title="Muat ulang data"
 				aria-label="Muat ulang data"
 				class="self-start lg:self-auto p-2 text-[#4B5563] bg-white border border-[#E5E7EB] rounded-xl hover:bg-[#F9FAFB] hover:text-[#111111] cursor-pointer disabled:opacity-50 shrink-0"

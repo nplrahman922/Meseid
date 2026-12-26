@@ -49,7 +49,7 @@ export class AudioTranscriber {
 
   static async transcribeAudio(options: AudioTranscribeOptions): Promise<string> {
     const dbCred = await resolveActiveDbProviderCredentials(["vercel_gateway"]);
-    const apiKey = dbCred?.apiKey || process.env.AI_PROVIDER_API_KEY || "";
+    const apiKey = dbCred?.apiKey || "";
     if (!apiKey) {
       audioLogger.warn("API key provider transkripsi (Vercel AI Gateway di Admin Panel) belum dikonfigurasi. Transkripsi suara dilewati.");
       return "";

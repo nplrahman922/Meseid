@@ -1,7 +1,8 @@
 import type { Context } from "elysia";
-import { env } from "../../../config/env";
+import { verifyInternalSecret } from "../../../lib/security-sanitize";
 import { adminSql } from "../../../db/client";
 import { handleWhatsAppLoggedOutAction } from "../actions/handle-whatsapp-logged-out.action";
+import { publishAdminRealtimeEvent, publishOwnerRealtimeEvent } from "../../realtime";
 
 /**
  * Controller untuk POST /api/internal/whatsapp/on-logged-out
@@ -17,7 +18,7 @@ export async function handleWhatsAppLoggedOutController(
   }>
 ) {
   const secretHeader = ctx.headers["x-internal-secret"];
-  if (!secretHeader || secretHeader !== env.INTERNAL_API_SECRET) {
+  if (!verifyInternalSecret(secretHeader)) {
     ctx.set.status = 401;
     return {
       status: "error",
@@ -37,6 +38,10 @@ export async function handleWhatsAppLoggedOutController(
   const result = await adminSql.begin(async (tx) => {
     return await handleWhatsAppLoggedOutAction(tx, session_id, owner_id);
   });
+
+  const resolvedOwnerId = owner_id || (result as any)?.ownerId || (result as any)?.owner_id;
+  publishOwnerRealtimeEvent(resolvedOwnerId, ["kanal", "beranda"], "whatsapp_logged_out");
+  publishAdminRealtimeEvent(["admin-ops", "admin-owners", "admin-overview"], "whatsapp_logged_out");
 
   return {
     status: "ok",

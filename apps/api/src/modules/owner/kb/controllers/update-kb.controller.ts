@@ -18,6 +18,7 @@ export async function updateKnowledgeBaseController({
     title?: string;
     content?: string;
     is_internal?: boolean;
+    send_as_separate_bubble?: boolean;
   };
   owner: { id: string };
   runOwnerTx: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;

@@ -7,6 +7,7 @@ import {
 } from "../../owner/kb/actions/record-unanswered-question.action";
 import type { GuardrailValidationResult } from "../guardrail.service";
 import { resolveOwnerSalutation } from "./owner-salutation.resolver";
+import { publishOwnerRealtimeEvent } from "../../realtime";
 
 const fallbackLogger = createModuleLogger("discussion-fallback");
 
@@ -19,6 +20,7 @@ export async function recordUnansweredQuestionSafely(
     await withSystemContext(async (tx) => {
       await recordUnansweredQuestionAction(tx, ownerId, questionText, options);
     });
+    publishOwnerRealtimeEvent(ownerId, ["kb", "beranda"], "unanswered_question_recorded");
   } catch (err: any) {
     fallbackLogger.warn("Gagal merekam unanswered question:", { error: err.message });
   }

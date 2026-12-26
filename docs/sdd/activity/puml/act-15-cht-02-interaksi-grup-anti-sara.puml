@@ -1,0 +1,78 @@
+@startuml
+' Verified against: apps/api/src/modules/chat/pipeline/access-gate.ts, apps/api/src/modules/chat/pipeline/group-trigger-evaluator.ts, apps/api/src/modules/chat/moderation/evaluate-text-moderation.action.ts, apps/api/src/modules/chat/moderation/hybrid-moderation.evaluator.ts, apps/api/src/modules/chat/moderation/record-moderation-violation.action.ts
+title UCD-CHT-02 — Berinteraksi dengan Bot di Grup Aktif (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Anggota Grup|
+start
+:Mengirim pesan teks atau pesan suara di grup WhatsApp / Telegram;
+
+|Sistem Meseid|
+:Memeriksa status grup pada aturan akses kanal;
+if () then ([belum terdaftar / nonaktif / diblokir])
+  :Mencatat grup baru (nonaktif) atau mengabaikan pesan;
+  stop
+else ([grup aktif])
+  |Sistem Meseid|
+  :Memeriksa status moderasi grup anti-SARA;
+endif
+
+|Sistem Meseid|
+if () then ([moderasi grup aktif])
+  :Memindai teks / transkrip audio terhadap kata terlarang & leksikon;
+  if () then ([kata ambigu pada mode Smart AI])
+    |AI Provider|
+    :Memverifikasi konteks pelanggaran (Smart AI Context Verifier);
+    |Sistem Meseid|
+    :Menerima keputusan verifikasi konteks moderasi;
+  else ([hasil deterministik / bersih])
+    |Sistem Meseid|
+    :Menetapkan status hasil pemindaian leksikon;
+  endif
+  |Sistem Meseid|
+  if () then ([pelanggaran terkonfirmasi])
+    :Mencatat strike pelanggar, log pelanggaran & mengirim teguran ke grup;
+    |Anggota Grup|
+    :Menerima pesan teguran anti-SARA;
+    stop
+  else ([konten aman])
+    |Sistem Meseid|
+    :Melanjutkan ke evaluasi pemicu grup;
+  endif
+else ([moderasi nonaktif])
+  |Sistem Meseid|
+  :Melewati pemeriksaan moderasi konten;
+endif
+
+|Sistem Meseid|
+:Memeriksa syarat pemicu grup (always atau mention / reply ke bot);
+if () then ([tidak memenuhi pemicu])
+  :Mengabaikan pesan grup secara senyap;
+  stop
+else ([memenuhi pemicu grup])
+  |AI Provider|
+  :Memproses pesan sesuai peran grup (Admin Toko atau Asisten Grup);
+  |Sistem Meseid|
+  :Menyimpan riwayat thread grup & mengirim balasan ke grup;
+endif
+
+|Anggota Grup|
+:Menerima balasan bot di dalam grup;
+stop
+@enduml

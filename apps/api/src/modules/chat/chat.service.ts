@@ -21,6 +21,7 @@ import { MediaPreprocessor } from "./pipeline/media-preprocessor";
 import { ReplyFinalizer } from "./pipeline/reply-finalizer";
 import { FinanceChatOrchestrator } from "./pipeline/finance-chat.orchestrator";
 import { ScheduleCustomerBookingExecutor } from "./pipeline/schedule-customer-booking.executor";
+import { tryProcessOwnerScheduleFastPath } from "./pipeline/schedule-owner-fastpath.helper";
 import { aiAdapter } from "../../adapters/ai";
 
 const chatLogger = createModuleLogger("chat-service");
@@ -150,6 +151,7 @@ export class ChatService {
         isGroup,
         chatId: payload.chat_id,
         senderId: payload.sender_id,
+        userMessage: cleanScheduleMessage,
       });
 
       const hasPhotoAttachment = Boolean(
@@ -197,7 +199,33 @@ export class ChatService {
         };
       }
 
-      if (!hasAssistantAccess) {
+      if (hasAssistantAccess) {
+        const ownerScheduleFast = await tryProcessOwnerScheduleFastPath({
+          owner,
+          userMessage: cleanScheduleMessage,
+          draftScope: {
+            channel: payload.channel,
+            chatId: payload.chat_id,
+            senderId: payload.sender_id,
+            senderName: payload.sender_name,
+            isGroup,
+            isVerifiedOwnerSender,
+          },
+        });
+        if (ownerScheduleFast.handled && ownerScheduleFast.replyText) {
+          const styledReply = aiAdapter.styleChatReply(ownerScheduleFast.replyText, payload.channel);
+          await ChatPersister.persistInboundSuccess(payload, owner, styledReply, {
+            isOwner: isVerifiedOwnerSender,
+            persona,
+            summary:
+              ownerScheduleFast.decision === "confirm"
+                ? "Konfirmasi cepat draf jadwal owner"
+                : "Pembatalan cepat draf jadwal owner",
+            intent: "schedule",
+          });
+          return { status: "success", reply_text: styledReply };
+        }
+      } else {
         const customerBookingFast = await ScheduleCustomerBookingExecutor.tryProcessPendingFastPath({
           owner,
           payload,
@@ -224,7 +252,12 @@ export class ChatService {
         hasAssistantAccess,
         persona,
         media.rawUserMessage,
-        { isVerifiedOwnerSender }
+        {
+          isVerifiedOwnerSender,
+          distillModel: preset.model_id,
+          distillProviderConfig: preset.provider_config,
+          distillTierPolicy: preset.tier_required === "pro" ? "paid_allowed" : "free_only",
+        }
       );
 
       const aiAllowance = await withSystemContext((tx) =>
@@ -274,6 +307,7 @@ export class ChatService {
           startTimeMs,
           responseLanguage: chatContext.responseLanguage,
           effectiveModel: preset.model_id,
+          multiBubbleReplyEnabled: chatContext.multiBubbleReplyEnabled,
           recentTurns: memory.recentTurns,
         });
       } catch (aiErr: any) {

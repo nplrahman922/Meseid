@@ -1,8 +1,11 @@
 import { Tx } from "../../../../db/client";
+import { encryptBytes } from "../../../../lib/crypto";
 import { compilePersonaPrompt } from "../../personalisasi/personalisasi.model";
 import { batchInsertKnowledgeBase } from "../../kb/kb.model";
 import { SubmitOnboardingInput } from "../onboarding.types";
 import { normalizeOwnerTimezone } from "../../../chat/pipeline/schedule-timezone.util";
+import { normalizeTelegramBotTokenInput } from "../../../bot/helpers/telegram-token-input.helper";
+import { releaseStaleChannelConnectionAction } from "../../../bot/actions/release-stale-channel-connection.action";
 
 /**
  * Operasi Transaksi Eksekusi Onboarding lengkap:
@@ -40,64 +43,143 @@ export async function executeOnboardingTransaction(
     RETURNING id, business_name, business_type;
   `;
 
-  // 2. Upsert connected bots if any (dengan validasi anti-rebut kepemilikan antar owner)
+  // 2. Upsert connected bots if any (1 kanal aktif per owner + anti-duplikasi & enkripsi token Telegram)
   if (input.connectedBots && input.connectedBots.length > 0) {
     for (const bot of input.connectedBots) {
-      if (bot.externalAccountId) {
-        const cleanAccountId = bot.externalAccountId.trim();
+      if (!bot.externalAccountId) continue;
+      const rawAccountId = bot.externalAccountId.trim();
+      if (!rawAccountId) continue;
 
-        // Verifikasi apakah akun channel sudah terikat ke owner lain
-        const existingConnections = await tx<{ owner_id: string }[]>`
-          SELECT owner_id FROM channel_connections
-          WHERE channel = ${bot.channel}
-            AND external_account_id = ${cleanAccountId}
+      if (bot.channel === "whatsapp") {
+        const resolvedSessionRef =
+          bot.sessionRef && bot.sessionRef !== "default"
+            ? bot.sessionRef
+            : `owner_${ownerId.replace(/-/g, "_")}`;
+
+        // Jika nomor bot WA asli hasil scan QR sudah terdaftar aktif untuk owner ini,
+        // JANGAN sisipkan baris duplikat memakai ownerPhone (nomor pribadi owner).
+        const existingOwnerWa = await tx<{ id: string }[]>`
+          SELECT id FROM channel_connections
+          WHERE owner_id = ${ownerId}::uuid
+            AND channel = 'whatsapp'
+            AND status = 'connected'
+          ORDER BY updated_at DESC
           LIMIT 1;
         `;
 
-        if (existingConnections.length > 0 && existingConnections[0].owner_id !== ownerId) {
-          throw new Error(
-            `Akun / Nomor ${bot.channel} '${cleanAccountId}' sudah terdaftar pada akun bisnis lain. Silakan putuskan koneksi dari akun sebelumnya terlebih dahulu.`
-          );
-        }
-
-        if (bot.channel === "telegram") {
-          // Bersihkan row duplikat telegram lama (misal yang hanya nomor botId) untuk owner ini
+        if (existingOwnerWa.length > 0) {
+          await tx`
+            UPDATE channel_connections
+            SET session_ref = COALESCE(session_ref, ${resolvedSessionRef}),
+                updated_at = now()
+            WHERE id = ${existingOwnerWa[0].id}::uuid;
+          `;
           await tx`
             DELETE FROM channel_connections
             WHERE owner_id = ${ownerId}::uuid
-              AND channel = 'telegram'
-              AND external_account_id != ${cleanAccountId};
+              AND channel = 'whatsapp'
+              AND id != ${existingOwnerWa[0].id}::uuid;
           `;
+          continue;
         }
 
-        // Tentukan session_ref terisolasi per owner
-        const resolvedSessionRef =
-          bot.channel === "whatsapp"
-            ? (bot.sessionRef && bot.sessionRef !== "default" ? bot.sessionRef : `owner_${ownerId.replace(/-/g, "_")}`)
-            : (bot.sessionRef || null);
+        const cleanWaId = rawAccountId.replace(/[^0-9]/g, "") || rawAccountId;
+        const conflictWa = await tx<{ owner_id: string }[]>`
+          SELECT owner_id FROM channel_connections
+          WHERE channel = 'whatsapp'
+            AND status = 'connected'
+            AND external_account_id = ${cleanWaId}
+          LIMIT 1;
+        `;
+        if (conflictWa.length > 0 && conflictWa[0].owner_id !== ownerId) {
+          throw new Error(
+            "Nomor WhatsApp ini sudah terdaftar aktif pada akun bisnis lain. Silakan putuskan koneksi dari akun sebelumnya terlebih dahulu."
+          );
+        }
 
         await tx`
-          INSERT INTO channel_connections (
-            owner_id,
-            channel,
-            external_account_id,
-            status,
-            session_ref
-          )
-          VALUES (
-            ${ownerId}::uuid,
-            ${bot.channel},
-            ${cleanAccountId},
-            'connected',
-            ${resolvedSessionRef}
-          )
+          DELETE FROM channel_connections
+          WHERE owner_id = ${ownerId}::uuid
+            AND channel = 'whatsapp'
+            AND external_account_id != ${cleanWaId};
+        `;
+
+        await releaseStaleChannelConnectionAction({
+          channel: "whatsapp",
+          externalAccountId: cleanWaId,
+          currentOwnerId: ownerId,
+        });
+
+        await tx`
+          INSERT INTO channel_connections (owner_id, channel, external_account_id, status, session_ref)
+          VALUES (${ownerId}::uuid, 'whatsapp', ${cleanWaId}, 'connected', ${resolvedSessionRef})
           ON CONFLICT (channel, external_account_id) DO UPDATE
           SET status = 'connected',
               session_ref = COALESCE(${resolvedSessionRef}, channel_connections.session_ref),
-              updated_at = now()
-          WHERE channel_connections.owner_id = ${ownerId}::uuid;
+              updated_at = now();
         `;
+        continue;
       }
+
+      // Telegram: selalu simpan botId numerik di external_account_id & enkripsi token di credentials_enc
+      const normalizedTg = normalizeTelegramBotTokenInput(rawAccountId);
+      const cleanTgId = normalizedTg.botIdPrefix || rawAccountId;
+      const encryptedTgToken = normalizedTg.token ? encryptBytes(normalizedTg.token) : null;
+      const resolvedTgSessionRef =
+        bot.sessionRef || (normalizedTg.botIdPrefix ? `session_tg_${normalizedTg.botIdPrefix}` : null);
+
+      const conflictTg = await tx<{ owner_id: string }[]>`
+        SELECT owner_id FROM channel_connections
+        WHERE channel = 'telegram'
+          AND status = 'connected'
+          AND (
+            external_account_id = ${cleanTgId}
+            OR external_account_id LIKE ${cleanTgId + ":%"}
+          )
+        LIMIT 1;
+      `;
+      if (conflictTg.length > 0 && conflictTg[0].owner_id !== ownerId) {
+        throw new Error(
+          "Bot Telegram ini sudah terdaftar aktif pada akun bisnis lain. Silakan putuskan koneksi dari akun sebelumnya terlebih dahulu."
+        );
+      }
+
+      await tx`
+        DELETE FROM channel_connections
+        WHERE owner_id = ${ownerId}::uuid
+          AND channel = 'telegram'
+          AND external_account_id != ${cleanTgId};
+      `;
+
+      await releaseStaleChannelConnectionAction({
+        channel: "telegram",
+        externalAccountId: cleanTgId,
+        currentOwnerId: ownerId,
+      });
+
+      await tx`
+        INSERT INTO channel_connections (
+          owner_id,
+          channel,
+          external_account_id,
+          status,
+          session_ref,
+          credentials_enc
+        )
+        VALUES (
+          ${ownerId}::uuid,
+          'telegram',
+          ${cleanTgId},
+          'connected',
+          ${resolvedTgSessionRef},
+          ${encryptedTgToken}
+        )
+        ON CONFLICT (channel, external_account_id) DO UPDATE
+        SET status = 'connected',
+            session_ref = COALESCE(${resolvedTgSessionRef}, channel_connections.session_ref),
+            credentials_enc = COALESCE(${encryptedTgToken}, channel_connections.credentials_enc),
+            updated_at = now();
+      `;
     }
   }
 

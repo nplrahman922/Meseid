@@ -12,19 +12,15 @@ export interface EnvConfig {
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
   GOOGLE_REDIRECT_URI: string;
+  GOOGLE_PICKER_API_KEY: string;
+  GOOGLE_APP_ID: string;
   FRONTEND_URL: string;
   ADMIN_EMAILS: string[];
   NODE_ENV: string;
   PORT: number;
-  AI_PROVIDER_API_KEY: string;
   AI_DEFAULT_MODEL_FREE: string;
   AI_FALLBACK_MODELS_FREE: string[];
-  AI_DEFAULT_MODEL_PRO: string;
   AI_GATEWAY_URL: string;
-  DEV_AUTO_BIND_OWNER: boolean;
-  DEV_OWNER_TELEGRAM_ID: string;
-  DEV_OWNER_WHATSAPP_PHONE: string;
-  DEV_OWNER_WHATSAPP_LID: string;
   INTERNAL_API_SECRET: string;
   BOT_INTERNAL_URL: string;
   MIDTRANS_SERVER_KEY: string;
@@ -90,6 +86,8 @@ export const env: EnvConfig = {
     process.env.GOOGLE_CLIENT_SECRET || "mock-google-client-secret",
   GOOGLE_REDIRECT_URI:
     process.env.GOOGLE_REDIRECT_URI || "http://localhost:8080/api/auth/google/callback",
+  GOOGLE_PICKER_API_KEY: (process.env.GOOGLE_PICKER_API_KEY || "").trim(),
+  GOOGLE_APP_ID: (process.env.GOOGLE_APP_ID || "").trim(),
   FRONTEND_URL: process.env.FRONTEND_URL || process.env.APP_URL || "http://localhost:5173",
   ADMIN_EMAILS: rawAdminEmails
     .split(",")
@@ -97,17 +95,11 @@ export const env: EnvConfig = {
     .filter(Boolean),
   NODE_ENV: process.env.NODE_ENV || "development",
   PORT: Number(process.env.PORT || process.env.API_PORT || 3000),
-  AI_PROVIDER_API_KEY: process.env.AI_PROVIDER_API_KEY || "",
   AI_DEFAULT_MODEL_FREE: process.env.AI_DEFAULT_MODEL_FREE || "",
   AI_FALLBACK_MODELS_FREE: process.env.AI_FALLBACK_MODELS_FREE
     ? process.env.AI_FALLBACK_MODELS_FREE.split(",").map((m) => m.trim()).filter(Boolean)
     : [],
-  AI_DEFAULT_MODEL_PRO: process.env.AI_DEFAULT_MODEL_PRO || "",
   AI_GATEWAY_URL: (process.env.AI_GATEWAY_URL || "https://ai-gateway.vercel.sh/v1").replace(/\/+$/, ""),
-  DEV_AUTO_BIND_OWNER: process.env.DEV_AUTO_BIND_OWNER === "true" || process.env.DEV_AUTO_BIND_OWNER === "1",
-  DEV_OWNER_TELEGRAM_ID: process.env.DEV_OWNER_TELEGRAM_ID?.trim() || "",
-  DEV_OWNER_WHATSAPP_PHONE: process.env.DEV_OWNER_WHATSAPP_PHONE?.replace(/[^0-9]/g, "") || "",
-  DEV_OWNER_WHATSAPP_LID: process.env.DEV_OWNER_WHATSAPP_LID?.trim() || "",
   INTERNAL_API_SECRET: process.env.INTERNAL_API_SECRET || "meseid_internal_secret_change_in_production_key_32c",
   BOT_INTERNAL_URL: process.env.BOT_INTERNAL_URL || "http://127.0.0.1:3001",
   MIDTRANS_SERVER_KEY: (process.env.MIDTRANS_SERVER_KEY || "").trim(),
@@ -122,3 +114,19 @@ export const env: EnvConfig = {
   })(),
   FX_ROUNDING_STEP_IDR: Math.max(100, Number(process.env.FX_ROUNDING_STEP_IDR || 500)),
 };
+
+// Fail-closed di produksi jika secret kritikal masih kosong atau memakai fallback development
+if (env.NODE_ENV === "production" && process.env.ALLOW_DEV_SECRETS !== "true") {
+  const insecureChecks: Array<[string, string, string]> = [
+    ["SESSION_SECRET", env.SESSION_SECRET, "meseid_super_secret_session_key_32_bytes_minimum_dev_test!"],
+    ["ENCRYPTION_KEY", env.ENCRYPTION_KEY, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"],
+    ["INTERNAL_API_SECRET", env.INTERNAL_API_SECRET, "meseid_internal_secret_change_in_production_key_32c"],
+  ];
+  for (const [name, value, devDefault] of insecureChecks) {
+    if (!value || value === devDefault || value.length < 32) {
+      throw new Error(
+        `[Meseid Security] Variabel ${name} di produksi tidak boleh kosong, < 32 karakter, atau memakai nilai default development.`
+      );
+    }
+  }
+}

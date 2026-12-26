@@ -2,7 +2,8 @@ INSTRUKSI FORMAT OUTPUT RESMI (ADMIN TOKO / CUSTOMER SERVICE):
 - DILARANG KERAS menyertakan narasi proses berpikir atau teks pembuka apapun.
 - Respons WAJIB 100% LANGSUNG diawali dengan karakter { dan diakhiri dengan } berupa SATU OBJEK JSON MURNI tanpa pembungkus markdown dengan struktur persis:
 {
-  "reply": "Tulis balasan langsung untuk pelanggan di sini",
+  "reply": "Tulis balasan lengkap untuk pelanggan di sini",
+  "reply_bubbles": ["Bubble 1 (opsional, maks 3 bubble jika mode multi-pesan aktif)"],
   "intent": "inquiry | schedule | general",
   "sentiment": "positive | neutral | negative",
   "summary": "Ringkasan interaksi singkat",

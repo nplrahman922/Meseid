@@ -1,0 +1,77 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/profile/controllers/export-account.controller.ts, apps/api/src/modules/owner/profile/actions/export-account-data.action.ts, apps/api/src/modules/owner/profile/helpers/zip-archive.builder.ts
+mainframe sd UCD-AUT-04 — Mengekspor Arsip Data Pribadi (.zip)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:EksporDataCard</u>" as UI
+control "<u>:ExportAccountController</u>" as Ctrl
+control "<u>:ExportOwnerDataAction</u>" as Action
+control "<u>:ZipArchiveBuilder</u>" as Zip
+entity "<u>:TenantDataStore</u>" as DB
+
+Owner -> UI : clickExportPersonalData()
+activate UI
+UI -> Ctrl : requestAccountExport()
+activate Ctrl
+
+break sesi tidak sah atau akun ditangguhkan
+  Ctrl --> UI : unauthorizedOrSuspended(401/403)
+  UI --> Owner : displayAccessError()
+end
+
+Ctrl -> Action : exportOwnerData(ownerId)
+activate Action
+Action -> DB : fetchTenantDomainsInParallel(ownerId)
+activate DB
+note right of DB
+  17 tabel milik tenant (profil, KB, kanal,
+  percakapan, jadwal, keuangan, dokumen)
+  tanpa token/kredensial rahasia
+end note
+DB --> Action : domainRecords
+deactivate DB
+
+Action -> Action : assembleManifestAndDomainJsons(domainRecords)
+Action -> Zip : buildZipArchive(jsonEntries, timestamp)
+activate Zip
+loop untuk setiap 8 entri JSON (manifest + 7 domain)
+  Zip -> Zip : deflateAndComputeCrc32(entry)
+end
+Zip --> Action : zipBuffer
+deactivate Zip
+
+Action --> Ctrl : exportArtifact(filename, zipBuffer)
+deactivate Action
+
+break gagal membentuk berkas ekspor
+  Ctrl --> UI : exportFailedError(500)
+  UI --> Owner : displayExportError()
+end
+
+Ctrl --> UI : streamZipAttachment(200, filename, zipBuffer)
+deactivate Ctrl
+UI --> Owner : downloadZipArchive()
+deactivate UI
+@enduml

@@ -122,7 +122,7 @@
 					<div class="rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] p-3">
 						<div class="text-[10px] font-semibold uppercase tracking-wide text-[#166534]">Mode Akses</div>
 						<div class="text-xs font-mono font-semibold text-[#166534] mt-1">Tanpa Batas</div>
-						<div class="text-[11px] text-[#15803D] mt-0.5">Pro, OCR &amp; MCP penuh</div>
+						<div class="text-[11px] text-[#15803D] mt-0.5">AI Pro, Struk &amp; Pembukuan penuh</div>
 					</div>
 				</div>
 			</div>
@@ -157,7 +157,7 @@
 					<div class="rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] p-3">
 						<div class="text-[10px] font-semibold uppercase tracking-wide text-[#166534]">Mode Hemat</div>
 						<div class="text-xs font-mono font-semibold text-[#166534] mt-1">Nemotron Free</div>
-						<div class="text-[11px] text-[#15803D] mt-0.5">$0 · MCP tetap aktif</div>
+						<div class="text-[11px] text-[#15803D] mt-0.5">$0 · Pembukuan tetap aktif</div>
 					</div>
 				</div>
 			</div>

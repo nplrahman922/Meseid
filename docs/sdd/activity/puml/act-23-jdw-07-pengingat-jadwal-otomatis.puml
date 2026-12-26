@@ -1,0 +1,57 @@
+@startuml
+' Verified against: apps/api/src/lib/schedule-reminder.scheduler.ts, apps/api/src/modules/owner/jadwal/workers/dispatch-due-reminders.job.ts
+title UCD-JDW-07 — Mengirim Pengingat Jadwal Otomatis (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|System Scheduler|
+start
+:Memicu siklus pengiriman pengingat secara periodik (tiap 30 detik);
+
+|Sistem Meseid|
+:Memeriksa kunci anti-tumpuk (single-flight guard);
+if () then ([siklus sebelumnya masih berjalan])
+  :Melewati siklus ini agar tidak terjadi duplikasi pengiriman;
+  stop
+else ([siap memproses batch])
+  |Sistem Meseid|
+  :Mengklaim maks. 20 pengingat jatuh tempo secara atomik (status -> sending);
+  if () then ([tidak ada pengingat jatuh tempo])
+    :Mengakhiri siklus tanpa pengiriman;
+    stop
+  else ([ditemukan pengingat jatuh tempo])
+    |Sistem Meseid|
+    :Menyusun teks pengingat sesuai sapaan Owner/Tim & sisa waktu acara;
+    |WhatsApp / Telegram|
+    :Mengirim pesan pengingat ke nomor pribadi Owner atau grup tujuan;
+    if () then ([pengiriman berhasil])
+      |Sistem Meseid|
+      :Memperbarui status pengingat menjadi sent;
+    else ([pengiriman gagal])
+      |Sistem Meseid|
+      :Memperbarui status pengingat menjadi failed & mencatat alasan error;
+    endif
+    |Sistem Meseid|
+    :Mencatat ringkasan log batch pengingat (terkirim/gagal);
+  endif
+endif
+
+|System Scheduler|
+:Menunggu siklus 30 detik berikutnya;
+stop
+@enduml

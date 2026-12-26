@@ -1,0 +1,67 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/kanal/actions/list-access-rules.action.ts, apps/api/src/modules/owner/kanal/controllers/toggle-global-access.controller.ts, apps/api/src/modules/owner/kanal/controllers/upsert-access-rule.controller.ts, apps/api/src/modules/owner/kanal/controllers/analyze-contact-behavior.controller.ts, apps/api/src/modules/owner/kanal/actions/analyze-contact-behavior.action.ts
+title UCD-KNF-04 — Mengatur Hak Akses Kontak (Whitelist/Blacklist) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Kanal Bot -> Hak Akses Kontak;
+
+|Sistem Meseid|
+:Memuat mode akses global & daftar aturan kontak;
+
+|Owner Bisnis|
+:Memilih aksi (mode akses global, aturan kontak, atau analisis perilaku kontak);
+
+|Sistem Meseid|
+if () then ([ubah mode global / aturan kontak])
+  if () then ([ubah mode global])
+    :Memperbarui mode akses pelanggan global (Open / Whitelist);
+  else ([tambah / ubah aturan kontak])
+    |Sistem Meseid|
+    :Memeriksa apakah kontak adalah nomor utama Owner;
+    if () then ([nomor Owner & status = blokir])
+      :Menolak pemblokiran nomor utama pemilik toko;
+      |Owner Bisnis|
+      :Melihat pesan perlindungan nomor Owner;
+      stop
+    else ([aturan sah])
+      |Sistem Meseid|
+      :Menyimpan status kontak, peran persona & label kustom;
+    endif
+  endif
+else ([analisis perilaku kontak])
+  |Sistem Meseid|
+  :Memeriksa kepemilikan kontak & riwayat 20 pesan terakhir;
+  if () then ([kontak Owner / belum ada riwayat])
+    :Menetapkan label & ringkasan default tanpa panggilan AI;
+  else ([ada riwayat percakapan])
+    |Sistem Meseid|
+    :Memeriksa kuota AI & mengirim riwayat chat ke AI;
+    |AI Provider|
+    :Menganalisis pola perilaku & menghasilkan label + ringkasan;
+    |Sistem Meseid|
+    :Membersihkan output, mencatat biaya token & menyimpan hasil analisis;
+  endif
+endif
+
+|Owner Bisnis|
+:Melihat daftar aturan kontak & profil perilaku terbaru;
+stop
+@enduml

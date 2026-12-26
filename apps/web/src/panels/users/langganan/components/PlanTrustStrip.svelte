@@ -4,8 +4,8 @@
 		<p class="text-[#6B7280] leading-relaxed">Saldo &amp; status Pro aktif otomatis tanpa perlu refresh halaman.</p>
 	</div>
 	<div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 space-y-1">
-		<div class="font-semibold text-[#111111]">Quote Lock 30 Menit</div>
-		<p class="text-[#6B7280] leading-relaxed">Nominal Rupiah terkunci saat checkout, aman dari fluktuasi kurs.</p>
+		<div class="font-semibold text-[#111111]">Harga Terkunci 30 Menit</div>
+		<p class="text-[#6B7280] leading-relaxed">Nominal Rupiah terkunci saat pembayaran dibuat, aman dari perubahan kurs.</p>
 	</div>
 	<div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 space-y-1">
 		<div class="font-semibold text-[#111111]">Anti-Boncos</div>

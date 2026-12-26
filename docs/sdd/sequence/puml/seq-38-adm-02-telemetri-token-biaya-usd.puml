@@ -1,0 +1,83 @@
+@startuml
+' Verified against: apps/api/src/modules/admin/controllers/get-admin-token-analytics.controller.ts, apps/api/src/modules/admin/actions/get-admin-token-summary.action.ts, apps/api/src/modules/admin/actions/list-admin-model-telemetry.action.ts, apps/api/src/modules/admin/actions/list-admin-top-token-owners.action.ts, apps/api/src/modules/admin/ai-platform/actions/get-provider-credits-summary.action.ts
+mainframe sd UCD-ADM-02 — Memantau Telemetri Token & Biaya USD/IDR (Kanal 3)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:AdminSistem</u>" as Admin
+boundary "<u>:AdminTokenAnalyticsUI</u>" as UI
+control "<u>:TokenAnalyticsController</u>" as Ctrl
+participant "<u>:AIProviderBillingAPI</u>" as VendorApi
+entity "<u>:TokenUsageLog</u>" as TokEnt
+entity "<u>:CreditLedger</u>" as LedEnt
+entity "<u>:AiProviderStore</u>" as ProvEnt
+
+Admin -> UI : openTokenTelemetry(period, feature, billingMode)
+activate UI
+UI -> Ctrl : getAdminTokenAnalytics(query)
+activate Ctrl
+
+break sesi tidak sah atau bukan Admin (401/403)
+  Ctrl --> UI : accessDenied(401/403)
+  UI --> Admin : redirectUnauthorized()
+end
+
+Ctrl -> Ctrl : normalizeTokenAnalyticsQuery(query)
+Ctrl -> TokEnt : aggregateSummaryLatencyAndDailyTrend(filter)
+activate TokEnt
+TokEnt --> Ctrl : tokenSummaryAndTrend
+deactivate TokEnt
+
+Ctrl -> LedEnt : reconcileBilledSubsidyAndOverage(filter)
+activate LedEnt
+LedEnt --> Ctrl : ledgerReconciliation
+deactivate LedEnt
+
+Ctrl -> TokEnt : listModelTelemetryAndTop15Owners(filter)
+activate TokEnt
+TokEnt --> Ctrl : modelsByFeatureAndTopOwners
+deactivate TokEnt
+
+Ctrl --> UI : tokenAnalyticsPayload(200)
+deactivate Ctrl
+
+opt admin memuat kartu saldo kredit live vendor AI
+  UI -> Ctrl : getProviderCreditsSummary()
+  activate Ctrl
+  Ctrl -> ProvEnt : loadActiveProvidersAnd30dUsage()
+  activate ProvEnt
+  ProvEnt --> Ctrl : providerTargets[]
+  deactivate ProvEnt
+  loop untuk setiap provider aktif (secara paralel)
+    Ctrl -> VendorApi : probeProviderLiveCredits(provider)
+    activate VendorApi
+    VendorApi --> Ctrl : creditBalanceOrConsoleOnly
+    deactivate VendorApi
+  end
+  Ctrl --> UI : providerCreditsPayload(200)
+  deactivate Ctrl
+end
+
+UI --> Admin : renderTelemetryChartsAndProviderCredits()
+deactivate UI
+@enduml

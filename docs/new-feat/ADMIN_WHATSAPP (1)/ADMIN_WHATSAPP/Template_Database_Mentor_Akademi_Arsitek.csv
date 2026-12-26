@@ -1,0 +1,7 @@
+Kode_Mentor,Nama_Mentor,No_WA_Mentor,Domisili_Kota,Area_Jangkauan_Offline,Bisa_Online,Jurusan_Latar_Belakang,Daftar_Software_Dikuasai,Level_Penguasaan,Status_Ketersediaan,Link_Portofolio,Catatan_Khusus
+MTR-001,[CONTOH - Isi Nama Mentor 1],08xxxxxxxxxx,Semarang,Semarang (Tembalang / Banyumanik / Pusat),Ya,Arsitektur,"AutoCAD, SketchUp, Enscape, AI for Architecture","Basic, Pro, Mentorship",READY,[Link Google Drive / IG Portofolio],Contoh mentor area Semarang
+MTR-002,[CONTOH - Isi Nama Mentor 2],08xxxxxxxxxx,Yogyakarta,Yogyakarta / Sleman,Ya,Arsitektur,"AutoCAD, Revit, ArchiCAD, D5 Render","Basic, Pro",READY,[Link Google Drive / IG Portofolio],Contoh mentor area Jogja
+MTR-003,[Isi Nama Mentor 3],,,,,,,,,,,,
+MTR-004,[Isi Nama Mentor 4],,,,,,,,,,,,
+MTR-005,[Isi Nama Mentor 5],,,,,,,,,,,,
+MTR-006,[Software Khusus - Contoh Tekla],-,Online Only,-,-,Teknik Sipil,Tekla Structures,Basic / Pro,ON_REQUEST,-,Belum ada mentor tetap - koordinasikan Owner jika ada request

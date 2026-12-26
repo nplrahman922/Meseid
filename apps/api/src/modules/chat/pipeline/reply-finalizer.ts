@@ -16,6 +16,9 @@ import { ScheduleOwnerAiExecutor } from "./schedule-owner-ai.executor";
 import type { ScheduleDraftScope } from "./schedule-draft-scope.helper";
 import { FinanceChatOrchestrator } from "./finance-chat.orchestrator";
 import { resolveKbMediaAttachments } from "./kb-media-attachment.resolver";
+import { filterKbIdsByCooldown, markKbMediaSent } from "./kb-media-cooldown.guard";
+import { resolveFinalReplyBubbles } from "../../../adapters/ai/extractor/reply-bubbles.normalizer";
+import { publishOwnerRealtimeEvent, type OwnerRealtimeDomain } from "../../realtime";
 
 const finalizerLogger = createModuleLogger("reply-finalizer");
 
@@ -37,6 +40,7 @@ export class ReplyFinalizer {
     startTimeMs: number;
     responseLanguage?: string;
     effectiveModel?: string;
+    multiBubbleReplyEnabled?: boolean;
     recentTurns?: Array<{ role: string; content: string }>;
   }): Promise<ProcessInboundResponse> {
     const {
@@ -100,6 +104,7 @@ export class ReplyFinalizer {
         aiReply: finalReply,
         userMessage,
         aiSchedule: aiResult?.schedule,
+        aiSchedules: aiResult?.schedules,
         draftScope,
       });
       if (ownerExec.handled) {
@@ -139,15 +144,52 @@ export class ReplyFinalizer {
     }
 
     finalReply = aiAdapter.styleChatReply(finalReply, payload.channel);
+    const replyBubbles = resolveFinalReplyBubbles({
+      enabled: params.multiBubbleReplyEnabled !== false,
+      isGroup: Boolean(isGroup),
+      persona,
+      rawBubbles: financeExec.handledByMcp ? undefined : aiResult?.reply_bubbles,
+      finalReply,
+      styleBubble: (text) => aiAdapter.styleChatReply(text, payload.channel),
+    });
 
-    const kbAttachments =
-      !financeExec.handledByMcp && Array.isArray(aiResult?.kb_media_ids) && aiResult.kb_media_ids.length > 0
-        ? await resolveKbMediaAttachments({
-            owner,
-            isOwner,
-            requestedKbIds: aiResult.kb_media_ids,
-          })
-        : [];
+    let kbAttachments: Awaited<ReturnType<typeof resolveKbMediaAttachments>> = [];
+    if (!financeExec.handledByMcp && Array.isArray(aiResult?.kb_media_ids) && aiResult.kb_media_ids.length > 0) {
+      const chatScope = payload.chat_id || payload.sender_id;
+      const cooldownRes = await filterKbIdsByCooldown({
+        ownerId: owner.owner_id,
+        channel: payload.channel,
+        chatScope,
+        userMessage,
+        requestedKbIds: aiResult.kb_media_ids,
+      });
+      if (cooldownRes.suppressedKbIds.length > 0) {
+        finalizerLogger.info("Menahan pengiriman ulang foto KB duplikat (cooldown aktif)", {
+          ownerId: owner.owner_id,
+          channel: payload.channel,
+          senderId: payload.sender_id,
+          suppressedKbIds: cooldownRes.suppressedKbIds,
+        });
+      }
+      if (cooldownRes.allowedKbIds.length > 0) {
+        kbAttachments = await resolveKbMediaAttachments({
+          owner,
+          isOwner,
+          requestedKbIds: cooldownRes.allowedKbIds,
+        });
+        const sentKbIds = kbAttachments
+          .map((att) => att.kb_id)
+          .filter((id): id is string => Boolean(id));
+        if (sentKbIds.length > 0) {
+          await markKbMediaSent({
+            ownerId: owner.owner_id,
+            channel: payload.channel,
+            chatScope,
+            kbIds: sentKbIds,
+          });
+        }
+      }
+    }
     const outboundAttachments = [...(financeExec.attachments || []), ...kbAttachments];
 
     try {
@@ -173,6 +215,19 @@ export class ReplyFinalizer {
         aiResult,
       });
 
+      const extraDomains = new Set<OwnerRealtimeDomain>();
+      if (financeExec.handledByMcp || canPersistLegacyBookkeeping) {
+        extraDomains.add("keuangan");
+        extraDomains.add("dokumen");
+      }
+      if (aiResult?.schedule || (Array.isArray(aiResult?.schedules) && aiResult.schedules.length > 0)) {
+        extraDomains.add("jadwal");
+      }
+      if (extraDomains.size > 0) {
+        extraDomains.add("beranda");
+        publishOwnerRealtimeEvent(owner.owner_id, Array.from(extraDomains), "reply_finalizer_mutation");
+      }
+
       finalizerLogger.info(`Inbound message sukses diproses dalam ${Date.now() - startTimeMs}ms`, {
         channel: payload.channel,
         senderId: payload.sender_id,
@@ -183,6 +238,7 @@ export class ReplyFinalizer {
       return {
         status: "success",
         reply_text: finalReply,
+        ...(replyBubbles && replyBubbles.length > 1 ? { reply_bubbles: replyBubbles } : {}),
         ...(outboundAttachments.length > 0 ? { attachments: outboundAttachments } : {}),
       };
     } catch (dbErr: any) {

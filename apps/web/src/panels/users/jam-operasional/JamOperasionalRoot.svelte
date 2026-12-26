@@ -6,6 +6,8 @@
 	import OutOfHoursReplyCard from './components/OutOfHoursReplyCard.svelte';
 	import AddExceptionModal from './components/AddExceptionModal.svelte';
 	import { fetchJamOperasional, saveJamOperasional } from './jam-operasional-api.service';
+	import { authState } from '../../../auth/authStore';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import type { DaySchedule, ScheduleException, OutOfHoursConfig } from './jam-operasional.types';
 
 	interface Props {
@@ -59,11 +61,11 @@
 		}, 3000);
 	}
 
-	onMount(async () => {
+	async function loadConfig(options?: { silent?: boolean }) {
 		try {
-			isLoading = true;
+			if (!options?.silent) isLoading = true;
 			const data = await fetchJamOperasional();
-			activeTimezone = data.timezone || 'Asia/Jakarta';
+			activeTimezone = data.timezone || $authState.owner?.timezone || 'Asia/Jakarta';
 			adminBotName = data.admin_bot_name || 'Admin Toko';
 			autoReplyEnabled = data.auto_reply_enabled ?? true;
 
@@ -80,10 +82,24 @@
 				is24Hours = true;
 			}
 		} catch (err: any) {
-			errorMessage = err.message || 'Gagal memuat konfigurasi jam operasional.';
+			if (!options?.silent) {
+				errorMessage = err.message || 'Gagal memuat konfigurasi jam operasional.';
+			}
 		} finally {
-			isLoading = false;
+			if (!options?.silent) isLoading = false;
 		}
+	}
+
+	$effect(() => {
+		const authTz = $authState.owner?.timezone;
+		if (authTz) activeTimezone = authTz;
+	});
+
+	onMount(() => {
+		loadConfig();
+		return subscribeDomains(['jam-operasional', 'auth'], () => {
+			if (!hasUnsavedChanges) loadConfig({ silent: true });
+		});
 	});
 
 	async function persistAll() {
@@ -107,7 +123,7 @@
 			}
 			hasUnsavedChanges = false;
 		} catch (err: any) {
-			errorMessage = err.message || 'Gagal menyimpan perubahan ke server.';
+			errorMessage = err.message || 'Gagal menyimpan perubahan. Silakan coba lagi.';
 			throw err;
 		}
 	}

@@ -24,9 +24,12 @@ import { adminAiPlatformRoutes } from "./admin-ai-platform";
 import { adminBillingRoutes } from "./admin-billing";
 import { adminOpsRoutes } from "./admin-ops";
 import { adminGovernanceRoutes } from "./admin-governance";
+import { adminEventsSseController, adminMutationRealtimePlugin } from "../modules/realtime";
 
 export const adminRoutes = new Elysia()
   .use(requireAdmin)
+  .use(adminMutationRealtimePlugin)
+  .get("/events", adminEventsSseController)
   .use(adminAiPlatformRoutes)
   .use(adminBillingRoutes)
   .use(adminOpsRoutes)

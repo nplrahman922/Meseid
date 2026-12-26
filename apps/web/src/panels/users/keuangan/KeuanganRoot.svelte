@@ -26,6 +26,7 @@
 		fetchTaxSummary,
 		verifyEvidence,
 	} from './keuangan-api.service';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import type {
 		AccountOption,
 		CashBookItem,
@@ -80,8 +81,8 @@
 		}, 4000);
 	}
 
-	async function loadAllData() {
-		loading = true;
+	async function loadAllData(options?: { silent?: boolean }) {
+		if (!options?.silent) loading = true;
 		try {
 			const [accRes, jRes, sRes, aRes, rRes, tRes, wsRes] = await Promise.all([
 				fetchAccounts().catch(() => []),
@@ -100,9 +101,11 @@
 			taxSummary = tRes;
 			if (wsRes) workspaceStatus = wsRes;
 		} catch (e: any) {
-			showNotice(e?.message || 'Gagal memuat data pembukuan.');
+			if (!options?.silent) {
+				showNotice(e?.message || 'Gagal memuat data pembukuan.');
+			}
 		} finally {
-			loading = false;
+			if (!options?.silent) loading = false;
 		}
 	}
 
@@ -158,7 +161,10 @@
 		}
 	}
 
-	onMount(loadAllData);
+	onMount(() => {
+		loadAllData();
+		return subscribeDomains(['keuangan', 'dokumen'], () => loadAllData({ silent: true }));
+	});
 </script>
 
 <div class="w-full max-w-5xl mx-auto space-y-7 pb-14">
@@ -233,7 +239,7 @@
 		bind:toDate
 		bind:searchQuery
 		{exporting}
-		onApplyFilter={loadAllData}
+		onApplyFilter={() => loadAllData()}
 		onAddTransaction={() => {
 			editingJournal = null;
 			journalModalOpen = true;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import MultiBubbleToggleCard from './MultiBubbleToggleCard.svelte';
 
 	interface Props {
 		role: 'assistant' | 'admin';
@@ -8,6 +9,7 @@
 		speakingStyles: string[];
 		customRules: string[];
 		isCustomRulesEnabled?: boolean;
+		multiBubbleReplyEnabled?: boolean;
 		isSaving?: boolean;
 		onSave?: () => void;
 	}
@@ -19,6 +21,7 @@
 		speakingStyles = $bindable([]),
 		customRules = $bindable([]),
 		isCustomRulesEnabled = $bindable(true),
+		multiBubbleReplyEnabled = $bindable(true),
 		isSaving = false,
 		onSave
 	}: Props = $props();
@@ -364,6 +367,10 @@
 			</div>
 		{/if}
 	</div>
+
+	{#if role === 'admin'}
+		<MultiBubbleToggleCard bind:enabled={multiBubbleReplyEnabled} />
+	{/if}
 
 	<!-- Submit Button & Live Feedback -->
 	<div class="flex items-center gap-3 pt-2 border-t border-[#F3F4F6]">

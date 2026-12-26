@@ -5,6 +5,7 @@
 	import OwnersMetadataTable from './components/OwnersMetadataTable.svelte';
 	import OwnerDetailDrawer from './components/OwnerDetailDrawer.svelte';
 	import { fetchAdminOwnerDetail, fetchAdminOwners } from './daftar-owner-api.service';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import type {
 		AdminOwnerDetailPayload,
 		AdminOwnerPlanFilter,
@@ -38,10 +39,10 @@
 	let detailError = $state<string | null>(null);
 
 	let searchDebounceTimer: ReturnType<typeof setTimeout> | undefined;
-	let lastHandledSignal = 0;
+	let lastHandledSignal = untrack(() => refreshSignal);
 
-	async function loadOwners(targetPage = page) {
-		listLoading = true;
+	async function loadOwners(targetPage = page, options?: { silent?: boolean }) {
+		if (!options?.silent) listLoading = true;
 		listError = null;
 		try {
 			listData = await fetchAdminOwners({
@@ -54,21 +55,21 @@
 			});
 			page = listData.pagination.page;
 		} catch (err: any) {
-			listError = err?.message || 'Gagal memuat daftar owner.';
+			if (!options?.silent) listError = err?.message || 'Gagal memuat daftar owner.';
 		} finally {
-			listLoading = false;
+			if (!options?.silent) listLoading = false;
 		}
 	}
 
-	async function loadOwnerDetail(ownerId: string) {
-		detailLoading = true;
+	async function loadOwnerDetail(ownerId: string, options?: { silent?: boolean }) {
+		if (!options?.silent) detailLoading = true;
 		detailError = null;
 		try {
 			ownerDetail = await fetchAdminOwnerDetail(ownerId);
 		} catch (err: any) {
-			detailError = err?.message || 'Gagal memuat detail owner.';
+			if (!options?.silent) detailError = err?.message || 'Gagal memuat detail owner.';
 		} finally {
-			detailLoading = false;
+			if (!options?.silent) detailLoading = false;
 		}
 	}
 
@@ -132,6 +133,10 @@
 
 	onMount(() => {
 		loadOwners(1);
+		return subscribeDomains(['admin-owners', 'admin-governance', 'admin-billing'], () => {
+			loadOwners(page, { silent: true });
+			if (selectedOwnerId) loadOwnerDetail(selectedOwnerId, { silent: true });
+		});
 	});
 
 	onDestroy(() => {

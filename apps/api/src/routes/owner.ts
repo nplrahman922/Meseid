@@ -24,6 +24,7 @@ import {
   deleteKbMediaController,
   listUnansweredQuestionsController,
   resolveUnansweredQuestionController,
+  kbSheetsRoutes,
   submitOnboardingController,
   getOnboardingStatusController,
   getOnboardingDetailController,
@@ -36,6 +37,7 @@ import {
   listModerationStrikesController,
   listModerationLogsController,
   resetModerationStrikeController,
+  syncOwnerWhatsAppGroupsController,
   getJamOperasionalController,
   updateJamOperasionalController,
   jadwalRoutes,
@@ -43,9 +45,15 @@ import {
 } from "../modules/owner";
 import { dokumenRoutes } from "../modules/documents";
 import { keuanganRoutes } from "../modules/finance";
+import { copilotRoutes } from "../modules/copilot";
+import { ownerEventsSseController, ownerMutationRealtimePlugin } from "../modules/realtime";
 
 export const ownerRoutes = new Elysia()
   .use(requireOwner)
+  .use(ownerMutationRealtimePlugin)
+
+  // GET /api/owner/events (SSE Real-Time Invalidation Stream)
+  .get("/events", ownerEventsSseController)
 
   // ==========================================
   // 1. Profile Sub-Module
@@ -135,6 +143,7 @@ export const ownerRoutes = new Elysia()
         title: t.String(),
         content: t.String(),
         is_internal: t.Optional(t.Boolean()),
+        send_as_separate_bubble: t.Optional(t.Boolean()),
       }),
     }
   )
@@ -151,6 +160,7 @@ export const ownerRoutes = new Elysia()
             title: t.String(),
             content: t.String(),
             is_internal: t.Optional(t.Boolean()),
+            send_as_separate_bubble: t.Optional(t.Boolean()),
           })
         ),
       }),
@@ -184,6 +194,9 @@ export const ownerRoutes = new Elysia()
     }
   )
 
+  // Live Spreadsheet KB Sub-Routes (dipasang sebelum /kb/:id agar path /kb/sheets/* tidak tertangkap :id)
+  .use(kbSheetsRoutes)
+
   // PUT /api/owner/kb/:id
   .put(
     "/kb/:id",
@@ -197,6 +210,7 @@ export const ownerRoutes = new Elysia()
         title: t.Optional(t.String()),
         content: t.Optional(t.String()),
         is_internal: t.Optional(t.Boolean()),
+        send_as_separate_bubble: t.Optional(t.Boolean()),
       }),
     }
   )
@@ -280,6 +294,9 @@ export const ownerRoutes = new Elysia()
   // GET /api/owner/kanal/access-rules
   .get("/kanal/access-rules", listAccessRulesController)
 
+  // POST /api/owner/kanal/sync-whatsapp-groups
+  .post("/kanal/sync-whatsapp-groups", syncOwnerWhatsAppGroupsController)
+
   // PUT /api/owner/kanal/access-rules
   .put(
     "/kanal/access-rules",
@@ -358,4 +375,8 @@ export const ownerRoutes = new Elysia()
   // ==========================================
   // 10. Ringkasan Beranda Dashboard
   // ==========================================
-  .use(berandaRoutes);
+  .use(berandaRoutes)
+  // ==========================================
+  // 11. Asisten Copilot AI Sidebar (Khusus Pro)
+  // ==========================================
+  .use(copilotRoutes);

@@ -1,0 +1,98 @@
+@startuml
+' Verified against: apps/api/src/modules/chat/pipeline/schedule-customer-booking.handler.ts, apps/api/src/modules/chat/pipeline/schedule-customer-booking.executor.ts, apps/api/src/modules/chat/pipeline/customer-booking-intent.helper.ts, apps/api/src/modules/chat/pipeline/booking-owner-notifier.ts
+mainframe sd UCD-JDW-06 — Mengajukan Booking Janji Temu (2-Langkah)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:Pembeli</u>" as Customer
+boundary "<u>:BotGateway</u>" as BotGw
+control "<u>:CustomerBookingHandler</u>" as Ctrl
+participant "<u>:AIProvider</u>" as AI
+participant "<u>:GoogleCalendarAPI</u>" as GCal
+entity "<u>:PendingAction</u>" as PendEnt
+entity "<u>:Booking</u>" as BookEnt
+
+Customer -> BotGw : sendBookingRequest(service, dateTime)
+activate BotGw
+BotGw -> Ctrl : processCustomerBookingIntent(owner, payload)
+activate Ctrl
+
+break saklar booking pelanggan tidak aktif
+  Ctrl --> BotGw : replyBookingDisabled()
+  BotGw --> Customer : deliverDisabledInfo()
+end
+
+Ctrl -> AI : extractBookingScheduleAndDuration(message, context)
+activate AI
+AI --> Ctrl : bookingCandidate(serviceName, startAt, endAt, duration)
+deactivate AI
+
+Ctrl -> GCal : checkAvailabilityWithFreeBusy(ownerId, startAt, endAt)
+activate GCal
+GCal --> Ctrl : availability(available)
+deactivate GCal
+
+break slot yang diminta sudah terisi / bentrok
+  Ctrl -> Ctrl : findAvailableAlternativeSlots(ownerId, startAt, duration, limit=3)
+  Ctrl --> BotGw : formatBookingConflictReply(alternativeSlots)
+  BotGw --> Customer : deliverSlotConflictAndSuggestions()
+end
+
+Ctrl -> PendEnt : saveCustomerBookingDraft(ownerId, senderId, bookingCandidate)
+activate PendEnt
+PendEnt --> Ctrl : draftSaved
+deactivate PendEnt
+Ctrl --> BotGw : sendDraftSummaryAskConfirmation()
+deactivate Ctrl
+BotGw --> Customer : deliverBookingDraftPrompt()
+
+Customer -> BotGw : confirmBooking("Ya")
+BotGw -> Ctrl : persistConfirmedBooking(owner, payload, bookingCandidate)
+activate Ctrl
+Ctrl -> GCal : recheckAvailabilityWithFreeBusy(ownerId, startAt, endAt)
+activate GCal
+GCal --> Ctrl : stillAvailable
+deactivate GCal
+
+break slot terambil saat menunggu konfirmasi
+  Ctrl --> BotGw : formatBookingConflictReply(alternativeSlots)
+  BotGw --> Customer : deliverUpdatedAlternatives()
+end
+
+Ctrl -> BookEnt : insertPendingBooking(ownerId, customerName, serviceName, startAt, endAt)
+activate BookEnt
+BookEnt --> Ctrl : bookingRecord(status="pending")
+deactivate BookEnt
+
+opt notifikasi Owner via kanal aktif
+  Ctrl -> BotGw : notifyOwnerNewBooking(ownerId, bookingRecord)
+  activate BotGw
+  BotGw --> Ctrl : ownerNotified
+  deactivate BotGw
+end
+
+Ctrl --> BotGw : formatBookingPendingReply(bookingRecord, lang)
+deactivate Ctrl
+BotGw --> Customer : deliverBookingPendingConfirmation()
+deactivate BotGw
+@enduml

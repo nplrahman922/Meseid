@@ -13,7 +13,7 @@ export async function listKnowledgeBase(
   const isInternalFilter = filter?.is_internal;
 
   const rows = await tx<KnowledgeBaseRecord[]>`
-    SELECT id, owner_id, category, title, content, is_internal, created_at, updated_at
+    SELECT id, owner_id, category, title, content, is_internal, send_as_separate_bubble, created_at, updated_at
     FROM knowledge_base
     WHERE owner_id = ${ownerId}::uuid
       AND (${categoryFilter ? tx`category = ${categoryFilter}` : tx`true`})

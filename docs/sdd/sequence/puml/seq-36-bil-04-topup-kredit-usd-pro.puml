@@ -1,0 +1,102 @@
+@startuml
+' Verified against: apps/api/src/modules/billing/actions/create-midtrans-checkout.action.ts, apps/api/src/modules/billing/actions/handle-midtrans-webhook.action.ts, apps/api/src/modules/billing/adapters/midtrans.adapter.ts, apps/api/src/db/schema/04_functions/07_billing_credit_fn.sql
+mainframe sd UCD-BIL-04 — Melakukan Top-Up Kredit USD Tambahan (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:TopUpCheckoutModal</u>" as UI
+control "<u>:BillingCheckoutController</u>" as Ctrl
+control "<u>:MidtransWebhookController</u>" as HookCtrl
+participant "<u>:MidtransGateway</u>" as Midtrans
+entity "<u>:TopupPackageAndPayment</u>" as PayEnt
+entity "<u>:CreditWalletAndLots</u>" as WalEnt
+
+Owner -> UI : selectTopupPackage(packageCode)
+activate UI
+UI -> Ctrl : createMidtransCheckout(productType="topup", packageCode)
+activate Ctrl
+
+Ctrl -> WalEnt : syncWalletSnapshot(ownerId)
+activate WalEnt
+WalEnt --> Ctrl : wallet(isPro)
+deactivate WalEnt
+
+break akun bukan Pro aktif (403 PRO_REQUIRED)
+  Ctrl --> UI : proRequiredError(403)
+  UI --> Owner : showSubscribeProFirstAlert()
+end
+
+Ctrl -> PayEnt : lookupActiveTopupPackageAndLockIdr(packageCode)
+activate PayEnt
+break paket top-up tidak ditemukan atau nonaktif (400)
+  PayEnt --> Ctrl : invalidPackageError(400)
+  Ctrl --> UI : invalidPackageResponse(400)
+  UI --> Owner : showPackageUnavailableAlert()
+end
+PayEnt --> Ctrl : topupQuote(orderId, lockedAmountIdr, creditUsd, allowedChannels)
+deactivate PayEnt
+
+Ctrl -> PayEnt : expireOldPendingAndInsertOrder(ownerId, topupQuote)
+activate PayEnt
+PayEnt --> Ctrl : pendingOrder
+deactivate PayEnt
+
+Ctrl -> Midtrans : createSnapTransaction(orderId, lockedAmountIdr, enabledPayments=allowedChannels)
+activate Midtrans
+Midtrans --> Ctrl : snapTokenAndRedirectUrl
+deactivate Midtrans
+Ctrl --> UI : snapCheckoutReady(200, orderId, snapToken)
+deactivate Ctrl
+
+Owner -> Midtrans : completeTopupPayment(snapToken)
+activate Midtrans
+Midtrans -> HookCtrl : postWebhookNotification(orderId, statusCode, grossAmount, signatureKey)
+deactivate Midtrans
+activate HookCtrl
+
+HookCtrl -> HookCtrl : verifySha512TimingSafe(orderId, statusCode, grossAmount, secret)
+break tanda tangan SHA-512 tidak sah atau nominal tidak cocok
+  HookCtrl --> Midtrans : rejectWebhook(401/400)
+end
+
+HookCtrl -> PayEnt : lockAndUpdatePaymentStatus(orderId, nextStatus, signatureVerified=true)
+activate PayEnt
+PayEnt --> HookCtrl : updatedOrder
+deactivate PayEnt
+
+alt nextStatus == "settlement" atau "capture"
+  HookCtrl -> WalEnt : executeFnActivateTopupLotAndLedger(orderId, creditUsd, duration90d)
+  activate WalEnt
+  WalEnt --> HookCtrl : topupLotActiveAndLedgerRecorded
+  deactivate WalEnt
+  HookCtrl -> HookCtrl : publishRealtimeEvents(ownerAndAdmin)
+else pembayaran gagal / kedaluwarsa
+  HookCtrl -> HookCtrl : skipTopupActivation()
+end
+
+HookCtrl --> Midtrans : webhookAck(200)
+deactivate HookCtrl
+UI --> Owner : showUpdatedUsdCreditBalance()
+deactivate UI
+@enduml

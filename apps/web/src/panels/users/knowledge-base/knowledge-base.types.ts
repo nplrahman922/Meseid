@@ -1,4 +1,58 @@
-export type KnowledgeBaseTab = 'entries' | 'unanswered';
+export type KnowledgeBaseTab = 'entries' | 'sheets' | 'unanswered';
+export type KbSheetSourceMode = 'google_drive' | 'public_url';
+export type KbSheetSyncStatus = 'pending' | 'synced' | 'error';
+
+export interface KbSheetSource {
+	id: string;
+	category: string;
+	title: string;
+	source_mode: KbSheetSourceMode;
+	spreadsheet_id: string;
+	spreadsheet_url: string | null;
+	sheet_name: string;
+	sheet_gid: string | null;
+	header_row_index: number;
+	available_columns: string[];
+	selected_columns: string[];
+	is_internal: boolean;
+	is_active: boolean;
+	ai_instructions: string | null;
+	sync_ttl_seconds: number;
+	row_count: number;
+	preview_rows: Record<string, string>[];
+	sync_status: KbSheetSyncStatus;
+	last_synced_at: string | null;
+	last_sync_error: string | null;
+	created_at: string;
+	updated_at: string;
+}
+
+export interface KbSheetQuota {
+	used: number;
+	limit: number;
+	tier: 'free' | 'pro';
+}
+
+export interface KbSheetPickerConfig {
+	pickerEnabled: boolean;
+	hasDriveScope: boolean;
+	apiKey: string | null;
+	appId: string | null;
+	accessToken: string | null;
+}
+
+export interface InspectKbSheetResponse {
+	spreadsheetId: string;
+	spreadsheetTitle: string;
+	spreadsheetUrl: string;
+	sheets: Array<{ title: string; gid: string | null }>;
+	activeSheetName: string;
+	activeSheetGid: string | null;
+	headerRowIndex: number;
+	headers: string[];
+	previewRows: Record<string, string>[];
+	totalValidRows: number;
+}
 
 export interface KnowledgeBaseMedia {
 	id: string;
@@ -17,6 +71,7 @@ export interface KnowledgeBaseEntry {
 	category: string;
 	content: string;
 	is_internal?: boolean;
+	send_as_separate_bubble?: boolean;
 	media?: KnowledgeBaseMedia[];
 	created_at?: string;
 	updated_at?: string;
@@ -49,6 +104,7 @@ export interface NewEntryPayload {
 	category: string;
 	content: string;
 	is_internal?: boolean;
+	send_as_separate_bubble?: boolean;
 }
 
 export interface CsvKnowledgeBaseItem {
@@ -56,4 +112,5 @@ export interface CsvKnowledgeBaseItem {
 	category: string;
 	content: string;
 	is_internal?: boolean;
+	send_as_separate_bubble?: boolean;
 }

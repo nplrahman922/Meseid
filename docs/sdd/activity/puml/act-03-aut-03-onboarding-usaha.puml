@@ -1,0 +1,76 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/onboarding/controllers/submit-onboarding.controller.ts, apps/api/src/modules/owner/onboarding/actions/execute-onboarding.action.ts, apps/api/src/modules/owner/onboarding/controllers/dismiss-onboarding.controller.ts
+title UCD-AUT-03 — Menyelesaikan Onboarding Usaha Baru (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka halaman wizard Onboarding Usaha;
+
+|Sistem Meseid|
+:Memuat data awal profil, kanal, persona & Knowledge Base;
+
+|Owner Bisnis|
+if () then ([memilih lewati onboarding])
+  |Sistem Meseid|
+  :Menandai penawaran onboarding telah ditutup;
+  |Owner Bisnis|
+  :Masuk ke Dashboard Owner;
+  stop
+else ([melengkapi data usaha])
+  |Owner Bisnis|
+  :Mengisi profil usaha, nomor WA, zona waktu, kanal, persona & KB awal;
+  :Mengirim formulir penyelesaian onboarding;
+endif
+
+|Sistem Meseid|
+:Memvalidasi nama usaha, jenis usaha & zona waktu IANA;
+if () then ([validasi input gagal])
+  :Menampilkan pesan kesalahan validasi;
+  |Owner Bisnis|
+  :Memperbaiki isian formulir;
+  stop
+else ([input valid])
+  |Sistem Meseid|
+  :Memperbarui profil usaha & menandai onboarding selesai;
+  if () then ([ada kanal bot ditautkan])
+    :Memeriksa konflik nomor/bot lintas tenant;
+    if () then ([konflik dengan tenant lain])
+      :Membatalkan transaksi & mengembalikan pesan konflik;
+      |Owner Bisnis|
+      :Melihat peringatan konflik kanal;
+      stop
+    else ([bebas konflik])
+      |Sistem Meseid|
+      :Menyimpan tautan kanal bot secara terenkripsi;
+    endif
+  else ([belum menautkan kanal])
+    |Sistem Meseid|
+    :Melewati sinkronisasi kanal;
+  endif
+  |Sistem Meseid|
+  :Menyusun prompt Dual Persona & menyimpan konfigurasi bot;
+  :Menyinkronkan daftar Knowledge Base awal;
+  :Mengembalikan ringkasan onboarding selesai;
+endif
+
+|Owner Bisnis|
+:Diarahkan ke Dashboard Owner aktif;
+stop
+@enduml

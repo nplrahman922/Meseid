@@ -55,7 +55,8 @@ export async function createKnowledgeBaseEntry(payload: NewEntryPayload): Promis
 				category: payload.category.trim(),
 				title: payload.title.trim(),
 				content: payload.content.trim(),
-				is_internal: payload.is_internal ?? false
+				is_internal: payload.is_internal ?? false,
+				send_as_separate_bubble: payload.send_as_separate_bubble ?? false
 			})
 		});
 

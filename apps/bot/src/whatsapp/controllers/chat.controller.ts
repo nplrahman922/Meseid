@@ -2,7 +2,7 @@ import type { WASocket, WAMessage } from '../baileys.loader';
 import { apiClient } from '../models/api.client';
 import type { InboundMessagePayload } from '../models/types';
 import { chatPacer } from '../../common/chat.pacer';
-import { ImageOptimizer } from '../media/image-optimizer';
+import { ImageOptimizer } from '../../common/media/image-optimizer';
 import {
   InboundMetaExtractor,
   type InboundWhatsAppMeta,

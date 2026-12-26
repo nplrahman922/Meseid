@@ -1,5 +1,5 @@
 import type { Context } from "elysia";
-import { env } from "../../config/env";
+import { verifyInternalSecret, redactSecrets } from "../../lib/security-sanitize";
 import { createModuleLogger } from "../../logs";
 import { chatService } from "./chat.service";
 import type { InboundMessageInput } from "./chat.schema";
@@ -14,8 +14,8 @@ export async function inboundChatController(
 ) {
   const secretHeader = ctx.headers["x-internal-secret"];
 
-  // 1. Validasi Autentikasi Internal Service Bot <-> API
-  if (!secretHeader || secretHeader !== env.INTERNAL_API_SECRET) {
+  // 1. Validasi Autentikasi Internal Service Bot <-> API (timing-safe)
+  if (!verifyInternalSecret(secretHeader)) {
     ctx.set.status = 401;
     return {
       status: "error",
@@ -29,16 +29,17 @@ export async function inboundChatController(
     const result = await chatService.processInboundMessage(ctx.body);
     return result;
   } catch (err: any) {
+    const safeMsg = redactSecrets(err?.message || "Unknown error");
     inboundLogger.error(
-      `Gagal memproses inbound chat (${ctx.body?.channel || "unknown"}:${ctx.body?.sender_id || "unknown"}): ${err.message}`,
-      err
+      `Gagal memproses inbound chat (${ctx.body?.channel || "unknown"}:${ctx.body?.sender_id || "unknown"}): ${safeMsg}`,
+      undefined
     );
     ctx.set.status = 500;
     return {
       status: "error",
       reply_text:
         "Mohon maaf, sistem asisten Meseid sedang mengalami gangguan. Data belum tersimpan. Silakan coba beberapa saat lagi.",
-      error: err.message,
+      error: safeMsg,
     };
   }
 }

@@ -1,0 +1,59 @@
+@startuml
+' Verified against: apps/api/src/routes/owner.ts, apps/api/src/modules/owner/kanal/controllers/sync-whatsapp-groups.controller.ts, apps/api/src/modules/owner/kanal/actions/upsert-discovered-whatsapp-groups.action.ts, apps/api/src/modules/owner/kanal/controllers/upsert-access-rule.controller.ts, apps/api/src/modules/owner/kanal/controllers/reset-moderation-strike.controller.ts, apps/bot/src/whatsapp/events/group-discovery.handler.ts
+title UCD-KNF-02 — Mengonfigurasi Grup WA & Aturan Moderasi Anti-SARA (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka menu Kanal Bot -> Manajemen Grup & Moderasi;
+:Memilih aksi (sinkron grup WA, aturan grup, moderasi anti-SARA, atau reset strike);
+
+|Sistem Meseid|
+if () then ([atur aturan grup / moderasi / strike])
+  if () then ([atur peran & pemicu grup])
+    :Menyimpan status grup, persona (Admin/Assistant) & mode pemicu;
+  else ([moderasi anti-SARA / reset strike])
+    |Sistem Meseid|
+    if () then ([simpan aturan moderasi])
+      :Menyimpan saklar moderasi, mode (Strict/Smart AI), instruksi & kata terlarang;
+    else ([reset strike pelanggar])
+      |Sistem Meseid|
+      :Memuat daftar strike & menghapus strike pelanggar (log pelanggaran tetap tersimpan);
+    endif
+  endif
+else ([sinkronisasi daftar grup WA])
+  |Sistem Meseid|
+  :Memeriksa status sesi WhatsApp aktif;
+  if () then ([WA belum terhubung])
+    :Mengembalikan pesan WA belum terhubung;
+    |Owner Bisnis|
+    :Melihat notifikasi perlu tautkan WA;
+    stop
+  else ([WA terhubung])
+    |WhatsApp|
+    :Mengambil daftar seluruh grup yang diikuti bot;
+    |Sistem Meseid|
+    :Menyimpan grup baru (default nonaktif) & memperbarui nama grup lama;
+  endif
+endif
+
+|Owner Bisnis|
+:Melihat pembaruan daftar grup & aturan moderasi tersimpan;
+stop
+@enduml

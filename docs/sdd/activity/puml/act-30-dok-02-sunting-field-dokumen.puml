@@ -1,0 +1,68 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/patch-document-fields.controller.ts, apps/api/src/modules/documents/actions/patch-document-fields.action.ts, apps/api/src/modules/documents/general/doc-lock.helper.ts, apps/api/src/modules/documents/general/doc-version-persister.helper.ts
+title UCD-DOK-02 — Menyunting Field Isi Dokumen Bisnis (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Memilih dokumen bisnis & menyunting field isi (penerima, item, diskon, pajak, status bayar, atau catatan);
+
+|Sistem Meseid|
+:Memverifikasi akses Paket Pro & mengakuisisi kunci dokumen terdistribusi;
+if () then ([dokumen sedang dikunci permintaan lain > 10 detik])
+  :Mengembalikan pesan dokumen sedang diproses;
+  |Owner Pro|
+  :Mencoba ulang beberapa saat lagi;
+  stop
+else ([kunci dokumen berhasil diperoleh])
+  |Sistem Meseid|
+  :Mengunci baris dokumen & membaca snapshot versi terakhir;
+  if () then ([dokumen tidak ditemukan / bukan berbasis template])
+    :Melepas kunci & mengembalikan pesan kesalahan;
+    |Owner Pro|
+    :Melihat pesan dokumen tidak dapat disunting;
+    stop
+  else ([snapshot dokumen ditemukan])
+    |Sistem Meseid|
+    :Menggabungkan perubahan field, menghitung ulang total & menyusun diff perubahan;
+    if () then ([validasi field gagal atau tidak ada perubahan efektif])
+      :Melepas kunci & menolak penyimpanan;
+      |Owner Pro|
+      :Melihat pesan validasi / tidak ada perubahan;
+      stop
+    else ([perubahan sah])
+      |Sistem Meseid|
+      :Merender berkas PDF/DOCX versi baru (vN+1) & menyimpan lokal + SHA-256;
+      if () then ([Google Drive terhubung])
+        |Google Drive|
+        :Mengunggah berkas versi baru (vN+1) ke Folder 05;
+      else ([Drive tidak terhubung])
+        |Sistem Meseid|
+        :Menyimpan di arsip lokal saja;
+      endif
+      |Sistem Meseid|
+      :Memperbarui snapshot terkini, menyisipkan baris riwayat versi baru & melepas kunci dokumen;
+    endif
+  endif
+endif
+
+|Owner Pro|
+:Melihat dokumen terbarui beserta nomor versi baru & ringkasan perubahan;
+stop
+@enduml

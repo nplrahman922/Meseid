@@ -1,0 +1,124 @@
+@startuml
+' Verified against: apps/api/src/modules/owner/jadwal/actions/update-schedule-reminder.action.ts, apps/api/src/modules/owner/jadwal/actions/delete-schedule.action.ts, apps/api/src/modules/chat/pipeline/schedule-owner-ai.executor.ts, apps/api/src/modules/chat/pipeline/schedule-batch-mutation.helper.ts, apps/api/src/modules/chat/pipeline/schedule-owner-confirmation.handler.ts
+mainframe sd UCD-JDW-04 — Mengedit & Menghapus Jadwal
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerBisnis</u>" as Owner
+boundary "<u>:WebOrChatBoundary</u>" as UI
+control "<u>:JadwalMutationController</u>" as Ctrl
+control "<u>:DeleteScheduleAction</u>" as DelAct
+participant "<u>:GoogleCalendarAPI</u>" as GCal
+entity "<u>:Schedule</u>" as SchedEnt
+entity "<u>:PendingAction</u>" as PendEnt
+entity "<u>:Reminder</u>" as RemEnt
+
+alt ubah override pengingat agenda (Web atau Chat)
+  Owner -> UI : updateScheduleReminder(targetIdOrQuery, reminderMinutes)
+  activate UI
+  UI -> Ctrl : updateScheduleReminder(payload)
+  activate Ctrl
+  Ctrl -> SchedEnt : updateReminderOverride(ownerId, targetIds, normalizedMinutes)
+  activate SchedEnt
+  break jadwal aktif tidak ditemukan
+    SchedEnt --> Ctrl : notFound
+    Ctrl --> UI : errorNotFound(404)
+    UI --> Owner : showScheduleNotFoundAlert()
+  end
+  SchedEnt --> Ctrl : updatedSchedules[]
+  deactivate SchedEnt
+  loop untuk setiap jadwal yang diperbarui
+    Ctrl -> RemEnt : syncScheduleReminders(schedule)
+    activate RemEnt
+    RemEnt --> Ctrl : remindersRebuilt
+    deactivate RemEnt
+  end
+  Ctrl --> UI : reminderUpdatedSuccess(200)
+  deactivate Ctrl
+  UI --> Owner : showReminderUpdatedNotice()
+  deactivate UI
+else hapus jadwal (Web langsung atau Chat 2-Langkah)
+  Owner -> UI : requestDeleteSchedule(targetIdOrQuery)
+  activate UI
+  opt permintaan melalui Chat Bot (2-Langkah Konfirmasi)
+    UI -> Ctrl : stageDeleteScheduleDraft(owner, query)
+    activate Ctrl
+    Ctrl -> SchedEnt : findActiveMatchingTargets(ownerId, query, scope)
+    activate SchedEnt
+    break tidak ada agenda aktif yang cocok
+      SchedEnt --> Ctrl : empty
+      Ctrl --> UI : noTargetFoundReply()
+      UI --> Owner : deliverNoMatchingSchedule()
+    end
+    SchedEnt --> Ctrl : matchedTargets[]
+    deactivate SchedEnt
+    Ctrl -> PendEnt : replaceScopedPendingAction(type="delete_schedule", matchedTargets)
+    activate PendEnt
+    PendEnt --> Ctrl : draftStaged
+    deactivate PendEnt
+    Ctrl --> UI : askDeleteConfirmation(matchedTargets)
+    deactivate Ctrl
+    UI --> Owner : deliverDeleteConfirmPrompt()
+
+    Owner -> UI : replyConfirmOrCancel("Ya" / "Batal")
+    break owner membalas Batal
+      UI -> PendEnt : markPendingCancelled(draftId)
+      activate PendEnt
+      PendEnt --> UI : cancelled
+      deactivate PendEnt
+      UI --> Owner : deliverDeleteCancelled()
+    end
+  end
+
+  UI -> Ctrl : executeDeleteSchedule(ownerId, targetIds)
+  activate Ctrl
+  loop untuk setiap targetId (1 tunggal atau hingga 15 batch)
+    Ctrl -> DelAct : deleteScheduleAction(ownerId, targetId)
+    activate DelAct
+    DelAct -> SchedEnt : findOwnedSchedule(ownerId, targetId)
+    activate SchedEnt
+    SchedEnt --> DelAct : schedule(googleEventId)
+    deactivate SchedEnt
+    opt jadwal memiliki googleEventId
+      DelAct -> GCal : deleteCalendarEvent(calId, googleEventId)
+      activate GCal
+      GCal --> DelAct : deletedOrGone
+      deactivate GCal
+    end
+    DelAct -> SchedEnt : markStatusCancelled(ownerId, targetId)
+    activate SchedEnt
+    SchedEnt --> DelAct : cancelled
+    deactivate SchedEnt
+    DelAct -> RemEnt : cancelPendingReminders(targetId)
+    activate RemEnt
+    RemEnt --> DelAct : remindersCancelled
+    deactivate RemEnt
+    DelAct --> Ctrl : deleted
+    deactivate DelAct
+  end
+  Ctrl --> UI : deleteScheduleSuccess(200)
+  deactivate Ctrl
+  UI --> Owner : showScheduleDeletedConfirmation()
+  deactivate UI
+end
+@enduml

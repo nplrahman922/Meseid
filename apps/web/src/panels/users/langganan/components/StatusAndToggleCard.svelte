@@ -18,7 +18,7 @@
 	let statusDescription = $derived.by(() => {
 		if (!summary) return 'Mengambil status langganan dan dompet kredit AI...';
 		if (summary.wallet.isPro && summary.wallet.proIsUnlimited) {
-			return 'Akses penuh seluruh model AI Pro, multimodal, MCP Pembukuan & Dokumen tanpa pemotongan saldo.';
+			return 'Akses penuh seluruh model AI Pro, baca foto & suara, serta Pembukuan & Dokumen Otomatis tanpa pemotongan saldo.';
 		}
 		if (summary.wallet.isPro && summary.subscription.currentPeriodEnd) {
 			const endStr = new Date(summary.subscription.currentPeriodEnd).toLocaleDateString('id-ID', {
@@ -68,7 +68,7 @@
 
 	{#if summary?.wallet.isPro && summary.wallet.creditExhausted && !summary.wallet.proIsUnlimited}
 		<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
-			<strong>Saldo Kredit AI Pro $0.00:</strong> Model bot sementara dialihkan &amp; dikunci ke <strong>Nemotron Free</strong> agar tidak terjadi tagihan tambahan. <strong>Fitur MCP Pembukuan &amp; Dokumen Pro tetap berjalan normal</strong>; lakukan Top-Up di kanan untuk membuka kembali model Pro &amp; multimodal.
+			<strong>Saldo Kredit AI Pro $0.00:</strong> Model bot sementara dialihkan &amp; dikunci ke <strong>Nemotron Free</strong> agar tidak terjadi tagihan tambahan. <strong>Fitur Pembukuan &amp; Dokumen Pro tetap berjalan normal</strong>; lakukan Top-Up di kanan untuk membuka kembali pilihan AI Pro, baca foto struk, &amp; pesan suara.
 		</div>
 	{:else if !summary?.wallet.isPro && (summary?.wallet.topupFrozenUsd ?? 0) > 0}
 		<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">

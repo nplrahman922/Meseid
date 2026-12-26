@@ -13,6 +13,7 @@ export interface BotPersonaData {
 	speakingStyles: string[];
 	customRules: string[];
 	isCustomRulesEnabled?: boolean;
+	multiBubbleReplyEnabled?: boolean;
 }
 
 export interface DualPersonaState {

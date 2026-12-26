@@ -1,0 +1,110 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/create-template-document.controller.ts, apps/api/src/modules/documents/actions/create-template-document.action.ts, apps/api/src/modules/documents/mcp/doc-mcp.executor.ts, apps/api/src/modules/documents/general/doc-version-persister.helper.ts
+mainframe sd UCD-DOK-01 — Membuat Kwitansi & Surat Bisnis dari Template (AI/Web) (Pro)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam maxMessageSize 210
+skinparam SequenceMessageAlignment left
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ParticipantBorderColor #111111
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam BoundaryBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #111111
+skinparam ControlBackgroundColor #FFFFFF
+skinparam ControlBorderColor #111111
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityBorderColor #111111
+skinparam SequenceLifeLineBorderColor #111111
+skinparam SequenceGroupBorderColor #111111
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam ArrowColor #111111
+
+actor "<u>:OwnerPro</u>" as Owner
+boundary "<u>:WebOrChatBoundary</u>" as UI
+control "<u>:CreateDocumentController</u>" as Ctrl
+control "<u>:DocVersionPersister</u>" as Persister
+participant "<u>:AIProvider</u>" as AI
+participant "<u>:GoogleDriveAPI</u>" as GDrive
+entity "<u>:PendingAction</u>" as PendEnt
+entity "<u>:DocumentArchive</u>" as DocEnt
+entity "<u>:LocalStorage</u>" as FS
+
+Owner -> UI : requestCreateTemplateDoc(templateKey, fields, format)
+activate UI
+UI -> Ctrl : handleCreateTemplateDoc(ownerId, payload)
+activate Ctrl
+
+break akun bukan Paket Pro
+  Ctrl --> UI : proRequiredError(403)
+  UI --> Owner : showProRequiredAlert()
+end
+
+opt permintaan melalui Chat AI (MCP doc_create_from_template)
+  Ctrl -> AI : extractTemplateDocumentFields(message)
+  activate AI
+  AI --> Ctrl : extractedFields
+  deactivate AI
+  Ctrl -> PendEnt : stageDocCreatePending(ownerId, canonicalSnapshot)
+  activate PendEnt
+  PendEnt --> Ctrl : stagedDraft
+  deactivate PendEnt
+  Ctrl --> UI : sendDocDraftAskConfirmation(stagedDraft)
+  UI --> Owner : deliverDocConfirmPrompt()
+  Owner -> UI : replyConfirmOrCancel("Ya" / "Batal")
+  break owner membalas Batal
+    Ctrl -> PendEnt : markPendingCancelled(stagedDraft.id)
+    activate PendEnt
+    PendEnt --> Ctrl : cancelled
+    deactivate PendEnt
+    Ctrl --> UI : docCancelledReply()
+    UI --> Owner : deliverCancelledNotice()
+  end
+end
+
+Ctrl -> Ctrl : buildCanonicalSnapshot(templateKey, fields, ownerDefaults)
+break template tidak didukung, tanggal salah, atau item kosong/invalid
+  Ctrl --> UI : validationError(400)
+  UI --> Owner : showTemplateValidationError()
+end
+
+Ctrl -> Persister : renderAndSaveDocVersion(isNew=true, versionNo=1, format, snapshot)
+activate Persister
+alt outputFormat == "docx"
+  Persister -> Persister : buildGeneralDocDocx(snapshot)
+else outputFormat == "pdf"
+  Persister -> Persister : renderGeneralDocPdf(snapshot)
+end
+Persister -> FS : saveDocumentBinaryWithSha256(ownerId, bytes)
+activate FS
+FS --> Persister : localKeyAndChecksum
+deactivate FS
+opt Google Drive terhubung
+  Persister -> GDrive : uploadBinaryToFolder05(bytes, fileName)
+  activate GDrive
+  GDrive --> Persister : driveFileIdAndLink
+  deactivate GDrive
+end
+Persister -> DocEnt : insertDocumentAndVersion1(snapshot, checksum, driveMeta)
+activate DocEnt
+DocEnt --> Persister : savedDocMeta
+deactivate DocEnt
+Persister --> Ctrl : savedDocMeta
+deactivate Persister
+
+opt dipicu dari Chat AI (extend Kirim Lampiran ke Chat)
+  Ctrl -> FS : readDocumentBinary(ownerId, savedDocMeta.localKey)
+  activate FS
+  FS --> Ctrl : attachmentBytesBase64
+  deactivate FS
+end
+
+Ctrl --> UI : documentCreatedSuccess(201, savedDocMeta, optionalAttachment)
+deactivate Ctrl
+UI --> Owner : showNewDocumentOrSendChatAttachment()
+deactivate UI
+@enduml

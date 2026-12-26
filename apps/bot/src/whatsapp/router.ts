@@ -149,15 +149,13 @@ export class WhatsAppRouter {
     // dengan menu command langsung — teruskan ke chatController agar melewati AccessGate API.
     const isGroup = remoteJid.endsWith('@g.us');
 
-    // Rute Perintah Bot (/start, /help, /status atau teks natural — khusus DM)
+    // Rute Perintah Eksplisit Bot (/start, /help, /status dengan prefiks /, !, . — khusus DM)
+    // Sapaan natural ("halo", "hai", "menu", "status") diteruskan ke chatController -> API/AccessGate
+    // agar kontak/owner tercatat otomatis di channel_access_rules dan dijawab AI sesuai persona.
     const isStart =
       lower === '/start' ||
       lower === '!start' ||
       lower === '.start' ||
-      lower === 'start' ||
-      lower === 'menu' ||
-      lower === 'halo' ||
-      lower === 'hai' ||
       lower.startsWith('/start ');
 
     if (!isGroup && isStart) {
@@ -169,9 +167,6 @@ export class WhatsAppRouter {
       lower === '/help' ||
       lower === '!help' ||
       lower === '.help' ||
-      lower === 'help' ||
-      lower === 'bantuan' ||
-      lower === 'panduan' ||
       lower.startsWith('/help ');
 
     if (!isGroup && isHelp) {
@@ -183,8 +178,6 @@ export class WhatsAppRouter {
       lower === '/status' ||
       lower === '!status' ||
       lower === '.status' ||
-      lower === 'status' ||
-      lower === 'cek status' ||
       lower.startsWith('/status ');
 
     if (!isGroup && isStatus) {

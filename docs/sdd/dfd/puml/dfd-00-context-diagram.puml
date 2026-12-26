@@ -1,0 +1,70 @@
+@startuml
+' Verified against: docs/srs/SRS-meseid.md, apps/api/src/routes/index.ts, apps/bot/src/index.ts, docker-compose.yml
+title Data Flow Diagram Level 0 (Context Diagram) — Sistem AI Helper Bisnis Meseid v2.0
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam RectangleBackgroundColor #FFFFFF
+skinparam RectangleBorderColor #111111
+skinparam UsecaseBackgroundColor #F3F4F6
+skinparam UsecaseBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 35
+skinparam ranksep 95
+
+left to right direction
+
+package "Entitas Eksternal (Aktor Pengguna)" {
+  rectangle "Owner Bisnis /\nOwner Pro" as E_OWNER
+  rectangle "Pembeli" as E_BUYER
+  rectangle "Anggota Grup" as E_GROUP
+  rectangle "Admin Sistem" as E_ADMIN
+}
+
+usecase "0\n\nSistem AI Helper\nBisnis Meseid\n(SaaS Multi-Tenant)" as P0
+
+package "Entitas Eksternal (Layanan Pihak Ketiga)" {
+  rectangle "WhatsApp Web\n(Baileys v7)" as E_WA
+  rectangle "Telegram\nBot API" as E_TG
+  rectangle "Google APIs\n(OAuth, Calendar,\nDrive, Sheets)" as E_GOOGLE
+  rectangle "AI Provider\n(LLM / VLM / Audio)" as E_AI
+  rectangle "Midtrans Payment\nGateway" as E_MIDTRANS
+  rectangle "FX Oracle\n(Kurs USD/IDR)" as E_FX
+}
+
+' Kiri -> Tengah (rank ketat: Pengguna di kiri, P0 di tengah)
+E_OWNER --> P0 : SSO, konfigurasi dual persona, KB,\njadwal, transaksi, dokumen, checkout, UU PDP
+E_OWNER <-- P0 : Dashboard KPI, QR/OTP, laporan SAK EMKM,\ndokumen PDF/DOCX, arsip ZIP PDP, notifikasi
+
+E_BUYER --> P0 : Pertanyaan produk/FAQ &\npengajuan booking 2-langkah
+E_BUYER <-- P0 : Balasan Admin Toko, foto KB,\nkonfirmasi & pengingat booking
+
+E_GROUP --> P0 : Pesan grup (mention/reply) &\npermintaan jadwal grup
+E_GROUP <-- P0 : Balasan persona grup &\nperingatan moderasi Anti-SARA
+
+E_ADMIN --> P0 : Konfigurasi AI Pure DB, tarif/kuota/FX,\nleksikon, aksi suspend/pulihkan
+E_ADMIN <-- P0 : Metrik 7 kanal (metadata-only),\ntelemetri token, log error & audit log
+
+' Tengah -> Kanan (rank ketat: P0 di tengah, Layanan Eksternal di kanan)
+P0 --> E_WA : Pesan balasan, media, pengingat & OTP
+P0 <-- E_WA : Event QR/koneksi, pesan masuk & grup
+
+P0 --> E_TG : Pesan balasan, media, pengingat & webhook
+P0 <-- E_TG : Update pesan/suara/foto & callback
+
+P0 --> E_GOOGLE : OAuth scopes, CRUD Calendar,\n4 Workbook Sheets & arsip Drive
+P0 <-- E_GOOGLE : Profil OAuth, kalender/event,\nID spreadsheet & konfirmasi simpan
+
+P0 --> E_AI : Prompt terisolasi, foto OCR & audio
+P0 <-- E_AI : Jawaban AI, hasil OCR,\ntranskripsi audio & metadata token
+
+P0 --> E_MIDTRANS : Snap Checkout & cek rekonsiliasi
+P0 <-- E_MIDTRANS : Snap Token & Webhook SHA-512
+
+P0 --> E_FX : Permintaan kurs USD/IDR berkala
+P0 <-- E_FX : Sampel kurs USD/IDR publik
+@enduml

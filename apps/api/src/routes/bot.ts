@@ -1,5 +1,6 @@
 import { Elysia, t } from "elysia";
 import { requireOwner } from "../middleware/auth";
+import { ownerMutationRealtimePlugin } from "../modules/realtime";
 import {
   sendOtpController,
   verifyOtpController,
@@ -14,6 +15,7 @@ import {
 
 export const botRoutes = new Elysia()
   .use(requireOwner)
+  .use(ownerMutationRealtimePlugin)
 
   // WhatsApp Gateway routes
   .get("/whatsapp/status", getWhatsappStatusController, {

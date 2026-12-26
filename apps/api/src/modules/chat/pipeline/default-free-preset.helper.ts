@@ -1,6 +1,5 @@
 import { withSystemContext, type Tx } from "../../../db/client";
 import { decryptBytes } from "../../../lib/crypto";
-import { env } from "../../../config/env";
 import type { AiProviderDriverType } from "../../../adapters/ai/types";
 
 export const PRESET_WITH_PROVIDER_COLUMNS = `
@@ -96,14 +95,6 @@ export async function resolveActiveDbProviderCredentials(
       return null;
     });
   } catch {
-    if (env.AI_PROVIDER_API_KEY) {
-      return {
-        providerCode: "vercel-gateway",
-        driverType: "vercel_gateway",
-        baseUrl: env.AI_GATEWAY_URL,
-        apiKey: env.AI_PROVIDER_API_KEY,
-      };
-    }
     return null;
   }
 }

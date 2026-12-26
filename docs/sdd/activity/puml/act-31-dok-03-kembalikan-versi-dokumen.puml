@@ -1,0 +1,61 @@
+@startuml
+' Verified against: apps/api/src/modules/documents/controllers/revert-document-version.controller.ts, apps/api/src/modules/documents/actions/revert-document-version.action.ts, apps/api/src/modules/documents/general/doc-lock.helper.ts, apps/api/src/modules/documents/general/doc-version-persister.helper.ts
+title UCD-DOK-03 — Mengembalikan Versi Dokumen Sebelumnya (Revert) (Pro) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Pro|
+start
+:Membuka riwayat versi dokumen & memilih "Kembalikan ke Versi vX" (Web atau Chat);
+
+|Sistem Meseid|
+:Memverifikasi akses Paket Pro & mengakuisisi kunci dokumen terdistribusi;
+if () then ([gagal memperoleh kunci dokumen])
+  :Mengembalikan pesan dokumen sedang diproses;
+  |Owner Pro|
+  :Mencoba ulang beberapa saat lagi;
+  stop
+else ([kunci diperoleh])
+  |Sistem Meseid|
+  :Mengunci baris dokumen & membaca snapshot historis versi target (vX);
+  if () then ([dokumen atau snapshot versi vX tidak ditemukan])
+    :Melepas kunci & mengembalikan pesan versi tidak ditemukan;
+    |Owner Pro|
+    :Melihat pesan error versi target;
+    stop
+  else ([snapshot historis vX ditemukan])
+    |Sistem Meseid|
+    :Menghitung nomor versi append-only berikutnya (vN+1) & diff perubahan;
+    :Merender ulang berkas PDF/DOCX dari snapshot vX & menyimpan lokal + SHA-256;
+    if () then ([Google Drive terhubung])
+      |Google Drive|
+      :Mengunggah berkas hasil pemulihan (vN+1) ke Folder 05;
+    else ([Drive tidak terhubung])
+      |Sistem Meseid|
+      :Menyimpan di arsip lokal saja;
+    endif
+    |Sistem Meseid|
+    :Memperbarui dokumen aktif & menyisipkan baris versi baru vN+1 tanpa menghapus riwayat lama;
+    :Melepas kunci dokumen & mengembalikan metadata pemulihan;
+  endif
+endif
+
+|Owner Pro|
+:Melihat dokumen dipulihkan dari vX sebagai versi baru vN+1;
+stop
+@enduml

@@ -11,6 +11,7 @@ import {
   normalizeTelegramBotTokenInput,
   formatTelegramVerifyErrorMessage,
 } from "./helpers/telegram-token-input.helper";
+import { releaseStaleChannelConnectionAction } from "./actions/release-stale-channel-connection.action";
 
 const botCtrlLogger = createModuleLogger("bot-controller");
 
@@ -145,6 +146,7 @@ export async function verifyTelegramTokenController({
         FROM channel_connections cc
         JOIN owners o ON o.id = cc.owner_id
         WHERE cc.channel = 'telegram'
+          AND cc.status = 'connected'
           AND (
             cc.external_account_id = ${normalized.botIdPrefix!}
             OR cc.external_account_id LIKE ${normalized.botIdPrefix! + ":%"}
@@ -200,6 +202,14 @@ export async function verifyTelegramTokenController({
     const encryptedToken = encryptBytes(cleanToken);
     const botIdStr = String(result.botId).trim();
 
+    // Lepaskan baris lama (disconnected) milik owner lain secara RLS-compliant
+    // agar INSERT tidak melanggar trigger immutability owner_id (P0001) maupun 42501.
+    await releaseStaleChannelConnectionAction({
+      channel: "telegram",
+      externalAccountId: botIdStr,
+      currentOwnerId: owner.id,
+    });
+
     await runOwnerTx(async (tx) => {
       // Bersihkan entri Telegram lama milik owner ini selain botId aktif
       await tx`
@@ -228,7 +238,6 @@ export async function verifyTelegramTokenController({
         )
         ON CONFLICT (channel, external_account_id)
         DO UPDATE SET
-          owner_id = ${owner.id}::uuid,
           session_ref = ${`session_tg_${botIdStr}`},
           credentials_enc = ${encryptedToken},
           status = 'connected',

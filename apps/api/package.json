@@ -2,13 +2,15 @@
   "name": "api",
   "version": "1.0.50",
   "scripts": {
-    "test": "bun test",
+    "test": "bun test tests/unit",
+    "test:unit": "bun test tests/unit",
+    "test:integration": "bun test tests/integration",
+    "test:all": "bun test tests/unit tests/integration",
     "dev": "bun run --watch src/index.ts",
     "db:migrate": "bun run src/db/migrate.ts",
     "db:seed": "bun run src/db/seed.ts",
     "db:reset": "bun run src/db/reset.ts",
-    "docs:generate": "bun run scripts/generate_docs.ts",
-    "ai:test": "bun run scripts/test_ai.ts"
+    "docs:generate": "bun run scripts/generate_docs.ts"
   },
   "dependencies": {
     "elysia": "latest",

@@ -54,7 +54,7 @@ export async function validateConnectionConflict(
       );
       return {
         isConflict: true,
-        reason: `Nomor WhatsApp ini sudah aktif pada sesi bisnis lain ('${otherSession.sessionId}').`,
+        reason: 'Nomor WhatsApp ini sudah terdaftar dan aktif pada akun bisnis lain di Meseid.',
       };
     }
   }
@@ -64,13 +64,11 @@ export async function validateConnectionConflict(
     const apiCheck = await apiClient.checkChannelConflict(cleanPhone, sessionId, resolvedOwnerId);
     if (apiCheck.isConflict) {
       whatsappLogger.warn(
-        `Konflik database: Nomor ${cleanPhone} sudah terdaftar pada Owner ID '${apiCheck.existingOwnerId}'`
+        `Konflik database: Nomor ${cleanPhone} sudah terdaftar pada akun bisnis lain.`
       );
       return {
         isConflict: true,
-        reason:
-          apiCheck.reason ||
-          `Nomor WhatsApp ini sudah terdaftar pada akun bisnis lain di Meseid.`,
+        reason: 'Nomor WhatsApp ini sudah terdaftar dan aktif pada akun bisnis lain di Meseid.',
       };
     }
   } catch (err: any) {

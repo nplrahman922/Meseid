@@ -1,0 +1,176 @@
+@startuml
+' Verified against: apps/api/src/db/schema/02_tables/01_tenancy.sql, apps/api/src/modules/auth/auth.controller.ts, apps/api/src/modules/auth/auth.model.ts, apps/api/src/modules/owner/profile/, apps/api/src/modules/owner/kanal/, apps/api/src/modules/owner/kb/, apps/bot/src/whatsapp/bot.manager.ts, apps/bot/src/telegram/bot.manager.ts
+title Class Diagram — Domain 1: Tenancy, Autentikasi, Kanal Bot & Knowledge Base (cls-01)
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #111111
+skinparam PackageBackgroundColor #F9FAFB
+skinparam PackageBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 40
+skinparam ranksep 48
+
+package "Autentikasi, Profil & UU PDP (apps/api/src/modules/auth & owner)" {
+  class AuthController <<controller>> {
+    +googleAuthRedirect(req): Redirect
+    +googleAuthCallback(req): SessionCookie
+    +logout(req): void
+    +getMe(req): MeResponse
+  }
+
+  class DefaultGoogleOAuthAdapter <<adapter>> {
+    +getAuthorizationUrl(state, scopes): string
+    +exchangeCode(code): TokensAndProfile
+  }
+
+  class OwnerProfileService <<service>> {
+    +provisionNewOwner(input): ProvisionOwnerResult
+    +executeOnboardingTransaction(tx, ownerId, input)
+    +updatePersonalisasi(tx, ownerId, input)
+    +exportOwnerDataAction(tx, ownerId): ZipArchive
+    +deleteOwnerData(tx, ownerId): ErasureSummary
+  }
+
+  class User <<entity>> {
+    +id: UUID
+    +google_sub: string
+    +email: citext
+    +role: owner|admin
+    +status: active|suspended|deleted
+  }
+
+  class Owner <<entity>> {
+    +id: UUID
+    +user_id: UUID
+    +business_name: string
+    +business_type: kuliner|toko|jasa|lainnya
+    +timezone: string
+    +phone: string?
+    +onboarding_completed: boolean
+  }
+
+  class GoogleConnection <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +scopes: string[]
+    +refresh_token_enc: bytea
+    +access_token_enc: bytea
+    +calendar_id: string?
+    +drive_root_folder_id: string?
+    +status: connected|revoked|error
+  }
+
+  class BotConfig <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +assistant_bot_name: string
+    +admin_bot_name: string
+    +assistant_model_id: string?
+    +admin_model_id: string?
+    +customer_access_mode: open|whitelist
+    +business_hours: jsonb
+    +group_moderation_enabled: boolean
+  }
+}
+
+package "Kanal Bot Gateway & Knowledge Base (apps/bot & owner/kanal + kb)" {
+  class KanalBotController <<controller>> {
+    +getWhatsappStatus(req): Status
+    +verifyTelegramToken(req): BotInfo
+    +sendOtp(req) / verifyOtp(req)
+    +upsertAccessRule(req): ChannelAccessRule
+    +syncOwnerWhatsAppGroups(req): SyncResult
+  }
+
+  class WhatsAppBotManager <<service>> {
+    +getOrCreateSession(sessionId, ownerId)
+    +restoreActiveSessions(): Promise<void>
+    +sendMessage(payload): Promise<void>
+    +stopSession(sessionId, purge?): Promise<void>
+  }
+
+  class TelegramBotManager <<service>> {
+    +verifyAndRegisterBot(token): BotInfo
+    +restoreFromDatabase(): Promise<void>
+    +sendMessage(payload): Promise<void>
+    +stopBot(botId): Promise<void>
+  }
+
+  class ChannelConnection <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +channel: whatsapp|telegram
+    +external_account_id: string
+    +status: connected|disconnected|error
+    +session_ref: string
+    +credentials_enc: bytea?
+  }
+
+  class ChannelAccessRule <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +channel: whatsapp|telegram
+    +target_type: number|group
+    +target_id: string
+    +status: active|disabled|blocked
+    +persona_mode: assistant|admin
+    +trigger_mode: mention_or_reply|always
+  }
+
+  class ChannelLinkCode <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +channel: whatsapp|telegram
+    +target_external_id: string
+    +code_hash: string
+    +expires_at: timestamptz
+  }
+
+  class KnowledgeBase <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +category: string
+    +title: string
+    +content: string
+    +is_internal: boolean
+  }
+
+  class KnowledgeBaseMedia <<entity>> {
+    +id: UUID
+    +kb_id: UUID
+    +file_name: string
+    +mime_type: image/jpeg|png|webp
+    +storage_key: string
+    +byte_size: integer
+  }
+}
+
+AuthController --> DefaultGoogleOAuthAdapter : OAuth 2.0
+AuthController --> OwnerProfileService : provision / login
+OwnerProfileService --> User
+OwnerProfileService --> Owner
+OwnerProfileService --> GoogleConnection
+OwnerProfileService --> BotConfig
+
+KanalBotController --> WhatsAppBotManager : HTTP internal
+KanalBotController --> TelegramBotManager : HTTP internal
+KanalBotController --> ChannelConnection
+KanalBotController --> ChannelAccessRule
+KanalBotController --> ChannelLinkCode
+
+User "1" -- "0..1" Owner : profile
+Owner "1" *-- "0..1" GoogleConnection : oauth tokens
+Owner "1" *-- "1" BotConfig : dual persona
+Owner "1" *-- "0..*" ChannelConnection : WA / TG sessions
+Owner "1" *-- "0..*" ChannelAccessRule : contact & group rules
+Owner "1" *-- "0..*" ChannelLinkCode : OTP verification
+Owner "1" *-- "0..*" KnowledgeBase : public / internal FAQ
+KnowledgeBase "1" *-- "0..3" KnowledgeBaseMedia : photo attachments
+@enduml

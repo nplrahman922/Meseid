@@ -166,6 +166,14 @@ export class AccessGate {
           }
 
           if (existingRule.status !== "active") {
+            const refreshedTitle = payload.chat_title?.trim() || null;
+            await tx`
+              UPDATE channel_access_rules
+              SET last_interaction_at = now(),
+                  target_name = COALESCE(${refreshedTitle}, target_name),
+                  updated_at = now()
+              WHERE id = ${existingRule.id}::uuid;
+            `;
             return { allowed: false, reason: "inactive_group" };
           }
 
@@ -249,7 +257,19 @@ export class AccessGate {
         const defaultPersona = isVerifiedOwner ? "assistant" : "admin";
         const defaultLabel = isVerifiedOwner ? "Owner / Pemilik" : "Pelanggan";
 
-        if (globalMode === "whitelist") {
+        if (isVerifiedOwner) {
+          // Pemilik bisnis terverifikasi selalu diizinkan (tidak pernah terkunci mode whitelist)
+          await tx`
+            INSERT INTO channel_access_rules (
+              owner_id, channel, target_type, target_id, target_name, custom_label, status, persona_mode, last_interaction_at
+            )
+            VALUES (
+              ${ownerId}::uuid, ${payload.channel}, 'number', ${targetId}, ${ruleDisplayName}, 'Owner / Pemilik', 'active', 'assistant', now()
+            )
+            ON CONFLICT (owner_id, channel, target_id) DO UPDATE
+            SET status = 'active', persona_mode = 'assistant', last_interaction_at = now(), updated_at = now();
+          `;
+        } else if (globalMode === "whitelist") {
           if (!existingRule || existingRule.status !== "active") {
             // Auto-record kontak jika belum ada
             if (!existingRule) {

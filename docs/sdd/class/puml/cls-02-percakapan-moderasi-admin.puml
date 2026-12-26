@@ -1,0 +1,173 @@
+@startuml
+' Verified against: apps/api/src/db/schema/02_tables/02_operations.sql, apps/api/src/modules/chat/chat.service.ts, apps/api/src/modules/chat/pipeline/, apps/api/src/modules/chat/moderation/, apps/api/src/modules/admin/, apps/api/src/modules/realtime/bus/realtime-event.bus.ts
+title Class Diagram — Domain 2: Pipeline Chat AI, Moderasi Anti-SARA & Admin 7 Kanal (cls-02)
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #111111
+skinparam PackageBackgroundColor #F9FAFB
+skinparam PackageBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 35
+skinparam ranksep 45
+
+package "Chat Pipeline & Guardrail (apps/api/src/modules/chat)" {
+  class ChatService <<service>> {
+    +processInboundMessage(payload): ProcessInboundResponse
+    +determinePersona(payload, owner): assistant|admin
+    +resolveEffectiveModel(ownerId, persona): string
+  }
+
+  class AccessGate <<service>> {
+    +evaluate(payload, ownerId, opts): AccessGateResult
+  }
+
+  class DiscussionOrchestrator <<service>> {
+    +executeDiscussionLoop(input): DiscussionResult
+  }
+
+  class GuardrailService <<service>> {
+    +validateDraftReply(input): GuardrailValidationResult
+    +detectCotLeakage(draft): boolean
+    +checkCustomerScope(input, judgeModel): ScopeResult
+  }
+
+  class InboundMessage <<entity>> {
+    +id: UUID
+    +owner_id: UUID?
+    +channel: whatsapp|telegram
+    +external_message_id: string
+    +sender_id: string
+    +status: received|processing|done|failed|duplicate
+  }
+
+  class ConversationMessage <<entity>> {
+    +id: UUID
+    +seq: bigserial
+    +owner_id: UUID
+    +sender_id: string
+    +persona: admin|assistant
+    +role: user|assistant
+    +content: string
+  }
+
+  class ChatLog <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +external_sender_id: string
+    +summary: string
+    +intent: string?
+    +sentiment: positive|neutral|negative
+  }
+
+  class UnansweredQuestion <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +question_text: string
+    +times_asked: integer
+    +resolved: boolean
+    +rejection_reason: string
+  }
+}
+
+package "Moderasi Anti-SARA & Panel Admin 7 Kanal (moderation & admin)" {
+  class HybridModerationEvaluator <<service>> {
+    +inspectContent(input): ModerationInspectionResult
+    +resolvePending(pending, aiCaller): VerifyResult
+    +moderateInboundAudio(params): AudioModResult
+    +recordModerationViolation(tx, input): StrikeRecord
+  }
+
+  class AdminPlatformController <<controller>> {
+    +getAdminOverview(req) / listAdminOwners(req)
+    +getAdminTokenAnalytics(req)
+    +manageAiProvidersAndPresets(req)
+    +manageBillingPricingAndFx(req)
+    +manageAlertsLogsAndChannels(req)
+    +suspendOrUnsuspendOwner(req)
+  }
+
+  class ModerationLexicon <<entity>> {
+    +id: UUID
+    +term: string
+    +category: sara|profanity|spam
+    +is_active: boolean
+    +requires_ai_check: boolean
+  }
+
+  class ModerationSenderStrike <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +chat_id: string
+    +sender_id: string
+    +warning_count: integer
+    +last_category: sara|profanity|spam|custom
+  }
+
+  class ModerationViolationLog <<entity>> {
+    +id: UUID
+    +owner_id: UUID
+    +chat_id: string
+    +sender_id: string
+    +matched_word: string
+    +decision_source: hard_block|ai_verified
+    +strike_number: integer
+  }
+
+  class SystemLog <<entity>> {
+    +id: UUID
+    +level: debug|info|warn|error|fatal
+    +component: string
+    +code: string
+    +message: string
+    +metadata: jsonb
+  }
+
+  class Alert <<entity>> {
+    +id: UUID
+    +severity: low|medium|high|critical
+    +title: string
+    +status: open|acknowledged|resolved
+  }
+
+  class AdminAuditLog <<entity>> {
+    +id: UUID
+    +admin_id: UUID?
+    +target_owner_id: UUID?
+    +action: string
+    +reason: string
+    +metadata: jsonb
+  }
+}
+
+ChatService --> AccessGate : 1. gate & trigger
+AccessGate --> HybridModerationEvaluator : 2. anti-SARA check
+ChatService --> DiscussionOrchestrator : 3. AI generation
+DiscussionOrchestrator --> GuardrailService : 4. audit & CoT clean
+
+ChatService --> InboundMessage : idempotency
+ChatService --> ConversationMessage : 6-layer memory
+ChatService --> ChatLog : summary log
+ChatService --> UnansweredQuestion : records gap
+
+GuardrailService -[hidden]down-> HybridModerationEvaluator
+InboundMessage -[hidden]down-> HybridModerationEvaluator
+ConversationMessage -[hidden]down-> ModerationLexicon
+ChatLog -[hidden]down-> AdminPlatformController
+UnansweredQuestion -[hidden]down-> AdminPlatformController
+
+HybridModerationEvaluator --> ModerationLexicon : matches terms
+HybridModerationEvaluator --> ModerationSenderStrike : increments strike
+HybridModerationEvaluator --> ModerationViolationLog : appends evidence
+
+AdminPlatformController --> ModerationLexicon : global lexicon CRUD
+AdminPlatformController --> SystemLog : monitors & purges
+AdminPlatformController --> Alert : acknowledges / resolves
+AdminPlatformController --> AdminAuditLog : append-only governance
+@enduml

@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import AiProvidersSection from './components/AiProvidersSection.svelte';
 	import AddEditProviderModal from './components/AddEditProviderModal.svelte';
 	import AiPresetsCatalogCard from './components/AiPresetsCatalogCard.svelte';
 	import AddEditModelPresetModal from './components/AddEditModelPresetModal.svelte';
+	import CopilotPlatformConfigCard from './components/CopilotPlatformConfigCard.svelte';
 	import {
 		deleteAdminPreset,
 		deleteAiProvider,
@@ -55,19 +57,21 @@
 	let applyingSandboxFix = $state(false);
 	let sandboxResult = $state<PresetSandboxTestResult | null>(null);
 
-	let lastHandledSignal = 0;
+	let lastHandledSignal = untrack(() => refreshSignal);
 
-	async function loadAll() {
-		loading = true;
+	async function loadAll(options?: { silent?: boolean }) {
+		if (!options?.silent) loading = true;
 		try {
 			const [provRes, presetRes] = await Promise.all([fetchAiProviders(), fetchAdminPresets()]);
 			providers = provRes.providers;
 			defaultEnvGateway = provRes.defaultEnvGateway;
 			presets = presetRes;
 		} catch (err: any) {
-			notice = { type: 'error', text: err?.message || 'Gagal memuat data Provider & Model AI.' };
+			if (!options?.silent) {
+				notice = { type: 'error', text: err?.message || 'Gagal memuat data Provider & Model AI.' };
+			}
 		} finally {
-			loading = false;
+			if (!options?.silent) loading = false;
 		}
 	}
 
@@ -233,6 +237,7 @@
 
 	onMount(() => {
 		loadAll();
+		return subscribeDomains(['admin-ai'], () => loadAll({ silent: true }));
 	});
 
 	$effect(() => {
@@ -267,7 +272,7 @@
 			<button
 				type="button"
 				disabled={loading}
-				onclick={loadAll}
+				onclick={() => loadAll()}
 				title="Muat ulang data"
 				aria-label="Muat ulang data"
 				class="self-start lg:self-auto p-2 text-[#4B5563] bg-white border border-[#E5E7EB] rounded-xl hover:bg-[#F9FAFB] hover:text-[#111111] cursor-pointer disabled:opacity-50 shrink-0"
@@ -320,6 +325,8 @@
 		onTestProvider={handleTestProvider}
 		onDeleteProvider={handleDeleteProvider}
 	/>
+
+	<CopilotPlatformConfigCard {providers} onNotice={(n) => (notice = n)} />
 
 	<AiPresetsCatalogCard
 		{presets}

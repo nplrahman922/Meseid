@@ -6,6 +6,7 @@ export * from "./personalisasi/personalisasi.controller";
 export * from "./personalisasi/model-access.guard";
 export * from "./kb/kb.model";
 export * from "./kb/kb.controller";
+export * from "./kb/sheets";
 export * from "./onboarding/onboarding.model";
 export * from "./onboarding/onboarding.controller";
 export * from "./kanal";

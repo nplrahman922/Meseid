@@ -23,9 +23,10 @@
 		if (channelState.status === 'qr_ready' && channelState.qrDataUrl && channelState.qrDataUrl !== lastRawQr) {
 			lastRawQr = channelState.qrDataUrl;
 			QRCode.toDataURL(channelState.qrDataUrl, {
-				width: 240,
-				margin: 1,
-				color: { dark: '#111111', light: '#ffffff' }
+				width: 320,
+				margin: 3,
+				errorCorrectionLevel: 'L',
+				color: { dark: '#000000', light: '#ffffff' }
 			}).then((url) => {
 				qrDataUrl = url;
 			}).catch((e) => console.error('Failed to generate QR data URL:', e));
@@ -132,8 +133,8 @@
 		</div>
 	{:else if channelState.status === 'qr_ready' && qrDataUrl}
 		<div class="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl py-6 flex flex-col items-center justify-center text-center space-y-3">
-			<div class="p-2 bg-white rounded-xl border border-[#E5E7EB] shadow-xs">
-				<img src={qrDataUrl} alt="Scan QR WhatsApp" class="w-52 h-52 object-contain" />
+			<div class="p-2.5 bg-white rounded-xl border border-[#E5E7EB] shadow-xs">
+				<img src={qrDataUrl} alt="Scan QR WhatsApp" class="w-56 h-56 object-contain" />
 			</div>
 			<p class="text-xs font-inter text-[#4B5563] max-w-xs leading-relaxed">
 				Buka WhatsApp di HP Anda &gt; <b>Perangkat Tertaut</b> &gt; <b>Tautkan Perangkat</b> lalu scan QR di atas.
@@ -150,9 +151,9 @@
 		</div>
 	{/if}
 
-	{#if errorMessage || channelState.conflictReason}
+	{#if errorMessage || channelState.status === 'conflict'}
 		<div class="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-xs font-inter text-[#EF4444] leading-relaxed">
-			{errorMessage || channelState.conflictReason}
+			{errorMessage || 'Nomor WhatsApp ini sudah terdaftar dan aktif pada akun bisnis lain di Meseid.'}
 		</div>
 	{/if}
 
@@ -162,18 +163,26 @@
 			type="button"
 			disabled={isProcessing}
 			onclick={handleReconnect}
-			class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer disabled:opacity-50"
+			class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer disabled:opacity-50"
 		>
-			{isProcessing ? 'Memproses...' : 'Hubungkan ulang'}
+			<svg class="w-3.5 h-3.5 {isProcessing ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M21 12a9 9 0 1 1-2.64-6.36" />
+				<polyline points="21 3 21 9 15 9" />
+			</svg>
+			<span>{isProcessing ? 'Memproses...' : 'Hubungkan ulang'}</span>
 		</button>
-		{#if channelState.status === 'connected'}
+		{#if channelState.status === 'connected' || channelState.status === 'qr_ready' || channelState.status === 'connecting' || channelState.status === 'conflict'}
 			<button
 				type="button"
 				disabled={isProcessing}
 				onclick={handleDisconnect}
-				class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#EF4444] bg-white border border-[#FCA5A5] rounded-xl hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
+				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#EF4444] bg-white border border-[#FCA5A5] rounded-xl hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
 			>
-				Putuskan koneksi
+				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+					<line x1="12" y1="2" x2="12" y2="12" />
+				</svg>
+				<span>Putuskan koneksi</span>
 			</button>
 		{/if}
 	</div>

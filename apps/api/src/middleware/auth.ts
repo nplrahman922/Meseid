@@ -1,5 +1,11 @@
 import { Elysia } from "elysia";
-import { verifySession, SESSION_COOKIE_NAME, SessionPayload } from "../lib/session";
+import {
+  verifySession,
+  extractRawSessionToken,
+  SESSION_COOKIE_NAME,
+  SessionPayload,
+} from "../lib/session";
+import { isSessionRevoked } from "../lib/session-revocation";
 import { withOwnerContext, withAdminContext, Tx } from "../db/client";
 import { findUserById, findOwnerByUserId } from "../modules/auth";
 
@@ -21,38 +27,34 @@ export interface AuthenticatedOwner {
 }
 
 /**
- * Extracts and verifies the session token from either:
- * 1. Authorization: Bearer <token> header
- * 2. meseid_session HTTP-only cookie
+ * Extracts and verifies the session token synchronously (signature & expiry).
  */
 export function extractSessionFromRequest(
   headers: Record<string, string | undefined>,
   cookieToken?: string
 ): SessionPayload | null {
-  const authHeader = headers.authorization || headers.Authorization;
-  let token: string | undefined;
-
-  if (authHeader && authHeader.startsWith("Bearer ")) {
-    token = authHeader.slice(7).trim();
-  } else if (cookieToken) {
-    token = cookieToken;
-  }
-
+  const token = extractRawSessionToken(headers, cookieToken);
   if (!token) return null;
   return verifySession(token);
 }
 
 /**
- * Elysia plugin for session extraction across all routes
+ * Elysia plugin for session extraction + server-side Redis revocation check across all routes
  */
 export const sessionPlugin = new Elysia({ name: "sessionPlugin" })
-  .derive({ as: "global" }, ({ headers, cookie }) => {
+  .derive({ as: "global" }, async ({ headers, cookie }) => {
     const cookieToken = cookie[SESSION_COOKIE_NAME]?.value;
-    const session = extractSessionFromRequest(
-      headers as any,
+    const rawToken = extractRawSessionToken(
+      headers as Record<string, string | undefined>,
       typeof cookieToken === "string" ? cookieToken : undefined
     );
-    return { session };
+    if (!rawToken) return { session: null as SessionPayload | null };
+
+    const session = verifySession(rawToken);
+    if (!session) return { session: null as SessionPayload | null };
+
+    const revoked = await isSessionRevoked(rawToken, session);
+    return { session: revoked ? null : session };
   });
 
 /**

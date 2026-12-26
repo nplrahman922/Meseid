@@ -9,6 +9,7 @@ export interface AuthUser {
 
 export interface AuthOwner {
 	id: string;
+	owner_name?: string | null;
 	business_name: string;
 	business_type: string;
 	timezone: string;
@@ -61,7 +62,8 @@ export async function checkAuth(options?: { silent?: boolean }): Promise<AuthSta
 		const res = await fetch('/api/auth/me', {
 			method: 'GET',
 			headers: { Accept: 'application/json' },
-			credentials: 'include'
+			credentials: 'include',
+			cache: 'no-store'
 		});
 
 		if (res.ok) {
@@ -100,6 +102,27 @@ export async function checkAuth(options?: { silent?: boolean }): Promise<AuthSta
 		authState.set(newState);
 		return newState;
 	}
+}
+
+let inflightSilentAuth: Promise<AuthState> | null = null;
+let lastSilentAuthAt = 0;
+
+/**
+ * Menyegarkan sesi `/api/auth/me` secara senyap dengan throttling & deduplikasi in-flight
+ * agar perubahan paket Pro, status suspended, atau profil usaha langsung terbaca tanpa F5.
+ */
+export async function syncAuthIfNeeded(options?: { minIntervalMs?: number }): Promise<AuthState | null> {
+	if (typeof window === 'undefined') return null;
+	const minIntervalMs = options?.minIntervalMs ?? 3000;
+	const now = Date.now();
+	if (inflightSilentAuth) return inflightSilentAuth;
+	if (now - lastSilentAuthAt < minIntervalMs) return null;
+
+	lastSilentAuthAt = now;
+	inflightSilentAuth = checkAuth({ silent: true }).finally(() => {
+		inflightSilentAuth = null;
+	});
+	return inflightSilentAuth;
 }
 
 /**

@@ -1,0 +1,93 @@
+@startuml
+' Verified against: docker-compose.yml, apps/api/src/index.ts, apps/api/package.json, apps/bot/package.json, apps/web/package.json
+title Arsitektur Deployment & Kontainerisasi Produksi Meseid (Docker Compose)
+
+set namespaceSeparator none
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam NodeBackgroundColor #FFFFFF
+skinparam NodeBorderColor #111111
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #111111
+skinparam DatabaseBackgroundColor #FFFFFF
+skinparam DatabaseBorderColor #111111
+skinparam CloudBackgroundColor #F9FAFB
+skinparam CloudBorderColor #111111
+skinparam ArrowColor #111111
+skinparam nodesep 35
+skinparam ranksep 50
+
+node "Perangkat Klien" as client {
+  component "Browser Modern\n(Owner & Admin Sistem)" as browser
+  component "Aplikasi WhatsApp &\nTelegram (Owner, Pembeli,\nAnggota Grup)" as chatapp
+}
+
+node "Host Server Produksi (Linux Debian 12 + Docker Engine)" as host {
+  node "Container: web\n(Nginx + SvelteKit 5 | 64 MB)" as c_web {
+    component "Reverse Proxy\n(/api -> api:3000)" as nginx
+    component "Dashboard SPA\n(Svelte 5 + Tailwind 4)" as web_spa
+  }
+
+  node "Container: bot\n(Node.js + Hono | 512 MB | :3001)" as c_bot {
+    component "WhatsApp Gateway\n(Baileys v7 Multi-Tenant)" as wa_gw
+    component "Telegram Gateway\n(grammY Polling/Webhook)" as tg_gw
+    component "ChatPacer\n(Debounce DM/Grup)" as pacer
+  }
+
+  node "Container: api\n(Bun + ElysiaJS | 512 MB | :3000)" as c_api {
+    component "REST API & SSE\n(10 Modul Domain + MCP Tools)" as api_app
+    component "Schedulers\n(AI 24h | Reminder 30s | FX 2h)" as api_sched
+  }
+
+  node "Container: postgres\n(PostgreSQL 16 Alpine | 512 MB)" as c_pg {
+    database "Database Meseid\n51 Tabel + RLS 3-Role" as pg_db
+  }
+
+  node "Container: redis\n(Redis 7 Alpine AOF | 256 MB)" as c_redis {
+    database "Cache & Auth State\n(Baileys, Lock, Rate Limit)" as redis_db
+  }
+
+  folder "Docker Volumes & Host Storage" as vols {
+    database "meseid_prod_pgdata" as v_pg
+    database "meseid_prod_redisdata" as v_redis
+    database "meseid_prod_wa_session" as v_wa
+    database "./storage & ./logs" as v_store
+  }
+}
+
+cloud "Layanan Pihak Ketiga (HTTPS / TLS)" as ext {
+  component "WhatsApp Web &\nTelegram Bot API" as ext_chat
+  component "Google APIs\n(OAuth, Calendar,\nDrive, Sheets)" as ext_google
+  component "Multi-Provider AI\n(LLM / VLM / Audio)" as ext_ai
+  component "Midtrans Payment\n(Snap + SHA-512)" as ext_midtrans
+  component "FX Oracle\n(Kurs USD/IDR)" as ext_fx
+}
+
+browser --> nginx : HTTPS / HTTP :80
+nginx --> web_spa : serve SPA
+nginx --> api_app : proxy /api/*
+
+chatapp <--> ext_chat : Pesan Teks/Foto/Audio
+wa_gw <--> ext_chat : WebSocket
+tg_gw <--> ext_chat : Bot API HTTPS
+wa_gw --> pacer
+tg_gw --> pacer
+pacer <--> api_app : Internal HTTP
+
+api_app <--> pg_db : TCP :5432 (RLS)
+api_app <--> redis_db : TCP :6379
+wa_gw <--> redis_db : Sync Auth Keys
+api_app --> v_store : PDF/DOCX/KB & Logs
+
+pg_db --> v_pg
+redis_db --> v_redis
+wa_gw --> v_wa : Fallback Session
+
+api_app <--> ext_google : OAuth 2.0 / REST
+api_app <--> ext_ai : OpenAI-Compatible API
+api_app <--> ext_midtrans : Snap & Webhook
+api_sched --> ext_fx : Fetch USD/IDR
+@enduml

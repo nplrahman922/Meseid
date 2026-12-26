@@ -1,0 +1,72 @@
+@startuml
+' Verified against: apps/bot/src/common/chat.pacer.ts, apps/api/src/modules/chat/chat.service.ts, apps/api/src/modules/chat/pipeline/access-gate.ts, apps/api/src/modules/chat/pipeline/operating-hours.evaluator.ts, apps/api/src/modules/chat/pipeline/discussion-orchestrator.ts, apps/api/src/modules/chat/pipeline/reply-finalizer.ts
+title UCD-CHT-01 — Bertanya Produk & Info Toko (Admin Toko / KB Publik) (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Pembeli / Anggota Grup|
+start
+:Mengirim pesan pertanyaan produk atau info toko via WhatsApp / Telegram;
+
+|Sistem Meseid|
+:Mengelompokkan pesan beruntun melalui ChatPacer (15-20 detik) sambil menampilkan indikator mengetik;
+:Mengidentifikasi tenant pemilik, cek idempotensi pesan & gerbang akses kontak;
+if () then ([kanal tidak terdaftar / akun ditangguhkan / kontak diblokir])
+  :Mengabaikan pesan (fail-closed);
+  stop
+else ([akses pelanggan diizinkan])
+  |Sistem Meseid|
+  :Memeriksa jam operasional toko & filter keamanan pra-AI;
+  if () then ([di luar jam operasional / ancaman keamanan])
+    :Mengirim balasan otomatis luar jam kerja atau penolakan aman;
+    |Pembeli / Anggota Grup|
+    :Menerima balasan otomatis;
+    stop
+  else ([toko buka & pesan aman])
+    |Sistem Meseid|
+    :Memuat KB Publik saja, memori 6-lapis & memeriksa kuota AI;
+    if () then ([kuota AI harian habis])
+      :Menjalankan balasan fallback batas kuota;
+      |Pembeli / Anggota Grup|
+      :Menerima pesan fallback;
+      stop
+    else ([kuota tersedia])
+      |AI Provider|
+      :Menghasilkan Draf Jawaban Putaran 1 berbasis KB Publik;
+      |Sistem Meseid|
+      :Membersihkan artefak penalaran & memvalidasi via Guardrail Sekunder;
+      if () then ([draf ditolak & perlu revisi])
+        |AI Provider|
+        :Menghasilkan Draf Revisi Putaran 2 dengan umpan balik kritik;
+        |Sistem Meseid|
+        :Memvalidasi ulang & bila tetap gagal, catat pertanyaan tak terjawab + pakai fallback;
+      else ([draf valid])
+        |Sistem Meseid|
+        :Menyetujui draf & mencatat pemakaian kredit AI;
+      endif
+      |Sistem Meseid|
+      :Melampirkan foto produk KB (jika relevan & lolos cooldown);
+      :Menyimpan riwayat percakapan & mengirim balasan natural ke kanal chat;
+    endif
+  endif
+endif
+
+|Pembeli / Anggota Grup|
+:Menerima jawaban Admin Toko beserta foto produk (bila ada);
+stop
+@enduml

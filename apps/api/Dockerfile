@@ -8,7 +8,11 @@ RUN bun install --frozen-lockfile --production
 
 # Tahap 2: image akhir
 FROM base AS release
+ARG APP_VERSION=v1.1.0
+ARG APP_COMMIT_SHA=local
 ENV NODE_ENV=production
+ENV APP_VERSION=${APP_VERSION}
+ENV APP_COMMIT_SHA=${APP_COMMIT_SHA}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 

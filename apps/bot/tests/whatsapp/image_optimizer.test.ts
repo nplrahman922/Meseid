@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import { ImageOptimizer } from '../../src/whatsapp/media/image-optimizer';
+import { ImageOptimizer } from '../../src/common/media/image-optimizer';
 
 describe('WhatsApp Image Optimizer Suite', () => {
   test('Mengompres dan me-resize gambar resolusi tinggi (>1024px) ke dimensi maksimal 1024px', async () => {

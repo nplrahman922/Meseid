@@ -105,7 +105,7 @@
 					</h4>
 					<ul class="list-disc list-inside space-y-1.5 pl-2 text-neutral-600 text-xs sm:text-sm">
 						<li>Anda masuk menggunakan akun Google terautentikasi dan bertanggung jawab menjaga kerahasiaannya.</li>
-						<li>Anda bertanggung jawab penuh menjaga keamanan token Bot API Telegram serta perangkat yang tertaut dengan sesi WhatsApp Anda.</li>
+						<li>Anda bertanggung jawab penuh menjaga keamanan kode token Bot Telegram serta perangkat yang tertaut dengan sesi WhatsApp Anda.</li>
 						<li>Jangan pernah membagikan, mempublikasikan, atau membocorkan kredensial bot Anda. Jika token bot Telegram bocor, segera cabut melalui @BotFather.</li>
 					</ul>
 				</section>
@@ -126,7 +126,7 @@
 					<ul class="list-disc list-inside space-y-1 pl-2 text-neutral-600 text-xs sm:text-sm">
 						<li>Mengirim spam massal tanpa izin, promosi menipu, atau pesan bernada pelecehan kepada daftar pelanggan;</li>
 						<li>Melanggar Kebijakan Perdagangan WhatsApp, Ketentuan Layanan Meta, maupun Panduan Platform Bot Telegram;</li>
-						<li>Mencoba membongkar sistem (<em>reverse-engineer</em>), mengeksploitasi celah keamanan, memindai endpoint API, atau mengakali batasan kuota.</li>
+						<li>Mencoba membongkar sistem, mengeksploitasi celah keamanan, memindai jalur akses internal, atau mengakali batasan kuota.</li>
 					</ul>
 				</section>
 
@@ -141,7 +141,7 @@
 						<span>5. Pemberitahuan Risiko Integrasi Tidak Resmi WhatsApp</span>
 					</div>
 					<p class="text-xs sm:text-sm text-amber-950 leading-relaxed">
-						<em>Pemberitahuan penting:</em> Meseid terhubung ke WhatsApp menggunakan implementasi protokol WhatsApp Web sumber terbuka (seperti Baileys). Ini merupakan integrasi tidak resmi dan tidak dibuat, disponsori, disetujui, maupun didukung secara resmi oleh WhatsApp atau Meta Platforms, Inc.
+						<em>Pemberitahuan penting:</em> Meseid terhubung ke WhatsApp menggunakan teknologi koneksi pihak ketiga berbasis WhatsApp Web. Ini merupakan koneksi tidak resmi dan tidak dibuat, disponsori, disetujui, maupun didukung secara resmi oleh WhatsApp atau Meta Platforms, Inc.
 					</p>
 					<ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-amber-950 pl-1">
 						<li><strong>Risiko Pembatasan / Pemblokiran Akun:</strong> WhatsApp secara aktif memantau aktivitas otomatis dan dapat membatasi atau memblokir secara permanen nomor yang memakai integrasi tidak resmi tanpa pemberitahuan sebelumnya.</li>
@@ -200,7 +200,7 @@
 					</h4>
 					<p class="text-xs sm:text-sm text-neutral-700">
 						<strong>Meseid.company</strong><br />
-						Dukungan Pelanggan &amp; Teknis: <a href="mailto:meseid@example.com" class="text-[#189b05] hover:underline">meseid@example.com</a>
+						Dukungan Pelanggan &amp; Teknis: <a href="mailto:idmeseid@gmail.com" class="text-[#189b05] hover:underline">idmeseid@gmail.com</a>
 					</p>
 				</section>
 			</div>
@@ -225,7 +225,9 @@
 						class="px-6 py-2.5 rounded-full text-xs sm:text-sm font-intel font-normal bg-[#5FD068] hover:bg-[#4ebb57] text-white shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
 					>
 						<span>Saya Setuju dengan Ketentuan</span>
-						<span>✓</span>
+						<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<polyline points="20 6 9 17 4 12" />
+						</svg>
 					</button>
 				</div>
 			</div>

@@ -1,5 +1,5 @@
 import type { Context } from "elysia";
-import { env } from "../../../config/env";
+import { verifyInternalSecret } from "../../../lib/security-sanitize";
 import { withSystemContext } from "../../../db/client";
 import { listActiveChannelsAction } from "../actions/list-active-channels.action";
 
@@ -14,7 +14,7 @@ export async function listActiveChannelsController(
   }>
 ) {
   const secretHeader = ctx.headers["x-internal-secret"];
-  if (!secretHeader || secretHeader !== env.INTERNAL_API_SECRET) {
+  if (!verifyInternalSecret(secretHeader)) {
     ctx.set.status = 401;
     return {
       status: "error",

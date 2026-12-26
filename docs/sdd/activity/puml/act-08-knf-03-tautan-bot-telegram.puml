@@ -1,0 +1,90 @@
+@startuml
+' Verified against: apps/api/src/routes/bot.ts, apps/api/src/modules/bot/bot.controller.ts, apps/api/src/modules/bot/actions/generate-telegram-otp.action.ts, apps/api/src/modules/bot/actions/verify-telegram-otp.action.ts, apps/api/src/modules/bot/actions/disconnect-telegram.action.ts, apps/bot/src/telegram/controllers/command.controller.ts
+title UCD-KNF-03 — Menautkan Bot Telegram & Verifikasi OTP Owner (Activity Diagram)
+
+skinparam dpi 150
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam wrapWidth 220
+skinparam conditionStyle diamond
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #111111
+skinparam SwimlaneBorderColor #111111
+skinparam SwimlaneTitleBackgroundColor #F3F4F6
+skinparam SwimlaneTitleFontStyle bold
+skinparam ArrowColor #111111
+skinparam roundCorner 20
+
+|Owner Bisnis|
+start
+:Membuka kartu Bot Telegram di menu Kanal Bot;
+if () then ([memutus bot Telegram])
+  |Sistem Meseid|
+  :Menandai kanal Telegram terputus & menghentikan worker bot;
+  |Telegram|
+  :Menghentikan penerimaan pembaruan bot;
+  |Owner Bisnis|
+  :Melihat status bot Telegram terputus;
+  stop
+else ([menautkan token & verifikasi OTP])
+  |Owner Bisnis|
+  :Memasukkan token BotFather dari Telegram;
+endif
+
+|Sistem Meseid|
+:Memvalidasi format token & memeriksa konflik bot lintas tenant;
+if () then ([format tidak valid / konflik tenant lain])
+  :Mengembalikan pesan kesalahan token atau konflik;
+  |Owner Bisnis|
+  :Melihat pesan gagal tautan;
+  stop
+else ([format valid & bebas konflik])
+  |Telegram|
+  :Memverifikasi token bot (getMe) & mengaktifkan bot;
+  if () then ([token ditolak Telegram])
+    |Sistem Meseid|
+    :Mengembalikan pesan token tidak valid;
+    |Owner Bisnis|
+    :Memperbaiki token bot;
+    stop
+  else ([token sah])
+    |Sistem Meseid|
+    :Mengenkripsi token & menyimpan kanal Telegram terhubung;
+  endif
+endif
+
+|Owner Bisnis|
+:Mengirim perintah "/otp" lewat pesan pribadi (DM) ke bot Telegram;
+
+|Telegram|
+:Meneruskan perintah "/otp" beserta chat ID pengirim;
+
+|Sistem Meseid|
+:Menghasilkan kode OTP 6 digit berbatas waktu 5 menit & menyimpannya ter-hash;
+
+|Telegram|
+:Mengirim balasan kode OTP 6 digit ke DM Owner;
+
+|Owner Bisnis|
+:Memasukkan kode OTP 6 digit pada modal verifikasi dashboard;
+
+|Sistem Meseid|
+:Memvalidasi hash OTP & masa berlakunya;
+if () then ([OTP salah / kedaluwarsa])
+  :Menolak verifikasi & menampilkan pesan error;
+  |Owner Bisnis|
+  :Melihat pesan OTP tidak valid;
+  stop
+else ([OTP cocok & masih berlaku])
+  |Sistem Meseid|
+  :Menandai OTP terpakai & mendaftarkan chat ID Owner sebagai Asisten Bisnis;
+endif
+
+|Owner Bisnis|
+:Melihat status Telegram terhubung & identitas Owner terverifikasi;
+stop
+@enduml

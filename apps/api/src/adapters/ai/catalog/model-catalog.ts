@@ -14,7 +14,7 @@ export class ModelCatalog {
 
   constructor() {
     this.baseUrl = env.AI_GATEWAY_URL;
-    this.apiKey = env.AI_PROVIDER_API_KEY;
+    this.apiKey = '';
   }
 
   /**

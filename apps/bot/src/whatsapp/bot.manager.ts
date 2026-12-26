@@ -16,9 +16,11 @@ import { sessionRegistry } from './session/session.registry';
 import type { WhatsAppSessionEntry } from './session/session.types';
 import { OutboundSender } from './dispatch/outbound.sender';
 import { ConnectionEventHandler } from './events/connection.handler';
+import { GroupDiscoveryHandler } from './events/group-discovery.handler';
 import { restoreWhatsAppSessionsFromDb } from './session/restore-whatsapp-sessions';
 import { ReconnectCoordinator } from './session/reconnect-coordinator';
 import { SessionWatchdog } from './session/session-watchdog';
+import { resolveWaWebVersion } from './session/wa-version.resolver';
 
 export type { WhatsAppSessionEntry };
 
@@ -36,25 +38,18 @@ export class WhatsAppBotManager {
     });
   }
 
-  /**
-   * Mendaftarkan dan memulai satu instance sesi WhatsApp Baileys untuk tenant tertentu.
-   */
   async registerSession(
     config: WhatsAppSessionConfig,
     internalOpts?: { preserveReconnectAttempts?: number; isRegisteredHint?: boolean }
   ): Promise<WASocket> {
     const sessionId = config.sessionId.trim();
-    if (!sessionId) {
-      throw new Error('ID sesi WhatsApp tidak boleh kosong.');
-    }
-
-    if (sessionRegistry.has(sessionId)) {
-      await this.stopSession(sessionId);
-    }
+    if (!sessionId) throw new Error('ID sesi WhatsApp tidak boleh kosong.');
+    if (sessionRegistry.has(sessionId)) await this.stopSession(sessionId);
 
     const baileys = await getBaileys();
     const makeWASocket = baileys.default || baileys.makeWASocket;
     const { DisconnectReason, useMultiFileAuthState } = baileys;
+    const waVersion = await resolveWaWebVersion(baileys);
 
     const redis = await getRedisClient();
     let authState: AuthenticationState;
@@ -95,6 +90,7 @@ export class WhatsAppBotManager {
     }
 
     const sock = makeWASocket({
+      ...(waVersion ? { version: waVersion } : {}),
       auth: authState,
       printQRInTerminal: config.printQRInTerminal ?? false,
       logger: pino({ level: 'silent' }) as any,
@@ -138,13 +134,15 @@ export class WhatsAppBotManager {
       reconnectCoordinator: this.reconnectCoordinator,
     });
 
-    // 3. Pasang Router Pesan Masuk
+    // 3. Pasang Router Pesan Masuk & Auto-Discovery Grup (groups.upsert / re-invite)
+    GroupDiscoveryHandler.attach(entry);
     sock.ev.on('messages.upsert', async (upsert) => {
+      const sockPhone = (sock.user?.id || '').replace(/:\d+@.*$/, '').replace(/@.*$/, '');
       await whatsAppRouter.handleUpsert(
         sock,
         upsert,
         sessionId,
-        entry.phoneNumber || '',
+        entry.phoneNumber || sockPhone || '',
         entry.status === 'open'
       );
     });
@@ -162,6 +160,8 @@ export class WhatsAppBotManager {
       entry.sock.ev.removeAllListeners('connection.update');
       entry.sock.ev.removeAllListeners('creds.update');
       entry.sock.ev.removeAllListeners('messages.upsert');
+      entry.sock.ev.removeAllListeners('groups.upsert');
+      entry.sock.ev.removeAllListeners('group-participants.update');
       entry.sock.end(undefined);
     } catch {
       // Abaikan jika sudah tertutup
