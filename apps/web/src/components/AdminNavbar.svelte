@@ -44,7 +44,7 @@
 	<!-- Mobile Header -->
 	<div class="flex md:hidden items-center justify-between w-full gap-2">
 		<a href="/dashboard-admin" class="inline-flex items-center gap-2 shrink-0">
-			<img src="/panel/logo_horizontal.svg" alt="Meseid" class="h-7 w-auto object-contain" />
+			<img src="/panel/logo_horizontal.svg?v=2" alt="Meseid" class="h-7 w-auto object-contain" />
 			<span class="px-1.5 py-0.5 rounded-md bg-[#E4ECE7] text-[#1B4332] text-[10px] font-inter font-semibold">
 				ADMIN
 			</span>
