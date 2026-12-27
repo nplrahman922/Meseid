@@ -101,27 +101,27 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs flex flex-col justify-between">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs flex flex-col justify-between">
 	<div class="space-y-4">
 		<!-- Header with Title & Active Model Badge -->
-		<div class="flex items-center justify-between pb-2 border-b border-[#F3F4F6]">
+		<div class="flex items-center justify-between pb-2 border-b border-[#F3F3EE]">
 			<div>
-				<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+				<h2 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">
 					Uji Coba Percakapan
 				</h2>
-				<p class="text-[11px] font-inter text-[#6B7280]">
+				<p class="text-[11px] font-inter text-[#6B726D]">
 					Uji coba langsung respons kecerdasan buatan dengan persona aktif Anda.
 				</p>
 			</div>
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-[#0E6B2B] border border-emerald-200">
-				<span class="w-1.5 h-1.5 rounded-full bg-[#0E6B2B] animate-pulse"></span>
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-[#1D5E37] border border-emerald-200">
+				<span class="w-1.5 h-1.5 rounded-full bg-[#1D5E37] animate-pulse"></span>
 				<span>{activeModelName}</span>
 			</span>
 		</div>
 
 		<!-- Interactive Template Buttons -->
 		<div class="space-y-2">
-			<span class="block text-xs font-intel font-medium text-[#111111]">
+			<span class="block text-xs font-inter font-medium text-[#1F2421]">
 				Pilih Pertanyaan Uji Coba:
 			</span>
 			<div class="flex flex-col gap-1.5">
@@ -130,10 +130,10 @@
 						type="button"
 						disabled={isLoading}
 						onclick={() => triggerSimulation(tpl)}
-						class="w-full text-left p-2.5 rounded-xl border border-gray-200 hover:border-[#0E6B2B] hover:bg-emerald-50/30 transition-all text-xs font-intel text-gray-800 flex items-center justify-between group cursor-pointer disabled:opacity-50"
+						class="w-full text-left p-2.5 rounded-xl border border-gray-200 hover:border-[#1D5E37] hover:bg-emerald-50/30 transition-all text-xs font-inter text-gray-800 flex items-center justify-between group cursor-pointer disabled:opacity-50"
 					>
 						<span class="line-clamp-1">"{tpl}"</span>
-						<span class="text-[10px] font-medium text-gray-400 group-hover:text-[#0E6B2B] shrink-0 ml-2">
+						<span class="text-[10px] font-medium text-gray-400 group-hover:text-[#1D5E37] shrink-0 ml-2">
 							Kirim Uji Coba →
 						</span>
 					</button>
@@ -146,7 +146,7 @@
 			<!-- User Question Bubble -->
 			<div class="flex justify-end">
 				<div class="max-w-[85%] bg-gray-100 rounded-2xl rounded-tr-xs p-3.5 space-y-1 shadow-2xs">
-					<div class="text-[10px] font-intel text-gray-500">
+					<div class="text-[10px] font-inter text-gray-500">
 						{role === 'assistant' ? 'Pemilik Usaha' : 'Pelanggan'}
 					</div>
 					<p class="text-xs font-inter text-gray-900 leading-relaxed whitespace-pre-wrap">
@@ -158,9 +158,9 @@
 			<!-- Bot Answer Bubble(s) -->
 			{#if isLoading}
 				<div class="flex justify-start">
-					<div class="max-w-[85%] bg-[#E8F9E6] border border-[#C6F0C2] rounded-2xl rounded-tl-xs p-3.5 space-y-1.5 shadow-2xs">
-						<div class="flex items-center gap-2 py-1 text-xs text-[#0E6B2B] font-intel">
-							<svg class="animate-spin h-3.5 w-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+					<div class="max-w-[85%] bg-[#EAEFE9] border border-[#D1E0D3] rounded-2xl rounded-tl-xs p-3.5 space-y-1.5 shadow-2xs">
+						<div class="flex items-center gap-2 py-1 text-xs text-[#1D5E37] font-inter">
+							<svg class="animate-spin h-3.5 w-3.5 text-[#1D5E37] shrink-0" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
 							<span>AI sedang menyusun jawaban berdasarkan persona...</span>
 						</div>
 					</div>
@@ -168,21 +168,21 @@
 			{:else}
 				{#each (displayChat.bubbles && displayChat.bubbles.length > 1 ? displayChat.bubbles : [displayChat.answer]) as bubbleText, bIdx}
 					<div class="flex justify-start">
-						<div class="max-w-[85%] bg-[#E8F9E6] border border-[#C6F0C2] rounded-2xl rounded-tl-xs p-3.5 space-y-1.5 shadow-2xs">
+						<div class="max-w-[85%] bg-[#EAEFE9] border border-[#D1E0D3] rounded-2xl rounded-tl-xs p-3.5 space-y-1.5 shadow-2xs">
 							{#if bIdx === 0}
 								<div class="flex items-center justify-between gap-2">
-									<span class="text-[11px] font-intel font-semibold text-[#0E6B2B]">
+									<span class="text-[11px] font-inter font-semibold text-[#1D5E37]">
 										{botName} · {role === 'assistant' ? 'Asisten Pribadi' : 'Admin Toko'}
 									</span>
-									<span class="text-[10px] font-mono text-[#0E6B2B]/75">
+									<span class="text-[10px] font-mono text-[#1D5E37]/75">
 										{displayChat.modelName}
 									</span>
 								</div>
 							{/if}
-							<p class="text-xs font-inter text-[#111111] leading-relaxed whitespace-pre-wrap">
+							<p class="text-xs font-inter text-[#1F2421] leading-relaxed whitespace-pre-wrap">
 								{bubbleText}
 							</p>
-							<div class="text-[10px] font-intel text-right text-gray-400 pt-0.5">
+							<div class="text-[10px] font-inter text-right text-gray-400 pt-0.5">
 								{displayChat.timeText}
 							</div>
 						</div>
@@ -193,7 +193,7 @@
 	</div>
 
 	<!-- Custom Question Input -->
-	<div class="pt-3 border-t border-[#F3F4F6]">
+	<div class="pt-3 border-t border-[#F3F3EE]">
 		<div class="flex items-center gap-2">
 			<input
 				type="text"
@@ -201,13 +201,13 @@
 				disabled={isLoading}
 				placeholder="Tulis pertanyaan uji coba di sini..."
 				onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCustomSubmit(); } }}
-				class="flex-1 px-3 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+				class="flex-1 px-3 py-2 bg-white border border-[#E5E5DF] rounded-xl text-xs font-inter text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 			/>
 			<button
 				type="button"
 				disabled={isLoading || !customMessageInput.trim()}
 				onclick={handleCustomSubmit}
-				class="px-3.5 py-2 bg-[#0E6B2B] hover:bg-[#0c5924] text-white rounded-xl text-xs font-intel font-medium transition-colors cursor-pointer disabled:opacity-40 inline-flex items-center gap-1.5"
+				class="px-3.5 py-2 bg-[#1D5E37] hover:bg-[#0c5924] text-white rounded-xl text-xs font-inter font-medium transition-colors cursor-pointer disabled:opacity-40 inline-flex items-center gap-1.5"
 			>
 				<span>Kirim</span>
 				<svg class="w-3 h-3 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>

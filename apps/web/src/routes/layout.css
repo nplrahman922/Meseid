@@ -8,28 +8,48 @@
   --font-mono-intel: 'Intel One Mono', monospace;
   --font-julius: 'Julius Sans One', sans-serif;
 
+  /* Meseid v2 Warm Paper Shell Design Tokens */
+  --color-v2-owner-frame: #F3F3EE;
+  --color-v2-owner-sidebar: #FAF9F6;
+  --color-v2-owner-card: #FAF9F6;
+  --color-v2-owner-border: #E5E5DF;
+  --color-v2-owner-accent: #1D5E37;
+  --color-v2-owner-accent-hover: #164A2B;
+  --color-v2-owner-soft: #EAEFE9;
+
+  --color-v2-admin-frame: #ECEEEB;
+  --color-v2-admin-sidebar: #F4F5F3;
+  --color-v2-admin-card: #F7F8F6;
+  --color-v2-admin-border: #E4E6E2;
+  --color-v2-admin-accent: #1B4332;
+  --color-v2-admin-accent-hover: #143326;
+  --color-v2-admin-soft: #E9EFEA;
+
+  --color-v2-ink: #1F2421;
+  --color-v2-muted: #6B726D;
+
+  /* Landing & Legacy Aliases */
   --color-meseid-green: #67d65d;
   --color-meseid-green-hover: #52c847;
-  --color-meseid-green-bright: #1dd205;
+  --color-meseid-green-bright: #1D5E37;
   --color-meseid-footer: #89e781;
   --color-meseid-divider: #9de791;
 
-  /* Official Design Tokens (dashboard-users/color.png) */
-  --color-brand-utama: #1ED10E;
-  --color-brand-tombol: #5FD068;
-  --color-brand-lembut: #86E57F;
-  --color-brand-latar-hijau: #E8F9E6;
-  --color-brand-hijau-gelap: #0E6B2B;
-  --color-brand-latar: #FAFAFA;
+  --color-brand-utama: #1D5E37;
+  --color-brand-tombol: #1D5E37;
+  --color-brand-lembut: #5E9375;
+  --color-brand-latar-hijau: #EAEFE9;
+  --color-brand-hijau-gelap: #1D5E37;
+  --color-brand-latar: #F3F3EE;
   --color-brand-permukaan: #FFFFFF;
-  --color-brand-teks-utama: #111111;
-  --color-brand-teks-sekunder: #6B7280;
-  --color-brand-batas: #E5E7EB;
-  --color-brand-hitam: #000000;
-  --color-brand-sukses: #22C55E;
-  --color-brand-peringatan: #F59E0B;
-  --color-brand-kesalahan: #EF4444;
-  --color-brand-informasi: #3B82F6;
+  --color-brand-teks-utama: #1F2421;
+  --color-brand-teks-sekunder: #6B726D;
+  --color-brand-batas: #E5E5DF;
+  --color-brand-hitam: #1F2421;
+  --color-brand-sukses: #1D5E37;
+  --color-brand-peringatan: #D97706;
+  --color-brand-kesalahan: #B91C1C;
+  --color-brand-informasi: #2563EB;
 }
 
 /* Typography Utility Classes */

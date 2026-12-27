@@ -68,15 +68,15 @@
 			aria-label="Tutup"
 		></button>
 
-		<div class="relative w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-xl space-y-4">
+		<div class="relative w-full max-w-md bg-white rounded-2xl border border-[#E5E5DF] p-6 shadow-xl space-y-4">
 			<div class="flex items-center justify-between">
-				<h3 class="text-base font-intel font-semibold text-[#111111]">
+				<h3 class="text-base font-inter font-semibold text-[#1F2421]">
 					Tautkan Akun Owner Telegram
 				</h3>
 				<button
 					type="button"
 					onclick={onClose}
-					class="p-1 text-[#9CA3AF] hover:text-[#111111] rounded-lg transition-colors cursor-pointer"
+					class="p-1 text-[#8A918C] hover:text-[#1F2421] rounded-lg transition-colors cursor-pointer"
 					aria-label="Tutup modal"
 				>
 					<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -85,8 +85,8 @@
 				</button>
 			</div>
 
-			<div class="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl text-xs font-inter text-[#166534] space-y-1.5 leading-relaxed">
-				<div class="font-semibold text-[#15803D]">Langkah Verifikasi Telegram:</div>
+			<div class="p-3 bg-[#EEF5F0] border border-[#D1E0D3] rounded-xl text-xs font-inter text-[#166534] space-y-1.5 leading-relaxed">
+				<div class="font-semibold text-[#1D5E37]">Langkah Verifikasi Telegram:</div>
 				<ol class="list-decimal list-inside space-y-1 text-[11px] text-[#166534]">
 					<li>
 						Buka bot di Telegram:
@@ -94,13 +94,13 @@
 							href="https://t.me/{cleanUsername}"
 							target="_blank"
 							rel="noreferrer"
-							class="underline font-semibold text-[#0E6B2B]"
+							class="underline font-semibold text-[#1D5E37]"
 						>
 							@{cleanUsername}
 						</a>
 					</li>
 					<li>
-						Ketik dan kirim perintah <code class="px-1.5 py-0.5 bg-white border border-[#BBF7D0] rounded font-mono font-bold text-[#0E6B2B]">/otp</code>
+						Ketik dan kirim perintah <code class="px-1.5 py-0.5 bg-white border border-[#D1E0D3] rounded font-mono font-bold text-[#1D5E37]">/otp</code>
 					</li>
 					<li>Salin 6 digit kode OTP rahasia yang dikirimkan bot ke obrolan Anda.</li>
 					<li>Masukkan kode tersebut ke kolom di bawah ini.</li>
@@ -108,7 +108,7 @@
 			</div>
 
 			<div class="space-y-1.5">
-				<label for="tg-otp-input" class="block text-xs font-intel font-medium text-[#111111]">
+				<label for="tg-otp-input" class="block text-xs font-inter font-medium text-[#1F2421]">
 					Kode OTP Telegram (6 Digit)
 				</label>
 				<input
@@ -117,7 +117,7 @@
 					maxlength="6"
 					bind:value={otpCode}
 					placeholder="000000"
-					class="w-full px-3.5 py-2.5 text-center tracking-[0.5em] bg-white border border-[#E5E7EB] rounded-xl text-lg font-mono font-bold text-[#111111] focus:outline-none focus:border-[#0E6B2B]"
+					class="w-full px-3.5 py-2.5 text-center tracking-[0.5em] bg-white border border-[#E5E5DF] rounded-xl text-lg font-mono font-bold text-[#1F2421] focus:outline-none focus:border-[#1D5E37]"
 				/>
 			</div>
 
@@ -132,7 +132,7 @@
 					type="button"
 					onclick={onClose}
 					disabled={isSubmitting}
-					class="px-4 py-2 text-xs font-intel font-medium text-[#4B5563] hover:text-[#111111] transition-colors cursor-pointer"
+					class="px-4 py-2 text-xs font-inter font-medium text-[#4B5563] hover:text-[#1F2421] transition-colors cursor-pointer"
 				>
 					Batal
 				</button>
@@ -140,7 +140,7 @@
 					type="button"
 					onclick={handleSubmit}
 					disabled={otpCode.trim().length !== 6 || isSubmitting}
-					class="px-4 py-2 text-xs font-intel font-medium text-white bg-[#0E6B2B] hover:bg-[#0A4D1F] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+					class="px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#0A4D1F] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
 				>
 					{isSubmitting ? 'Memverifikasi...' : 'Verifikasi & Tautkan'}
 				</button>

@@ -41,9 +41,9 @@
 	};
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<h2 class="text-base sm:text-lg font-semibold text-[#111111]">Arsip Semua Dokumen</h2>
+		<h2 class="text-base sm:text-lg font-semibold text-[#1F2421]">Arsip Semua Dokumen</h2>
 		<div class="flex flex-wrap items-center gap-2 text-xs">
 			{#each [
 				{ k: '', label: 'Semua' },
@@ -55,7 +55,7 @@
 				<button
 					type="button"
 					onclick={() => onChangeKind?.(opt.k as DocumentKind | '')}
-					class="px-3.5 py-1.5 rounded-xl border cursor-pointer transition-colors {selectedKind === opt.k ? 'border-[#111111] bg-[#111111] text-white font-medium' : 'border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-gray-50'}"
+					class="px-3.5 py-1.5 rounded-xl border cursor-pointer transition-colors {selectedKind === opt.k ? 'border-[#1D5E37] bg-[#1D5E37] text-white font-medium' : 'border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-gray-50'}"
 				>
 					{opt.label}
 				</button>
@@ -64,16 +64,16 @@
 	</div>
 
 	{#if loading}
-		<div class="py-8 text-center text-xs text-[#6B7280]">Memuat arsip dokumen...</div>
+		<div class="py-8 text-center text-xs text-[#6B726D]">Memuat arsip dokumen...</div>
 	{:else if records.length === 0}
-		<div class="py-8 text-center text-xs text-[#6B7280]">
+		<div class="py-8 text-center text-xs text-[#6B726D]">
 			Belum ada dokumen tersimpan pada kategori ini. Gunakan formulir di atas untuk mengekspor laporan atau membuat dokumen baru.
 		</div>
 	{:else}
-		<div class="overflow-x-auto border-t border-[#E5E7EB] pt-1">
+		<div class="overflow-x-auto border-t border-[#E5E5DF] pt-1">
 			<table class="w-full text-left text-xs">
 				<thead>
-					<tr class="text-[11px] uppercase tracking-wider text-[#6B7280] border-b border-[#E5E7EB]">
+					<tr class="text-[11px] uppercase tracking-wider text-[#6B726D] border-b border-[#E5E5DF]">
 						<th class="py-3 pr-4 font-medium">Dokumen</th>
 						<th class="py-3 px-3 font-medium">Jenis</th>
 						<th class="py-3 px-3 font-medium">Status</th>
@@ -82,14 +82,14 @@
 						<th class="py-3 pl-3 font-medium text-right">Tindakan</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-[#F3F4F6]">
+				<tbody class="divide-y divide-[#F3F3EE]">
 					{#each records as doc (doc.id)}
 						{@const latest = doc.versions?.[0]}
-						<tr class="hover:bg-[#FAFAFA] transition-colors">
+						<tr class="hover:bg-[#FAF9F6] transition-colors">
 							<td class="py-3.5 pr-4">
-								<div class="font-medium text-[#111111]">{doc.title}</div>
+								<div class="font-medium text-[#1F2421]">{doc.title}</div>
 								{#if doc.period_start && doc.period_end}
-									<div class="text-[11px] font-mono text-[#6B7280] mt-0.5">{doc.period_start} s.d. {doc.period_end}</div>
+									<div class="text-[11px] font-mono text-[#6B726D] mt-0.5">{doc.period_start} s.d. {doc.period_end}</div>
 								{/if}
 							</td>
 							<td class="py-3.5 px-3 text-[#4B5563] font-medium">
@@ -101,7 +101,7 @@
 										Perlu Diperbarui
 									</span>
 								{:else}
-									<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E8F9E6] text-[#0E6B2B]">
+									<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EAEFE9] text-[#1D5E37]">
 										Terbaru
 									</span>
 								{/if}
@@ -115,7 +115,7 @@
 										target="_blank"
 										title="Unduh dokumen"
 										aria-label="Unduh dokumen"
-										class="p-1.5 rounded-lg text-[#16A34A] hover:bg-[#E8F9E6] transition-colors"
+										class="p-1.5 rounded-lg text-[#16A34A] hover:bg-[#EAEFE9] transition-colors"
 									>
 										<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 											<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

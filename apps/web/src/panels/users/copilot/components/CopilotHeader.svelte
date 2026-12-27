@@ -32,7 +32,7 @@
 	};
 </script>
 
-<header class="h-16 px-4 bg-gradient-to-r from-[#0E6B2B] to-[#15803D] text-white border-b border-[#0B5522]/40 flex items-center justify-between gap-2 shrink-0">
+<header class="h-16 px-4 bg-gradient-to-r from-[#1D5E37] to-[#1D5E37] text-white border-b border-[#164A2B]/40 flex items-center justify-between gap-2 shrink-0">
 	<div class="flex items-center gap-2.5 min-w-0">
 		<CopilotMascotAvatar mood={mascotMood} size="sm" showStatusDot={true} ringTone="white" />
 		<div class="min-w-0">
@@ -42,7 +42,7 @@
 				</span>
 			</div>
 			<div
-				class="flex items-center gap-1.5 text-[11px] font-inter text-[#DCFCE7] truncate"
+				class="flex items-center gap-1.5 text-[11px] font-inter text-[#D1E0D3] truncate"
 				title={modelLabel ? `Model aktif: ${modelLabel}` : businessName}
 			>
 				<span class="font-medium text-white/95 shrink-0">{moodLabels[mascotMood]}</span>
@@ -74,7 +74,7 @@
 				title="Riwayat obrolan"
 				aria-label="Riwayat obrolan"
 				class="w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer {viewMode === 'history'
-					? 'bg-white text-[#0E6B2B] border-white'
+					? 'bg-white text-[#1D5E37] border-white'
 					: 'bg-white/12 border-white/20 text-white hover:bg-white/22'}"
 			>
 				<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

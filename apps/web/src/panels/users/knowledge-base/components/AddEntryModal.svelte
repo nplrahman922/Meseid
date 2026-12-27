@@ -148,10 +148,10 @@
 		role="dialog"
 		aria-modal="true"
 	>
-		<div class="w-full max-w-lg bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-5 shadow-xl">
+		<div class="w-full max-w-lg bg-white rounded-2xl border border-[#E5E5DF] p-6 space-y-5 shadow-xl">
 			<!-- Header -->
-			<div class="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
-				<h3 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+			<div class="flex items-center justify-between pb-3 border-b border-[#E5E5DF]">
+				<h3 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">
 					{initialTitle ? 'Edit Entri Pengetahuan' : 'Tambah Entri Pengetahuan Baru'}
 				</h3>
 				<button
@@ -160,7 +160,7 @@
 					disabled={isSaving}
 					aria-label="Tutup modal"
 					title="Tutup"
-					class="text-[#9CA3AF] hover:text-[#111111] p-1 rounded-lg hover:bg-gray-100 cursor-pointer"
+					class="text-[#8A918C] hover:text-[#1F2421] p-1 rounded-lg hover:bg-gray-100 cursor-pointer"
 				>
 					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<line x1="18" y1="6" x2="6" y2="18" />
@@ -176,10 +176,10 @@
 			{/if}
 
 			<!-- Form -->
-			<form onsubmit={handleSubmit} class="space-y-4 text-xs font-intel">
+			<form onsubmit={handleSubmit} class="space-y-4 text-xs font-inter">
 				<!-- Title / Question -->
 				<div class="space-y-1.5">
-					<label for="entry-title" class="block font-medium text-[#111111]">
+					<label for="entry-title" class="block font-medium text-[#1F2421]">
 						Judul / Pertanyaan
 					</label>
 					<input
@@ -188,20 +188,20 @@
 						bind:value={title}
 						required
 						placeholder="Contoh: Jam buka warung"
-						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5DF] rounded-xl text-xs sm:text-sm font-inter text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 					/>
 				</div>
 
 				<!-- Category -->
 				<div class="space-y-1.5">
-					<label for="entry-category" class="block font-medium text-[#111111]">
+					<label for="entry-category" class="block font-medium text-[#1F2421]">
 						Kategori
 					</label>
 					<select
 						id="entry-category"
 						value={category}
 						onchange={handleCategoryChange}
-						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none"
+						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5DF] rounded-xl text-xs sm:text-sm font-inter text-[#1F2421] focus:outline-none"
 					>
 						{#each availableCategories as cat}
 							<option value={cat}>{cat}</option>
@@ -214,14 +214,14 @@
 							bind:value={customCategory}
 							required
 							placeholder="Tuliskan nama kategori baru..."
-							class="w-full mt-2 px-3.5 py-2 bg-white border border-[#0E6B2B] rounded-xl text-xs font-intel text-[#111111] focus:outline-none"
+							class="w-full mt-2 px-3.5 py-2 bg-white border border-[#1D5E37] rounded-xl text-xs font-inter text-[#1F2421] focus:outline-none"
 						/>
 					{/if}
 				</div>
 
 				<!-- Content / Answer -->
 				<div class="space-y-1.5">
-					<label for="entry-content" class="block font-medium text-[#111111]">
+					<label for="entry-content" class="block font-medium text-[#1F2421]">
 						Jawaban / Detail Info
 					</label>
 					<textarea
@@ -230,7 +230,7 @@
 						bind:value={content}
 						required
 						placeholder="Tuliskan jawaban yang benar untuk dipakai bot menjawab pembeli..."
-						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5DF] rounded-xl text-xs sm:text-sm font-inter text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 					></textarea>
 				</div>
 
@@ -246,59 +246,59 @@
 				/>
 
 				<!-- Internal / Confidential Toggle -->
-				<div class="flex items-start gap-2.5 p-3 rounded-xl bg-gray-50 border border-[#E5E7EB]">
+				<div class="flex items-start gap-2.5 p-3 rounded-xl bg-gray-50 border border-[#E5E5DF]">
 					<input
 						id="entry-internal"
 						type="checkbox"
 						bind:checked={isInternal}
-						class="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] text-[#0E6B2B] focus:ring-[#0E6B2B] cursor-pointer"
+						class="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] text-[#1D5E37] focus:ring-[#1D5E37] cursor-pointer"
 					/>
-					<label for="entry-internal" class="text-xs font-intel text-[#374151] cursor-pointer">
-						<span class="font-medium text-[#111111]">Hanya untuk Asisten Bisnis (Internal / Rahasia)</span>
-						<p class="text-[11px] text-[#6B7280] leading-snug mt-0.5">
+					<label for="entry-internal" class="text-xs font-inter text-[#374151] cursor-pointer">
+						<span class="font-medium text-[#1F2421]">Hanya untuk Asisten Bisnis (Internal / Rahasia)</span>
+						<p class="text-[11px] text-[#6B726D] leading-snug mt-0.5">
 							Jika dicentang, bot toko tidak akan memberikan jawaban ini ke pelanggan umum (hanya dipakai saat berkonsultasi dengan Owner).
 						</p>
 					</label>
 				</div>
 
 				<!-- Separate Chat Bubble Toggle (for Templates / Forms / QRIS) -->
-				<div class="flex items-start gap-2.5 p-3 rounded-xl border transition-opacity {isInternal ? 'bg-gray-50/60 border-[#E5E7EB] opacity-55' : 'bg-[#F0FDF4] border-[#BBF7D0]'}">
+				<div class="flex items-start gap-2.5 p-3 rounded-xl border transition-opacity {isInternal ? 'bg-gray-50/60 border-[#E5E5DF] opacity-55' : 'bg-[#EEF5F0] border-[#D1E0D3]'}">
 					<input
 						id="entry-separate-bubble"
 						type="checkbox"
 						bind:checked={sendAsSeparateBubble}
 						disabled={isInternal}
-						class="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] text-[#0E6B2B] focus:ring-[#0E6B2B] cursor-pointer disabled:cursor-not-allowed"
+						class="mt-0.5 h-4 w-4 rounded border-[#D1D5DB] text-[#1D5E37] focus:ring-[#1D5E37] cursor-pointer disabled:cursor-not-allowed"
 					/>
-					<label for="entry-separate-bubble" class="text-xs font-intel text-[#374151] {isInternal ? 'cursor-not-allowed' : 'cursor-pointer'}">
-						<span class="inline-flex items-center gap-1.5 font-medium text-[#111111]">
-							<svg class="w-3.5 h-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<label for="entry-separate-bubble" class="text-xs font-inter text-[#374151] {isInternal ? 'cursor-not-allowed' : 'cursor-pointer'}">
+						<span class="inline-flex items-center gap-1.5 font-medium text-[#1F2421]">
+							<svg class="w-3.5 h-3.5 text-[#1D5E37] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
 								<path d="M8 9h8" />
 								<path d="M8 13h5" />
 							</svg>
 							<span>Kirim sebagai Bubble Pesan Terpisah</span>
 						</span>
-						<p class="text-[11px] text-[#6B7280] leading-snug mt-0.5">
+						<p class="text-[11px] text-[#6B726D] leading-snug mt-0.5">
 							Cocok untuk formulir pendaftaran, template pesan, atau instruksi QRIS agar terpisah dari kata pengantar admin dan mudah disalin pelanggan.
 						</p>
 					</label>
 				</div>
 
 				<!-- Action Buttons -->
-				<div class="flex items-center justify-end gap-3 pt-3 border-t border-[#F3F4F6]">
+				<div class="flex items-center justify-end gap-3 pt-3 border-t border-[#F3F3EE]">
 					<button
 						type="button"
 						onclick={onClose}
 						disabled={isSaving}
-						class="px-4 py-2 text-xs sm:text-sm font-intel text-[#4B5563] bg-white border border-[#D1D5DB] rounded-xl hover:bg-[#F9FAFB] cursor-pointer"
+						class="px-4 py-2 text-xs sm:text-sm font-inter text-[#4B5563] bg-white border border-[#D1D5DB] rounded-xl hover:bg-[#FAF9F6] cursor-pointer"
 					>
 						Batal
 					</button>
 					<button
 						type="submit"
 						disabled={isSaving}
-						class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-[#1ED10E] hover:bg-[#1bb80d] disabled:opacity-50 rounded-xl cursor-pointer shadow-xs"
+						class="px-4 py-2 text-xs sm:text-sm font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#164A2B] disabled:opacity-50 rounded-xl cursor-pointer shadow-xs"
 					>
 						{isSaving ? 'Menyimpan...' : 'Simpan Entri'}
 					</button>

@@ -218,14 +218,14 @@
 	});
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-6 shadow-xs font-intel">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-6 shadow-xs font-inter">
 	<!-- Header -->
 	<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 		<div>
-			<h2 class="text-base sm:text-lg font-medium text-[#111111]">
+			<h2 class="text-base sm:text-lg font-medium text-[#1F2421]">
 				Hak Akses Grup &amp; Daftar Nomor
 			</h2>
-			<p class="text-xs text-[#6B7280] mt-0.5">
+			<p class="text-xs text-[#6B726D] mt-0.5">
 				Kelola izin interaksi bot, pemblokiran spam, dan peran Asisten vs Admin Toko di WhatsApp &amp; Telegram.
 			</p>
 		</div>
@@ -234,7 +234,7 @@
 				type="button"
 				disabled={isSyncingGroups}
 				onclick={() => syncWhatsAppGroups()}
-				class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C6F0C2] bg-[#E8F9E6]/60 text-xs font-medium text-[#0E6B2B] hover:bg-[#E8F9E6] cursor-pointer transition-colors disabled:opacity-50"
+				class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D1E0D3] bg-[#EAEFE9]/60 text-xs font-medium text-[#1D5E37] hover:bg-[#EAEFE9] cursor-pointer transition-colors disabled:opacity-50"
 			>
 				<svg class="w-3.5 h-3.5 {isSyncingGroups ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -259,7 +259,7 @@
 	{#if groupSyncNotice}
 		<div
 			class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs {groupSyncNotice.type === 'success'
-				? 'bg-[#E8F9E6]/70 border-[#C6F0C2] text-[#0E6B2B]'
+				? 'bg-[#EAEFE9]/70 border-[#D1E0D3] text-[#1D5E37]'
 				: groupSyncNotice.type === 'error'
 					? 'bg-red-50 border-red-200 text-red-700'
 					: 'bg-gray-50 border-gray-200 text-gray-700'}"
@@ -283,17 +283,17 @@
 			type="button"
 			aria-label="Toggle Terbuka Untuk Semua Nomor"
 			onclick={toggleGlobalAccess}
-			class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out {isOpenForAll ? 'bg-[#0E6B2B]' : 'bg-[#D1D5DB]'}"
+			class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out {isOpenForAll ? 'bg-[#1D5E37]' : 'bg-[#D1D5DB]'}"
 		>
 			<span
 				class="pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out mt-[3px] {isOpenForAll ? 'translate-x-4.5 ml-0' : 'translate-x-1'}"
 			></span>
 		</button>
 		<div>
-			<div class="text-xs sm:text-sm font-medium text-[#111111]">
+			<div class="text-xs sm:text-sm font-medium text-[#1F2421]">
 				Terbuka Untuk Semua Nomor &amp; Pengguna
 			</div>
-			<div class="text-[11px] {isOpenForAll ? 'text-[#0E6B2B]' : 'text-[#6B7280]'}">
+			<div class="text-[11px] {isOpenForAll ? 'text-[#1D5E37]' : 'text-[#6B726D]'}">
 				{isOpenForAll ? 'Aktif (Tamu umum dapat chat toko, kecuali yang diblokir)' : 'Nonaktif (Hanya nomor aktif yang dilayani)'}
 			</div>
 		</div>
@@ -330,19 +330,19 @@
 	/>
 
 	<!-- Table -->
-	<div class="rounded-xl border border-[#E5E7EB] overflow-hidden bg-white">
-		<div class="px-4 py-2.5 border-b border-[#E5E7EB] flex items-center justify-between bg-[#FAFAFA] text-xs">
-			<span class="font-medium text-[#111111]">
+	<div class="rounded-xl border border-[#E5E5DF] overflow-hidden bg-white">
+		<div class="px-4 py-2.5 border-b border-[#E5E5DF] flex items-center justify-between bg-[#FAF9F6] text-xs">
+			<span class="font-medium text-[#1F2421]">
 				Daftar Nomor &amp; Grup Terdaftar
 			</span>
-			<span class="text-[#6B7280]">
+			<span class="text-[#6B726D]">
 				{filteredRules.length} data ditemukan
 			</span>
 		</div>
 
 		<div class="overflow-x-auto">
 			<table class="w-full text-left text-xs">
-				<thead class="text-[#6B7280] border-b border-[#E5E7EB] bg-white">
+				<thead class="text-[#6B726D] border-b border-[#E5E5DF] bg-white">
 					<tr>
 						<th class="py-2.5 px-4 font-normal">Status</th>
 						<th class="py-2.5 px-4 font-normal">Nama &amp; Catatan Kontak</th>
@@ -351,7 +351,7 @@
 						<th class="py-2.5 px-4 font-normal text-right">Aksi</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-[#F3F4F6]">
+				<tbody class="divide-y divide-[#F3F3EE]">
 					{#each filteredRules as item (item.id)}
 						<AccessRulesTableRow
 							{item}
@@ -369,7 +369,7 @@
 		</div>
 
 		<!-- Table Footer -->
-		<div class="px-4 py-3 border-t border-[#E5E7EB] bg-[#FAFAFA] flex items-center justify-between text-xs text-[#6B7280]">
+		<div class="px-4 py-3 border-t border-[#E5E5DF] bg-[#FAF9F6] flex items-center justify-between text-xs text-[#6B726D]">
 			<span>{filteredRules.length} data ditampilkan</span>
 			<span>Pengaturan tersimpan otomatis.</span>
 		</div>

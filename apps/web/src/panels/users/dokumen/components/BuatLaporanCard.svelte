@@ -55,9 +55,9 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h2 class="text-base sm:text-lg font-semibold text-[#111111]">
+		<h2 class="text-base sm:text-lg font-semibold text-[#1F2421]">
 			Ekspor Laporan Keuangan
 		</h2>
 		<div class="flex items-center gap-1.5 text-xs">
@@ -74,17 +74,17 @@
 		<div class="space-y-4">
 			<div class="grid grid-cols-2 gap-3">
 				<label class="block space-y-1 text-xs">
-					<span class="font-semibold text-[#111111]">Tanggal Mulai</span>
+					<span class="font-semibold text-[#1F2421]">Tanggal Mulai</span>
 					<input type="date" bind:value={periodStart} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm" />
 				</label>
 				<label class="block space-y-1 text-xs">
-					<span class="font-semibold text-[#111111]">Tanggal Akhir</span>
+					<span class="font-semibold text-[#1F2421]">Tanggal Akhir</span>
 					<input type="date" bind:value={periodEnd} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm" />
 				</label>
 			</div>
 
 			<label class="block space-y-1 text-xs">
-				<span class="font-semibold text-[#111111]">Tampilan Laporan</span>
+				<span class="font-semibold text-[#1F2421]">Tampilan Laporan</span>
 				<select bind:value={granularity} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm bg-white">
 					<option value="auto">Otomatis</option>
 					<option value="daily">Harian</option>
@@ -97,13 +97,13 @@
 
 		<div class="space-y-4 flex flex-col justify-between">
 			<div class="space-y-2.5">
-				<span class="block text-xs font-semibold text-[#111111]">Format Ekspor</span>
+				<span class="block text-xs font-semibold text-[#1F2421]">Format Ekspor</span>
 				<div class="flex items-center gap-3">
 					<button
 						type="button"
 						onclick={() => (selectedFormat = 'pdf')}
 						class="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded-lg border cursor-pointer {selectedFormat === 'pdf'
-							? 'border-[#111111] bg-[#111111] text-white'
+							? 'border-[#1D5E37] bg-[#1D5E37] text-white'
 							: 'border-[#D1D5DB] bg-white text-[#4B5563]'}"
 					>
 						<span>PDF Resmi</span>
@@ -117,7 +117,7 @@
 						type="button"
 						onclick={() => (selectedFormat = 'xlsx')}
 						class="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium rounded-lg border cursor-pointer {selectedFormat === 'xlsx'
-							? 'border-[#111111] bg-[#111111] text-white'
+							? 'border-[#1D5E37] bg-[#1D5E37] text-white'
 							: 'border-[#D1D5DB] bg-white text-[#4B5563]'}"
 					>
 						<span>Excel (.xlsx)</span>
@@ -128,7 +128,7 @@
 						{/if}
 					</button>
 				</div>
-				<p class="text-xs text-[#6B7280] leading-relaxed">
+				<p class="text-xs text-[#6B726D] leading-relaxed">
 					Arsip periode yang sama otomatis disimpan sebagai versi baru tanpa menimpa file lama.
 				</p>
 			</div>
@@ -138,13 +138,13 @@
 					<div class="text-xs text-red-700 bg-red-50 border border-red-200 p-2 rounded-lg">{errorMsg}</div>
 				{/if}
 				{#if feedbackMsg}
-					<div class="text-xs text-[#166534] bg-[#F0FDF4] border border-[#DCFCE7] p-2 rounded-lg">{feedbackMsg}</div>
+					<div class="text-xs text-[#166534] bg-[#EEF5F0] border border-[#D1E0D3] p-2 rounded-lg">{feedbackMsg}</div>
 				{/if}
 				<button
 					type="button"
 					onclick={handleGenerate}
 					disabled={isGenerating || !isPro}
-					class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+					class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-medium text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
 				>
 					<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

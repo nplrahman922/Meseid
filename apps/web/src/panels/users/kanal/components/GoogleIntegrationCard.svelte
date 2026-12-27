@@ -47,32 +47,32 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div>
-			<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+			<h2 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">
 				Google - Izin seperlunya
 			</h2>
-			<p class="text-xs text-[#6B7280] mt-0.5">
+			<p class="text-xs text-[#6B726D] mt-0.5">
 				Kelola koneksi akun Google Anda secara terpusat. Pengaturan sinkronisasi jadwal dilakukan di menu Jadwal, sedangkan folder &amp; spreadsheet pembukuan dikelola di menu Dokumen.
 			</p>
 		</div>
 		{#if isConnected}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-intel font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2] shrink-0">
-				<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-inter font-medium bg-[#EAEFE9] text-[#1D5E37] border border-[#D1E0D3] shrink-0">
+				<span class="w-1.5 h-1.5 rounded-full bg-[#1D5E37]"></span>
 				Google terhubung
 			</span>
 		{:else}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-intel font-medium bg-gray-100 text-gray-600 border border-gray-200 shrink-0">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-inter font-medium bg-gray-100 text-gray-600 border border-gray-200 shrink-0">
 				<span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
 				Belum terhubung
 			</span>
 		{/if}
 	</div>
 
-	<div class="text-xs sm:text-sm font-intel text-[#4B5563]">
+	<div class="text-xs sm:text-sm font-inter text-[#4B5563]">
 		{#if isConnected}
-			Akun aktif: <span class="font-medium text-[#111111]">{integrationState.accountEmail || 'Akun Google'}</span> · Sinkronisasi terakhir {integrationState.lastSyncedAt}
+			Akun aktif: <span class="font-medium text-[#1F2421]">{integrationState.accountEmail || 'Akun Google'}</span> · Sinkronisasi terakhir {integrationState.lastSyncedAt}
 		{:else}
 			Hubungkan akun Google Anda untuk mengaktifkan izin Google Calendar dan Google Drive secara terpisah sesuai kebutuhan.
 		{/if}
@@ -80,42 +80,42 @@
 
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 		<!-- Box 1: Google Calendar -->
-		<div class="p-4 rounded-xl border border-[#E5E7EB] bg-white space-y-3">
+		<div class="p-4 rounded-xl border border-[#E5E5DF] bg-white space-y-3">
 			<div class="flex items-center justify-between">
-				<span class="inline-flex h-5 px-2 items-center rounded-full text-[11px] font-medium {integrationState.calendarEnabled ? 'bg-[#E8F9E6] text-[#0E6B2B]' : 'bg-gray-100 text-[#6B7280]'}">
+				<span class="inline-flex h-5 px-2 items-center rounded-full text-[11px] font-medium {integrationState.calendarEnabled ? 'bg-[#EAEFE9] text-[#1D5E37]' : 'bg-gray-100 text-[#6B726D]'}">
 					{integrationState.calendarEnabled ? 'Diizinkan' : 'Belum aktif'}
 				</span>
-				<div class="text-xs font-intel font-medium text-[#111111]">Google Calendar</div>
+				<div class="text-xs font-inter font-medium text-[#1F2421]">Google Calendar</div>
 			</div>
 			<p class="text-xs font-inter text-[#4B5563] leading-relaxed">
 				Baca dan kelola acara pada kalender usaha ({businessName}).
 			</p>
-			<p class="text-[11px] font-inter text-[#6B7280] pt-2 border-t border-[#F3F4F6] leading-relaxed">
+			<p class="text-[11px] font-inter text-[#6B726D] pt-2 border-t border-[#F3F3EE] leading-relaxed">
 				Saklar pemilihan kalender dan sinkronisasi tersedia di menu <strong>Jadwal</strong>.
 			</p>
 		</div>
 
 		<!-- Box 2: Google Drive -->
-		<div class="p-4 rounded-xl border border-[#E5E7EB] bg-white space-y-3">
+		<div class="p-4 rounded-xl border border-[#E5E5DF] bg-white space-y-3">
 			<div class="flex items-center justify-between">
-				<span class="inline-flex h-5 px-2 items-center rounded-full text-[11px] font-medium {integrationState.driveEnabled ? 'bg-[#E8F9E6] text-[#0E6B2B]' : 'bg-gray-100 text-[#6B7280]'}">
+				<span class="inline-flex h-5 px-2 items-center rounded-full text-[11px] font-medium {integrationState.driveEnabled ? 'bg-[#EAEFE9] text-[#1D5E37]' : 'bg-gray-100 text-[#6B726D]'}">
 					{integrationState.driveEnabled ? 'Diizinkan' : 'Belum aktif'}
 				</span>
-				<div class="text-xs font-intel font-medium text-[#111111]">Google Drive &amp; Sheets</div>
+				<div class="text-xs font-inter font-medium text-[#1F2421]">Google Drive &amp; Sheets</div>
 			</div>
 			<p class="text-xs font-inter text-[#4B5563] leading-relaxed">
-				Buat dan kelola folder <span class="font-medium text-[#111111]">Meseid / {businessName}</span> tanpa mengakses file pribadi lainnya.
+				Buat dan kelola folder <span class="font-medium text-[#1F2421]">Meseid / {businessName}</span> tanpa mengakses file pribadi lainnya.
 			</p>
-			<div class="pt-2 border-t border-[#F3F4F6]">
+			<div class="pt-2 border-t border-[#F3F3EE]">
 				{#if integrationState.driveEnabled}
-					<p class="text-[11px] font-inter text-[#6B7280] leading-relaxed">
+					<p class="text-[11px] font-inter text-[#6B726D] leading-relaxed">
 						Penyiapan folder, tautan spreadsheet, dan sinkronisasi tersedia di menu <strong>Dokumen</strong>.
 					</p>
 				{:else}
 					<button
 						type="button"
 						onclick={handleConnectDrive}
-						class="px-3 py-1.5 text-[11px] font-medium text-[#0E6B2B] bg-[#E8F9E6] border border-[#C6F0C2] rounded-lg hover:bg-[#DCFCE7] cursor-pointer"
+						class="px-3 py-1.5 text-[11px] font-medium text-[#1D5E37] bg-[#EAEFE9] border border-[#D1E0D3] rounded-lg hover:bg-[#D1E0D3] cursor-pointer"
 					>
 						Aktifkan Izin Drive
 					</button>
@@ -129,14 +129,14 @@
 			<button
 				type="button"
 				onclick={onManagePermissions || handleConnect}
-				class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+				class="px-4 py-2 text-xs sm:text-sm font-inter font-medium text-[#1F2421] bg-white border border-[#DCDCD5] rounded-xl hover:bg-[#F3F3EE] transition-colors cursor-pointer"
 			>
 				Kelola Izin Google
 			</button>
 			<button
 				type="button"
 				onclick={onRevokeAccess}
-				class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-red-600 bg-white border border-red-200 rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
+				class="px-4 py-2 text-xs sm:text-sm font-inter font-medium text-red-600 bg-white border border-red-200 rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
 			>
 				Cabut akses Google
 			</button>
@@ -144,7 +144,7 @@
 			<button
 				type="button"
 				onclick={handleConnect}
-				class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl transition-colors cursor-pointer"
+				class="px-4 py-2 text-xs sm:text-sm font-inter font-medium text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-xl transition-colors cursor-pointer"
 			>
 				Hubungkan Akun Google
 			</button>

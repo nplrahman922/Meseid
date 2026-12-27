@@ -26,17 +26,17 @@
 	<div class="space-y-2.5 text-xs font-inter">
 		<div class="p-3 rounded-xl border flex items-center justify-between gap-2 {pendingBookings > 0 ? 'bg-amber-50 border-amber-200' : 'bg-white border-[#E5E5DF]'}">
 			<div>
-				<div class="font-medium {pendingBookings > 0 ? 'text-amber-900' : 'text-[#111111]'}">
+				<div class="font-medium {pendingBookings > 0 ? 'text-amber-900' : 'text-[#1F2421]'}">
 					{pendingBookings} pengajuan reservasi pending
 				</div>
-				<div class="mt-0.5 {pendingBookings > 0 ? 'text-amber-700' : 'text-[#6B7280]'}">
+				<div class="mt-0.5 {pendingBookings > 0 ? 'text-amber-700' : 'text-[#6B726D]'}">
 					{pendingBookings > 0 ? 'Menunggu persetujuan owner di antrean Jadwal' : 'Antrean reservasi pelanggan bersih'}
 				</div>
 			</div>
 			<button
 				type="button"
 				onclick={() => onOpenTab?.('jadwal')}
-				class="px-2.5 py-1.5 bg-white border border-[#E5E7EB] rounded-lg font-medium text-[#111111] hover:bg-[#F3F4F6] cursor-pointer shrink-0"
+				class="px-2.5 py-1.5 bg-white border border-[#E5E5DF] rounded-lg font-medium text-[#1F2421] hover:bg-[#F3F3EE] cursor-pointer shrink-0"
 			>
 				Cek
 			</button>
@@ -44,17 +44,17 @@
 
 		<div class="p-3 rounded-xl border flex items-center justify-between gap-2 {unresolvedKb > 0 ? 'bg-amber-50 border-amber-200' : 'bg-white border-[#E5E5DF]'}">
 			<div>
-				<div class="font-medium {unresolvedKb > 0 ? 'text-amber-900' : 'text-[#111111]'}">
+				<div class="font-medium {unresolvedKb > 0 ? 'text-amber-900' : 'text-[#1F2421]'}">
 					{unresolvedKb} pertanyaan belum terjawab
 				</div>
-				<div class="mt-0.5 {unresolvedKb > 0 ? 'text-amber-700' : 'text-[#6B7280]'}">
+				<div class="mt-0.5 {unresolvedKb > 0 ? 'text-amber-700' : 'text-[#6B726D]'}">
 					{unresolvedKb > 0 ? 'Perlu dilengkapi di Knowledge Base' : 'Knowledge Base sudah mencakup pertanyaan'}
 				</div>
 			</div>
 			<button
 				type="button"
 				onclick={() => onOpenTab?.('knowledge-base')}
-				class="px-2.5 py-1.5 bg-white border border-[#E5E7EB] rounded-lg font-medium text-[#111111] hover:bg-[#F3F4F6] cursor-pointer shrink-0"
+				class="px-2.5 py-1.5 bg-white border border-[#E5E5DF] rounded-lg font-medium text-[#1F2421] hover:bg-[#F3F3EE] cursor-pointer shrink-0"
 			>
 				Isi KB
 			</button>

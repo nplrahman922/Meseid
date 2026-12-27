@@ -51,26 +51,26 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs">
 	<!-- Card Title -->
 	<div class="flex items-center justify-between">
-		<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+		<h2 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">
 			Pertanyaan belum terjawab
 		</h2>
 		{#if isLoading}
-			<span class="text-xs font-inter text-[#0E6B2B] animate-pulse">Memuat data...</span>
+			<span class="text-xs font-inter text-[#1D5E37] animate-pulse">Memuat data...</span>
 		{/if}
 	</div>
 
 	<!-- Callout Notice -->
-	<div class="p-3.5 rounded-xl bg-[#E8F9E6] border border-[#C6F0C2] text-xs font-inter text-[#0E6B2B] leading-relaxed">
+	<div class="p-3.5 rounded-xl bg-[#EAEFE9] border border-[#D1E0D3] text-xs font-inter text-[#1D5E37] leading-relaxed">
 		Pertanyaan di bawah ini diajukan oleh pelanggan tetapi bot belum memiliki informasi atau menolak menjawabnya. Klik <strong>"Buat entri"</strong> untuk menambahkan jawaban ke Knowledge Base.
 	</div>
 
 	<!-- Questions List -->
 	<div class="space-y-4 pt-1">
 		{#if questions.length === 0}
-			<div class="py-8 text-center text-xs font-intel text-[#9CA3AF]">
+			<div class="py-8 text-center text-xs font-inter text-[#8A918C]">
 				{#if isLoading}
 					Sedang memeriksa pertanyaan belum terjawab...
 				{:else}
@@ -82,15 +82,15 @@
 				{@const qText = q.question_text || q.questionText || ''}
 				{@const times = q.times_asked ?? q.timesAsked ?? 1}
 				{@const badge = getReasonBadge(q.rejection_reason || q.rejectionReason)}
-				<div class="space-y-1.5 pb-3 border-b border-[#F3F4F6] last:border-b-0 last:pb-0">
+				<div class="space-y-1.5 pb-3 border-b border-[#F3F3EE] last:border-b-0 last:pb-0">
 					<!-- Title & Action -->
-					<div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-intel">
-						<span class="font-medium text-[#111111]">{qText}</span>
-						<span class="text-[#9CA3AF]">/</span>
+					<div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-inter">
+						<span class="font-medium text-[#1F2421]">{qText}</span>
+						<span class="text-[#8A918C]">/</span>
 						<button
 							type="button"
 							onclick={() => onCreateEntry?.(q)}
-							class="text-[#0E6B2B] hover:underline font-medium inline-flex items-center gap-1 cursor-pointer"
+							class="text-[#1D5E37] hover:underline font-medium inline-flex items-center gap-1 cursor-pointer"
 						>
 							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<circle cx="12" cy="12" r="10" />
@@ -102,7 +102,7 @@
 					</div>
 
 					<!-- Metadata & Reason Pill -->
-					<div class="flex flex-wrap items-center gap-2 text-xs font-inter text-[#6B7280]">
+					<div class="flex flex-wrap items-center gap-2 text-xs font-inter text-[#6B726D]">
 						<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border {badge.color}">
 							{#if badge.icon === 'shield'}
 								<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -132,7 +132,7 @@
 						<span>·</span>
 						<span>{formatDate(q.created_at || q.timestamp)}</span>
 						<span>·</span>
-						<span class="font-medium text-[#111111]">{times}x ditanyakan</span>
+						<span class="font-medium text-[#1F2421]">{times}x ditanyakan</span>
 					</div>
 				</div>
 			{/each}
@@ -140,7 +140,7 @@
 	</div>
 
 	<!-- Footnote Disclaimer -->
-	<p class="text-xs font-inter text-[#6B7280] pt-2 border-t border-[#F3F4F6]">
+	<p class="text-xs font-inter text-[#6B726D] pt-2 border-t border-[#F3F3EE]">
 		Bot tidak menebak jawaban. Tambahkan informasi yang benar sebelum dipakai untuk membalas pelanggan.
 	</p>
 </div>

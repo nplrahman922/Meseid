@@ -41,7 +41,7 @@
 <div class="space-y-3">
 	<div class="flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono text-[#374151]">
 		<div class="flex flex-wrap items-center gap-2">
-			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D1D5DB] font-medium text-[#111111]">
+			<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#D1D5DB] font-medium text-[#1F2421]">
 				<span
 					class="w-2 h-2 rounded-full {summary?.wallet.isPro
 						? 'bg-[#16A34A]'
@@ -56,11 +56,11 @@
 					Promo Unlimited Aktif
 				</span>
 			{/if}
-			<span class="text-[#6B7280] font-inter">{statusDescription}</span>
+			<span class="text-[#6B726D] font-inter">{statusDescription}</span>
 		</div>
 
 		{#if summary?.fx}
-			<span class="px-2.5 py-1 rounded-full bg-white border border-[#E5E7EB] text-[11px] text-[#6B7280]">
+			<span class="px-2.5 py-1 rounded-full bg-white border border-[#E5E5DF] text-[11px] text-[#6B726D]">
 				1 USD ≈ Rp {summary.fx.appliedRateIdr.toLocaleString('id-ID')}
 			</span>
 		{/if}

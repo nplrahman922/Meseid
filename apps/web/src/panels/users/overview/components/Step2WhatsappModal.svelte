@@ -196,7 +196,7 @@
 		></button>
 
 		<div
-			class="relative w-full max-w-[500px] max-h-[92vh] overflow-y-auto bg-white rounded-[28px] border border-neutral-200 p-6 sm:p-8 shadow-2xl flex flex-col items-center font-intel select-none"
+			class="relative w-full max-w-[500px] max-h-[92vh] overflow-y-auto bg-white rounded-[28px] border border-neutral-200 p-6 sm:p-8 shadow-2xl flex flex-col items-center font-inter select-none"
 		>
 			<button
 				type="button"
@@ -210,7 +210,7 @@
 				</svg>
 			</button>
 
-			<h2 id="whatsapp-modal-title" class="text-xl sm:text-2xl text-[#111111] font-normal text-center mb-1 tracking-tight">
+			<h2 id="whatsapp-modal-title" class="text-xl sm:text-2xl text-[#1F2421] font-normal text-center mb-1 tracking-tight">
 				Hubungkan Bot WhatsApp Toko
 			</h2>
 			<p class="text-xs text-neutral-500 text-center mb-3">
@@ -230,7 +230,7 @@
 				onDisconnect={handleDisconnectSession}
 			/>
 
-			<div class="w-full text-left text-xs sm:text-[13px] text-[#111111] leading-relaxed space-y-1.5 my-2">
+			<div class="w-full text-left text-xs sm:text-[13px] text-[#1F2421] leading-relaxed space-y-1.5 my-2">
 				<p class="font-normal mb-1">Langkah Menghubungkan:</p>
 				<p>1. Gunakan Nomor Khusus: Kami sangat menyarankan memakai nomor WhatsApp kedua khusus operasional bot toko, bukan nomor pribadi utama Anda.</p>
 				<p>2. Buka WhatsApp di ponsel Anda.</p>
@@ -259,7 +259,7 @@
 
 			<button
 				type="button"
-				class="w-full bg-[#EF4444] hover:bg-[#dc2626] text-white rounded-xl px-4 py-3 text-xs sm:text-[13px] font-intel flex items-center justify-between gap-3 shadow-xs my-2 cursor-pointer transition-colors text-left shrink-0"
+				class="w-full bg-[#EF4444] hover:bg-[#dc2626] text-white rounded-xl px-4 py-3 text-xs sm:text-[13px] font-inter flex items-center justify-between gap-3 shadow-xs my-2 cursor-pointer transition-colors text-left shrink-0"
 				onclick={() => (riskAccepted = !riskAccepted)}
 				onkeydown={(e) => e.key === ' ' && (riskAccepted = !riskAccepted)}
 				role="checkbox"
@@ -284,7 +284,7 @@
 					type="button"
 					onclick={handleContinue}
 					disabled={!riskAccepted}
-					class="inline-flex items-center gap-1.5 text-sm font-intel transition-colors select-none {riskAccepted ? 'text-[#5FD068] hover:text-[#1ED10E] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
+					class="inline-flex items-center gap-1.5 text-sm font-inter transition-colors select-none {riskAccepted ? 'text-[#5E9375] hover:text-[#1D5E37] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
 					title={riskAccepted ? 'Klik untuk melanjutkan' : 'Harap centang kotak konfirmasi risiko di atas untuk melanjutkan'}
 				>
 					<span>Klik di sini untuk melanjutkan</span>

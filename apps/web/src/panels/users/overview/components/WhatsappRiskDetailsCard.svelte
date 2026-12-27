@@ -7,7 +7,7 @@
 </script>
 
 <div
-	class="w-full my-3 rounded-2xl border border-red-200 bg-red-50/70 p-4 sm:p-5 text-xs sm:text-[13px] text-[#111111] leading-relaxed space-y-3 font-intel animate-in fade-in duration-200"
+	class="w-full my-3 rounded-2xl border border-red-200 bg-red-50/70 p-4 sm:p-5 text-xs sm:text-[13px] text-[#1F2421] leading-relaxed space-y-3 font-inter animate-in fade-in duration-200"
 >
 	<div class="flex items-center justify-between pb-1.5 border-b border-red-200/60">
 		<div class="flex items-center gap-1.5 font-semibold text-[#DC2626]">

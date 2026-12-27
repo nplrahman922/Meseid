@@ -36,15 +36,15 @@
 	);
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-6 space-y-4 flex flex-col justify-between h-full">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-6 space-y-4 flex flex-col justify-between h-full">
 	<div class="space-y-4">
 		<div class="flex items-start justify-between gap-2">
 			<div>
-				<span class="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">Isi Ulang Instan</span>
-				<h2 class="text-base font-semibold text-[#111111] mt-0.5">Top-Up Kredit AI (USD)</h2>
+				<span class="text-[11px] font-semibold uppercase tracking-wider text-[#6B726D]">Isi Ulang Instan</span>
+				<h2 class="text-base font-semibold text-[#1F2421] mt-0.5">Top-Up Kredit AI (USD)</h2>
 			</div>
 			{#if fx}
-				<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F9FAFB] border border-[#E5E7EB] text-[#6B7280]">
+				<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#FAF9F6] border border-[#E5E5DF] text-[#6B726D]">
 					QRIS / VA
 				</span>
 			{/if}
@@ -65,7 +65,7 @@
 				</button>
 			</div>
 		{:else if wallet?.proIsUnlimited}
-			<div class="rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] p-4 space-y-2 text-xs text-[#166534]">
+			<div class="rounded-xl border border-[#D1E0D3] bg-[#EEF5F0] p-4 space-y-2 text-xs text-[#166534]">
 				<p class="font-semibold">Tidak Memerlukan Top-Up Kredit</p>
 				<p class="leading-relaxed">
 					Akun Anda berada dalam mode <strong>Pro Unlimited</strong> yang dikelola Admin. Seluruh model AI Pro serta fitur baca foto struk &amp; pesan suara berjalan tanpa batas kuota saldo.
@@ -79,19 +79,19 @@
 						type="button"
 						onclick={() => (selectedPkgCode = pkg.packageCode)}
 						class="text-left p-3 rounded-xl border transition-colors cursor-pointer {isSelected
-							? 'border-[#16A34A] bg-[#F0FDF4] ring-1 ring-[#16A34A]'
-							: 'border-[#E5E7EB] hover:border-[#D1D5DB] bg-white'}"
+							? 'border-[#16A34A] bg-[#EEF5F0] ring-1 ring-[#16A34A]'
+							: 'border-[#E5E5DF] hover:border-[#D1D5DB] bg-white'}"
 					>
 						<div class="flex items-center justify-between gap-1">
-							<span class="text-sm font-semibold text-[#111111] font-mono">${pkg.basePriceUsd.toFixed(0)}</span>
+							<span class="text-sm font-semibold text-[#1F2421] font-mono">${pkg.basePriceUsd.toFixed(0)}</span>
 							{#if pkg.bonusUsd > 0}
 								<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">+${pkg.bonusUsd.toFixed(2)}</span>
 							{/if}
 						</div>
-						<div class="text-xs font-medium text-[#111111] mt-1">
+						<div class="text-xs font-medium text-[#1F2421] mt-1">
 							Rp {pkg.priceIdr.toLocaleString('id-ID')}
 						</div>
-						<div class="text-[10px] text-[#6B7280] font-mono mt-0.5">
+						<div class="text-[10px] text-[#6B726D] font-mono mt-0.5">
 							Dapat ${pkg.creditUsdAmount.toFixed(2)} · {pkg.durationDays} hr
 						</div>
 					</button>
@@ -99,7 +99,7 @@
 			</div>
 
 			{#if selectedPkg}
-				<div class="text-xs text-[#4B5563] space-y-1 font-mono bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-3">
+				<div class="text-xs text-[#4B5563] space-y-1 font-mono bg-[#FAF9F6] border border-[#E5E5DF] rounded-xl p-3">
 					<div>Dipilih: <strong>{selectedPkg.displayName}</strong> — Rp {selectedPkg.priceIdr.toLocaleString('id-ID')}</div>
 					{#if selectedPkg.allowedPaymentChannels}
 						<div class="text-amber-700">Catatan paket $3: pembayaran via QRIS / E-Wallet (bebas biaya VA bank).</div>

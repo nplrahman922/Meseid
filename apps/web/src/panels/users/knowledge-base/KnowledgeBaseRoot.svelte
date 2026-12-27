@@ -287,7 +287,7 @@
 <div class="w-full max-w-5xl mx-auto space-y-6 pb-12">
 	<!-- Toast Notification -->
 	{#if toastMessage}
-		<div class="fixed top-6 right-6 z-50 flex items-center gap-2 px-4 py-2.5 bg-[#0E6B2B] text-white text-xs font-intel rounded-xl shadow-lg transition-all animate-bounce">
+		<div class="fixed top-6 right-6 z-50 flex items-center gap-2 px-4 py-2.5 bg-[#1D5E37] text-white text-xs font-inter rounded-xl shadow-lg transition-all animate-bounce">
 			<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<polyline points="20 6 9 17 4 12" />
 			</svg>
@@ -300,7 +300,7 @@
 
 	<!-- Error Alert -->
 	{#if errorMessage}
-		<div class="p-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-xs font-intel flex items-center justify-between">
+		<div class="p-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-xs font-inter flex items-center justify-between">
 			<span>{errorMessage}</span>
 			<button type="button" onclick={() => loadAllData()} class="underline font-medium hover:text-red-800">
 				Coba lagi

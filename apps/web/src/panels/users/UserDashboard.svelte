@@ -239,7 +239,7 @@
 <svelte:window onkeydown={handleGlobalKeydown} />
 
 <svelte:head>
-	<title>Meseid Dashboard — {currentLabel}</title>
+	<title>{currentLabel} - Meseid</title>
 </svelte:head>
 
 {#if !isAuthorized}

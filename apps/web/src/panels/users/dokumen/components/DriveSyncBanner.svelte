@@ -58,7 +58,7 @@
 	].filter((x): x is { kind: 'folder' | 'sheet' | 'archive'; label: string; url: string } => x !== null));
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 shadow-xs space-y-4">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 shadow-xs space-y-4">
 	<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 		<div class="flex items-start md:items-center gap-3.5">
 			<div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {isWorkspaceReady ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}">
@@ -72,10 +72,10 @@
 
 			<div class="space-y-1">
 				<div class="flex flex-wrap items-center gap-2">
-					<h3 class="text-sm font-semibold text-[#111111]">Google Drive &amp; Spreadsheet Pembukuan</h3>
+					<h3 class="text-sm font-semibold text-[#1F2421]">Google Drive &amp; Spreadsheet Pembukuan</h3>
 					{#if isWorkspaceReady}
-						<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
-							<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
+						<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EAEFE9] text-[#1D5E37] border border-[#D1E0D3]">
+							<span class="w-1.5 h-1.5 rounded-full bg-[#1D5E37]"></span>
 							Terhubung &amp; Sinkron
 						</span>
 					{:else if b?.binding_status === 'schema_corrupted'}
@@ -97,7 +97,7 @@
 					{/if}
 				</div>
 
-				<p class="text-xs text-[#6B7280] leading-relaxed">
+				<p class="text-xs text-[#6B726D] leading-relaxed">
 					{#if loadingStatus && !workspaceStatus}
 						Memuat status koneksi Google Drive...
 					{:else if !workspaceStatus}
@@ -124,7 +124,7 @@
 			{:else if workspaceStatus && !workspaceStatus.hasDriveScope}
 				<a
 					href="/api/auth/google?features=calendar,drive&returnUrl=/dashboard?tab=dokumen"
-					class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white transition-colors"
+					class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl bg-[#16A34A] hover:bg-[#1D5E37] text-white transition-colors"
 				>
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -138,9 +138,9 @@
 					type="button"
 					disabled={busy}
 					onclick={() => Promise.resolve(onResync?.({ scope: 'verify' })).catch(() => {})}
-					class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50"
+					class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#D1D5DB] bg-white text-[#1F2421] hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50"
 				>
-					<svg class="w-3.5 h-3.5 shrink-0 {busy ? 'animate-spin text-[#0E6B2B]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<svg class="w-3.5 h-3.5 shrink-0 {busy ? 'animate-spin text-[#1D5E37]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M21 12a9 9 0 1 1-2.64-6.36" />
 						<polyline points="21 3 21 9 15 9" />
 					</svg>
@@ -150,7 +150,7 @@
 					type="button"
 					disabled={busy}
 					onclick={() => (recoveryModalOpen = true)}
-					class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#C6F0C2] bg-[#F0FDF4] text-[#0E6B2B] hover:bg-[#DCFCE7] transition-colors cursor-pointer disabled:opacity-50"
+					class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#D1E0D3] bg-[#EEF5F0] text-[#1D5E37] hover:bg-[#D1E0D3] transition-colors cursor-pointer disabled:opacity-50"
 				>
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<polyline points="1 4 1 10 7 10" />
@@ -175,7 +175,7 @@
 					type="button"
 					disabled={busy}
 					onclick={() => onInitWorkspace?.()}
-					class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white transition-colors cursor-pointer disabled:opacity-50"
+					class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-xl bg-[#16A34A] hover:bg-[#1D5E37] text-white transition-colors cursor-pointer disabled:opacity-50"
 				>
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
@@ -188,7 +188,7 @@
 					type="button"
 					disabled={busy}
 					onclick={() => (bindModalOpen = true)}
-					class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl bg-white border border-[#D1D5DB] text-[#111111] hover:bg-gray-50 cursor-pointer"
+					class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl bg-white border border-[#D1D5DB] text-[#1F2421] hover:bg-gray-50 cursor-pointer"
 				>
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
@@ -201,14 +201,14 @@
 	</div>
 
 	{#if notice}
-		<div class="p-3 rounded-xl border text-xs leading-relaxed {noticeType === 'error' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-[#F0FDF4] border-[#DCFCE7] text-[#166534]'}">
+		<div class="p-3 rounded-xl border text-xs leading-relaxed {noticeType === 'error' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-[#EEF5F0] border-[#D1E0D3] text-[#166534]'}">
 			{notice}
 		</div>
 	{/if}
 
 	{#if driveLinks.length > 0}
-		<div class="pt-3 border-t border-[#F3F4F6] space-y-2">
-			<div class="text-[11px] font-medium text-[#6B7280]">
+		<div class="pt-3 border-t border-[#F3F3EE] space-y-2">
+			<div class="text-[11px] font-medium text-[#6B726D]">
 				Akses Cepat Lokasi File &amp; Spreadsheet Anda:
 			</div>
 			<div class="flex flex-wrap gap-2">
@@ -217,19 +217,19 @@
 						href={link.url}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#C6F0C2] hover:bg-[#F0FDF4] text-xs font-medium text-[#0E6B2B] transition-colors"
+						class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#D1E0D3] hover:bg-[#EEF5F0] text-xs font-medium text-[#1D5E37] transition-colors"
 					>
 						{#if link.kind === 'folder'}
-							<svg class="w-3.5 h-3.5 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<svg class="w-3.5 h-3.5 shrink-0 text-[#1D5E37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
 							</svg>
 						{:else if link.kind === 'archive'}
-							<svg class="w-3.5 h-3.5 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<svg class="w-3.5 h-3.5 shrink-0 text-[#1D5E37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
 								<polyline points="14 2 14 8 20 8" />
 							</svg>
 						{:else}
-							<svg class="w-3.5 h-3.5 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<svg class="w-3.5 h-3.5 shrink-0 text-[#1D5E37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
 								<line x1="3" y1="9" x2="21" y2="9" />
 								<line x1="3" y1="15" x2="21" y2="15" />
@@ -237,7 +237,7 @@
 							</svg>
 						{/if}
 						<span>{link.label}</span>
-						<svg class="w-3 h-3 shrink-0 text-[#0E6B2B]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<svg class="w-3 h-3 shrink-0 text-[#1D5E37]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<line x1="7" y1="17" x2="17" y2="7" />
 							<polyline points="7 7 17 7 17 17" />
 						</svg>

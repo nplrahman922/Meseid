@@ -16,7 +16,7 @@
 	}: Props = $props();
 </script>
 
-<div class="space-y-3 font-intel">
+<div class="space-y-3 font-inter">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<!-- Channel Filter Pills -->
 		<div class="flex items-center gap-1.5">
@@ -51,7 +51,7 @@
 				type="text"
 				bind:value={searchQuery}
 				placeholder="Cari nama, nomor, grup..."
-				class="w-full text-xs py-1.5 pl-8 pr-3 rounded-lg border border-gray-200 focus:outline-none focus:border-[#0E6B2B]"
+				class="w-full text-xs py-1.5 pl-8 pr-3 rounded-lg border border-gray-200 focus:outline-none focus:border-[#1D5E37]"
 			/>
 			<svg class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
 		</div>
@@ -62,21 +62,21 @@
 		<button
 			type="button"
 			onclick={() => onSelectCategory('all')}
-			class="text-xs px-2.5 py-1 rounded font-medium cursor-pointer {activeCategory === 'all' ? 'text-[#0E6B2B] font-semibold bg-emerald-50' : 'text-gray-500 hover:text-gray-900'}"
+			class="text-xs px-2.5 py-1 rounded font-medium cursor-pointer {activeCategory === 'all' ? 'text-[#1D5E37] font-semibold bg-emerald-50' : 'text-gray-500 hover:text-gray-900'}"
 		>
 			Semua
 		</button>
 		<button
 			type="button"
 			onclick={() => onSelectCategory('group')}
-			class="text-xs px-2.5 py-1 rounded font-medium cursor-pointer {activeCategory === 'group' ? 'text-[#0E6B2B] font-semibold bg-emerald-50' : 'text-gray-500 hover:text-gray-900'}"
+			class="text-xs px-2.5 py-1 rounded font-medium cursor-pointer {activeCategory === 'group' ? 'text-[#1D5E37] font-semibold bg-emerald-50' : 'text-gray-500 hover:text-gray-900'}"
 		>
 			Grup Usaha
 		</button>
 		<button
 			type="button"
 			onclick={() => onSelectCategory('number')}
-			class="text-xs px-2.5 py-1 rounded font-medium cursor-pointer {activeCategory === 'number' ? 'text-[#0E6B2B] font-semibold bg-emerald-50' : 'text-gray-500 hover:text-gray-900'}"
+			class="text-xs px-2.5 py-1 rounded font-medium cursor-pointer {activeCategory === 'number' ? 'text-[#1D5E37] font-semibold bg-emerald-50' : 'text-gray-500 hover:text-gray-900'}"
 		>
 			Kontak Personal
 		</button>

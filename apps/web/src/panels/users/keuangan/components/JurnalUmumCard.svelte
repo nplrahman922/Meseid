@@ -31,10 +31,10 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="flex flex-wrap items-center gap-2.5">
-			<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+			<h2 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">
 				Jurnal Umum
 			</h2>
 			{#if journals.length > 0 && (cancelledPairCount > 0 || journals.some((j) => j.kind === 'reversal'))}
@@ -44,8 +44,8 @@
 					title={hideCancelled ? 'Tampilkan transaksi batal' : 'Sembunyikan transaksi batal'}
 					aria-label={hideCancelled ? 'Tampilkan transaksi batal' : 'Sembunyikan transaksi batal'}
 					class="inline-flex items-center justify-center p-1.5 rounded-full border transition-colors cursor-pointer {hideCancelled
-						? 'bg-[#111111] text-white border-[#111111]'
-						: 'bg-white text-[#4B5563] border-[#D1D5DB] hover:bg-[#F9FAFB] hover:text-[#111111]'}"
+						? 'bg-[#1D5E37] text-white border-[#1D5E37]'
+						: 'bg-white text-[#4B5563] border-[#D1D5DB] hover:bg-[#FAF9F6] hover:text-[#1F2421]'}"
 				>
 					{#if hideCancelled}
 						<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -63,8 +63,8 @@
 				</button>
 			{/if}
 		</div>
-		<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-intel font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
-			<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
+		<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-inter font-medium bg-[#EAEFE9] text-[#1D5E37] border border-[#D1E0D3]">
+			<span class="w-1.5 h-1.5 rounded-full bg-[#1D5E37]"></span>
 			{#if cancelledPairCount > 0}
 				{activeCount} aktif · {cancelledPairCount} dibatalkan · Seimbang
 			{:else}
@@ -74,9 +74,9 @@
 	</div>
 
 	{#if loading}
-		<div class="py-6 text-center text-xs text-[#6B7280]">Memuat Jurnal Umum...</div>
+		<div class="py-6 text-center text-xs text-[#6B726D]">Memuat Jurnal Umum...</div>
 	{:else if visibleJournals.length === 0}
-		<div class="py-6 text-center text-xs text-[#6B7280]">
+		<div class="py-6 text-center text-xs text-[#6B726D]">
 			{#if journals.length > 0 && hideCancelled}
 				Semua transaksi pada rentang ini dibatalkan. Klik ikon mata di atas untuk menampilkannya.
 			{:else}
@@ -84,9 +84,9 @@
 			{/if}
 		</div>
 	{:else}
-		<div class="overflow-x-auto border-t border-[#E5E7EB] pt-2">
-			<table class="w-full text-left text-xs font-intel">
-				<thead class="text-[#6B7280] border-b border-[#E5E7EB]">
+		<div class="overflow-x-auto border-t border-[#E5E5DF] pt-2">
+			<table class="w-full text-left text-xs font-inter">
+				<thead class="text-[#6B726D] border-b border-[#E5E5DF]">
 					<tr>
 						<th class="py-2.5 px-2 font-normal">Tanggal &amp; Ref</th>
 						<th class="py-2.5 px-2 font-normal">Keterangan</th>
@@ -96,17 +96,17 @@
 						<th class="py-2.5 px-2 font-normal text-right">Aksi</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-[#F3F4F6]">
+				<tbody class="divide-y divide-[#F3F3EE]">
 					{#each visibleJournals as j (j.id)}
 						{@const debitLine = j.lines?.find((l) => l.debit > 0)}
 						{@const creditLine = j.lines?.find((l) => l.credit > 0)}
 						{@const isReversal = j.kind === 'reversal'}
 						{@const isReversed = Boolean(j.is_reversed)}
 						{@const display = formatJournalBusinessDisplay(j, journals)}
-						<tr class="{isReversal || isReversed ? 'bg-[#FAFAFA] opacity-80' : 'hover:bg-[#F9FAFB]'}">
+						<tr class="{isReversal || isReversed ? 'bg-[#FAF9F6] opacity-80' : 'hover:bg-[#FAF9F6]'}">
 							<td class="py-3 px-2 whitespace-nowrap">
-								<div class="font-medium {isReversed ? 'text-[#6B7280] line-through' : 'text-[#111111]'}">{j.tx_date}</div>
-								<div class="text-[11px] font-mono text-[#6B7280] flex flex-wrap items-center gap-1 mt-0.5">
+								<div class="font-medium {isReversed ? 'text-[#6B726D] line-through' : 'text-[#1F2421]'}">{j.tx_date}</div>
+								<div class="text-[11px] font-mono text-[#6B726D] flex flex-wrap items-center gap-1 mt-0.5">
 									<span>{j.journal_number}</span>
 									{#if display.badgeLabel}
 										<span class="px-1.5 py-0.5 rounded font-sans font-medium text-[10px] {getBadgeClass(display.badgeTone)}">
@@ -116,10 +116,10 @@
 								</div>
 							</td>
 							<td class="py-3 px-2 max-w-xs">
-								<div class="font-medium {isReversed ? 'line-through text-[#6B7280]' : 'text-[#111111]'}">
+								<div class="font-medium {isReversed ? 'line-through text-[#6B726D]' : 'text-[#1F2421]'}">
 									{display.title}
 								</div>
-								<div class="text-[11px] text-[#6B7280]">
+								<div class="text-[11px] text-[#6B726D]">
 									via {j.channel}{#if display.subNote} · {display.subNote}{/if}
 									{#if j.evidence_status === 'mismatch' && j.evidence_id && !isReversed && !isReversal}
 										<button
@@ -132,13 +132,13 @@
 									{/if}
 								</div>
 							</td>
-							<td class="py-3 px-2 {isReversed ? 'text-[#9CA3AF]' : 'text-[#111111]'}">
+							<td class="py-3 px-2 {isReversed ? 'text-[#8A918C]' : 'text-[#1F2421]'}">
 								{debitLine ? `${debitLine.account_code} ${debitLine.account_name}` : '-'}
 							</td>
-							<td class="py-3 px-2 {isReversed ? 'text-[#9CA3AF]' : 'text-[#6B7280]'}">
+							<td class="py-3 px-2 {isReversed ? 'text-[#8A918C]' : 'text-[#6B726D]'}">
 								{creditLine ? `${creditLine.account_code} ${creditLine.account_name}` : '-'}
 							</td>
-							<td class="py-3 px-2 text-right font-mono font-medium {isReversed ? 'line-through text-[#9CA3AF]' : isReversal ? 'text-slate-600' : 'text-[#111111]'}">
+							<td class="py-3 px-2 text-right font-mono font-medium {isReversed ? 'line-through text-[#8A918C]' : isReversal ? 'text-slate-600' : 'text-[#1F2421]'}">
 								{isReversal ? `-${formatRupiah(j.total_amount)}` : formatRupiah(j.total_amount)}
 							</td>
 							<td class="py-3 px-2 text-right whitespace-nowrap">

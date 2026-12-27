@@ -21,7 +21,7 @@
 	function cardStyle(item: UnifiedCalendarItem): string {
 		if (item.kind === 'pending') return 'bg-amber-50 text-amber-900 border-amber-200 hover:border-amber-400';
 		if (item.category === 'reminder') return 'bg-sky-50 text-sky-900 border-sky-200 hover:border-sky-400';
-		return 'bg-[#F0FDF4] text-[#14532D] border-[#BBF7D0] hover:border-[#16A34A]';
+		return 'bg-[#EEF5F0] text-[#14532D] border-[#D1E0D3] hover:border-[#16A34A]';
 	}
 </script>
 
@@ -39,14 +39,14 @@
 				}
 			}}
 			class="min-h-[210px] rounded-xl border p-2.5 flex flex-col justify-between cursor-pointer transition-all {isSelected
-				? 'border-[#16A34A] bg-[#F0FDF4]/60 ring-1 ring-[#16A34A]'
-				: 'border-[#E5E7EB] bg-white hover:border-[#16A34A]/50'}"
+				? 'border-[#16A34A] bg-[#EEF5F0]/60 ring-1 ring-[#16A34A]'
+				: 'border-[#E5E5DF] bg-white hover:border-[#16A34A]/50'}"
 		>
 			<div class="space-y-2.5">
-				<div class="flex items-center justify-between border-b border-[#F3F4F6] pb-2">
+				<div class="flex items-center justify-between border-b border-[#F3F3EE] pb-2">
 					<div>
-						<div class="text-[11px] font-semibold uppercase text-[#6B7280]">{DAY_HEADERS_MON_FIRST[idx]}</div>
-						<div class="text-base font-mono font-semibold {cell.isToday ? 'text-[#16A34A]' : 'text-[#111111]'}">
+						<div class="text-[11px] font-semibold uppercase text-[#6B726D]">{DAY_HEADERS_MON_FIRST[idx]}</div>
+						<div class="text-base font-mono font-semibold {cell.isToday ? 'text-[#16A34A]' : 'text-[#1F2421]'}">
 							{cell.dayNumber}
 						</div>
 					</div>
@@ -57,7 +57,7 @@
 							onQuickAddDate(cell.dateKey);
 						}}
 						title="Jadwalkan agenda pada {cell.dateKey}"
-						class="w-6 h-6 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#16A34A] hover:text-[#16A34A] text-xs font-bold text-[#374151] cursor-pointer transition-colors"
+						class="w-6 h-6 rounded-lg border border-[#E5E5DF] bg-[#FAF9F6] hover:border-[#16A34A] hover:text-[#16A34A] text-xs font-bold text-[#374151] cursor-pointer transition-colors"
 					>
 						+
 					</button>
@@ -65,7 +65,7 @@
 
 				<div class="space-y-1.5">
 					{#if cell.items.length === 0}
-						<div class="text-[11px] text-[#9CA3AF] py-5 text-center">Belum ada agenda</div>
+						<div class="text-[11px] text-[#8A918C] py-5 text-center">Belum ada agenda</div>
 					{:else}
 						{#each cell.items as ev (ev.id)}
 							<button

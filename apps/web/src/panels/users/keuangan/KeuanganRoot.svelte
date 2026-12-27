@@ -169,7 +169,7 @@
 
 <div class="w-full max-w-5xl mx-auto space-y-7 pb-14">
 	{#if infoNotice}
-		<div class="fixed bottom-6 right-6 z-50 max-w-sm flex items-start justify-between gap-3 px-4 py-3 bg-white border border-[#C6F0C2] text-[#0E6B2B] text-xs font-intel rounded-xl shadow-lg">
+		<div class="fixed bottom-6 right-6 z-50 max-w-sm flex items-start justify-between gap-3 px-4 py-3 bg-white border border-[#D1E0D3] text-[#1D5E37] text-xs font-inter rounded-xl shadow-lg">
 			<span>{infoNotice}</span>
 			<button type="button" onclick={() => (infoNotice = null)} class="font-bold cursor-pointer">✕</button>
 		</div>
@@ -178,13 +178,13 @@
 	<KeuanganHeader {businessName} {role} {dateText} />
 
 	{#if workspaceStatus?.binding?.binding_status === 'connected'}
-		<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#F0FDF4] border border-[#DCFCE7] text-xs text-[#166534]">
+		<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#EEF5F0] border border-[#D1E0D3] text-xs text-[#166534]">
 			<span>
 				Tersinkron otomatis dengan Google Drive: <strong>Drive Saya / Meseid / {workspaceStatus.businessName}</strong>
 			</span>
 			<div class="flex flex-wrap items-center gap-2 font-medium">
 				{#if workspaceStatus.binding.drive_root_folder_id}
-					<a href="https://drive.google.com/drive/folders/{workspaceStatus.binding.drive_root_folder_id}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline hover:text-[#0E6B2B]">
+					<a href="https://drive.google.com/drive/folders/{workspaceStatus.binding.drive_root_folder_id}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline hover:text-[#1D5E37]">
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
 						</svg>
@@ -197,7 +197,7 @@
 				{/if}
 				{#if workspaceStatus.binding.sheet_01_id}
 					<span>·</span>
-					<a href="https://docs.google.com/spreadsheets/d/{workspaceStatus.binding.sheet_01_id}/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline hover:text-[#0E6B2B]">
+					<a href="https://docs.google.com/spreadsheets/d/{workspaceStatus.binding.sheet_01_id}/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline hover:text-[#1D5E37]">
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
 							<line x1="3" y1="9" x2="21" y2="9" />
@@ -212,7 +212,7 @@
 				{/if}
 				{#if workspaceStatus.binding.sheet_03_id}
 					<span>·</span>
-					<a href="https://docs.google.com/spreadsheets/d/{workspaceStatus.binding.sheet_03_id}/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline hover:text-[#0E6B2B]">
+					<a href="https://docs.google.com/spreadsheets/d/{workspaceStatus.binding.sheet_03_id}/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 hover:underline hover:text-[#1D5E37]">
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
 							<line x1="3" y1="9" x2="21" y2="9" />

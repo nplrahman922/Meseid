@@ -110,7 +110,7 @@
 	}
 </script>
 
-<div class="flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-2 sm:py-6 select-none font-intel">
+<div class="flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-2 sm:py-6 select-none font-inter">
 	<!-- Hero Illustration (Matching hello-overview1.svg) -->
 	<div class="flex items-center justify-center w-full mb-6 sm:mb-8">
 		<img
@@ -121,7 +121,7 @@
 	</div>
 
 	<!-- Title & Subtitle -->
-	<h1 class="text-2xl sm:text-3xl md:text-[32px] font-intel text-[#111111] font-normal text-center mb-2.5 tracking-normal">
+	<h1 class="text-2xl sm:text-3xl md:text-[32px] font-inter text-[#1F2421] font-normal text-center mb-2.5 tracking-normal">
 		Ceritakan Tentang Bisnis Anda
 	</h1>
 	<p class="text-xs sm:text-sm text-neutral-500 text-center max-w-md px-4 mb-8 leading-relaxed">
@@ -137,7 +137,7 @@
 				<span class="text-[11px] text-neutral-400 font-normal">Ditampilkan kepada pelanggan &amp; laporan</span>
 			</label>
 			<div
-				class="relative flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-5 py-4 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20"
+				class="relative flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-5 py-4 shadow-xs transition-all focus-within:border-[#5E9375] focus-within:ring-2 focus-within:ring-[#5E9375]/20"
 			>
 				<input
 					id="business-name-input"
@@ -146,7 +146,7 @@
 					bind:this={businessInputElement}
 					onkeydown={handleKeydown}
 					placeholder="Masukkan nama bisnis atau toko Anda..."
-					class="w-full bg-transparent text-base sm:text-lg font-intel text-[#111111] placeholder:text-neutral-400 border-0 outline-none focus:outline-none focus:ring-0"
+					class="w-full bg-transparent text-base sm:text-lg font-inter text-[#1F2421] placeholder:text-neutral-400 border-0 outline-none focus:outline-none focus:ring-0"
 					autocomplete="organization"
 				/>
 			</div>
@@ -167,18 +167,18 @@
 						onclick={() => (businessType = category.id)}
 						class="flex flex-col justify-between p-4 rounded-2xl border text-left transition-all cursor-pointer select-none {
 							businessType === category.id
-								? 'border-[#5FD068] bg-[#5FD068]/10 ring-2 ring-[#5FD068]/20 shadow-xs'
+								? 'border-[#5E9375] bg-[#5E9375]/10 ring-2 ring-[#5E9375]/20 shadow-xs'
 								: 'border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50/70'
 						}"
 						role="radio"
 						aria-checked={businessType === category.id}
 					>
 						<div class="flex items-center justify-between w-full mb-1">
-							<span class="text-sm font-semibold text-[#111111] tracking-tight">
+							<span class="text-sm font-semibold text-[#1F2421] tracking-tight">
 								{category.title}
 							</span>
 							{#if businessType === category.id}
-								<span class="w-4 h-4 rounded-full bg-[#5FD068] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
+								<span class="w-4 h-4 rounded-full bg-[#5E9375] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
 									✓
 								</span>
 							{/if}
@@ -194,7 +194,7 @@
 			{#if businessType === 'lainnya'}
 				<div
 					transition:slide={{ duration: 220 }}
-					class="flex flex-col gap-4 p-4.5 sm:p-5 rounded-2xl border border-[#5FD068]/40 bg-[#5FD068]/5 mt-2 animate-in fade-in duration-200"
+					class="flex flex-col gap-4 p-4.5 sm:p-5 rounded-2xl border border-[#5E9375]/40 bg-[#5E9375]/5 mt-2 animate-in fade-in duration-200"
 				>
 					<!-- Specific Category Name -->
 					<div class="flex flex-col gap-1.5 w-full">
@@ -202,14 +202,14 @@
 							<span>Kategori Spesifik</span>
 							<span class="text-[11px] text-neutral-400 font-normal">Misal: Perawatan Hewan, Agribisnis, Pendidikan</span>
 						</label>
-						<div class="relative flex items-center w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 shadow-2xs focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20 transition-all">
+						<div class="relative flex items-center w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 shadow-2xs focus-within:border-[#5E9375] focus-within:ring-2 focus-within:ring-[#5E9375]/20 transition-all">
 							<input
 								id="custom-category-input"
 								type="text"
 								bind:value={customCategory}
 								onkeydown={handleKeydown}
 								placeholder="Masukkan nama kategori usaha Anda..."
-								class="w-full bg-transparent text-sm sm:text-base font-intel text-[#111111] placeholder:text-neutral-400 border-0 outline-none focus:outline-none focus:ring-0"
+								class="w-full bg-transparent text-sm sm:text-base font-inter text-[#1F2421] placeholder:text-neutral-400 border-0 outline-none focus:outline-none focus:ring-0"
 							/>
 						</div>
 					</div>
@@ -220,14 +220,14 @@
 							<span>Deskripsi Singkat Bisnis</span>
 							<span class="text-[11px] text-neutral-400 font-normal">Ringkasan produk atau layanan yang ditawarkan</span>
 						</label>
-						<div class="relative flex items-center w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 shadow-2xs focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20 transition-all">
+						<div class="relative flex items-center w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 shadow-2xs focus-within:border-[#5E9375] focus-within:ring-2 focus-within:ring-[#5E9375]/20 transition-all">
 							<input
 								id="business-desc-input"
 								type="text"
 								bind:value={businessDescription}
 								onkeydown={handleKeydown}
 								placeholder="Contoh: Layanan grooming hewan, penjualan pakan, dan konsultasi..."
-								class="w-full bg-transparent text-sm sm:text-base font-intel text-[#111111] placeholder:text-neutral-400 border-0 outline-none focus:outline-none focus:ring-0"
+								class="w-full bg-transparent text-sm sm:text-base font-inter text-[#1F2421] placeholder:text-neutral-400 border-0 outline-none focus:outline-none focus:ring-0"
 							/>
 						</div>
 					</div>
@@ -237,11 +237,11 @@
 	</form>
 
 	<!-- Navigation Controls (← Kembali   Lanjutkan →) -->
-	<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-intel pt-2">
+	<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-inter pt-2">
 		<button
 			type="button"
 			onclick={onBack}
-			class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
+			class="text-[#1F2421] hover:text-[#1D5E37] transition-colors cursor-pointer select-none"
 		>
 			&larr; Kembali
 		</button>
@@ -252,7 +252,7 @@
 			disabled={!isValid}
 			class={`transition-colors select-none ${
 				isValid
-					? 'text-[#111111] hover:text-[#1ED10E] cursor-pointer'
+					? 'text-[#1F2421] hover:text-[#1D5E37] cursor-pointer'
 					: 'text-neutral-300 cursor-not-allowed pointer-events-none'
 			}`}
 			title={!isNameValid ? 'Masukkan nama bisnis Anda' : !isOtherValid ? 'Masukkan kategori spesifik Anda' : 'Lanjutkan'}

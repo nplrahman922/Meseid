@@ -35,9 +35,9 @@
 	</div>
 
 	{#if loading && schedules.length === 0}
-		<div class="h-24 rounded-xl bg-[#F3F4F6] animate-pulse"></div>
+		<div class="h-24 rounded-xl bg-[#F3F3EE] animate-pulse"></div>
 	{:else if schedules.length === 0}
-		<p class="text-xs font-inter text-[#6B7280]">
+		<p class="text-xs font-inter text-[#6B726D]">
 			Belum ada jadwal mendatang yang terkonfirmasi.
 		</p>
 	{:else}

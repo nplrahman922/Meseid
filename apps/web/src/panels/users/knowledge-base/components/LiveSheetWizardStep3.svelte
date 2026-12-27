@@ -26,10 +26,10 @@
 	}: Props = $props();
 </script>
 
-<div class="space-y-3.5 text-xs font-intel">
+<div class="space-y-3.5 text-xs font-inter">
 	<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Judul Sumber</span>
+			<span class="font-medium text-[#1F2421]">Judul Sumber</span>
 			<input
 				type="text"
 				value={titleInput}
@@ -39,7 +39,7 @@
 			/>
 		</label>
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Kategori</span>
+			<span class="font-medium text-[#1F2421]">Kategori</span>
 			<input
 				type="text"
 				value={categoryInput}
@@ -52,12 +52,12 @@
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 		<div class="space-y-1">
-			<span class="font-medium text-[#111111] block">Visibilitas Data</span>
+			<span class="font-medium text-[#1F2421] block">Visibilitas Data</span>
 			<div class="flex gap-2">
 				<button
 					type="button"
 					onclick={() => onChangeIsInternal(false)}
-					class="flex-1 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer {!isInternal ? 'border-[#0E6B2B] bg-[#F0FDF4] text-[#0E6B2B]' : 'border-[#D1D5DB] bg-white text-[#4B5563]'}"
+					class="flex-1 px-3 py-2 rounded-xl border text-xs font-medium cursor-pointer {!isInternal ? 'border-[#1D5E37] bg-[#EEF5F0] text-[#1D5E37]' : 'border-[#D1D5DB] bg-white text-[#4B5563]'}"
 				>
 					Publik (Pelanggan)
 				</button>
@@ -72,7 +72,7 @@
 		</div>
 
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Pembaruan Otomatis (TTL)</span>
+			<span class="font-medium text-[#1F2421]">Pembaruan Otomatis (TTL)</span>
 			<select
 				value={syncTtlSeconds}
 				onchange={(e) => onChangeSyncTtl(Number((e.currentTarget as HTMLSelectElement).value))}
@@ -88,7 +88,7 @@
 	</div>
 
 	<label class="block space-y-1">
-		<span class="font-medium text-[#111111]">Aturan Interpretasi Data untuk AI (Opsional)</span>
+		<span class="font-medium text-[#1F2421]">Aturan Interpretasi Data untuk AI (Opsional)</span>
 		<textarea
 			rows="3"
 			value={aiInstructions}

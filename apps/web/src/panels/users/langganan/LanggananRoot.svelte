@@ -246,7 +246,7 @@
 	/>
 
 	{#if lastCheckout || activePendingOrderId}
-		<div class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+		<div class="bg-[#EEF5F0] border border-[#D1E0D3] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
 			<div class="space-y-0.5 text-[#14532D] font-mono">
 				<div class="font-semibold flex items-center gap-2">
 					<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
@@ -277,7 +277,7 @@
 						href={lastCheckout.redirectUrl}
 						target="_blank"
 						rel="noopener"
-						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white font-medium"
+						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#16A34A] hover:bg-[#1D5E37] text-white font-medium"
 					>
 						<span>Buka Halaman Bayar Midtrans</span>
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -317,12 +317,12 @@
 				onClose={closeCopilotDrawer}
 			/>
 		{:else if isMaintenanceOrUnconfigured}
-			<div class="flex-1 min-h-0 p-5 flex items-center justify-center bg-[#F7FAF8]">
-				<div class="bg-white border border-[#E5E7EB] rounded-2xl p-6 text-center space-y-3 shadow-2xs">
+			<div class="flex-1 min-h-0 p-5 flex items-center justify-center bg-[#EEF5F0]">
+				<div class="bg-white border border-[#E5E5DF] rounded-2xl p-6 text-center space-y-3 shadow-2xs">
 					<div class="flex justify-center">
 						<CopilotMascotAvatar mood="sleepy" size="lg" />
 					</div>
-					<div class="text-sm font-inter font-bold text-[#111111]">
+					<div class="text-sm font-inter font-bold text-[#1F2421]">
 						{status?.lockReason === 'DISABLED_BY_ADMIN'
 							? 'Mesi Sedang Istirahat (Maintenance)'
 							: 'Model AI Belum Dikonfigurasi'}
@@ -335,12 +335,12 @@
 				</div>
 			</div>
 		{:else}
-			<div class="px-4 py-2 bg-[#F0FDF4]/70 border-b border-[#DCFCE7] flex items-center justify-between text-[11px] font-inter text-[#374151] shrink-0">
-				<span class="font-semibold text-[#0E6B2B]">
+			<div class="px-4 py-2 bg-[#EEF5F0]/70 border-b border-[#D1E0D3] flex items-center justify-between text-[11px] font-inter text-[#374151] shrink-0">
+				<span class="font-semibold text-[#1D5E37]">
 					Konteks: {tabDisplayNames[activeTab] || activeTab}
 				</span>
 				{#if status}
-					<span class="font-medium text-[#15803D]">
+					<span class="font-medium text-[#1D5E37]">
 						Kuota Pro: {status.dailyRemaining} / {status.dailyLimit}
 					</span>
 				{/if}

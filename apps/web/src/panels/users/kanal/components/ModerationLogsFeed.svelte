@@ -28,7 +28,7 @@
 		</div>
 	{/if}
 
-	<div class="rounded-xl border border-[#E5E7EB] divide-y divide-[#F3F4F6] bg-white">
+	<div class="rounded-xl border border-[#E5E5DF] divide-y divide-[#F3F3EE] bg-white">
 		{#if isLoading}
 			<div class="py-8 text-center text-xs text-gray-400">
 				Memuat riwayat log pelanggaran...
@@ -39,10 +39,10 @@
 			</div>
 		{:else}
 			{#each logs as log (log.id)}
-				<div class="p-4 space-y-2 text-xs hover:bg-[#FAFAFA] transition-colors">
+				<div class="p-4 space-y-2 text-xs hover:bg-[#FAF9F6] transition-colors">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex flex-wrap items-center gap-1.5">
-							<span class="font-semibold text-[#111111]">
+							<span class="font-semibold text-[#1F2421]">
 								{log.sender_name || log.sender_id}
 							</span>
 							<span class="text-gray-400">({log.sender_id})</span>

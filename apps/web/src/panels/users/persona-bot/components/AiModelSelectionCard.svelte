@@ -208,14 +208,14 @@
 	});
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs relative">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs relative">
 	<!-- Header -->
 	<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 		<div>
-			<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+			<h2 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">
 				Pilihan Model AI Bot
 			</h2>
-			<p class="text-xs text-[#6B7280] mt-0.5">
+			<p class="text-xs text-[#6B726D] mt-0.5">
 				Atur model AI terpisah untuk asisten bisnis Anda dan layanan pelanggan toko.
 			</p>
 		</div>
@@ -230,7 +230,7 @@
 				{/if}
 			</span>
 			{#if isSaving}
-				<span class="text-xs text-[#0E6B2B] animate-pulse font-medium">Menyimpan...</span>
+				<span class="text-xs text-[#1D5E37] animate-pulse font-medium">Menyimpan...</span>
 			{/if}
 		</div>
 	</div>
@@ -240,7 +240,7 @@
 		<div class="flex gap-6">
 			<button
 				type="button"
-				class="pb-2.5 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2 {activeTab === 'assistant' ? 'border-[#0E6B2B] text-[#0E6B2B] font-semibold' : 'border-transparent text-gray-500 hover:text-gray-900'}"
+				class="pb-2.5 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2 {activeTab === 'assistant' ? 'border-[#1D5E37] text-[#1D5E37] font-semibold' : 'border-transparent text-gray-500 hover:text-gray-900'}"
 				onclick={() => activeTab = 'assistant'}
 			>
 				<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -251,7 +251,7 @@
 			</button>
 			<button
 				type="button"
-				class="pb-2.5 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2 {activeTab === 'admin' ? 'border-[#0E6B2B] text-[#0E6B2B] font-semibold' : 'border-transparent text-gray-500 hover:text-gray-900'}"
+				class="pb-2.5 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer flex items-center gap-2 {activeTab === 'admin' ? 'border-[#1D5E37] text-[#1D5E37] font-semibold' : 'border-transparent text-gray-500 hover:text-gray-900'}"
 				onclick={() => activeTab = 'admin'}
 			>
 				<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -287,7 +287,7 @@
 		{#each models as model (model.model_id)}
 			{@const isSelected = isCurrentSelected(model)}
 			<div
-				class="group relative rounded-xl border p-4 transition-all duration-200 {isSelected ? 'border-[#0E6B2B] bg-emerald-50/20 ring-1 ring-[#0E6B2B]' : 'border-[#E5E7EB] bg-white hover:border-gray-300'} {!isModelAvailable(model) ? 'opacity-75 bg-gray-50/60' : 'cursor-pointer'}"
+				class="group relative rounded-xl border p-4 transition-all duration-200 {isSelected ? 'border-[#1D5E37] bg-emerald-50/20 ring-1 ring-[#1D5E37]' : 'border-[#E5E5DF] bg-white hover:border-gray-300'} {!isModelAvailable(model) ? 'opacity-75 bg-gray-50/60' : 'cursor-pointer'}"
 				onclick={() => handleSelectModel(model)}
 				role="radio"
 				aria-checked={isSelected}
@@ -298,7 +298,7 @@
 				<!-- Top Bar: Badge & Radio -->
 				<div class="flex items-center justify-between gap-2 mb-2">
 					<div class="flex items-center gap-1.5 flex-wrap">
-						<span class="text-xs font-intel font-semibold text-[#111111]">{model.name}</span>
+						<span class="text-xs font-inter font-semibold text-[#1F2421]">{model.name}</span>
 						{#if model.badge}
 							<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium {model.tier === 'free' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-blue-50 text-blue-800 border border-blue-200'}">
 								{model.badge}
@@ -315,11 +315,11 @@
 					<!-- Bullet Radio Indicator (Selalu tampil konsisten dan responsif saat dipencet) -->
 					<div class="flex items-center">
 						<div
-							class="h-4 w-4 rounded-full border flex items-center justify-center transition-all {isSelected ? 'border-[#0E6B2B] bg-white ring-2 ring-[#0E6B2B]/25 shadow-xs' : 'border-gray-300 bg-white group-hover:border-gray-400'}"
+							class="h-4 w-4 rounded-full border flex items-center justify-center transition-all {isSelected ? 'border-[#1D5E37] bg-white ring-2 ring-[#1D5E37]/25 shadow-xs' : 'border-gray-300 bg-white group-hover:border-gray-400'}"
 							aria-hidden="true"
 						>
 							{#if isSelected}
-								<div class="h-2 w-2 rounded-full bg-[#0E6B2B] transition-transform"></div>
+								<div class="h-2 w-2 rounded-full bg-[#1D5E37] transition-transform"></div>
 							{/if}
 						</div>
 					</div>

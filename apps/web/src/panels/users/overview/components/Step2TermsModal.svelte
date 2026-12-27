@@ -41,20 +41,20 @@
 
 		<!-- Modal Container -->
 		<div
-			class="relative w-full max-w-3xl max-h-[88vh] bg-white rounded-[28px] shadow-2xl border border-neutral-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-10 font-intel select-none"
+			class="relative w-full max-w-3xl max-h-[88vh] bg-white rounded-[28px] shadow-2xl border border-neutral-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-10 font-inter select-none"
 		>
 			<!-- Modal Header -->
 			<div class="px-6 sm:px-8 py-5 border-b border-neutral-100 flex items-start justify-between bg-neutral-50/70">
 				<div class="space-y-1">
-					<div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#5FD068]/15 text-[#189b05] text-[11px] font-intel font-medium border border-[#5FD068]/25">
+					<div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#5E9375]/15 text-[#189b05] text-[11px] font-inter font-medium border border-[#5E9375]/25">
 						<span>Ketentuan Resmi</span>
 						<span>&bull;</span>
 						<span>Ketentuan Layanan &amp; Kebijakan Penggunaan</span>
 					</div>
-					<h3 id="terms-modal-title" class="text-xl sm:text-2xl font-intel font-semibold text-neutral-900 tracking-tight">
+					<h3 id="terms-modal-title" class="text-xl sm:text-2xl font-inter font-semibold text-neutral-900 tracking-tight">
 						Ketentuan Layanan &amp; Kebijakan Integrasi Bot
 					</h3>
-					<p class="text-xs font-intel text-neutral-500">
+					<p class="text-xs font-inter text-neutral-500">
 						AI Helper Bisnis oleh Meseid.company &bull; Diperbarui terakhir: Oktober 2026
 					</p>
 				</div>
@@ -72,7 +72,7 @@
 			</div>
 
 			<!-- Scrollable Modal Content -->
-			<div class="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-6 text-sm text-neutral-700 leading-relaxed font-intel select-text">
+			<div class="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-6 text-sm text-neutral-700 leading-relaxed font-inter select-text">
 				<!-- Preamble / Summary -->
 				<div class="p-4 rounded-2xl bg-neutral-100/80 border border-neutral-200 text-xs sm:text-sm text-neutral-700 leading-relaxed">
 					Ketentuan Layanan ini (&ldquo;Ketentuan&rdquo;) mengatur penggunaan <strong>Meseid</strong> beserta platform <strong>AI Helper Bisnis</strong> (&ldquo;Layanan&rdquo;) yang dioperasikan oleh <strong>Meseid.company</strong>. Dengan menghubungkan bot, mengakses platform, atau mencentang kotak persetujuan, Anda menyatakan telah membaca, memahami, dan menyetujui Ketentuan ini. Jika tidak setuju, mohon untuk tidak melanjutkan.
@@ -207,7 +207,7 @@
 
 			<!-- Modal Footer -->
 			<div class="px-6 sm:px-8 py-4 border-t border-neutral-100 bg-neutral-50/70 flex items-center justify-between">
-				<span class="text-xs font-intel text-neutral-400 hidden sm:inline">
+				<span class="text-xs font-inter text-neutral-400 hidden sm:inline">
 					Tekan Esc untuk menutup
 				</span>
 
@@ -215,14 +215,14 @@
 					<button
 						type="button"
 						onclick={onClose}
-						class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-intel text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 transition-colors cursor-pointer"
+						class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-inter text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 transition-colors cursor-pointer"
 					>
 						Tutup
 					</button>
 					<button
 						type="button"
 						onclick={handleAgree}
-						class="px-6 py-2.5 rounded-full text-xs sm:text-sm font-intel font-normal bg-[#5FD068] hover:bg-[#4ebb57] text-white shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+						class="px-6 py-2.5 rounded-full text-xs sm:text-sm font-inter font-normal bg-[#5E9375] hover:bg-[#4ebb57] text-white shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
 					>
 						<span>Saya Setuju dengan Ketentuan</span>
 						<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

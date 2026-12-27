@@ -130,15 +130,15 @@
 		></button>
 
 		<div
-			class="relative z-10 w-full max-w-3xl bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+			class="relative z-10 w-full max-w-3xl bg-white rounded-2xl border border-[#E5E5DF] shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="help-center-title"
 		>
 			<!-- Modal Header -->
-			<div class="px-5 sm:px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-3 bg-[#FAFAFA]">
+			<div class="px-5 sm:px-6 py-4 border-b border-[#E5E5DF] flex items-center justify-between gap-3 bg-[#FAF9F6]">
 				<div class="flex items-center gap-2.5">
-					<div class="w-9 h-9 rounded-xl bg-[#E8F9E6] border border-[#C6F0C2] text-[#0E6B2B] flex items-center justify-center shrink-0">
+					<div class="w-9 h-9 rounded-xl bg-[#EAEFE9] border border-[#D1E0D3] text-[#1D5E37] flex items-center justify-center shrink-0">
 						<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<circle cx="12" cy="12" r="10" />
 							<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
@@ -146,10 +146,10 @@
 						</svg>
 					</div>
 					<div>
-						<h2 id="help-center-title" class="text-base font-intel font-semibold text-[#111111]">
+						<h2 id="help-center-title" class="text-base font-inter font-semibold text-[#1F2421]">
 							Pusat Bantuan Meseid
 						</h2>
-						<p class="text-xs font-inter text-[#6B7280]">
+						<p class="text-xs font-inter text-[#6B726D]">
 							Pilih topik panduan cepat atau chat langsung ke Bot Telegram resmi Meseid.
 						</p>
 					</div>
@@ -157,7 +157,7 @@
 				<button
 					type="button"
 					onclick={onClose}
-					class="p-1.5 rounded-lg text-[#6B7280] hover:text-[#111111] hover:bg-gray-100 transition-colors cursor-pointer"
+					class="p-1.5 rounded-lg text-[#6B726D] hover:text-[#1F2421] hover:bg-gray-100 transition-colors cursor-pointer"
 					aria-label="Tutup bantuan"
 				>
 					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -171,7 +171,7 @@
 			<div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
 				<!-- Search Input -->
 				<div class="relative">
-					<svg class="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<svg class="w-4 h-4 text-[#8A918C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<circle cx="11" cy="11" r="8" />
 						<line x1="21" y1="21" x2="16.65" y2="16.65" />
 					</svg>
@@ -179,7 +179,7 @@
 						type="text"
 						bind:value={searchQuery}
 						placeholder="Cari bantuan (misal: Telegram, Knowledge Base, Persona, Laporan)..."
-						class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-inter bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+						class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-inter bg-white border border-[#E5E5DF] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 					/>
 				</div>
 
@@ -187,7 +187,7 @@
 					<!-- Topic List -->
 					<div class="md:col-span-2 space-y-1.5">
 						{#if filteredTopics.length === 0}
-							<p class="text-xs text-[#6B7280] p-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB]">
+							<p class="text-xs text-[#6B726D] p-3 bg-[#FAF9F6] rounded-xl border border-[#E5E5DF]">
 								Topik tidak ditemukan. Coba hubungi Bot Telegram Meseid di bawah.
 							</p>
 						{:else}
@@ -196,8 +196,8 @@
 									type="button"
 									onclick={() => (selectedTopicId = topic.id)}
 									class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-inter transition-colors cursor-pointer border {activeTopic?.id === topic.id
-										? 'bg-[#E8F9E6] border-[#C6F0C2] text-[#0E6B2B] font-semibold'
-										: 'bg-white border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]'}"
+										? 'bg-[#EAEFE9] border-[#D1E0D3] text-[#1D5E37] font-semibold'
+										: 'bg-white border-[#E5E5DF] text-[#374151] hover:bg-[#FAF9F6]'}"
 								>
 									{topic.question}
 								</button>
@@ -208,15 +208,15 @@
 					<!-- Interactive Answer Panel -->
 					<div class="md:col-span-3">
 						{#if activeTopic}
-							<div class="rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-4 sm:p-5 space-y-3.5 h-full flex flex-col justify-between">
+							<div class="rounded-2xl border border-[#E5E5DF] bg-[#FAF9F6] p-4 sm:p-5 space-y-3.5 h-full flex flex-col justify-between">
 								<div class="space-y-3">
-									<div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#0E6B2B] bg-white border border-[#C6F0C2] px-2.5 py-0.5 rounded-full">
+									<div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1D5E37] bg-white border border-[#D1E0D3] px-2.5 py-0.5 rounded-full">
 										<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 											<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
 										</svg>
 										<span>Panduan Asisten Meseid</span>
 									</div>
-									<h3 class="text-sm font-semibold text-[#111111] leading-snug">
+									<h3 class="text-sm font-semibold text-[#1F2421] leading-snug">
 										{activeTopic.question}
 									</h3>
 									<p class="text-xs text-[#4B5563] leading-relaxed">
@@ -230,7 +230,7 @@
 								</div>
 
 								{#if activeTopic.targetTab && onNavigateTab}
-									<div class="pt-3 border-t border-[#E5E7EB]">
+									<div class="pt-3 border-t border-[#E5E5DF]">
 										<button
 											type="button"
 											onclick={() => jumpToTab(activeTopic?.targetTab)}
@@ -250,7 +250,7 @@
 				</div>
 
 				<!-- Direct Telegram Bot Support Banner -->
-				<div class="rounded-2xl border border-[#C6F0C2] bg-[#F0FDF4] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+				<div class="rounded-2xl border border-[#D1E0D3] bg-[#EEF5F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 					<div class="flex items-start gap-3">
 						<div class="w-9 h-9 rounded-xl bg-[#16A34A] text-white flex items-center justify-center shrink-0 mt-0.5">
 							<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -272,7 +272,7 @@
 						href={SUPPORT_TELEGRAM_URL}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
+						class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#1D5E37] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition-colors"
 					>
 						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<line x1="22" y1="2" x2="11" y2="13" />

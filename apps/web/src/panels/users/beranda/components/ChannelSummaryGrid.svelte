@@ -36,12 +36,12 @@
 				{/if}
 			</div>
 
-			<div class="text-xs font-intel text-[#6B7280] leading-relaxed">
+			<div class="text-xs font-inter text-[#6B726D] leading-relaxed">
 				{item.detail}
 			</div>
 
 			{#if item.badgeText}
-				<div class="text-[11px] font-intel text-[#4B5563]">
+				<div class="text-[11px] font-inter text-[#4B5563]">
 					{item.badgeText}
 				</div>
 			{/if}

@@ -33,7 +33,7 @@
 <header class="w-full space-y-4">
 	<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
 		<div class="space-y-1">
-			<h1 class="text-xl sm:text-2xl font-inter font-semibold text-[#1F2421] tracking-tight">
+			<h1 class="text-xl sm:text-2xl font-inter font-semibold text-[#1F2421] tabular-nums tracking-tight">
 				{getGreeting()}, {businessName}
 			</h1>
 			<p class="text-[13px] font-inter text-[#6B726D]">

@@ -131,15 +131,15 @@
 			aria-label="Tutup"
 		></button>
 
-		<div class="relative w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-xl space-y-4">
+		<div class="relative w-full max-w-md bg-white rounded-2xl border border-[#E5E5DF] p-6 shadow-xl space-y-4">
 			<div class="flex items-center justify-between">
-				<h3 class="text-base font-intel font-semibold text-[#111111]">
+				<h3 class="text-base font-inter font-semibold text-[#1F2421]">
 					{step === 'input_phone' ? 'Atur Nomor WhatsApp Owner' : 'Verifikasi Kode OTP'}
 				</h3>
 				<button
 					type="button"
 					onclick={onClose}
-					class="p-1 text-[#9CA3AF] hover:text-[#111111] rounded-lg transition-colors cursor-pointer"
+					class="p-1 text-[#8A918C] hover:text-[#1F2421] rounded-lg transition-colors cursor-pointer"
 					aria-label="Tutup modal"
 				>
 					<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -154,13 +154,13 @@
 				</p>
 
 				{#if currentPhone}
-					<div class="text-[11px] font-intel text-[#6B7280] bg-[#F9FAFB] p-2.5 rounded-xl border border-[#E5E7EB]">
-						Nomor aktif saat ini: <span class="font-semibold text-[#111111]">+{currentPhone}</span>
+					<div class="text-[11px] font-inter text-[#6B726D] bg-[#FAF9F6] p-2.5 rounded-xl border border-[#E5E5DF]">
+						Nomor aktif saat ini: <span class="font-semibold text-[#1F2421]">+{currentPhone}</span>
 					</div>
 				{/if}
 
 				<div class="space-y-1.5">
-					<label for="wa-owner-phone-input" class="block text-xs font-intel font-medium text-[#111111]">
+					<label for="wa-owner-phone-input" class="block text-xs font-inter font-medium text-[#1F2421]">
 						Nomor WhatsApp Baru
 					</label>
 					<input
@@ -168,16 +168,16 @@
 						type="tel"
 						bind:value={phoneInput}
 						placeholder="Contoh: 081234567890 atau 6281234567890"
-						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none focus:border-[#0E6B2B]"
+						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5DF] rounded-xl text-xs sm:text-sm font-inter text-[#1F2421] focus:outline-none focus:border-[#1D5E37]"
 					/>
 				</div>
 			{:else}
 				<p class="text-xs font-inter text-[#4B5563] leading-relaxed">
-					Kode OTP 6-digit telah dikirimkan ke WhatsApp nomor <span class="font-semibold text-[#111111]">+{normalizePhoneInput(phoneInput)}</span>.
+					Kode OTP 6-digit telah dikirimkan ke WhatsApp nomor <span class="font-semibold text-[#1F2421]">+{normalizePhoneInput(phoneInput)}</span>.
 				</p>
 
 				<div class="space-y-1.5">
-					<label for="wa-otp-code-input" class="block text-xs font-intel font-medium text-[#111111]">
+					<label for="wa-otp-code-input" class="block text-xs font-inter font-medium text-[#1F2421]">
 						Kode Verifikasi (6 Digit)
 					</label>
 					<input
@@ -186,27 +186,27 @@
 						maxlength="6"
 						bind:value={otpCode}
 						placeholder="000000"
-						class="w-full px-3.5 py-2.5 text-center tracking-[0.5em] bg-white border border-[#E5E7EB] rounded-xl text-lg font-mono font-bold text-[#111111] focus:outline-none focus:border-[#0E6B2B]"
+						class="w-full px-3.5 py-2.5 text-center tracking-[0.5em] bg-white border border-[#E5E5DF] rounded-xl text-lg font-mono font-bold text-[#1F2421] focus:outline-none focus:border-[#1D5E37]"
 					/>
 				</div>
 
-				<div class="flex items-center justify-between text-xs font-intel">
+				<div class="flex items-center justify-between text-xs font-inter">
 					<button
 						type="button"
 						onclick={() => (step = 'input_phone')}
-						class="text-[#4B5563] hover:text-[#111111] underline cursor-pointer"
+						class="text-[#4B5563] hover:text-[#1F2421] underline cursor-pointer"
 					>
 						Ubah nomor
 					</button>
 
 					{#if countdown > 0}
-						<span class="text-[#9CA3AF]">Kirim ulang dalam {countdown}s</span>
+						<span class="text-[#8A918C]">Kirim ulang dalam {countdown}s</span>
 					{:else}
 						<button
 							type="button"
 							onclick={handleSendOtp}
 							disabled={isSubmitting}
-							class="text-[#0E6B2B] hover:text-[#0A4D1F] font-medium underline cursor-pointer"
+							class="text-[#1D5E37] hover:text-[#0A4D1F] font-medium underline cursor-pointer"
 						>
 							Kirim ulang OTP
 						</button>
@@ -225,7 +225,7 @@
 					type="button"
 					onclick={onClose}
 					disabled={isSubmitting}
-					class="px-4 py-2 text-xs font-intel font-medium text-[#4B5563] hover:text-[#111111] transition-colors cursor-pointer"
+					class="px-4 py-2 text-xs font-inter font-medium text-[#4B5563] hover:text-[#1F2421] transition-colors cursor-pointer"
 				>
 					Batal
 				</button>
@@ -235,7 +235,7 @@
 						type="button"
 						onclick={handleSendOtp}
 						disabled={!phoneInput.trim() || isSubmitting}
-						class="px-4 py-2 text-xs font-intel font-medium text-white bg-[#0E6B2B] hover:bg-[#0A4D1F] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+						class="px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#0A4D1F] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
 					>
 						{isSubmitting ? 'Mengirim...' : 'Kirim Kode OTP'}
 					</button>
@@ -244,7 +244,7 @@
 						type="button"
 						onclick={handleVerifyOtp}
 						disabled={otpCode.trim().length !== 6 || isSubmitting}
-						class="px-4 py-2 text-xs font-intel font-medium text-white bg-[#0E6B2B] hover:bg-[#0A4D1F] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+						class="px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#0A4D1F] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
 					>
 						{isSubmitting ? 'Memverifikasi...' : 'Verifikasi & Simpan'}
 					</button>

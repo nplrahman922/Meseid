@@ -66,13 +66,13 @@
 	</div>
 
 	{#if loading && !summary}
-		<div class="h-44 rounded-xl bg-[#F3F4F6] animate-pulse"></div>
+		<div class="h-44 rounded-xl bg-[#F3F3EE] animate-pulse"></div>
 	{:else}
 		<div class="space-y-1">
-			<div class="text-2xl sm:text-3xl font-intel font-normal text-[#111111]">
+			<div class="text-2xl sm:text-3xl font-inter font-normal text-[#1F2421] tabular-nums">
 				{formatRupiah(summary?.surplus ?? 0)}
 			</div>
-			<p class="text-xs font-inter text-[#6B7280]">
+			<p class="text-xs font-inter text-[#6B726D]">
 				Masuk {formatRupiah(summary?.totalIncome ?? 0)} · Keluar {formatRupiah(summary?.totalExpense ?? 0)}
 			</p>
 		</div>
@@ -90,7 +90,7 @@
 				{/each}
 			</div>
 
-			<div class="w-full flex justify-between gap-2 px-1 text-center text-xs font-inter text-[#6B7280]">
+			<div class="w-full flex justify-between gap-2 px-1 text-center text-xs font-inter text-[#6B726D]">
 				{#each days as d (d.dayCode)}
 					<div class="flex-1">{d.dayCode}</div>
 				{/each}
@@ -98,7 +98,7 @@
 		</div>
 
 		{#if !hasAnyFlow}
-			<p class="text-xs font-inter text-[#6B7280]">
+			<p class="text-xs font-inter text-[#6B726D]">
 				Belum ada mutasi kas tercatat pada minggu ini. Catat lewat chat WhatsApp/Telegram atau menu Keuangan.
 			</p>
 		{/if}

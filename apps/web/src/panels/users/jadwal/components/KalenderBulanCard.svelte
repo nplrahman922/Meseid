@@ -92,7 +92,7 @@
 	}
 </script>
 
-<section class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5">
+<section class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5">
 	<CalendarToolbar
 		{viewMode}
 		{filterMode}
@@ -135,7 +135,7 @@
 				/>
 			{/if}
 
-			<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono text-[#6B7280]">
+			<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono text-[#6B726D]">
 				<div class="flex flex-wrap items-center gap-4">
 					<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-[#16A34A]"></span> Terkonfirmasi</span>
 					<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-sky-500"></span> Pengingat Internal</span>

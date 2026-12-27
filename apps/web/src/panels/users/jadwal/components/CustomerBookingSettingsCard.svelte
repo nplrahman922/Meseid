@@ -43,13 +43,13 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5">
-	<div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#F3F4F6] pb-4">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5">
+	<div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#F3F3EE] pb-4">
 		<div class="space-y-1">
-			<h2 class="text-sm sm:text-base font-semibold text-[#111111]">
+			<h2 class="text-sm sm:text-base font-semibold text-[#1F2421]">
 				Penerimaan Permohonan Reservasi Pelanggan
 			</h2>
-			<p class="text-xs text-[#6B7280]">
+			<p class="text-xs text-[#6B726D]">
 				Kendalikan apakah asisten WhatsApp &amp; Telegram diizinkan menerima pengajuan janji temu atau pemesanan slot dari pelanggan.
 			</p>
 		</div>
@@ -73,15 +73,15 @@
 						: 'translate-x-0'}"
 				></span>
 			</span>
-			<span class="text-xs font-semibold text-[#111111]">{enabled ? 'Aktif' : 'Nonaktif'}</span>
+			<span class="text-xs font-semibold text-[#1F2421]">{enabled ? 'Aktif' : 'Nonaktif'}</span>
 		</button>
 	</div>
 
 	{#if enabled}
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-			<div class="space-y-3 bg-[#F9FAFB] rounded-xl p-4 border border-[#E5E7EB]">
-				<div class="text-xs font-semibold text-[#111111]">Alur Notifikasi Reservasi</div>
-				<label class="flex items-start gap-2.5 text-xs text-[#111111] cursor-pointer">
+			<div class="space-y-3 bg-[#FAF9F6] rounded-xl p-4 border border-[#E5E5DF]">
+				<div class="text-xs font-semibold text-[#1F2421]">Alur Notifikasi Reservasi</div>
+				<label class="flex items-start gap-2.5 text-xs text-[#1F2421] cursor-pointer">
 					<input
 						type="checkbox"
 						bind:checked={notifyOwner}
@@ -89,13 +89,13 @@
 					/>
 					<span>
 						<strong>Beri Tahu Pemilik Usaha</strong>
-						<span class="block text-[11px] text-[#6B7280] mt-0.5">
+						<span class="block text-[11px] text-[#6B726D] mt-0.5">
 							Kirim ringkasan permohonan baru langsung ke chat Anda.
 						</span>
 					</span>
 				</label>
 
-				<label class="flex items-start gap-2.5 text-xs text-[#111111] cursor-pointer">
+				<label class="flex items-start gap-2.5 text-xs text-[#1F2421] cursor-pointer">
 					<input
 						type="checkbox"
 						bind:checked={notifyCustomerOnDecision}
@@ -103,18 +103,18 @@
 					/>
 					<span>
 						<strong>Konfirmasi Otomatis ke Pelanggan</strong>
-						<span class="block text-[11px] text-[#6B7280] mt-0.5">
+						<span class="block text-[11px] text-[#6B726D] mt-0.5">
 							Kirim pesan konfirmasi otomatis saat Anda menyetujui atau menolak permohonan di antrean.
 						</span>
 					</span>
 				</label>
 			</div>
 
-			<div class="space-y-3 bg-[#F9FAFB] rounded-xl p-4 border border-[#E5E7EB]">
+			<div class="space-y-3 bg-[#FAF9F6] rounded-xl p-4 border border-[#E5E5DF]">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<span class="text-xs font-semibold text-[#111111]">Kanal Notifikasi Pemilik Usaha</span>
+					<span class="text-xs font-semibold text-[#1F2421]">Kanal Notifikasi Pemilik Usaha</span>
 					<div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
-						<span class="px-2 py-0.5 rounded-full border {settings.channels?.whatsappConnected ? 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]' : 'bg-gray-100 text-gray-500 border-gray-200'}">
+						<span class="px-2 py-0.5 rounded-full border {settings.channels?.whatsappConnected ? 'bg-[#EEF5F0] text-[#1D5E37] border-[#D1E0D3]' : 'bg-gray-100 text-gray-500 border-gray-200'}">
 							WA: {settings.channels?.whatsappConnected ? (settings.channels.ownerPhone || 'Terhubung') : 'Belum terhubung'}
 						</span>
 						<span class="px-2 py-0.5 rounded-full border {settings.channels?.telegramConnected ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-gray-100 text-gray-500 border-gray-200'}">
@@ -130,18 +130,18 @@
 							disabled={!notifyOwner}
 							onclick={() => (notifyChannel = ch.id)}
 							class="text-left p-2.5 rounded-xl border transition-all cursor-pointer disabled:opacity-50 {notifyChannel === ch.id
-								? 'border-[#16A34A] bg-[#F0FDF4] ring-1 ring-[#16A34A]'
-								: 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'}"
+								? 'border-[#16A34A] bg-[#EEF5F0] ring-1 ring-[#16A34A]'
+								: 'border-[#E5E5DF] bg-white hover:border-[#D1D5DB]'}"
 						>
-							<div class="font-semibold text-[#111111]">{ch.title}</div>
-							<div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">{ch.desc}</div>
+							<div class="font-semibold text-[#1F2421]">{ch.title}</div>
+							<div class="text-[11px] text-[#6B726D] mt-0.5 leading-snug">{ch.desc}</div>
 						</button>
 					{/each}
 				</div>
 			</div>
 		</div>
 	{:else}
-		<p class="text-xs text-[#6B7280] bg-[#F9FAFB] rounded-xl px-4 py-3 border border-[#E5E7EB] leading-relaxed">
+		<p class="text-xs text-[#6B726D] bg-[#FAF9F6] rounded-xl px-4 py-3 border border-[#E5E5DF] leading-relaxed">
 			Saat dinonaktifkan, asisten Admin Toko tidak akan mengarahkan pesan pelanggan menjadi permohonan reservasi jadwal — sesuai untuk toko produk fisik atau saat slot reservasi sedang ditutup.
 		</p>
 	{/if}
@@ -151,7 +151,7 @@
 			type="button"
 			onclick={handleSave}
 			disabled={isSaving}
-			class="px-4 py-2 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+			class="px-4 py-2 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
 		>
 			{isSaving ? 'Menyimpan...' : 'Simpan Pengaturan Reservasi'}
 		</button>

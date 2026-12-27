@@ -67,18 +67,18 @@
 	);
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5">
-	<div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#F3F4F6] pb-4">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5">
+	<div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#F3F3EE] pb-4">
 		<div class="space-y-1">
 			<div class="flex flex-wrap items-center gap-2">
-				<h2 class="text-sm sm:text-base font-semibold text-[#111111]">
+				<h2 class="text-sm sm:text-base font-semibold text-[#1F2421]">
 					Pengingat Agenda Otomatis
 				</h2>
-				<span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]">
+				<span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[#E5E5DF] bg-[#FAF9F6] text-[#6B726D]">
 					Pengaturan Bawaan
 				</span>
 			</div>
-			<p class="text-xs text-[#6B7280]">
+			<p class="text-xs text-[#6B726D]">
 				Berlaku secara otomatis untuk seluruh agenda yang tidak memiliki pengaturan waktu pengingat khusus.
 			</p>
 		</div>
@@ -102,17 +102,17 @@
 						: 'translate-x-0'}"
 				></span>
 			</span>
-			<span class="text-xs font-semibold text-[#111111]">{enabled ? 'Aktif' : 'Nonaktif'}</span>
+			<span class="text-xs font-semibold text-[#1F2421]">{enabled ? 'Aktif' : 'Nonaktif'}</span>
 		</button>
 	</div>
 
 	{#if enabled}
 		<div class="space-y-4">
 			<!-- Waktu Pengingat Sebelum Acara -->
-			<div class="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-3">
+			<div class="rounded-xl border border-[#E5E5DF] bg-[#FAF9F6] p-4 space-y-3">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<span class="text-xs font-semibold text-[#111111]">Waktu Pengingat Sebelum Acara</span>
-					<span class="text-[11px] font-mono text-[#6B7280]">Pilih satu atau lebih jadwal kirim</span>
+					<span class="text-xs font-semibold text-[#1F2421]">Waktu Pengingat Sebelum Acara</span>
+					<span class="text-[11px] font-mono text-[#6B726D]">Pilih satu atau lebih jadwal kirim</span>
 				</div>
 
 				<div class="flex flex-wrap items-center gap-2">
@@ -144,7 +144,7 @@
 						<button
 							type="button"
 							onclick={addCustomMinute}
-							class="shrink-0 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#BBF7D0] rounded-lg cursor-pointer transition-colors"
+							class="shrink-0 whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold text-[#1D5E37] bg-[#EEF5F0] hover:bg-[#D1E0D3] border border-[#D1E0D3] rounded-lg cursor-pointer transition-colors"
 						>
 							+ Tambah
 						</button>
@@ -158,11 +158,11 @@
 			</div>
 
 			<!-- Kanal Tujuan Pengiriman -->
-			<div class="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-3">
+			<div class="rounded-xl border border-[#E5E5DF] bg-[#FAF9F6] p-4 space-y-3">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<span class="text-xs font-semibold text-[#111111]">Kanal Tujuan Pengiriman ke Pemilik Usaha</span>
+					<span class="text-xs font-semibold text-[#1F2421]">Kanal Tujuan Pengiriman ke Pemilik Usaha</span>
 					<div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-						<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border {settings.channels?.whatsappConnected ? 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]' : 'bg-gray-100 text-gray-500 border-gray-200'}">
+						<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border {settings.channels?.whatsappConnected ? 'bg-[#EEF5F0] text-[#1D5E37] border-[#D1E0D3]' : 'bg-gray-100 text-gray-500 border-gray-200'}">
 							WhatsApp: {settings.channels?.whatsappConnected ? (settings.channels.ownerPhone || 'Terhubung') : 'Belum terhubung'}
 						</span>
 						<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border {settings.channels?.telegramConnected ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-gray-100 text-gray-500 border-gray-200'}">
@@ -177,29 +177,29 @@
 							type="button"
 							onclick={() => (preferredChannel = ch.id)}
 							class="text-left p-3 rounded-xl border transition-all cursor-pointer {preferredChannel === ch.id
-								? 'border-[#16A34A] bg-[#F0FDF4] ring-1 ring-[#16A34A]'
-								: 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'}"
+								? 'border-[#16A34A] bg-[#EEF5F0] ring-1 ring-[#16A34A]'
+								: 'border-[#E5E5DF] bg-white hover:border-[#D1D5DB]'}"
 						>
-							<div class="font-semibold text-[#111111]">{ch.title}</div>
-							<div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">{ch.desc}</div>
+							<div class="font-semibold text-[#1F2421]">{ch.title}</div>
+							<div class="text-[11px] text-[#6B726D] mt-0.5 leading-snug">{ch.desc}</div>
 						</button>
 					{/each}
 				</div>
 			</div>
 		</div>
 	{:else}
-		<div class="text-xs text-[#6B7280] bg-[#F9FAFB] rounded-xl px-4 py-3 border border-[#E5E7EB]">
+		<div class="text-xs text-[#6B726D] bg-[#FAF9F6] rounded-xl px-4 py-3 border border-[#E5E5DF]">
 			Pengingat otomatis bawaan sedang dinonaktifkan. Anda tetap dapat mengatur pengingat secara manual pada masing-masing agenda.
 		</div>
 	{/if}
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<span class="text-[11px] text-[#6B7280]">Perubahan berlaku pada agenda baru maupun agenda mendatang yang belum memiliki pengingat khusus.</span>
+		<span class="text-[11px] text-[#6B726D]">Perubahan berlaku pada agenda baru maupun agenda mendatang yang belum memiliki pengingat khusus.</span>
 		<button
 			type="button"
 			onclick={handleSave}
 			disabled={isSaving}
-			class="px-4 py-2 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+			class="px-4 py-2 text-xs font-semibold text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-xl transition-colors cursor-pointer disabled:opacity-60"
 		>
 			{isSaving ? 'Menyimpan...' : 'Simpan Pengaturan Pengingat'}
 		</button>

@@ -98,7 +98,7 @@
 
 		<!-- Modal Container -->
 		<div
-			class="relative w-full max-w-[500px] max-h-[92vh] overflow-y-auto bg-white rounded-[28px] border border-neutral-200 p-6 sm:p-8 shadow-2xl flex flex-col items-center font-intel select-none"
+			class="relative w-full max-w-[500px] max-h-[92vh] overflow-y-auto bg-white rounded-[28px] border border-neutral-200 p-6 sm:p-8 shadow-2xl flex flex-col items-center font-inter select-none"
 		>
 			<!-- Close button -->
 			<button
@@ -111,7 +111,7 @@
 			</button>
 
 			<!-- Title -->
-			<h2 id="telegram-modal-title" class="text-xl sm:text-2xl text-[#111111] font-normal text-center mb-1 tracking-tight">
+			<h2 id="telegram-modal-title" class="text-xl sm:text-2xl text-[#1F2421] font-normal text-center mb-1 tracking-tight">
 				Hubungkan Bot Telegram Toko
 			</h2>
 			<p class="text-xs text-neutral-500 text-center mb-3">
@@ -152,7 +152,7 @@
 
 			<!-- Input Section -->
 			<div class="w-full my-2">
-				<label for="telegram-token-input" class="block text-xs sm:text-sm text-[#111111] mb-1.5 font-normal">
+				<label for="telegram-token-input" class="block text-xs sm:text-sm text-[#1F2421] mb-1.5 font-normal">
 					Masukkan Token Bot Telegram Anda
 				</label>
 				<div class="flex items-center gap-2">
@@ -168,7 +168,7 @@
 							verifyError = '';
 						}}
 						placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz..."
-						class="flex-1 rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-xs sm:text-sm font-intel text-[#111111] placeholder:text-neutral-400 outline-none focus:outline-none focus:border-[#5FD068] focus:ring-2 focus:ring-[#5FD068]/20 transition-all font-mono"
+						class="flex-1 rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-xs sm:text-sm font-inter text-[#1F2421] placeholder:text-neutral-400 outline-none focus:outline-none focus:border-[#5E9375] focus:ring-2 focus:ring-[#5E9375]/20 transition-all font-mono"
 					/>
 					<button
 						type="button"
@@ -182,7 +182,7 @@
 			</div>
 
 			<!-- Instructions -->
-			<div class="w-full text-left text-xs sm:text-[13px] text-[#111111] leading-relaxed space-y-1 my-2">
+			<div class="w-full text-left text-xs sm:text-[13px] text-[#1F2421] leading-relaxed space-y-1 my-2">
 				<p class="font-normal mb-1">Cara Menghubungkan Bot Telegram:</p>
 				<p>1. Buka Telegram dan cari akun resmi @BotFather (memiliki tanda centang verifikasi biru).</p>
 				<p>2. Kirim perintah /newbot untuk memulai pembuatan bot.</p>
@@ -206,7 +206,7 @@
 			<!-- Safety Information Card -->
 			{#if showSafetyDetails}
 				<div
-					class="w-full my-2.5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs sm:text-[13px] text-[#111111] leading-relaxed space-y-2.5 font-intel animate-in fade-in duration-200"
+					class="w-full my-2.5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs sm:text-[13px] text-[#1F2421] leading-relaxed space-y-2.5 font-inter animate-in fade-in duration-200"
 				>
 					<div class="flex items-center justify-between pb-1 border-b border-amber-200/60">
 						<span class="font-semibold text-[#D97706]">Praktik Terbaik Keamanan Bot Telegram</span>
@@ -238,7 +238,7 @@
 					type="button"
 					onclick={handleContinue}
 					disabled={!isVerified}
-					class="text-sm font-intel transition-colors select-none {isVerified ? 'text-[#5FD068] hover:text-[#1ED10E] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
+					class="text-sm font-inter transition-colors select-none {isVerified ? 'text-[#5E9375] hover:text-[#1D5E37] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
 					title={isVerified ? 'Klik untuk melanjutkan' : 'Harap verifikasi token Anda terlebih dahulu'}
 				>
 					&rarr; Klik di sini untuk melanjutkan...

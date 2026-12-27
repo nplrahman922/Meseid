@@ -61,13 +61,13 @@
 			aria-label="Tutup"
 		></button>
 
-		<div class="relative w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-xl space-y-4">
+		<div class="relative w-full max-w-md bg-white rounded-2xl border border-[#E5E5DF] p-6 shadow-xl space-y-4">
 			<div class="flex items-center justify-between">
-				<h3 class="text-base font-intel font-semibold text-[#111111]">Ganti Token Bot Telegram</h3>
+				<h3 class="text-base font-inter font-semibold text-[#1F2421]">Ganti Token Bot Telegram</h3>
 				<button
 					type="button"
 					onclick={onClose}
-					class="p-1 text-[#9CA3AF] hover:text-[#111111] rounded-lg transition-colors cursor-pointer"
+					class="p-1 text-[#8A918C] hover:text-[#1F2421] rounded-lg transition-colors cursor-pointer"
 					aria-label="Tutup modal"
 				>
 					<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -77,11 +77,11 @@
 			</div>
 
 			<p class="text-xs font-inter text-[#4B5563] leading-relaxed">
-				Dapatkan token baru dari <span class="font-semibold text-[#111111]">@BotFather</span> di Telegram, lalu tempelkan di bawah ini.
+				Dapatkan token baru dari <span class="font-semibold text-[#1F2421]">@BotFather</span> di Telegram, lalu tempelkan di bawah ini.
 			</p>
 
 			<div class="space-y-1.5">
-				<label for="new-tg-token" class="block text-xs font-intel font-medium text-[#111111]">
+				<label for="new-tg-token" class="block text-xs font-inter font-medium text-[#1F2421]">
 					Token Bot Baru
 				</label>
 				<input
@@ -89,7 +89,7 @@
 					type="text"
 					bind:value={token}
 					placeholder="Contoh: 1234567890:ABCdefGHIjklMNOpqr..."
-					class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none focus:border-[#0E6B2B]"
+					class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5DF] rounded-xl text-xs sm:text-sm font-inter text-[#1F2421] focus:outline-none focus:border-[#1D5E37]"
 				/>
 			</div>
 
@@ -104,7 +104,7 @@
 					type="button"
 					onclick={onClose}
 					disabled={isSubmitting}
-					class="px-4 py-2 text-xs font-intel font-medium text-[#4B5563] hover:text-[#111111] transition-colors cursor-pointer"
+					class="px-4 py-2 text-xs font-inter font-medium text-[#4B5563] hover:text-[#1F2421] transition-colors cursor-pointer"
 				>
 					Batal
 				</button>
@@ -112,7 +112,7 @@
 					type="button"
 					onclick={handleSubmit}
 					disabled={!token.trim() || isSubmitting}
-					class="px-4 py-2 text-xs font-intel font-medium text-white bg-[#0E6B2B] hover:bg-[#0A4D1F] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+					class="px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#0A4D1F] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
 				>
 					{isSubmitting ? 'Memverifikasi...' : 'Simpan & Tautkan'}
 				</button>

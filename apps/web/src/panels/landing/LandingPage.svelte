@@ -182,7 +182,7 @@
 </script>
 
 <svelte:head>
-	<title>Meseid — Cukup kirim pesan. Pembukuan langsung beres.</title>
+	<title>Meseid - Asisten Bisnis AI di WhatsApp dan Telegram</title>
 	<meta
 		name="description"
 		content="Meseid adalah asisten bisnis dan pembukuan cerdas Anda yang hadir langsung di WhatsApp dan Telegram."

@@ -322,7 +322,7 @@
 </script>
 
 <svelte:head>
-	<title>Mesi Studio · Meseid</title>
+	<title>Mesi Studio - Meseid</title>
 </svelte:head>
 
 {#if !isAuthorized || loadingBoot}

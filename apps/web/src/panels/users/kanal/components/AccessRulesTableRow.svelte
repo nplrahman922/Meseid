@@ -57,7 +57,7 @@
 	}
 </script>
 
-<tr class="hover:bg-[#F9FAFB] transition-colors font-intel">
+<tr class="hover:bg-[#FAF9F6] transition-colors font-inter">
 	<!-- Status & Checkbox -->
 	<td class="py-3 px-4 align-top">
 		<div class="flex items-center gap-2">
@@ -65,11 +65,11 @@
 				type="checkbox"
 				checked={item.isSelected}
 				onchange={() => onToggleSelect(item.id)}
-				class="w-4 h-4 rounded text-[#0E6B2B] border-[#D1D5DB] focus:ring-[#0E6B2B] cursor-pointer"
+				class="w-4 h-4 rounded text-[#1D5E37] border-[#D1D5DB] focus:ring-[#1D5E37] cursor-pointer"
 			/>
 			{#if item.status === 'active'}
-				<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
-					<svg class="w-3 h-3 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+				<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-[#EAEFE9] text-[#1D5E37] border border-[#D1E0D3]">
+					<svg class="w-3 h-3 text-[#1D5E37] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
 					Aktif
 				</span>
 			{:else if item.status === 'blocked'}
@@ -88,7 +88,7 @@
 	<!-- Name, Custom Label & Nemotron Behavior Summary -->
 	<td class="py-3 px-4 align-top max-w-xs">
 		<div class="flex items-center gap-2 flex-wrap mb-1">
-			<span class="font-medium text-[#111111]">{item.target_name}</span>
+			<span class="font-medium text-[#1F2421]">{item.target_name}</span>
 			{#if item.custom_label}
 				<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border {getCategoryBadgeClass(item.custom_label)}">
 					{item.custom_label}
@@ -106,9 +106,9 @@
 					title="Perbarui Ringkasan Kontak"
 					disabled={isAnalyzing}
 					onclick={() => onRefreshBehavior(item)}
-					class="p-1 text-gray-400 hover:text-[#0E6B2B] rounded cursor-pointer disabled:opacity-50 shrink-0"
+					class="p-1 text-gray-400 hover:text-[#1D5E37] rounded cursor-pointer disabled:opacity-50 shrink-0"
 				>
-					<svg class="w-3.5 h-3.5 {isAnalyzing ? 'animate-spin text-[#0E6B2B]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+					<svg class="w-3.5 h-3.5 {isAnalyzing ? 'animate-spin text-[#1D5E37]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
 				</button>
 			</div>
 		</div>
@@ -131,7 +131,7 @@
 					value={item.persona_mode || 'admin'}
 					disabled={item.is_owner}
 					onchange={(e) => onUpdatePersona(item, (e.target as HTMLSelectElement).value as any)}
-					class="text-[11px] py-1 px-2 rounded-md border font-medium focus:outline-none transition-colors {item.is_owner ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'} {item.persona_mode === 'assistant' ? 'border-[#C6F0C2] bg-[#E8F9E6]/60 text-[#0E6B2B] focus:border-[#0E6B2B]' : 'border-gray-200 bg-white text-gray-700 focus:border-gray-400'}"
+					class="text-[11px] py-1 px-2 rounded-md border font-medium focus:outline-none transition-colors {item.is_owner ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'} {item.persona_mode === 'assistant' ? 'border-[#D1E0D3] bg-[#EAEFE9]/60 text-[#1D5E37] focus:border-[#1D5E37]' : 'border-gray-200 bg-white text-gray-700 focus:border-gray-400'}"
 					title={item.is_owner ? 'Peran akun pemilik toko dilindungi dan selalu berperan sebagai Asisten Bisnis' : 'Pilih peran AI untuk target ini'}
 				>
 					<option value="assistant">
@@ -148,7 +148,7 @@
 					<select
 						value={item.trigger_mode || 'mention_or_reply'}
 						onchange={(e) => onUpdateTriggerMode(item, (e.target as HTMLSelectElement).value as any)}
-						class="text-[11px] py-1 px-2 rounded-md border border-gray-200 bg-white text-gray-700 font-medium focus:outline-none focus:border-[#0E6B2B] cursor-pointer"
+						class="text-[11px] py-1 px-2 rounded-md border border-gray-200 bg-white text-gray-700 font-medium focus:outline-none focus:border-[#1D5E37] cursor-pointer"
 						title="Pilih cara pemicu respons bot di dalam grup"
 					>
 						<option value="mention_or_reply">Pemicu: @Mention / Balas Bot</option>

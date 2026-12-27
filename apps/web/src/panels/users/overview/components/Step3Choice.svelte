@@ -14,7 +14,7 @@
 	}
 </script>
 
-<div class="flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-2 sm:py-6 select-none font-intel">
+<div class="flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-2 sm:py-6 select-none font-inter">
 	<!-- Hero Illustration (Matching Overview-3.png) -->
 	<div class="flex items-center justify-center w-full mb-10 sm:mb-14">
 		<img
@@ -28,7 +28,7 @@
 	<div class="flex flex-col gap-5 sm:gap-6 w-full max-w-md sm:max-w-lg px-4 sm:px-0 mb-12">
 		<!-- Option 1: Atur Karakter Bot Sendiri -->
 		<div
-			class="flex items-center justify-between cursor-pointer py-1 text-base sm:text-lg font-intel text-[#111111]"
+			class="flex items-center justify-between cursor-pointer py-1 text-base sm:text-lg font-inter text-[#1F2421]"
 			onclick={() => (selectedChoice = 'setup')}
 			onkeydown={(e) => e.key === ' ' && (selectedChoice = 'setup')}
 			tabindex="0"
@@ -43,7 +43,7 @@
 
 		<!-- Option 2: Gunakan Pengaturan Bawaan -->
 		<div
-			class="flex items-center justify-between cursor-pointer py-1 text-base sm:text-lg font-intel text-[#111111]"
+			class="flex items-center justify-between cursor-pointer py-1 text-base sm:text-lg font-inter text-[#1F2421]"
 			onclick={() => (selectedChoice = 'default')}
 			onkeydown={(e) => e.key === ' ' && (selectedChoice = 'default')}
 			tabindex="0"
@@ -58,18 +58,18 @@
 	</div>
 
 	<!-- Navigation Controls ("← Kembali   Lanjutkan →") -->
-	<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-intel">
+	<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-inter">
 		<button
 			type="button"
 			onclick={onBack}
-			class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
+			class="text-[#1F2421] hover:text-[#1D5E37] transition-colors cursor-pointer select-none"
 		>
 			&larr; Kembali
 		</button>
 		<button
 			type="button"
 			onclick={handleNext}
-			class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
+			class="text-[#1F2421] hover:text-[#1D5E37] transition-colors cursor-pointer select-none"
 		>
 			Lanjutkan &rarr;
 		</button>

@@ -87,12 +87,12 @@
 
 {#if doc && mode}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-		<div class="bg-white rounded-2xl border border-[#E5E7EB] w-full max-w-xl p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+		<div class="bg-white rounded-2xl border border-[#E5E5DF] w-full max-w-xl p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
 			<div class="flex items-center justify-between gap-2">
-				<h3 class="text-base font-semibold text-[#111111]">
+				<h3 class="text-base font-semibold text-[#1F2421]">
 					{mode === 'history' ? `Riwayat Versi — ${doc.title}` : `Ubah Isi — ${doc.title}`}
 				</h3>
-				<button type="button" onclick={onClose} class="inline-flex items-center gap-1 text-xs text-[#6B7280] hover:text-[#111111] cursor-pointer">
+				<button type="button" onclick={onClose} class="inline-flex items-center gap-1 text-xs text-[#6B726D] hover:text-[#1F2421] cursor-pointer">
 					<span>Tutup</span>
 					<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<line x1="18" y1="6" x2="6" y2="18" />
@@ -106,18 +106,18 @@
 			{/if}
 
 			{#if mode === 'history'}
-				<div class="divide-y divide-[#F3F4F6] text-xs">
+				<div class="divide-y divide-[#F3F3EE] text-xs">
 					{#each doc.versions as v (v.id)}
 						<div class="py-3 flex flex-wrap items-center justify-between gap-2">
 							<div class="space-y-0.5">
-								<div class="font-semibold text-[#111111]">
+								<div class="font-semibold text-[#1F2421]">
 									v{v.version_no} · {v.file_name || doc.title}
 								</div>
 								{#if v.change_note}
 									<div class="text-[#4B5563]">{v.change_note}</div>
 								{/if}
 								{#if v.diff_summary && v.diff_summary.length > 0}
-									<div class="text-[11px] font-mono text-[#6B7280]">
+									<div class="text-[11px] font-mono text-[#6B726D]">
 										Diubah: {v.diff_summary.map((d) => d.path).join(', ')}
 									</div>
 								{/if}
@@ -126,7 +126,7 @@
 								<a
 									href={getDocumentDownloadUrl(doc.id, v.version_no)}
 									target="_blank"
-									class="px-2.5 py-1 border border-[#D1D5DB] rounded-lg hover:bg-gray-50 text-[#111111]"
+									class="px-2.5 py-1 border border-[#D1D5DB] rounded-lg hover:bg-gray-50 text-[#1F2421]"
 								>
 									Unduh v{v.version_no}
 								</a>
@@ -135,7 +135,7 @@
 										type="button"
 										disabled={busy}
 										onclick={() => handleRevert(v.version_no)}
-										class="px-2.5 py-1 rounded-lg bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2] font-medium cursor-pointer disabled:opacity-50"
+										class="px-2.5 py-1 rounded-lg bg-[#EAEFE9] text-[#1D5E37] border border-[#D1E0D3] font-medium cursor-pointer disabled:opacity-50"
 									>
 										Kembalikan ke v{v.version_no}
 									</button>
@@ -147,25 +147,25 @@
 			{:else if mode === 'edit' && doc.snapshot_json}
 				<div class="space-y-3 text-xs">
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">Nama Penerima</span>
+						<span class="font-medium text-[#1F2421]">Nama Penerima</span>
 						<input bind:value={recipientName} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 					</label>
 					<div class="grid grid-cols-3 gap-2">
 						<label class="col-span-3 sm:col-span-1 block space-y-1">
-							<span class="font-medium text-[#111111]">Item #1</span>
+							<span class="font-medium text-[#1F2421]">Item #1</span>
 							<input bind:value={itemName} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 						</label>
 						<label class="block space-y-1">
-							<span class="font-medium text-[#111111]">Qty</span>
+							<span class="font-medium text-[#1F2421]">Qty</span>
 							<input type="number" min="1" bind:value={itemQty} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 						</label>
 						<label class="block space-y-1">
-							<span class="font-medium text-[#111111]">Harga Satuan</span>
+							<span class="font-medium text-[#1F2421]">Harga Satuan</span>
 							<input type="number" min="0" bind:value={itemPrice} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 						</label>
 					</div>
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">Status Pembayaran</span>
+						<span class="font-medium text-[#1F2421]">Status Pembayaran</span>
 						<select bind:value={paymentStatus} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg bg-white">
 							<option value="unpaid">Belum Lunas</option>
 							<option value="partial">Bayar Sebagian</option>
@@ -173,7 +173,7 @@
 						</select>
 					</label>
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">Catatan</span>
+						<span class="font-medium text-[#1F2421]">Catatan</span>
 						<textarea rows="2" bind:value={notes} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg"></textarea>
 					</label>
 				</div>
@@ -183,7 +183,7 @@
 						type="button"
 						disabled={busy}
 						onclick={handleSavePatch}
-						class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-lg cursor-pointer disabled:opacity-50"
+						class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-lg cursor-pointer disabled:opacity-50"
 					>
 						{busy ? 'Menyimpan Versi Baru...' : 'Simpan sebagai Versi Baru'}
 					</button>

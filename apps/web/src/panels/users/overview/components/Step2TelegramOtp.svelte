@@ -90,7 +90,7 @@
 	}
 </script>
 
-<div class="w-full max-w-md sm:max-w-lg px-4 sm:px-0 flex flex-col items-center mb-8 font-intel">
+<div class="w-full max-w-md sm:max-w-lg px-4 sm:px-0 flex flex-col items-center mb-8 font-inter">
 	<!-- Instruksi Step Card Telegram Inverted OTP -->
 	<div class="w-full p-4 sm:p-5 rounded-2xl bg-[#EAF5F3] border border-[#65BAA9]/30 text-xs sm:text-sm text-[#1E4D45] mb-6 leading-relaxed">
 		<strong class="font-semibold text-[#143B34] block mb-2 text-sm sm:text-base">
@@ -135,9 +135,9 @@
 				bind:this={inputElements[index]}
 				oninput={(e) => handleInput(index, e)}
 				onkeydown={(e) => handleKeydown(index, e)}
-				class="w-11 h-14 sm:w-13 sm:h-16 text-xl sm:text-2xl font-bold font-intel text-center rounded-2xl border bg-white transition-all outline-none focus:outline-none select-all {
+				class="w-11 h-14 sm:w-13 sm:h-16 text-xl sm:text-2xl font-bold font-inter text-center rounded-2xl border bg-white transition-all outline-none focus:outline-none select-all {
 					digit
-						? 'border-[#65BAA9] ring-2 ring-[#65BAA9]/20 text-[#111111]'
+						? 'border-[#65BAA9] ring-2 ring-[#65BAA9]/20 text-[#1F2421]'
 						: 'border-neutral-300 text-neutral-400 focus:border-[#65BAA9] focus:ring-2 focus:ring-[#65BAA9]/20'
 				}"
 				aria-label={`Digit ke-${index + 1}`}

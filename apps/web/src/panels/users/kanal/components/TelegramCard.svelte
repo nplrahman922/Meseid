@@ -98,17 +98,17 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs">
 	<!-- Card Title & Status Badge -->
 	<div class="flex items-center justify-between">
-		<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">Telegram</h2>
+		<h2 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">Telegram</h2>
 		{#if channelState.status === 'connected'}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
-				<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-inter font-medium bg-[#EAEFE9] text-[#1D5E37] border border-[#D1E0D3]">
+				<span class="w-1.5 h-1.5 rounded-full bg-[#1D5E37]"></span>
 				Terhubung
 			</span>
 		{:else}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#FEF2F2] text-[#EF4444] border border-[#FCA5A5]">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-inter font-medium bg-[#FEF2F2] text-[#EF4444] border border-[#FCA5A5]">
 				<span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
 				Terputus
 			</span>
@@ -116,25 +116,25 @@
 	</div>
 
 	<!-- Bot Username -->
-	<div class="text-xs sm:text-sm font-intel text-[#4B5563]">
+	<div class="text-xs sm:text-sm font-inter text-[#4B5563]">
 		{#if channelState.botUsername}
-			<span class="font-semibold text-[#111111]">{channelState.botUsername}</span>
+			<span class="font-semibold text-[#1F2421]">{channelState.botUsername}</span>
 		{:else}
-			<span class="text-[#9CA3AF]">Belum ada bot Telegram yang ditautkan</span>
+			<span class="text-[#8A918C]">Belum ada bot Telegram yang ditautkan</span>
 		{/if}
 	</div>
 
 	<!-- Token Bot Status Display (Non-interactive status box, bukan field input) -->
 	<div class="space-y-1.5">
-		<div class="text-xs sm:text-sm font-intel font-medium text-[#111111]">
+		<div class="text-xs sm:text-sm font-inter font-medium text-[#1F2421]">
 			Status Token Bot
 		</div>
 		{#if channelState.status === 'connected'}
 			<div
-				class="w-full px-3.5 py-2.5 bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl flex items-center justify-between gap-2 select-none"
+				class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E5E5DF] rounded-xl flex items-center justify-between gap-2 select-none"
 			>
 				<div class="flex items-center gap-2 min-w-0">
-					<svg class="w-4 h-4 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<svg class="w-4 h-4 text-[#1D5E37] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
 						<path d="M7 11V7a5 5 0 0 1 10 0v4" />
 					</svg>
@@ -142,15 +142,15 @@
 						{channelState.tokenMasked || '••••••••••••••••'}
 					</span>
 				</div>
-				<span class="text-[11px] font-inter font-medium text-[#0E6B2B] whitespace-nowrap shrink-0">
+				<span class="text-[11px] font-inter font-medium text-[#1D5E37] whitespace-nowrap shrink-0">
 					Terenkripsi
 				</span>
 			</div>
 		{:else}
 			<div
-				class="w-full px-3.5 py-2.5 bg-[#F9FAFB] border border-dashed border-[#D1D5DB] rounded-xl flex items-center gap-2 text-xs font-inter text-[#6B7280] select-none"
+				class="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-dashed border-[#D1D5DB] rounded-xl flex items-center gap-2 text-xs font-inter text-[#6B726D] select-none"
 			>
-				<svg class="w-4 h-4 text-[#9CA3AF] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-4 h-4 text-[#8A918C] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
 				</svg>
 				<span>Belum ada token tersimpan. Klik <strong>Tautkan bot</strong> di bawah untuk memasukkan token dari @BotFather.</span>
@@ -160,19 +160,19 @@
 
 	<!-- Webhook / Status Info -->
 	{#if channelState.status === 'connected'}
-		<div class="space-y-0.5 text-xs sm:text-sm font-intel">
-			<div class="flex items-center gap-2 text-[#111111]">
+		<div class="space-y-0.5 text-xs sm:text-sm font-inter">
+			<div class="flex items-center gap-2 text-[#1F2421]">
 				<span class="font-medium">Konektivitas</span>
-				<span class="text-[#9CA3AF]">/</span>
+				<span class="text-[#8A918C]">/</span>
 				{#if channelState.webhookStatus === 'healthy'}
-					<span class="text-[#0E6B2B] font-medium">Aktif & Sehat</span>
+					<span class="text-[#1D5E37] font-medium">Aktif & Sehat</span>
 				{:else if channelState.webhookStatus === 'error'}
 					<span class="text-[#EF4444] font-medium">Bermasalah</span>
 				{:else}
-					<span class="text-[#6B7280] font-medium">Siap Diuji</span>
+					<span class="text-[#6B726D] font-medium">Siap Diuji</span>
 				{/if}
 			</div>
-			<div class="text-[11px] sm:text-xs font-inter text-[#6B7280]">
+			<div class="text-[11px] sm:text-xs font-inter text-[#6B726D]">
 				{channelState.webhookDetail || 'Bot siap menerima pesan pelanggan.'}
 			</div>
 		</div>
@@ -180,7 +180,7 @@
 
 	{#if testFeedback}
 		<div
-			class="p-3.5 rounded-xl text-xs font-inter leading-relaxed {testFeedback.type === 'success' ? 'bg-[#E8F9E6] border border-[#C6F0C2] text-[#0E6B2B]' : 'bg-[#FEF2F2] border border-[#FCA5A5] text-[#EF4444]'}"
+			class="p-3.5 rounded-xl text-xs font-inter leading-relaxed {testFeedback.type === 'success' ? 'bg-[#EAEFE9] border border-[#D1E0D3] text-[#1D5E37]' : 'bg-[#FEF2F2] border border-[#FCA5A5] text-[#EF4444]'}"
 		>
 			{testFeedback.message}
 		</div>
@@ -191,7 +191,7 @@
 		<button
 			type="button"
 			onclick={() => (isTokenModalOpen = true)}
-			class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+			class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-inter font-medium text-[#1F2421] bg-white border border-[#DCDCD5] rounded-xl hover:bg-[#F3F3EE] transition-colors cursor-pointer"
 		>
 			<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
@@ -203,7 +203,7 @@
 				type="button"
 				disabled={isTesting}
 				onclick={handleTest}
-				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer disabled:opacity-50"
+				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-inter font-medium text-[#1F2421] bg-white border border-[#DCDCD5] rounded-xl hover:bg-[#F3F3EE] transition-colors cursor-pointer disabled:opacity-50"
 			>
 				<svg class="w-3.5 h-3.5 shrink-0 {isTesting ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -214,7 +214,7 @@
 				type="button"
 				disabled={isDisconnecting}
 				onclick={handleDisconnect}
-				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#EF4444] bg-white border border-[#FCA5A5] rounded-xl hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
+				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-inter font-medium text-[#EF4444] bg-white border border-[#FCA5A5] rounded-xl hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
 			>
 				<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
@@ -226,16 +226,16 @@
 	</div>
 
 	<!-- Owner Telegram Account Status / Binding Footer -->
-	<div class="pt-4 border-t border-[#F3F4F6] flex items-center justify-between text-xs font-intel gap-2">
+	<div class="pt-4 border-t border-[#F3F3EE] flex items-center justify-between text-xs font-inter gap-2">
 		<div class="flex items-center gap-1.5 flex-wrap">
-			<span class="text-[#6B7280]">Akun Telegram Owner:</span>
-			<span class="text-[#111111] font-medium">Akses Asisten & Owner</span>
+			<span class="text-[#6B726D]">Akun Telegram Owner:</span>
+			<span class="text-[#1F2421] font-medium">Akses Asisten & Owner</span>
 		</div>
 		<button
 			type="button"
 			disabled={channelState.status !== 'connected'}
 			onclick={() => (isOwnerOtpModalOpen = true)}
-			class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-intel font-medium text-[#0E6B2B] hover:text-[#0A4D1F] hover:bg-[#E8F9E6] rounded-lg transition-colors cursor-pointer border border-[#C6F0C2] shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+			class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-inter font-medium text-[#1D5E37] hover:text-[#0A4D1F] hover:bg-[#EAEFE9] rounded-lg transition-colors cursor-pointer border border-[#D1E0D3] shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
 		>
 			<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -246,7 +246,7 @@
 	</div>
 
 	<!-- Security Callout Box -->
-	<div class="p-3.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] text-xs font-inter text-[#4B5563] leading-relaxed">
+	<div class="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E5DF] text-xs font-inter text-[#4B5563] leading-relaxed">
 		Gunakan token resmi dari @BotFather. Satu token Telegram hanya boleh digunakan oleh satu akun bisnis Meseid.
 	</div>
 </div>

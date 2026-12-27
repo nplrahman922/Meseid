@@ -24,7 +24,7 @@
 </script>
 
 <section class="w-full max-w-3xl mx-auto py-8 sm:py-12">
-	<div class="bg-white border border-[#E5E7EB] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
+	<div class="bg-white border border-[#E5E5DF] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
 		<div class="flex flex-col sm:flex-row sm:items-center gap-4">
 			<div class="w-14 h-14 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-center shrink-0">
 				<svg
@@ -58,7 +58,7 @@
 					</svg>
 					<span>Khusus Paket Pro</span>
 				</div>
-				<h1 class="text-xl sm:text-2xl font-intel font-semibold text-[#111111]">
+				<h1 class="text-xl sm:text-2xl font-inter font-semibold text-[#1F2421] tabular-nums">
 					{featureTitle} Terkunci
 				</h1>
 			</div>
@@ -70,15 +70,15 @@
 			menggunakan fitur pembukuan dan dokumen bisnis sebelum melakukan upgrade langganan.
 		</p>
 
-		<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-4 sm:p-5 space-y-3">
-			<div class="text-xs font-inter font-semibold uppercase tracking-wide text-[#6B7280]">
+		<div class="rounded-xl bg-[#FAF9F6] border border-[#E5E5DF] p-4 sm:p-5 space-y-3">
+			<div class="text-xs font-inter font-semibold uppercase tracking-wide text-[#6B726D]">
 				Yang Anda Dapatkan di Paket Pro
 			</div>
 			<ul class="space-y-2.5">
 				{#each proBenefits as benefit}
 					<li class="flex items-start gap-2.5 text-sm font-inter text-[#374151]">
 						<svg
-							class="w-4 h-4 text-[#0E6B2B] mt-0.5 shrink-0"
+							class="w-4 h-4 text-[#1D5E37] mt-0.5 shrink-0"
 							viewBox="0 0 24 24"
 							fill="none"
 							stroke="currentColor"
@@ -99,7 +99,7 @@
 			<button
 				type="button"
 				onclick={onUpgrade}
-				class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0E6B2B] hover:bg-[#0B5522] text-white text-sm font-inter font-semibold transition-colors cursor-pointer"
+				class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D5E37] hover:bg-[#164A2B] text-white text-sm font-inter font-semibold transition-colors cursor-pointer"
 			>
 				<svg
 					class="w-4 h-4"
@@ -121,7 +121,7 @@
 				<button
 					type="button"
 					onclick={onBack}
-					class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#D1D5DB] hover:bg-[#F3F4F6] text-[#374151] text-sm font-inter font-medium transition-colors cursor-pointer"
+					class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#D1D5DB] hover:bg-[#F3F3EE] text-[#374151] text-sm font-inter font-medium transition-colors cursor-pointer"
 				>
 					<svg
 						class="w-4 h-4"
