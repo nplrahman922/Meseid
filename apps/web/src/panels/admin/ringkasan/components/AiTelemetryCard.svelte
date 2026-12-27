@@ -30,7 +30,7 @@
 	}
 </script>
 
-<section aria-label="Telemetri AI dan Top Model" class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-5">
+<section aria-label="Telemetri AI dan Top Model" class="bg-[#F7F8F6] rounded-2xl border border-[#E4E6E2] p-5 space-y-5">
 	<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 		<div>
 			<h2 class="text-sm font-intel font-semibold text-[#111111]">
@@ -44,7 +44,7 @@
 			<button
 				type="button"
 				onclick={onOpenTokenTab}
-				class="inline-flex items-center gap-1 self-start sm:self-auto text-xs font-inter font-medium text-[#0E6B2B] hover:underline cursor-pointer shrink-0"
+				class="inline-flex items-center gap-1 self-start sm:self-auto text-xs font-inter font-medium text-[#1B4332] hover:underline cursor-pointer shrink-0"
 			>
 				<span>Detail Token &amp; Biaya</span>
 				<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
@@ -57,17 +57,17 @@
 	{:else if ai}
 		<!-- Ringkasan Bar Metrik AI -->
 		<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-			<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-3 space-y-1">
+			<div class="rounded-xl bg-white border border-[#E4E6E2] p-3 space-y-1">
 				<div class="text-[11px] font-inter text-[#6B7280]">Distribusi Request</div>
 				<div class="text-sm font-intel font-semibold text-[#111111]">
 					{ai.chatRequestsCount.toLocaleString('id-ID')} chat · {ai.guardrailRequestsCount.toLocaleString('id-ID')} audit
 				</div>
-				<div class="text-[11px] font-inter {ai.failedRequestsCount > 0 ? 'text-red-600' : 'text-[#0E6B2B]'}">
+				<div class="text-[11px] font-inter {ai.failedRequestsCount > 0 ? 'text-red-600' : 'text-[#1B4332]'}">
 					Error rate: {errorRatePct}% ({ai.failedRequestsCount} gagal)
 				</div>
 			</div>
 
-			<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-3 space-y-1">
+			<div class="rounded-xl bg-white border border-[#E4E6E2] p-3 space-y-1">
 				<div class="text-[11px] font-inter text-[#6B7280]">Input vs Output Token</div>
 				<div class="text-sm font-intel font-semibold text-[#111111]">
 					{formatCompactNumber(ai.inputTokens)} in · {formatCompactNumber(ai.outputTokens)} out
@@ -77,7 +77,7 @@
 				</div>
 			</div>
 
-			<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-3 space-y-1">
+			<div class="rounded-xl bg-white border border-[#E4E6E2] p-3 space-y-1">
 				<div class="text-[11px] font-inter text-[#6B7280]">Modal Provider vs Tagihan</div>
 				<div class="text-sm font-intel font-semibold text-[#111111]">
 					{formatUsd(ai.providerCostUsd)} / {formatUsd(ai.billedCostUsd)}
@@ -87,9 +87,9 @@
 				</div>
 			</div>
 
-			<div class="rounded-xl bg-[#E8F9E6]/60 border border-[#1ED10E]/30 p-3 space-y-1">
-				<div class="text-[11px] font-inter text-[#0E6B2B]">Estimasi Margin AI</div>
-				<div class="text-sm font-intel font-semibold {ai.marginUsd >= 0 ? 'text-[#0E6B2B]' : 'text-red-600'}">
+			<div class="rounded-xl bg-[#E9EFEA] border border-[#D5E2D9] p-3 space-y-1">
+				<div class="text-[11px] font-inter text-[#1B4332]">Estimasi Margin AI</div>
+				<div class="text-sm font-intel font-semibold {ai.marginUsd >= 0 ? 'text-[#1B4332]' : 'text-red-600'}">
 					{formatUsd(ai.marginUsd)} ({formatIdr(ai.marginUsd * ai.fxRateIdr)})
 				</div>
 				<div class="text-[11px] font-inter text-[#4B5563]">
@@ -119,10 +119,10 @@
 								class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group"
 								title={`${pt.date}: ${pt.requestsCount} req · ${formatCompactNumber(pt.totalTokens)} tok · Modal ${formatUsd(pt.providerCostUsd)}`}
 							>
-								<span class="text-[10px] font-inter font-medium text-[#4B5563] group-hover:text-[#0E6B2B]">
+								<span class="text-[10px] font-inter font-medium text-[#4B5563] group-hover:text-[#1B4332]">
 									{pt.requestsCount}
 								</span>
-								<div class="w-full max-w-8 rounded-t-lg bg-[#0E6B2B]/85 group-hover:bg-[#1ED10E] transition-colors" style="height: {heightPct}%;"></div>
+								<div class="w-full max-w-8 rounded-t-lg bg-[#5E8C73] group-hover:bg-[#1B4332] transition-colors" style="height: {heightPct}%;"></div>
 								<span class="text-[10px] font-inter text-[#9CA3AF]">{shortDate(pt.date)}</span>
 							</div>
 						{/each}
@@ -164,7 +164,7 @@
 										<td class="py-2.5 px-3 text-right whitespace-nowrap">
 											<span class="text-[#111111]">{formatUsd(m.providerCostUsd)}</span>
 											<span class="text-[#9CA3AF]"> / </span>
-											<span class="text-[#0E6B2B] font-medium">{formatUsd(m.billedCostUsd)}</span>
+											<span class="text-[#1B4332] font-medium">{formatUsd(m.billedCostUsd)}</span>
 										</td>
 									</tr>
 								{/each}
