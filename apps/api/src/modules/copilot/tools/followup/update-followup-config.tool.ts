@@ -22,6 +22,15 @@ export const updateFollowupConfigTool: CopilotToolDefinition = {
         enum: ["auto", "whatsapp", "telegram", "dashboard_only"],
       },
       respect_operating_hours: { type: "boolean" },
+      use_kb_context: {
+        type: "boolean",
+        description: "Gunakan ringkasan Knowledge Base publik saat AI menilai prospek (default: true).",
+      },
+      custom_lead_criteria: {
+        type: ["string", "null"],
+        description:
+          "Kriteria prospek khusus bisnis (maks 600 karakter, mis. 'Hanya anggap potensial jika tanya nasi kotak/catering minimal 10 porsi'). Kirim null/string kosong untuk menghapus.",
+      },
     },
   },
   async stageMutation(ctx, args) {
@@ -79,6 +88,28 @@ export const updateFollowupConfigTool: CopilotToolDefinition = {
         before: before.respect_operating_hours ? "Ya" : "Tidak",
         after: args.respect_operating_hours ? "Ya" : "Tidak",
       });
+    }
+    if (typeof args.use_kb_context === "boolean" && args.use_kb_context !== before.use_kb_context) {
+      patch.use_kb_context = args.use_kb_context;
+      changes.push({
+        fieldLabel: "Gunakan Konteks Knowledge Base",
+        before: before.use_kb_context ? "Aktif" : "Nonaktif",
+        after: args.use_kb_context ? "Aktif" : "Nonaktif",
+      });
+    }
+    if (args.custom_lead_criteria !== undefined) {
+      const nextCriteria =
+        typeof args.custom_lead_criteria === "string" && args.custom_lead_criteria.trim()
+          ? args.custom_lead_criteria.trim().slice(0, 600)
+          : null;
+      if (nextCriteria !== before.custom_lead_criteria) {
+        patch.custom_lead_criteria = nextCriteria;
+        changes.push({
+          fieldLabel: "Kriteria Prospek Khusus",
+          before: before.custom_lead_criteria || "(Default umum + KB)",
+          after: nextCriteria || "(Default umum + KB)",
+        });
+      }
     }
 
     if (changes.length === 0) {

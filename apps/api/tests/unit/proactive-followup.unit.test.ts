@@ -13,6 +13,7 @@ import {
 } from "../../src/modules/owner/followup/followup.types";
 import { parseOwnerFollowupFastDecision } from "../../src/modules/chat/pipeline/followup-owner-fastpath.helper";
 import { buildOwnerFollowupApprovalText } from "../../src/modules/owner/followup/workers/notify-owner-pending-leads.job";
+import { rankAndFormatKbForFollowup } from "../../src/modules/owner/followup/ai/followup-kb-context.builder";
 import { listCopilotTools } from "../../src/modules/copilot/tools/tool.registry";
 
 function walkFiles(dir: string): string[] {
@@ -34,6 +35,8 @@ describe("AI Proactive Follow-Up Module", () => {
       daily_send_limit: 999,
       notify_channel: "whatsapp",
       respect_operating_hours: true,
+      use_kb_context: false,
+      custom_lead_criteria: "  Hanya anggap potensial jika tanya nasi kotak minimal 10 porsi.  ",
     });
 
     expect(cfg.enabled).toBe(true);
@@ -42,6 +45,59 @@ describe("AI Proactive Follow-Up Module", () => {
     expect(cfg.daily_send_limit).toBe(HARD_MAX_DAILY_SEND_LIMIT);
     expect(cfg.notify_channel).toBe("whatsapp");
     expect(cfg.respect_operating_hours).toBe(true);
+    expect(cfg.use_kb_context).toBe(false);
+    expect(cfg.custom_lead_criteria).toBe(
+      "Hanya anggap potensial jika tanya nasi kotak minimal 10 porsi."
+    );
+
+    const longCriteria = normalizeProactiveFollowupConfig({
+      custom_lead_criteria: "A".repeat(900),
+    });
+    expect(longCriteria.custom_lead_criteria?.length).toBe(600);
+    expect(longCriteria.use_kb_context).toBe(true);
+  });
+
+  it("ranks public KB entries by chat relevance across industries and strictly excludes internal notes", () => {
+    const entries = [
+      {
+        category: "rahasia",
+        title: "HPP Modal Kulakan",
+        content: "Modal ayam mentah Rp 12.000 per potong (internal).",
+        is_internal: true,
+      },
+      {
+        category: "faq",
+        title: "Alamat Parkir",
+        content: "Parkir motor gratis di halaman depan.",
+        is_internal: false,
+      },
+      {
+        category: "paket",
+        title: "Paket Nasi Kotak Catering",
+        content: "Minimal order 20 box, harga mulai Rp 25.000/box sudah termasuk ayam bakar & sambal.",
+        is_internal: false,
+      },
+      {
+        category: "menu",
+        title: "Sayur Harian Warteg",
+        content: "Sayur asem, orek tempe, perkedel tersedia di etalase harian.",
+        is_internal: false,
+      },
+    ];
+
+    const formatted = rankAndFormatKbForFollowup(
+      entries,
+      "Mbak, kalau pesan nasi kotak catering 30 box buat acara kantor berapa?",
+      { maxChars: 2400 }
+    );
+
+    expect(formatted).not.toContain("HPP Modal Kulakan");
+    expect(formatted).not.toContain("Rp 12.000");
+    expect(formatted.split("\n")[0]).toContain("Paket Nasi Kotak Catering");
+    expect(formatted.length).toBeLessThanOrEqual(2400);
+
+    const truncated = rankAndFormatKbForFollowup(entries, "nasi kotak", { maxChars: 140 });
+    expect(truncated.length).toBeLessThanOrEqual(140);
   });
 
   it("computes manual intervals (3_days, 1_week, 1_month) and shifts outside operating hours", () => {

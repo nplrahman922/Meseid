@@ -39,7 +39,9 @@
 		daily_send_limit: 15,
 		notify_channel: 'auto',
 		custom_notify_recipient: null,
-		respect_operating_hours: true
+		respect_operating_hours: true,
+		use_kb_context: true,
+		custom_lead_criteria: null
 	});
 
 	let stats = $state<ProactiveFollowupStats>({

@@ -6,6 +6,10 @@ export interface LeadEvaluationInput {
   ownerId: string;
   businessName: string;
   businessType: string;
+  customBusinessType?: string | null;
+  businessDescription?: string | null;
+  kbSummaryText?: string | null;
+  customLeadCriteria?: string | null;
   adminBotName: string;
   adminPersonaPrompt: string | null;
   customerName: string | null;
@@ -44,16 +48,31 @@ export async function evaluateLeadPotentialAi(
     .map((m) => `${m.role === "user" ? "Pelanggan" : input.adminBotName}: ${m.content.slice(0, 350)}`)
     .join("\n");
 
+  const effectiveBizType = input.customBusinessType?.trim()
+    ? `${input.businessType} (${input.customBusinessType.trim()})`
+    : input.businessType;
+
   const systemPrompt = [
-    `Anda adalah Analis Prospek Penjualan untuk bisnis "${input.businessName}" (bidang: ${input.businessType}).`,
+    `Anda adalah Analis Prospek Penjualan untuk bisnis "${input.businessName}" (bidang: ${effectiveBizType}).`,
+    input.businessDescription?.trim()
+      ? `Deskripsi usaha: ${input.businessDescription.trim().slice(0, 350)}`
+      : null,
     `Tugas Anda: nilai apakah pelanggan ini POTENSIAL untuk di-follow-up karena berhenti di tengah percakapan sebelum transaksi/kesepakatan selesai.`,
-    `JANGAN anggap potensial jika: percakapan sudah tuntas/deal/sudah bayar, pelanggan sudah jelas menolak, hanya salam/spam/salah sambung, atau keluhan selesai.`,
+    input.customLeadCriteria?.trim()
+      ? `ATURAN PRIORITAS OWNER (WAJIB DIPATUHI): ${input.customLeadCriteria.trim().slice(0, 600)}`
+      : null,
+    input.kbSummaryText?.trim()
+      ? `Katalog / Knowledge Base resmi bisnis ini (cocokkan topik chat dengan item di sini; JANGAN mengarang harga/promo di luar daftar ini):\n${input.kbSummaryText.trim()}`
+      : null,
+    `JANGAN anggap potensial jika: percakapan sudah tuntas/deal/sudah bayar, pelanggan sudah jelas menolak, hanya salam/spam/salah sambung, keluhan selesai, atau tidak memenuhi Aturan Prioritas Owner.`,
     input.adminPersonaPrompt
       ? `Gaya bicara CS bisnis untuk draf pesan follow-up: ${input.adminPersonaPrompt.slice(0, 400)}`
       : `Gaya bicara draf: ramah, sopan, hangat, ringkas, natural (bukan bahasa broadcast kaku).`,
     `Balas HANYA JSON valid dengan struktur persis:`,
-    `{"isPotential":boolean,"potentialScore":0-100,"summary":"ringkasan 1-2 kalimat konteks prospek untuk owner","reason":"alasan singkat mengapa layak/tidak layak","suggestedInterval":"3_days"|"1_week"|"1_month"|"now","draftMessage":"pesan follow-up singkat 2-3 kalimat natural tanpa emoji berlebihan"}`,
-  ].join("\n");
+    `{"isPotential":boolean,"potentialScore":0-100,"summary":"ringkasan 1-2 kalimat konteks prospek untuk owner","reason":"alasan spesifik merujuk produk/layanan di KB atau aturan owner","suggestedInterval":"3_days"|"1_week"|"1_month"|"now","draftMessage":"pesan follow-up singkat 2-3 kalimat natural sesuai produk di KB tanpa mengarang harga/promo"}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const userPrompt = [
     `Nama pelanggan: ${input.customerName || "Pelanggan"}`,

@@ -31,6 +31,8 @@ export interface ProactiveFollowupConfig {
   notify_channel: FollowupNotifyChannel;
   custom_notify_recipient: string | null;
   respect_operating_hours: boolean;
+  use_kb_context: boolean;
+  custom_lead_criteria: string | null;
 }
 
 export interface ProactiveFollowupLeadRecord {
@@ -91,6 +93,8 @@ export function getDefaultProactiveFollowupConfig(): ProactiveFollowupConfig {
     notify_channel: "auto",
     custom_notify_recipient: null,
     respect_operating_hours: true,
+    use_kb_context: true,
+    custom_lead_criteria: null,
   };
 }
 
@@ -140,6 +144,14 @@ export function normalizeProactiveFollowupConfig(
       typeof parsed.respect_operating_hours === "boolean"
         ? parsed.respect_operating_hours
         : defaults.respect_operating_hours,
+    use_kb_context:
+      typeof parsed.use_kb_context === "boolean"
+        ? parsed.use_kb_context
+        : defaults.use_kb_context,
+    custom_lead_criteria:
+      typeof parsed.custom_lead_criteria === "string" && parsed.custom_lead_criteria.trim()
+        ? parsed.custom_lead_criteria.trim().slice(0, 600)
+        : null,
   };
 }
 
