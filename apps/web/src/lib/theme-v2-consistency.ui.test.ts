@@ -73,10 +73,17 @@ describe('Dashboard v2 Theme Consistency Guardrail', () => {
 		expect(violations).toEqual([]);
 	});
 
-	it('keeps v2 botanical favicon and design tokens intact', () => {
+	it('keeps original #1DD205 transparent brand logo, favicon, and Light/Night CSS tokens intact', () => {
 		const favicon = readFileSync(join(WEB_ROOT, 'static/favicon.svg'), 'utf-8');
-		expect(favicon).toContain('#1D5E37');
-		expect(favicon).not.toMatch(/#1DD205|#1ED10E/i);
+		expect(favicon).toContain('#1DD205');
+
+		const logoSvg = readFileSync(join(WEB_ROOT, 'static/panel/logo_horizontal.svg'), 'utf-8');
+		expect(logoSvg).toContain('#1DD205');
+		expect(logoSvg).not.toContain('fill="white"');
+
+		const brandComponent = readFileSync(join(SRC_ROOT, 'components/MeseidBrandLogo.svelte'), 'utf-8');
+		expect(brandComponent).toContain('#1DD205');
+		expect(brandComponent).toContain('fill="currentColor"');
 
 		const layoutCss = readFileSync(join(SRC_ROOT, 'routes/layout.css'), 'utf-8');
 		expect(layoutCss).toContain('--color-v2-owner-frame');
@@ -85,5 +92,13 @@ describe('Dashboard v2 Theme Consistency Guardrail', () => {
 		expect(layoutCss).toContain('--color-v2-admin-card');
 		expect(layoutCss).toContain('--color-v2-owner-accent');
 		expect(layoutCss).toContain('--color-v2-admin-accent');
+		expect(layoutCss).toContain('--color-v2-night-owner-frame');
+		expect(layoutCss).toContain('--color-v2-night-admin-frame');
+		expect(layoutCss).toContain('./night-theme.css');
+
+		const nightCss = readFileSync(join(SRC_ROOT, 'routes/night-theme.css'), 'utf-8');
+		expect(nightCss).toContain('html.dark');
+		expect(nightCss).toContain('.meseid-brand-logo');
+		expect(nightCss).toContain('.theme-switcher-track');
 	});
 });

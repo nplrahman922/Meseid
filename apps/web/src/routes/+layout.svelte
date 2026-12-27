@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import './layout.css';
 	import type { LayoutProps } from './$types';
-	import { initThemeSync } from '$lib/theme/theme.store';
+	import { initThemeSync } from '../lib/theme/theme.store';
 
 	let { children }: LayoutProps = $props();
 
