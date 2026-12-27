@@ -33,6 +33,7 @@
 	}: Props = $props();
 
 	let isAuthorized = $state(false);
+	let mainScrollEl = $state<HTMLElement | null>(null);
 	let currentDateTime = $state(formatAdminDateTime());
 	let clockInterval: ReturnType<typeof setInterval> | undefined;
 	let stopRealtime: (() => void) | null = null;
@@ -119,6 +120,10 @@
 			await logoutUser('/');
 		}
 	}
+	$effect(() => {
+		activeTab;
+		mainScrollEl?.scrollTo({ top: 0 });
+	});
 </script>
 
 <svelte:head>
@@ -167,7 +172,7 @@
 						onToggleSidebar={toggleMobileSidebar}
 					/>
 
-					<main class="flex-1 min-h-0 p-4 sm:p-6 md:p-7 bg-white overflow-y-auto">
+					<main bind:this={mainScrollEl} class="flex-1 min-h-0 p-4 sm:p-6 md:p-7 bg-white overflow-y-auto">
 						{#if activeTab === 'ringkasan'}
 							<RingkasanRoot refreshSignal={overviewRefreshSignal} onNavigateTab={handleSelectTab} />
 						{:else if activeTab === 'daftar-owner'}
