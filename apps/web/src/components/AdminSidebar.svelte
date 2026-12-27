@@ -1,8 +1,9 @@
 <script lang="ts">
+	import DashboardNavIcon from './icons/DashboardNavIcon.svelte';
+
 	export interface AdminNavItem {
 		id: string;
 		label: string;
-		icon: string;
 	}
 
 	interface Props {
@@ -20,8 +21,8 @@
 	let {
 		activeTab = 'ringkasan',
 		adminRoleTitle = 'System Admin',
-		adminRoleSubtitle = 'Operasional · metadata saja',
-		adminName = 'Admin · Admin Meseid',
+		adminRoleSubtitle = 'Operasional · Metadata Saja',
+		adminName = 'Admin · Meseid Platform',
 		adminInitials = 'AD',
 		isOpen = false,
 		onSelectTab,
@@ -29,255 +30,147 @@
 		onLogout
 	}: Props = $props();
 
-	const group1: AdminNavItem[] = [
-		{ id: 'ringkasan', label: 'Ringkasan', icon: '/panel/ringkasan.svg' },
-		{ id: 'daftar-owner', label: 'Daftar Owner', icon: '/panel/daftar-owner.svg' },
-		{ id: 'token-biaya', label: 'Token & Biaya', icon: '/panel/token-biaya.svg' },
-		{ id: 'provider-model-ai', label: 'Provider & Model AI', icon: '/panel/provider-model-ai.svg' },
-		{ id: 'kuota-paket', label: 'Kuota & Paket', icon: '/panel/kuota-paket.svg' },
-		{ id: 'log-error', label: 'Log Error & Alert', icon: '/panel/log-err.svg' }
-	];
-
-	const group2: AdminNavItem[] = [
-		{ id: 'penangguhan-akun', label: 'Penangguhan Akun', icon: '/panel/pengaturan.svg' }
+	const navGroups: Array<{ title: string; items: AdminNavItem[] }> = [
+		{
+			title: 'PEMANTAUAN',
+			items: [
+				{ id: 'ringkasan', label: 'Ringkasan' },
+				{ id: 'log-error', label: 'Log Error & Alert' }
+			]
+		},
+		{
+			title: 'TENANT & AI',
+			items: [
+				{ id: 'daftar-owner', label: 'Daftar Owner' },
+				{ id: 'provider-model-ai', label: 'Provider & Model AI' },
+				{ id: 'token-biaya', label: 'Token & Biaya' }
+			]
+		},
+		{
+			title: 'TATA KELOLA',
+			items: [
+				{ id: 'kuota-paket', label: 'Kuota & Paket' },
+				{ id: 'penangguhan-akun', label: 'Penangguhan Akun' }
+			]
+		}
 	];
 
 	function handleItemClick(id: string) {
-		if (onSelectTab) {
-			onSelectTab(id);
-		}
-		if (onClose) {
-			onClose();
-		}
+		onSelectTab?.(id);
+		onClose?.();
 	}
 </script>
 
-<!-- Desktop Sidebar: Floating Card Container (matching sidebar-admin.png & Default-dashboard-admin.png) -->
-<aside
-	class="hidden md:flex flex-col w-[270px] bg-white rounded-[24px] border border-[#E5E7EB] shadow-xs p-5 select-none shrink-0 self-start"
->
-	<!-- Top Section: Logo + System Admin Badge + Nav Items -->
-	<div class="space-y-4">
-		<!-- Horizontal Logo Mark -->
-		<a href="/dashboard-admin" class="block pt-0.5">
-			<img
-				src="/panel/logo_horizontal.svg"
-				alt="Meseid"
-				class="h-8.5 w-auto object-contain block"
-			/>
-		</a>
-
-		<!-- System Admin Role Banner (bg #E8F9E6, rounded-xl, matching sidebar-admin.png) -->
-		<div class="p-3.5 rounded-xl bg-[#E8F9E6] space-y-0.5">
-			<div class="font-inter text-sm font-semibold text-[#111111]">
-				{adminRoleTitle}
-			</div>
-			<div class="font-inter text-xs text-[#6B7280]">
-				{adminRoleSubtitle}
-			</div>
-		</div>
-
-		<!-- Nav Group 1 -->
-		<nav class="space-y-1" aria-label="Main admin navigation">
-			{#each group1 as item}
-				<button
-					type="button"
-					onclick={() => handleItemClick(item.id)}
-					class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-inter transition-all duration-150 cursor-pointer {activeTab ===
-					item.id
-						? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-						: 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#0E6B2B]'}"
-				>
-					<span class="w-5 h-5 flex items-center justify-center shrink-0">
-						<img
-							src={item.icon}
-							alt=""
-							class="w-4.5 h-4.5 object-contain transition-all"
-							style={activeTab === item.id ? '' : 'filter: grayscale(1) opacity(0.8);'}
-						/>
+{#snippet adminSidebarContent(isMobile: boolean)}
+	<div class="flex flex-col h-full justify-between">
+		<div class="flex-1 min-h-0 overflow-y-auto px-4 pt-5 pb-4 space-y-5">
+			<!-- Brand + ADMIN pill -->
+			<div class="flex items-center justify-between gap-2 px-1">
+				<a href="/dashboard-admin" class="inline-flex items-center gap-2 min-w-0">
+					<img src="/panel/logo_horizontal.svg" alt="Meseid" class="h-7.5 w-auto object-contain block" />
+					<span class="px-1.5 py-0.5 rounded-md bg-[#E4ECE7] text-[#1B4332] text-[10px] font-inter font-semibold tracking-wide shrink-0">
+						ADMIN
 					</span>
-					<span>{item.label}</span>
-				</button>
-			{/each}
-		</nav>
-
-		<!-- Subtle Divider Line (Single soft 1px line matching sidebar-admin.png) -->
-		<div class="pt-0.5">
-			<div class="my-2" style="border-top: 1px solid #ECEEEF;"></div>
-
-			<!-- Nav Group 2: Penangguhan Akun -->
-			<nav class="space-y-1" aria-label="Secondary admin navigation">
-				{#each group2 as item}
-					<button
-						type="button"
-						onclick={() => handleItemClick(item.id)}
-						class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-inter transition-all duration-150 cursor-pointer {activeTab ===
-						item.id
-							? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-							: 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#0E6B2B]'}"
-					>
-						<span class="w-5 h-5 flex items-center justify-center shrink-0">
-							<img
-								src={item.icon}
-								alt=""
-								class="w-4.5 h-4.5 object-contain transition-all"
-								style={activeTab === item.id ? '' : 'filter: grayscale(1) opacity(0.8);'}
-							/>
-						</span>
-						<span>{item.label}</span>
-					</button>
-				{/each}
-			</nav>
-		</div>
-
-		<!-- Bottom Section: Admin Avatar + Name + Logout (Clean spacing, NO harsh border line, seamless pastel avatar) -->
-		<div class="pt-4 pb-1 flex items-center gap-3">
-			<!-- Soft Green Initial Avatar 'AD' (clean pastel background, no harsh border) -->
-			<div
-				class="w-9 h-9 rounded-full bg-[#E8F9E6] text-[#0E6B2B] font-inter font-bold text-xs flex items-center justify-center shrink-0"
-			>
-				{adminInitials}
-			</div>
-
-			<!-- Admin Info & Logout Action -->
-			<div class="min-w-0 flex-1 space-y-0.5">
-				<div class="font-inter text-xs font-semibold text-[#111111] leading-tight truncate">
-					{adminName}
-				</div>
-				<button
-					type="button"
-					onclick={onLogout}
-					class="font-inter text-[11px] text-[#6B7280] hover:text-[#EF4444] transition-colors block text-left cursor-pointer focus:outline-hidden"
-				>
-					Keluar dari akun
-				</button>
-			</div>
-		</div>
-	</div>
-</aside>
-
-<!-- Mobile Drawer Sidebar (When isOpen is true on mobile screens) -->
-{#if isOpen}
-	<div
-		class="fixed inset-0 z-50 md:hidden flex"
-		role="dialog"
-		aria-modal="true"
-		aria-labelledby="mobile-admin-sidebar-title"
-	>
-		<!-- Backdrop -->
-		<button
-			type="button"
-			class="fixed inset-0 bg-neutral-900/60 backdrop-blur-xs transition-opacity duration-200"
-			onclick={onClose}
-			aria-label="Close menu backdrop"
-		></button>
-
-		<!-- Drawer Container -->
-		<div
-			class="relative w-72 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col justify-between p-6 z-10 overflow-y-auto animate-in slide-in-from-left duration-200"
-		>
-			<div class="space-y-6">
-				<!-- Header with Logo and Close 'X' -->
-				<div class="flex items-center justify-between">
-					<img
-						src="/panel/logo_horizontal.svg"
-						alt="Meseid"
-						class="h-8 w-auto object-contain block"
-					/>
+				</a>
+				{#if isMobile}
 					<button
 						type="button"
 						onclick={onClose}
-						class="p-1.5 text-neutral-500 hover:text-black rounded-lg hover:bg-neutral-100"
-						aria-label="Close sidebar"
+						class="p-1.5 text-[#525A55] hover:text-[#1F2421] rounded-lg hover:bg-[#E8EAE6] cursor-pointer"
+						aria-label="Tutup menu admin"
 					>
-						<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+						<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<line x1="18" y1="6" x2="6" y2="18" />
+							<line x1="6" y1="6" x2="18" y2="18" />
 						</svg>
 					</button>
-				</div>
+				{/if}
+			</div>
 
-				<!-- System Admin Role Banner -->
-				<div class="p-3.5 rounded-xl bg-[#E8F9E6] space-y-0.5">
-					<div class="font-inter text-sm font-semibold text-[#111111]">
+			<!-- System Admin Identity Card -->
+			<div class="p-3 rounded-xl bg-[#E9EFEA] border border-[#D5E2D9] flex items-start gap-2.5">
+				<span class="w-8 h-8 rounded-lg bg-white/85 border border-[#D5E2D9] text-[#1B4332] flex items-center justify-center shrink-0 mt-0.5">
+					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+					</svg>
+				</span>
+				<div class="min-w-0">
+					<div class="font-inter text-[13px] font-semibold text-[#182920] truncate">
 						{adminRoleTitle}
 					</div>
-					<div class="font-inter text-xs text-[#6B7280]">
+					<div class="font-inter text-[11px] text-[#4C6356] truncate">
 						{adminRoleSubtitle}
 					</div>
 				</div>
-
-				<!-- Mobile Nav Group 1 -->
-				<nav class="space-y-1">
-					{#each group1 as item}
-						<button
-							type="button"
-							onclick={() => handleItemClick(item.id)}
-							class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-inter transition-colors {activeTab ===
-							item.id
-								? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-								: 'text-[#4B5563] hover:bg-[#F3F4F6]'}"
-						>
-							<span class="w-5 h-5 flex items-center justify-center shrink-0">
-								<img
-									src={item.icon}
-									alt=""
-									class="w-4.5 h-4.5 object-contain"
-									style={activeTab === item.id ? '' : 'filter: grayscale(1) opacity(0.8);'}
-								/>
-							</span>
-							<span>{item.label}</span>
-						</button>
-					{/each}
-				</nav>
-
-				<!-- Mobile Nav Group 2 -->
-				<div class="pt-0.5">
-					<div class="my-2" style="border-top: 1px solid #ECEEEF;"></div>
-					<nav class="space-y-1">
-						{#each group2 as item}
-							<button
-								type="button"
-								onclick={() => handleItemClick(item.id)}
-								class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-inter transition-colors {activeTab ===
-								item.id
-									? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-									: 'text-[#4B5563] hover:bg-[#F3F4F6]'}"
-							>
-								<span class="w-5 h-5 flex items-center justify-center shrink-0">
-									<img
-										src={item.icon}
-										alt=""
-										class="w-4.5 h-4.5 object-contain"
-										style={activeTab === item.id ? '' : 'filter: grayscale(1) opacity(0.8);'}
-									/>
-								</span>
-								<span>{item.label}</span>
-							</button>
-						{/each}
-					</nav>
-				</div>
 			</div>
 
-			<!-- Mobile Bottom User Profile & Logout -->
-			<div class="pt-4 flex items-center gap-3">
-				<div
-					class="w-9 h-9 rounded-full bg-[#E8F9E6] text-[#0E6B2B] font-inter font-bold text-xs flex items-center justify-center shrink-0"
-				>
-					{adminInitials}
-				</div>
-				<div class="min-w-0 flex-1 space-y-0.5">
-					<div class="font-inter text-xs font-semibold text-[#111111] truncate">
-						{adminName}
+			<!-- Grouped Navigation -->
+			<div class="space-y-4">
+				{#each navGroups as group}
+					<div class="space-y-1">
+						<div class="px-3 pb-1 text-[10px] font-inter font-semibold tracking-wider text-[#7D8781] uppercase">
+							{group.title}
+						</div>
+						<nav class="space-y-0.5" aria-label={group.title}>
+							{#each group.items as item (item.id)}
+								{@const isActive = activeTab === item.id}
+								<button
+									type="button"
+									onclick={() => handleItemClick(item.id)}
+									class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-inter transition-colors cursor-pointer {isActive
+										? 'bg-[#E4ECE7] text-[#1B4332] font-semibold'
+										: 'text-[#3F4944] hover:bg-[#EAECE8] hover:text-[#1B4332]'}"
+								>
+									<DashboardNavIcon name={item.id} class="w-4 h-4 shrink-0" />
+									<span class="truncate">{item.label}</span>
+								</button>
+							{/each}
+						</nav>
 					</div>
-					<button
-						type="button"
-						onclick={onLogout}
-						class="font-inter text-[11px] text-[#6B7280] hover:text-[#EF4444] transition-colors block text-left cursor-pointer"
-					>
-						Keluar dari akun
-					</button>
-				</div>
+				{/each}
 			</div>
+		</div>
+
+		<!-- Footer -->
+		<div class="px-4 py-3.5 border-t border-[#E4E6E2] bg-[#F4F5F3] space-y-2 shrink-0">
+			<div class="flex items-center gap-2.5 min-w-0">
+				<span class="w-7 h-7 rounded-full bg-[#1B4332] text-white text-[11px] font-inter font-semibold flex items-center justify-center shrink-0">
+					{adminInitials}
+				</span>
+				<span class="font-inter text-[11.5px] text-[#55615B] truncate">{adminName}</span>
+			</div>
+			<button
+				type="button"
+				onclick={onLogout}
+				class="font-inter text-xs text-[#55615B] hover:text-[#B91C1C] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+			>
+				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+					<polyline points="16 17 21 12 16 7" />
+					<line x1="21" y1="12" x2="9" y2="12" />
+				</svg>
+				<span>Keluar dari konsol</span>
+			</button>
+		</div>
+	</div>
+{/snippet}
+
+<!-- Desktop Sidebar (Cool Alabaster Slate #F4F5F3) -->
+<aside class="hidden md:flex flex-col w-[256px] h-full bg-[#F4F5F3] border-r border-[#E4E6E2] select-none shrink-0">
+	{@render adminSidebarContent(false)}
+</aside>
+
+<!-- Mobile Drawer Sidebar -->
+{#if isOpen}
+	<div class="fixed inset-0 z-50 md:hidden flex" role="dialog" aria-modal="true" aria-label="Navigasi Admin">
+		<button
+			type="button"
+			class="fixed inset-0 bg-[#182920]/45 transition-opacity"
+			onclick={onClose}
+			aria-label="Tutup menu admin"
+		></button>
+		<div class="relative w-72 max-w-[85vw] h-full bg-[#F4F5F3] shadow-2xl z-10">
+			{@render adminSidebarContent(true)}
 		</div>
 	</div>
 {/if}

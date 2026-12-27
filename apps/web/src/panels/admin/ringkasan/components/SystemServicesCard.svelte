@@ -10,14 +10,14 @@
 	let { services, loading = false }: Props = $props();
 
 	function badgeClass(status?: AdminServiceProbe['status']): string {
-		if (status === 'healthy') return 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30';
+		if (status === 'healthy') return 'bg-[#E9EFEA] text-[#1B4332] border-[#D5E2D9]';
 		if (status === 'degraded') return 'bg-amber-50 text-amber-800 border-amber-300';
 		if (status === 'offline') return 'bg-red-50 text-red-700 border-red-200';
 		return 'bg-neutral-100 text-neutral-600 border-neutral-200';
 	}
 
 	function dotClass(status?: AdminServiceProbe['status']): string {
-		if (status === 'healthy') return 'bg-[#1ED10E]';
+		if (status === 'healthy') return 'bg-[#1B4332]';
 		if (status === 'degraded') return 'bg-amber-500';
 		if (status === 'offline') return 'bg-red-500';
 		return 'bg-neutral-400';
@@ -31,7 +31,7 @@
 	}
 </script>
 
-<section aria-label="Status Infrastruktur dan Oracle" class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
+<section aria-label="Status Infrastruktur dan Oracle" class="bg-[#F7F8F6] rounded-2xl border border-[#E4E6E2] p-5 space-y-4">
 	<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 		<div>
 			<h2 class="text-sm font-intel font-semibold text-[#111111]">
@@ -52,7 +52,7 @@
 	{:else if services}
 		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
 			<!-- Database -->
-			<div class="rounded-xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#FAFAFA]/60">
+			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
 					<span class="text-xs font-inter font-semibold text-[#111111]">PostgreSQL</span>
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {badgeClass(services.database.status)}">
@@ -67,7 +67,7 @@
 			</div>
 
 			<!-- Redis -->
-			<div class="rounded-xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#FAFAFA]/60">
+			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
 					<span class="text-xs font-inter font-semibold text-[#111111]">Redis Cache</span>
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {badgeClass(services.redis.status)}">
@@ -82,7 +82,7 @@
 			</div>
 
 			<!-- Bot Gateway -->
-			<div class="rounded-xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#FAFAFA]/60">
+			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
 					<span class="text-xs font-inter font-semibold text-[#111111]">Bot Gateway</span>
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {badgeClass(services.botGateway.status)}">
@@ -99,14 +99,14 @@
 			</div>
 
 			<!-- FX Oracle -->
-			<div class="rounded-xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#FAFAFA]/60">
+			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
 					<span class="text-xs font-inter font-semibold text-[#111111]">FX Oracle USD</span>
-					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {services.lastFxSyncAt ? 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30' : 'bg-amber-50 text-amber-800 border-amber-300'}">
+					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {services.lastFxSyncAt ? 'bg-[#E9EFEA] text-[#1B4332] border-[#D5E2D9]' : 'bg-amber-50 text-amber-800 border-amber-300'}">
 						Live
 					</span>
 				</div>
-				<div class="text-xs font-inter font-semibold text-[#0E6B2B]">
+				<div class="text-xs font-inter font-semibold text-[#1B4332]">
 					1 USD = {formatIdr(services.fxRateIdr)}
 				</div>
 				<div class="text-[11px] font-inter text-[#9CA3AF] truncate" title={services.fxSource || ''}>
@@ -115,10 +115,10 @@
 			</div>
 
 			<!-- AI Model Catalog -->
-			<div class="rounded-xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#FAFAFA]/60">
+			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
 					<span class="text-xs font-inter font-semibold text-[#111111]">Katalog AI</span>
-					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30">
+					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-[#E9EFEA] text-[#1B4332] border-[#D5E2D9]">
 						{services.aiModelsEnabled}/{services.aiModelsTotal}
 					</span>
 				</div>

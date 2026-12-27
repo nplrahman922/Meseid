@@ -39,7 +39,7 @@
 
 <section aria-label="Pendapatan Midtrans dan Kesehatan Sistem" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 	<!-- Kiri: Pendapatan Midtrans -->
-	<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4 flex flex-col justify-between">
+	<div class="bg-[#F7F8F6] rounded-2xl border border-[#E4E6E2] p-5 space-y-4 flex flex-col justify-between">
 		<div class="space-y-4">
 			<div class="flex items-start justify-between gap-3">
 				<div>
@@ -54,7 +54,7 @@
 					<button
 						type="button"
 						onclick={onOpenBillingTab}
-						class="inline-flex items-center gap-1 text-xs font-inter font-medium text-[#0E6B2B] hover:underline shrink-0 cursor-pointer"
+						class="inline-flex items-center gap-1 text-xs font-inter font-medium text-[#1B4332] hover:underline shrink-0 cursor-pointer"
 					>
 						<span>Kuota &amp; Paket</span>
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
@@ -65,7 +65,7 @@
 			{#if loading && !revenue}
 				<div class="h-36 rounded-xl bg-neutral-100 animate-pulse"></div>
 			{:else if revenue}
-				<div class="group relative overflow-hidden rounded-xl bg-[#EAF9E8] border border-[#1ED10E]/30 p-4">
+				<div class="group relative overflow-hidden rounded-xl bg-[#E9EFEA] border border-[#D5E2D9] p-4">
 					<img
 						src="/panel/admin-cards/revenue-midtrans.webp?v=overview2d"
 						alt=""
@@ -75,8 +75,8 @@
 						style="mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.75) 26%, black 58%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.75) 26%, black 58%);"
 					/>
 					<div class="relative z-10 space-y-1 max-w-[66%]">
-						<span class="text-xs font-inter font-medium text-[#0E6B2B]">Total Pendapatan Bruto</span>
-						<div class="text-2xl sm:text-3xl font-intel font-semibold text-[#0E6B2B]">
+						<span class="text-xs font-inter font-medium text-[#1B4332]">Total Pendapatan Bruto</span>
+						<div class="text-2xl sm:text-3xl font-intel font-semibold text-[#1B4332]">
 							{formatIdr(revenue.grossIdr)}
 						</div>
 						<div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-inter text-[#374151] pt-1">
@@ -98,22 +98,22 @@
 						<span class="font-medium text-[#111111]">{formatIdr(revenue.topupPaidIdr)}</span>
 					</div>
 					<div class="w-full h-2.5 rounded-full bg-neutral-100 overflow-hidden flex">
-						<div class="h-full bg-[#0E6B2B]" style="width: {subSharePct}%;"></div>
-						<div class="h-full bg-[#1ED10E]" style="width: {topupSharePct}%;"></div>
+						<div class="h-full bg-[#1B4332]" style="width: {subSharePct}%;"></div>
+						<div class="h-full bg-[#6A9B7E]" style="width: {topupSharePct}%;"></div>
 					</div>
 				</div>
 
 				<!-- Status Order -->
 				<div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-[#F3F4F6] text-center">
-					<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
-						<div class="text-lg font-intel font-semibold text-[#0E6B2B]">{revenue.paidOrdersCount}</div>
+					<div class="rounded-xl bg-white border border-[#E4E6E2] p-2.5">
+						<div class="text-lg font-intel font-semibold text-[#1B4332]">{revenue.paidOrdersCount}</div>
 						<div class="text-[11px] font-inter text-[#6B7280]">Lunas</div>
 					</div>
-					<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
+					<div class="rounded-xl bg-white border border-[#E4E6E2] p-2.5">
 						<div class="text-lg font-intel font-semibold text-amber-700">{revenue.pendingOrdersCount}</div>
 						<div class="text-[11px] font-inter text-[#6B7280]">Pending</div>
 					</div>
-					<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
+					<div class="rounded-xl bg-white border border-[#E4E6E2] p-2.5">
 						<div class="text-lg font-intel font-semibold text-red-600">{revenue.failedOrdersCount}</div>
 						<div class="text-[11px] font-inter text-[#6B7280]">Gagal / Expire</div>
 					</div>
@@ -123,7 +123,7 @@
 	</div>
 
 	<!-- Kanan: Sebaran Error 24 Jam & Open Alerts -->
-	<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
+	<div class="bg-[#F7F8F6] rounded-2xl border border-[#E4E6E2] p-5 space-y-4">
 		<div class="flex items-start justify-between gap-3">
 			<div>
 				<h2 class="text-sm font-intel font-semibold text-[#111111]">
@@ -137,7 +137,7 @@
 				<button
 					type="button"
 					onclick={onOpenLogTab}
-					class="inline-flex items-center gap-1 text-xs font-inter font-medium text-[#0E6B2B] hover:underline shrink-0 cursor-pointer"
+					class="inline-flex items-center gap-1 text-xs font-inter font-medium text-[#1B4332] hover:underline shrink-0 cursor-pointer"
 				>
 					<span>Semua Log</span>
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
@@ -152,7 +152,7 @@
 			<div class="space-y-2">
 				<div class="text-xs font-intel font-semibold text-[#374151]">Log Error / Warning per Komponen (24 Jam)</div>
 				{#if health.errors24hByComponent.length === 0}
-					<div class="rounded-xl bg-[#E8F9E6]/50 border border-[#1ED10E]/30 px-3.5 py-3 text-xs font-inter text-[#0E6B2B]">
+					<div class="rounded-xl bg-[#E9EFEA] border border-[#D5E2D9] px-3.5 py-3 text-xs font-inter text-[#1B4332]">
 						Tidak ada log error atau warning dalam 24 jam terakhir. Semua komponen berjalan bersih.
 					</div>
 				{:else}
