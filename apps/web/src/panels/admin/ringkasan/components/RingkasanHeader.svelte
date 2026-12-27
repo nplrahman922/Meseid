@@ -32,7 +32,7 @@
 	<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
 		<div class="space-y-1.5">
 			<div class="flex flex-wrap items-center gap-2">
-				<h1 class="text-xl sm:text-2xl font-inter font-semibold text-[#1F2421] tracking-tight">
+				<h1 class="text-xl sm:text-2xl font-inter font-semibold text-[#1F2421] tabular-nums tracking-tight">
 					Ringkasan Platform Meseid
 				</h1>
 				<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E9EFEA] text-[#1B4332] text-[11px] font-inter font-medium border border-[#D5E2D9]">
@@ -45,12 +45,12 @@
 			</p>
 			<div class="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-inter">
 				<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F5F3] border border-[#E4E6E2] text-[#374151]">
-					<svg class="w-3.5 h-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
-					<span class="text-[#6B7280]">Periode:</span>
-					<strong class="font-medium text-[#111111]">{periodLabel}</strong>
+					<svg class="w-3.5 h-3.5 text-[#1B4332] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+					<span class="text-[#6B726D]">Periode:</span>
+					<strong class="font-medium text-[#1F2421]">{periodLabel}</strong>
 				</span>
-				<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F5F3] border border-[#E4E6E2] text-[#6B7280]">
-					<svg class="w-3.5 h-3.5 text-[#0E6B2B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+				<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F5F3] border border-[#E4E6E2] text-[#6B726D]">
+					<svg class="w-3.5 h-3.5 text-[#1B4332] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
 					<span>Sinkronisasi:</span>
 					<strong class="font-medium text-[#374151]">{formatSyncTime(generatedAt)}</strong>
 				</span>
@@ -68,10 +68,10 @@
 						type="button"
 						disabled={loading}
 						onclick={() => onSelectPeriod(opt.key)}
-						class="px-3 py-1.5 text-xs font-intel rounded-lg transition-colors cursor-pointer disabled:opacity-60 {period ===
+						class="px-3 py-1.5 text-xs font-inter rounded-lg transition-colors cursor-pointer disabled:opacity-60 {period ===
 						opt.key
 							? 'bg-[#1B4332] text-white font-medium shadow-2xs'
-							: 'text-[#4B5563] hover:bg-[#F3F4F6]'}"
+							: 'text-[#4B5563] hover:bg-[#F4F5F3]'}"
 					>
 						{opt.label}
 					</button>
@@ -84,9 +84,9 @@
 				onclick={onRefresh}
 				title="Muat ulang data"
 				aria-label="Muat ulang data"
-				class="p-2 text-[#4B5563] bg-[#F4F5F3] border border-[#E4E6E2] rounded-xl hover:bg-[#F9FAFB] hover:text-[#111111] transition-colors cursor-pointer disabled:opacity-50"
+				class="p-2 text-[#4B5563] bg-[#F4F5F3] border border-[#E4E6E2] rounded-xl hover:bg-[#F7F8F6] hover:text-[#1F2421] transition-colors cursor-pointer disabled:opacity-50"
 			>
-				<svg class="w-4 h-4 {loading ? 'animate-spin text-[#0E6B2B]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-4 h-4 {loading ? 'animate-spin text-[#1B4332]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 12a9 9 0 1 1-2.64-6.36" />
 					<polyline points="21 3 21 9 15 9" />
 				</svg>

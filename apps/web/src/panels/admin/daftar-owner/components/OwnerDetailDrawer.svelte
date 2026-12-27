@@ -52,7 +52,7 @@
 
 	function paymentStatusBadge(status: string): string {
 		if (status === 'settlement' || status === 'capture') {
-			return 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30';
+			return 'bg-[#E9EFEA] text-[#1B4332] border-[#1B4332]/30';
 		}
 		if (status === 'pending') {
 			return 'bg-amber-50 text-amber-700 border-amber-200';
@@ -72,14 +72,14 @@
 			class="fixed inset-0 bg-black/30 backdrop-blur-[1px] cursor-pointer"
 		></button>
 
-		<aside class="relative z-10 w-full max-w-xl bg-white h-full shadow-2xl border-l border-[#E5E7EB] flex flex-col">
+		<aside class="relative z-10 w-full max-w-xl bg-white h-full shadow-2xl border-l border-[#E4E6E2] flex flex-col">
 			<!-- Drawer Header -->
-			<div class="px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFA] flex items-start justify-between gap-3 shrink-0">
+			<div class="px-5 py-4 border-b border-[#E4E6E2] bg-[#F7F8F6] flex items-start justify-between gap-3 shrink-0">
 				<div class="min-w-0">
 					<div class="flex flex-wrap items-center gap-2">
-						<h2 class="text-sm font-intel font-semibold text-[#111111] truncate">{detail?.owner.businessName || 'Detail Metadata Owner'}</h2>
+						<h2 class="text-sm font-inter font-semibold text-[#1F2421] truncate">{detail?.owner.businessName || 'Detail Metadata Owner'}</h2>
 						{#if detail}
-							<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border {detail.owner.status === 'suspended' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30'}">
+							<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border {detail.owner.status === 'suspended' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-[#E9EFEA] text-[#1B4332] border-[#1B4332]/30'}">
 								{detail.owner.status === 'suspended' ? 'Ditangguhkan' : 'Aktif'}
 							</span>
 						{/if}
@@ -87,13 +87,13 @@
 					{#if detail}
 						<p class="text-xs font-inter text-[#4B5563] mt-0.5 truncate">{detail.owner.email}</p>
 						<div class="flex items-center gap-2 mt-1.5">
-							<code class="text-[10px] text-[#6B7280] bg-white border border-[#E5E7EB] px-1.5 py-0.5 rounded">
+							<code class="text-[10px] text-[#6B726D] bg-white border border-[#E4E6E2] px-1.5 py-0.5 rounded">
 								{detail.owner.ownerId}
 							</code>
 							<button
 								type="button"
 								onclick={() => copyOwnerUuid(detail.owner.ownerId)}
-								class="inline-flex items-center gap-1 text-[11px] font-inter font-medium text-[#0E6B2B] hover:underline cursor-pointer"
+								class="inline-flex items-center gap-1 text-[11px] font-inter font-medium text-[#1B4332] hover:underline cursor-pointer"
 							>
 								{#if copiedUuid}
 									<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
@@ -112,7 +112,7 @@
 					onclick={onClose}
 					title="Tutup detail"
 					aria-label="Tutup detail"
-					class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#E5E7EB]/60 hover:text-[#111111] cursor-pointer shrink-0"
+					class="p-1.5 rounded-lg text-[#6B726D] hover:bg-[#E4E6E2]/60 hover:text-[#1F2421] cursor-pointer shrink-0"
 				>
 					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
 				</button>
@@ -122,9 +122,9 @@
 			<div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs font-inter">
 				{#if loading && !detail}
 					<div class="space-y-3 animate-pulse">
-						<div class="h-24 rounded-xl bg-[#F3F4F6]"></div>
-						<div class="h-32 rounded-xl bg-[#F3F4F6]"></div>
-						<div class="h-36 rounded-xl bg-[#F3F4F6]"></div>
+						<div class="h-24 rounded-xl bg-[#F4F5F3]"></div>
+						<div class="h-32 rounded-xl bg-[#F4F5F3]"></div>
+						<div class="h-36 rounded-xl bg-[#F4F5F3]"></div>
 					</div>
 				{:else if errorMessage}
 					<div class="rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 space-y-2">
@@ -142,7 +142,7 @@
 					{@const planBadge = getPlanBadgeMeta(detail.subscription.planTier)}
 
 					<!-- 1. Profil & Langganan -->
-					<section class="rounded-xl border border-[#E5E7EB] p-4 space-y-3">
+					<section class="rounded-xl border border-[#E4E6E2] p-4 space-y-3">
 						<div class="flex items-center justify-between">
 							<h3 class="text-xs font-semibold uppercase tracking-wider text-[#374151]">
 								Profil & Langganan
@@ -154,32 +154,32 @@
 
 						<dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
 							<div>
-								<dt class="text-[#6B7280]">Tipe Bisnis</dt>
-								<dd class="font-medium text-[#111111]">{detail.owner.businessType}</dd>
+								<dt class="text-[#6B726D]">Tipe Bisnis</dt>
+								<dd class="font-medium text-[#1F2421]">{detail.owner.businessType}</dd>
 							</div>
 							<div>
-								<dt class="text-[#6B7280]">Zona Waktu</dt>
-								<dd class="font-medium text-[#111111]">{detail.owner.timezone}</dd>
+								<dt class="text-[#6B726D]">Zona Waktu</dt>
+								<dd class="font-medium text-[#1F2421]">{detail.owner.timezone}</dd>
 							</div>
 							<div>
-								<dt class="text-[#6B7280]">Onboarding</dt>
-								<dd class="font-medium text-[#111111]">
+								<dt class="text-[#6B726D]">Onboarding</dt>
+								<dd class="font-medium text-[#1F2421]">
 									{detail.owner.onboardingCompleted ? 'Selesai' : 'Belum Selesai'}
 								</dd>
 							</div>
 							<div>
-								<dt class="text-[#6B7280]">Bergabung</dt>
-								<dd class="font-medium text-[#111111]">{formatDateTimeWib(detail.owner.createdAt)}</dd>
+								<dt class="text-[#6B726D]">Bergabung</dt>
+								<dd class="font-medium text-[#1F2421]">{formatDateTimeWib(detail.owner.createdAt)}</dd>
 							</div>
 							<div>
-								<dt class="text-[#6B7280]">Paket & Status</dt>
-								<dd class="font-medium text-[#111111]">
+								<dt class="text-[#6B726D]">Paket & Status</dt>
+								<dd class="font-medium text-[#1F2421]">
 									{detail.subscription.planName} ({detail.subscription.status})
 								</dd>
 							</div>
 							<div>
-								<dt class="text-[#6B7280]">Periode Berakhir</dt>
-								<dd class="font-medium text-[#111111]">
+								<dt class="text-[#6B726D]">Periode Berakhir</dt>
+								<dd class="font-medium text-[#1F2421]">
 									{formatShortDate(detail.subscription.currentPeriodEnd)}
 									{#if detail.subscription.cancelAtPeriodEnd}
 										<span class="text-amber-700"> (Akan berhenti)</span>
@@ -196,25 +196,25 @@
 					</section>
 
 					<!-- 2. Kanal & Google Integration (Metadata Only) -->
-					<section class="rounded-xl border border-[#E5E7EB] p-4 space-y-3">
+					<section class="rounded-xl border border-[#E4E6E2] p-4 space-y-3">
 						<div class="flex items-center justify-between">
 							<h3 class="text-xs font-semibold uppercase tracking-wider text-[#374151]">
 								Integrasi Kanal & Google (Metadata)
 							</h3>
-							<span class="text-[11px] text-[#6B7280]">{detail.channels.length} kanal</span>
+							<span class="text-[11px] text-[#6B726D]">{detail.channels.length} kanal</span>
 						</div>
 
 						<div class="flex flex-wrap gap-2">
 							{#if detail.channels.length === 0}
-								<span class="text-[#6B7280]">Belum ada kanal WhatsApp/Telegram terpasang.</span>
+								<span class="text-[#6B726D]">Belum ada kanal WhatsApp/Telegram terpasang.</span>
 							{:else}
 								{#each detail.channels as ch (ch.id)}
 									<span
 										class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] {ch.status === 'connected'
-											? 'bg-[#E8F9E6] border-[#1ED10E]/30 text-[#0E6B2B]'
-											: 'bg-[#F9FAFB] border-[#E5E7EB] text-[#4B5563]'}"
+											? 'bg-[#E9EFEA] border-[#1B4332]/30 text-[#1B4332]'
+											: 'bg-[#F7F8F6] border-[#E4E6E2] text-[#4B5563]'}"
 									>
-										<span class="w-1.5 h-1.5 rounded-full {ch.status === 'connected' ? 'bg-[#1ED10E]' : 'bg-[#9CA3AF]'}"></span>
+										<span class="w-1.5 h-1.5 rounded-full {ch.status === 'connected' ? 'bg-[#1B4332]' : 'bg-[#9CA3AF]'}"></span>
 										<span class="uppercase font-medium">{ch.channel}</span>
 										<span>· {ch.status}</span>
 									</span>
@@ -222,21 +222,21 @@
 							{/if}
 						</div>
 
-						<div class="pt-2 border-t border-[#F3F4F6] flex flex-wrap items-center justify-between gap-2">
+						<div class="pt-2 border-t border-[#F4F5F3] flex flex-wrap items-center justify-between gap-2">
 							<div>
-								<span class="text-[#6B7280]">Google Workspace:</span>
-								<strong class="ml-1 text-[#111111] capitalize">{detail.google.status}</strong>
+								<span class="text-[#6B726D]">Google Workspace:</span>
+								<strong class="ml-1 text-[#1F2421] capitalize">{detail.google.status}</strong>
 								{#if detail.google.updatedAt}
-									<span class="text-[11px] text-[#9CA3AF] ml-1">
+									<span class="text-[11px] text-[#8A918C] ml-1">
 										({formatShortDate(detail.google.updatedAt)})
 									</span>
 								{/if}
 							</div>
 							<div class="flex items-center gap-1.5">
-								<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border {detail.google.hasCalendarScope ? 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30' : 'bg-[#F3F4F6] text-[#9CA3AF] border-[#E5E7EB]'}">
+								<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border {detail.google.hasCalendarScope ? 'bg-[#E9EFEA] text-[#1B4332] border-[#1B4332]/30' : 'bg-[#F4F5F3] text-[#8A918C] border-[#E4E6E2]'}">
 									<span>Calendar</span>{#if detail.google.hasCalendarScope}<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>{:else}<span>—</span>{/if}
 								</span>
-								<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border {detail.google.hasDriveScope ? 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30' : 'bg-[#F3F4F6] text-[#9CA3AF] border-[#E5E7EB]'}">
+								<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border {detail.google.hasDriveScope ? 'bg-[#E9EFEA] text-[#1B4332] border-[#1B4332]/30' : 'bg-[#F4F5F3] text-[#8A918C] border-[#E4E6E2]'}">
 									<span>Drive</span>{#if detail.google.hasDriveScope}<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>{:else}<span>—</span>{/if}
 								</span>
 							</div>
@@ -244,41 +244,41 @@
 					</section>
 
 					<!-- 3. Dompet Kredit AI & Lot Aktif -->
-					<section class="rounded-xl border border-[#E5E7EB] p-4 space-y-3">
+					<section class="rounded-xl border border-[#E4E6E2] p-4 space-y-3">
 						<div class="flex items-center justify-between">
 							<h3 class="text-xs font-semibold uppercase tracking-wider text-[#374151]">
 								Dompet Kredit AI
 							</h3>
-							<span class="text-[11px] text-[#6B7280]">
+							<span class="text-[11px] text-[#6B726D]">
 								Kurs: {formatIdr(detail.wallet.fxRateIdr)}/USD
 							</span>
 						</div>
 
 						<div class="grid grid-cols-3 gap-2">
-							<div class="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
-								<div class="text-[10px] text-[#6B7280]">Total Saldo</div>
-								<div class="font-semibold text-[#111111] mt-0.5">
+							<div class="rounded-lg bg-[#F7F8F6] border border-[#E4E6E2] p-2.5">
+								<div class="text-[10px] text-[#6B726D]">Total Saldo</div>
+								<div class="font-semibold text-[#1F2421] mt-0.5">
 									{formatUsd(detail.wallet.totalCreditUsd, 4)}
 								</div>
-								<div class="text-[10px] text-[#0E6B2B]">
+								<div class="text-[10px] text-[#1B4332]">
 									≈ {formatIdr(detail.wallet.totalCreditUsd * detail.wallet.fxRateIdr)}
 								</div>
 							</div>
-							<div class="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
-								<div class="text-[10px] text-[#6B7280]">Included</div>
-								<div class="font-semibold text-[#111111] mt-0.5">
+							<div class="rounded-lg bg-[#F7F8F6] border border-[#E4E6E2] p-2.5">
+								<div class="text-[10px] text-[#6B726D]">Included</div>
+								<div class="font-semibold text-[#1F2421] mt-0.5">
 									{formatUsd(detail.wallet.includedBalanceUsd, 4)}
 								</div>
-								<div class="text-[10px] text-[#6B7280]">
+								<div class="text-[10px] text-[#6B726D]">
 									dari {formatUsd(detail.wallet.includedAllowanceUsd, 2)}
 								</div>
 							</div>
-							<div class="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2.5">
-								<div class="text-[10px] text-[#6B7280]">Top-Up / Grant</div>
-								<div class="font-semibold text-[#111111] mt-0.5">
+							<div class="rounded-lg bg-[#F7F8F6] border border-[#E4E6E2] p-2.5">
+								<div class="text-[10px] text-[#6B726D]">Top-Up / Grant</div>
+								<div class="font-semibold text-[#1F2421] mt-0.5">
 									{formatUsd(detail.wallet.topupBalanceUsd, 4)}
 								</div>
-								<div class="text-[10px] text-[#6B7280]">
+								<div class="text-[10px] text-[#6B726D]">
 									Harian: {formatUsd(detail.wallet.dailySpentUsd, 4)}
 								</div>
 							</div>
@@ -289,21 +289,21 @@
 								<div class="text-[11px] font-medium text-[#4B5563]">
 									Lot Kredit Aktif ({detail.wallet.activeLots.length})
 								</div>
-								<div class="divide-y divide-[#F3F4F6] border border-[#E5E7EB] rounded-lg">
+								<div class="divide-y divide-[#F4F5F3] border border-[#E4E6E2] rounded-lg">
 									{#each detail.wallet.activeLots as lot (lot.id)}
 										<div class="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
 											<div>
-												<span class="font-medium text-[#111111] capitalize">{lot.source.replace('_', ' ')}</span>
+												<span class="font-medium text-[#1F2421] capitalize">{lot.source.replace('_', ' ')}</span>
 												{#if lot.packageCode}
-													<span class="text-[#6B7280]"> · {lot.packageCode}</span>
+													<span class="text-[#6B726D]"> · {lot.packageCode}</span>
 												{/if}
-												<div class="text-[10px] text-[#9CA3AF]">
+												<div class="text-[10px] text-[#8A918C]">
 													Exp: {formatShortDate(lot.expiresAt)}
 												</div>
 											</div>
 											<div class="text-right">
-												<div class="font-medium text-[#0E6B2B]">{formatUsd(lot.remainingUsd, 4)}</div>
-												<div class="text-[10px] text-[#9CA3AF]">dari {formatUsd(lot.purchasedUsd, 2)}</div>
+												<div class="font-medium text-[#1B4332]">{formatUsd(lot.remainingUsd, 4)}</div>
+												<div class="text-[10px] text-[#8A918C]">dari {formatUsd(lot.purchasedUsd, 2)}</div>
 											</div>
 										</div>
 									{/each}
@@ -313,35 +313,35 @@
 					</section>
 
 					<!-- 4. Telemetri AI 30 Hari -->
-					<section class="rounded-xl border border-[#E5E7EB] p-4 space-y-2.5">
+					<section class="rounded-xl border border-[#E4E6E2] p-4 space-y-2.5">
 						<h3 class="text-xs font-semibold uppercase tracking-wider text-[#374151]">
 							Telemetri AI (30 Hari Terakhir)
 						</h3>
 						<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-							<div class="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2">
-								<div class="text-[#6B7280]">Requests</div>
-								<div class="font-semibold text-[#111111] mt-0.5">
+							<div class="rounded-lg bg-[#F7F8F6] border border-[#E4E6E2] p-2">
+								<div class="text-[#6B726D]">Requests</div>
+								<div class="font-semibold text-[#1F2421] mt-0.5">
 									{detail.usage30d.requestsCount.toLocaleString('id-ID')}
 								</div>
 							</div>
-							<div class="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2">
-								<div class="text-[#6B7280]">Total Token</div>
-								<div class="font-semibold text-[#111111] mt-0.5">
+							<div class="rounded-lg bg-[#F7F8F6] border border-[#E4E6E2] p-2">
+								<div class="text-[#6B726D]">Total Token</div>
+								<div class="font-semibold text-[#1F2421] mt-0.5">
 									{formatCompactNumber(detail.usage30d.totalTokens)}
 								</div>
 							</div>
-							<div class="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2">
-								<div class="text-[#6B7280]">Billed / Prov</div>
-								<div class="font-semibold text-[#111111] mt-0.5">
+							<div class="rounded-lg bg-[#F7F8F6] border border-[#E4E6E2] p-2">
+								<div class="text-[#6B726D]">Billed / Prov</div>
+								<div class="font-semibold text-[#1F2421] mt-0.5">
 									{formatUsd(detail.usage30d.billedCostUsd, 4)}
 								</div>
-								<div class="text-[10px] text-[#9CA3AF]">
+								<div class="text-[10px] text-[#8A918C]">
 									Modal {formatUsd(detail.usage30d.providerCostUsd, 4)}
 								</div>
 							</div>
-							<div class="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2">
-								<div class="text-[#6B7280]">Avg Latency</div>
-								<div class="font-semibold text-[#111111] mt-0.5">
+							<div class="rounded-lg bg-[#F7F8F6] border border-[#E4E6E2] p-2">
+								<div class="text-[#6B726D]">Avg Latency</div>
+								<div class="font-semibold text-[#1F2421] mt-0.5">
 									{detail.usage30d.avgLatencyMs.toLocaleString('id-ID')} ms
 								</div>
 							</div>
@@ -357,28 +357,28 @@
 					/>
 
 					<!-- 6. Riwayat Pembayaran Midtrans -->
-					<section class="rounded-xl border border-[#E5E7EB] p-4 space-y-2.5">
+					<section class="rounded-xl border border-[#E4E6E2] p-4 space-y-2.5">
 						<div class="flex items-center justify-between">
 							<h3 class="text-xs font-semibold uppercase tracking-wider text-[#374151]">
 								Riwayat Pembayaran Midtrans
 							</h3>
-							<span class="text-[11px] text-[#6B7280]">Maks 10 terbaru</span>
+							<span class="text-[11px] text-[#6B726D]">Maks 10 terbaru</span>
 						</div>
 
 						{#if detail.recentPayments.length === 0}
-							<p class="text-[#6B7280]">Belum ada riwayat transaksi Midtrans untuk owner ini.</p>
+							<p class="text-[#6B726D]">Belum ada riwayat transaksi Midtrans untuk owner ini.</p>
 						{:else}
-							<div class="divide-y divide-[#F3F4F6] border border-[#E5E7EB] rounded-lg">
+							<div class="divide-y divide-[#F4F5F3] border border-[#E4E6E2] rounded-lg">
 								{#each detail.recentPayments as pay (pay.id)}
 									<div class="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
 										<div class="min-w-0">
-											<div class="font-medium text-[#111111] truncate">{pay.orderId}</div>
-											<div class="text-[10px] text-[#6B7280] capitalize">
+											<div class="font-medium text-[#1F2421] truncate">{pay.orderId}</div>
+											<div class="text-[10px] text-[#6B726D] capitalize">
 												{pay.productType} · {formatDateTimeWib(pay.createdAt)}
 											</div>
 										</div>
 										<div class="text-right shrink-0">
-											<div class="font-semibold text-[#111111]">{formatIdr(pay.grossAmount)}</div>
+											<div class="font-semibold text-[#1F2421]">{formatIdr(pay.grossAmount)}</div>
 											<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] border {paymentStatusBadge(pay.status)}">
 												{pay.status}
 											</span>

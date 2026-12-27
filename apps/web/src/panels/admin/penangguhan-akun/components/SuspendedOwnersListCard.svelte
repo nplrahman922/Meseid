@@ -31,26 +31,26 @@
 	}
 </script>
 
-<section class="bg-white rounded-2xl border border-[#E5E7EB] shadow-2xs overflow-hidden font-inter">
-	<div class="px-5 py-4 border-b border-[#F3F4F6] flex items-center justify-between gap-3">
+<section class="bg-white rounded-2xl border border-[#E4E6E2] shadow-2xs overflow-hidden font-inter">
+	<div class="px-5 py-4 border-b border-[#F4F5F3] flex items-center justify-between gap-3">
 		<div>
-			<h2 class="text-sm font-intel font-semibold text-[#111111]">Daftar Akun Ditangguhkan (Suspended)</h2>
-			<p class="text-xs text-[#6B7280] mt-0.5">
+			<h2 class="text-sm font-inter font-semibold text-[#1F2421]">Daftar Akun Ditangguhkan (Suspended)</h2>
+			<p class="text-xs text-[#6B726D] mt-0.5">
 				Tenant yang saat ini dibekukan aksesnya beserta alasan penangguhan dan opsi pemulihan.
 			</p>
 		</div>
-		<span class="px-2.5 py-1 text-xs font-medium rounded-full border whitespace-nowrap {suspendedOwners.length > 0 ? 'bg-red-50 text-red-700 border-red-200' : 'bg-[#E9F9EA] text-[#0E6B2B] border-[#C6F0C2]'}">
+		<span class="px-2.5 py-1 text-xs font-medium rounded-full border whitespace-nowrap {suspendedOwners.length > 0 ? 'bg-red-50 text-red-700 border-red-200' : 'bg-[#E9F9EA] text-[#1B4332] border-[#D5E2D9]'}">
 			{suspendedOwners.length} Akun
 		</span>
 	</div>
 
 	<div class="p-5">
 		{#if loading}
-			<p class="text-xs text-[#6B7280] py-6 text-center">Memuat daftar akun ditangguhkan...</p>
+			<p class="text-xs text-[#6B726D] py-6 text-center">Memuat daftar akun ditangguhkan...</p>
 		{:else if suspendedOwners.length === 0}
-			<div class="py-8 text-center rounded-xl border border-dashed border-[#D1D5DB] bg-[#FAFAFA]">
-				<p class="text-sm font-semibold text-[#0E6B2B]">Tidak ada akun yang ditangguhkan</p>
-				<p class="text-xs text-[#6B7280] mt-1">
+			<div class="py-8 text-center rounded-xl border border-dashed border-[#D1D5DB] bg-[#F7F8F6]">
+				<p class="text-sm font-semibold text-[#1B4332]">Tidak ada akun yang ditangguhkan</p>
+				<p class="text-xs text-[#6B726D] mt-1">
 					Seluruh tenant owner yang terdaftar saat ini berstatus aktif.
 				</p>
 			</div>
@@ -65,7 +65,7 @@
 										suspended
 									</span>
 									<p class="text-sm font-bold text-[#111827]">{owner.businessName}</p>
-									<span class="text-xs text-[#6B7280]">({owner.email})</span>
+									<span class="text-xs text-[#6B726D]">({owner.email})</span>
 								</div>
 								<p class="text-xs text-red-900 mt-1.5 break-words">
 									<span class="font-semibold">Alasan:</span>
@@ -77,7 +77,7 @@
 									<button
 										type="button"
 										onclick={() => openRestore(owner.ownerId)}
-										class="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl bg-[#0E6B2B] text-white hover:bg-[#0B5723] transition-colors cursor-pointer"
+										class="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl bg-[#1B4332] text-white hover:bg-[#0B5723] transition-colors cursor-pointer"
 									>
 										<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 											<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
@@ -96,13 +96,13 @@
 									bind:value={restoreReason}
 									maxlength="500"
 									placeholder="Catatan alasan pemulihan (min. 5 karakter)..."
-									class="flex-1 text-xs font-inter text-[#111827] placeholder:text-[#9CA3AF] px-3 py-2 rounded-xl border border-[#D1D5DB] bg-white focus:outline-none focus:border-[#0E6B2B]"
+									class="flex-1 text-xs font-inter text-[#111827] placeholder:text-[#8A918C] px-3 py-2 rounded-xl border border-[#D1D5DB] bg-white focus:outline-none focus:border-[#1B4332]"
 								/>
 								<button
 									type="button"
 									disabled={busyId === owner.ownerId || restoreReason.trim().length < 5}
 									onclick={() => handleConfirmRestore(owner.ownerId)}
-									class="inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl bg-[#0E6B2B] text-white hover:bg-[#0B5723] disabled:opacity-40 cursor-pointer"
+									class="inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl bg-[#1B4332] text-white hover:bg-[#0B5723] disabled:opacity-40 cursor-pointer"
 								>
 									<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 										<polyline points="20 6 9 17 4 12" />
@@ -112,7 +112,7 @@
 								<button
 									type="button"
 									onclick={() => (activeRestoreId = null)}
-									class="text-xs px-3 py-2 rounded-lg border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+									class="text-xs px-3 py-2 rounded-lg border border-[#D1D5DB] bg-white text-[#4B5563] hover:bg-[#F4F5F3] cursor-pointer"
 								>
 									Batal
 								</button>

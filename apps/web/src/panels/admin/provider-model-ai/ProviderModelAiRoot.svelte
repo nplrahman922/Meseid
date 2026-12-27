@@ -256,11 +256,11 @@
 		<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
 			<div class="space-y-1.5">
 				<div class="flex flex-wrap items-center gap-2">
-					<h1 class="text-2xl sm:text-3xl font-intel font-normal text-[#111111] tracking-wide">
+					<h1 class="text-2xl sm:text-3xl font-inter font-normal text-[#1F2421] tabular-nums tracking-wide">
 						Provider & Model AI
 					</h1>
-					<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F9E6] text-[#0E6B2B] text-[11px] font-inter font-medium border border-[#1ED10E]/30">
-						<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
+					<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E9EFEA] text-[#1B4332] text-[11px] font-inter font-medium border border-[#1B4332]/30">
+						<span class="w-1.5 h-1.5 rounded-full bg-[#1B4332]"></span>
 						<span>Multi-Provider · Multimodal VLM/LMM</span>
 					</span>
 				</div>
@@ -275,28 +275,22 @@
 				onclick={() => loadAll()}
 				title="Muat ulang data"
 				aria-label="Muat ulang data"
-				class="self-start lg:self-auto p-2 text-[#4B5563] bg-white border border-[#E5E7EB] rounded-xl hover:bg-[#F9FAFB] hover:text-[#111111] cursor-pointer disabled:opacity-50 shrink-0"
+				class="self-start lg:self-auto p-2 text-[#4B5563] bg-white border border-[#E4E6E2] rounded-xl hover:bg-[#F7F8F6] hover:text-[#1F2421] cursor-pointer disabled:opacity-50 shrink-0"
 			>
-				<svg class="w-4 h-4 {loading ? 'animate-spin text-[#0E6B2B]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-4 h-4 {loading ? 'animate-spin text-[#1B4332]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 12a9 9 0 1 1-2.64-6.36" />
 					<polyline points="21 3 21 9 15 9" />
 				</svg>
 			</button>
 		</div>
 
-		<div class="w-full flex items-center py-0.5">
-			<div class="relative w-full flex items-center">
-				<div class="w-2.5 h-2.5 rounded-full border-2 border-[#1ED10E] bg-white shrink-0"></div>
-				<div class="flex-1 h-[1.5px] bg-[#1ED10E]/60"></div>
-				<div class="w-2.5 h-2.5 rounded-full border-2 border-[#1ED10E] bg-white shrink-0"></div>
-			</div>
-		</div>
+		<div class="w-full h-px bg-[#ECEEEB]"></div>
 	</header>
 
 	{#if notice}
 		<div
 			class="rounded-xl px-4 py-3 text-xs sm:text-sm font-inter border flex items-center justify-between gap-3 {notice.type === 'success'
-				? 'bg-[#E8F9E6] border-[#1ED10E]/40 text-[#0E6B2B]'
+				? 'bg-[#E9EFEA] border-[#1B4332]/40 text-[#1B4332]'
 				: 'bg-red-50 border-red-200 text-red-700'}"
 		>
 			<span>{notice.text}</span>

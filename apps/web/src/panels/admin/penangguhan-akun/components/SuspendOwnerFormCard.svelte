@@ -39,10 +39,10 @@
 	}
 </script>
 
-<section class="relative overflow-hidden bg-white rounded-2xl border border-[#E5E7EB] shadow-2xs font-inter">
-	<div class="px-5 py-4 border-b border-[#F3F4F6]">
-		<h2 class="text-sm font-intel font-semibold text-[#111111]">Tangguhkan Akun Tenant (Suspend)</h2>
-		<p class="text-xs font-inter text-[#6B7280] mt-0.5">
+<section class="relative overflow-hidden bg-white rounded-2xl border border-[#E4E6E2] shadow-2xs font-inter">
+	<div class="px-5 py-4 border-b border-[#F4F5F3]">
+		<h2 class="text-sm font-inter font-semibold text-[#1F2421]">Tangguhkan Akun Tenant (Suspend)</h2>
+		<p class="text-xs font-inter text-[#6B726D] mt-0.5">
 			Memblokir akses login &amp; seluruh layanan owner, menghentikan pemrosesan chat AI, serta memutus sesi bot WA/Telegram secara langsung.
 		</p>
 	</div>
@@ -57,7 +57,7 @@
 					id="suspend-owner-select"
 					bind:value={selectedOwnerId}
 					disabled={loading || activeOwners.length === 0}
-					class="w-full text-xs font-inter px-3 py-2.5 rounded-xl border border-[#D1D5DB] bg-white text-[#111827] focus:outline-none focus:border-[#0E6B2B]"
+					class="w-full text-xs font-inter px-3 py-2.5 rounded-xl border border-[#D1D5DB] bg-white text-[#111827] focus:outline-none focus:border-[#1B4332]"
 				>
 					<option value="">-- Pilih usaha aktif --</option>
 					{#each activeOwners as owner (owner.ownerId)}
@@ -67,14 +67,14 @@
 					{/each}
 				</select>
 				{#if !loading && activeOwners.length === 0}
-					<p class="text-[11px] text-[#6B7280] mt-1">Tidak ada tenant owner aktif yang tersedia.</p>
+					<p class="text-[11px] text-[#6B726D] mt-1">Tidak ada tenant owner aktif yang tersedia.</p>
 				{/if}
 			</div>
 
 			<div class="md:col-span-7">
 				<label for="suspend-reason-input" class="block text-[11px] font-medium text-[#374151] mb-1.5">
 					Alasan Penangguhan <span class="text-red-600">*</span>
-					<span class="font-normal text-[#6B7280]">(minimal 10 karakter, tercatat di Audit Trail)</span>
+					<span class="font-normal text-[#6B726D]">(minimal 10 karakter, tercatat di Audit Trail)</span>
 				</label>
 				<input
 					id="suspend-reason-input"
@@ -82,16 +82,16 @@
 					bind:value={reason}
 					maxlength="500"
 					placeholder="Contoh: Pelanggaran syarat layanan — aktivitas spam berulang pada kanal WhatsApp"
-					class="w-full text-xs font-inter px-3 py-2.5 rounded-xl border border-[#D1D5DB] bg-white text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-red-400"
+					class="w-full text-xs font-inter px-3 py-2.5 rounded-xl border border-[#D1D5DB] bg-white text-[#111827] placeholder:text-[#8A918C] focus:outline-none focus:border-red-400"
 				/>
-				<p class="text-[11px] mt-1 {isReasonValid ? 'text-[#0E6B2B]' : 'text-[#6B7280]'}">
+				<p class="text-[11px] mt-1 {isReasonValid ? 'text-[#1B4332]' : 'text-[#6B726D]'}">
 					{reason.trim().length}/10 karakter minimum
 				</p>
 			</div>
 		</div>
 
-		<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F3F4F6]">
-			<p class="text-[11px] text-[#6B7280]">
+		<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F4F5F3]">
+			<p class="text-[11px] text-[#6B726D]">
 				Data chat, knowledge base, dan saldo milik tenant tidak dihapus—hanya dibekukan sementara sampai diaktifkan kembali.
 			</p>
 			<button
@@ -116,7 +116,7 @@
 				<span class="px-2.5 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-red-100 text-red-800 border border-red-200">
 					Konfirmasi Keamanan
 				</span>
-				<h3 class="text-sm font-intel font-semibold text-[#111111] mt-2">
+				<h3 class="text-sm font-inter font-semibold text-[#1F2421] mt-2">
 					Tangguhkan "{selectedOwner.businessName}"?
 				</h3>
 				<p class="text-xs font-inter text-[#4B5563] mt-1">
@@ -133,8 +133,8 @@
 				</ul>
 			</div>
 
-			<div class="p-3 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB]">
-				<p class="text-[10px] font-semibold uppercase text-[#6B7280]">Alasan Tercatat</p>
+			<div class="p-3 rounded-xl bg-[#F7F8F6] border border-[#E4E6E2]">
+				<p class="text-[10px] font-semibold uppercase text-[#6B726D]">Alasan Tercatat</p>
 				<p class="text-xs font-inter text-[#111827] mt-0.5 break-words">{reason.trim()}</p>
 			</div>
 
@@ -143,7 +143,7 @@
 					type="button"
 					disabled={submitting}
 					onclick={() => (showConfirmModal = false)}
-					class="inline-flex items-center gap-1.5 text-xs font-inter font-medium px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-[#374151] hover:bg-[#F3F4F6] cursor-pointer"
+					class="inline-flex items-center gap-1.5 text-xs font-inter font-medium px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-[#374151] hover:bg-[#F4F5F3] cursor-pointer"
 				>
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
 					<span>Batal</span>

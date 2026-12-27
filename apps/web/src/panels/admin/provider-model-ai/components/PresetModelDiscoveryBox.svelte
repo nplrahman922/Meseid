@@ -115,7 +115,7 @@
 	}
 </script>
 
-<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] p-3.5 space-y-3">
+<div class="rounded-xl bg-[#F7F8F6] border border-[#E4E6E2] p-3.5 space-y-3">
 	<div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
 		<div class="flex-1">
 			<label for="preset-provider" class="block text-[11px] text-[#4B5563] mb-1">Provider API</label>
@@ -124,7 +124,7 @@
 				value={providerId}
 				required
 				onchange={(e) => onChangeProviderId(e.currentTarget.value)}
-				class="w-full px-3 py-2 text-xs font-inter text-[#111827] border border-[#D1D5DB] rounded-lg bg-white focus:outline-none focus:border-[#0E6B2B] focus:ring-2 focus:ring-[#0E6B2B]/15"
+				class="w-full px-3 py-2 text-xs font-inter text-[#111827] border border-[#D1D5DB] rounded-lg bg-white focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/15"
 			>
 				{#if providers.length === 0}
 					<option value="" disabled>Belum ada provider aktif — tambahkan Provider AI terlebih dahulu</option>
@@ -140,7 +140,7 @@
 			type="button"
 			disabled={discovering || !providerId}
 			onclick={handleDiscover}
-			class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2] font-medium hover:bg-[#D5F5D1] cursor-pointer disabled:opacity-45 shrink-0"
+			class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#E9EFEA] text-[#1B4332] border border-[#D5E2D9] font-medium hover:bg-[#DCE7DF] cursor-pointer disabled:opacity-45 shrink-0"
 		>
 			<svg class="w-3.5 h-3.5 shrink-0 {discovering ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
 			<span>{discovering ? 'Menarik...' : 'Tarik Daftar Model'}</span>
@@ -174,13 +174,13 @@
 			<!-- Filter Gratis vs Berbayar + Vision -->
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				{#if hasPricingMetadata}
-					<div class="inline-flex items-center p-0.5 rounded-lg bg-white border border-[#E5E7EB] text-[10px]">
+					<div class="inline-flex items-center p-0.5 rounded-lg bg-white border border-[#E4E6E2] text-[10px]">
 						<button
 							type="button"
 							onclick={() => (pricingFilter = 'all')}
 							class="px-2 py-1 rounded-md cursor-pointer transition-colors {pricingFilter === 'all'
-								? 'bg-[#0E6B2B] text-white font-medium'
-								: 'text-[#4B5563] hover:bg-[#F3F4F6]'}"
+								? 'bg-[#1B4332] text-white font-medium'
+								: 'text-[#4B5563] hover:bg-[#F4F5F3]'}"
 						>
 							Semua ({discoveredModels.length})
 						</button>
@@ -188,8 +188,8 @@
 							type="button"
 							onclick={() => (pricingFilter = 'free')}
 							class="px-2 py-1 rounded-md cursor-pointer transition-colors {pricingFilter === 'free'
-								? 'bg-[#0E6B2B] text-white font-medium'
-								: 'text-[#0E6B2B] hover:bg-[#E8F9E6]'}"
+								? 'bg-[#1B4332] text-white font-medium'
+								: 'text-[#1B4332] hover:bg-[#E9EFEA]'}"
 						>
 							Gratis ({freeCount})
 						</button>
@@ -198,7 +198,7 @@
 							onclick={() => (pricingFilter = 'paid')}
 							class="px-2 py-1 rounded-md cursor-pointer transition-colors {pricingFilter === 'paid'
 								? 'bg-[#374151] text-white font-medium'
-								: 'text-[#4B5563] hover:bg-[#F3F4F6]'}"
+								: 'text-[#4B5563] hover:bg-[#F4F5F3]'}"
 						>
 							Berbayar ({paidCount})
 						</button>
@@ -213,15 +213,15 @@
 					type="button"
 					onclick={() => (visionOnly = !visionOnly)}
 					class="px-2 py-1 rounded-lg border text-[10px] cursor-pointer transition-colors {visionOnly
-						? 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/50 font-semibold'
-						: 'bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-[#F9FAFB]'}"
+						? 'bg-[#E9EFEA] text-[#1B4332] border-[#1B4332]/50 font-semibold'
+						: 'bg-white text-[#4B5563] border-[#E4E6E2] hover:bg-[#F7F8F6]'}"
 				>
 					Vision / VLM ({visionCount})
 				</button>
 			</div>
 
 			{#if !hasPricingMetadata}
-				<p class="text-[10px] text-[#6B7280] leading-snug">
+				<p class="text-[10px] text-[#6B726D] leading-snug">
 					Catatan: Endpoint <code>/models</code> provider ini tidak menyertakan tarif gratis/berbayar per model. Status gratis atau berbayar mengikuti <strong>Free Tier / Billing</strong> akun provider Anda (bukan otomatis berbayar).
 				</p>
 			{/if}
@@ -230,12 +230,12 @@
 				type="search"
 				bind:value={discoverSearch}
 				placeholder="Cari nama/ID di {matchedDiscovered.length} model cocok (mis. qwen, gemini, llama, deepseek)..."
-				class="w-full px-2.5 py-1.5 text-xs font-inter text-[#111827] placeholder:text-[#9CA3AF] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]"
+				class="w-full px-2.5 py-1.5 text-xs font-inter text-[#111827] placeholder:text-[#8A918C] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]"
 			/>
 
-			<div class="max-h-44 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-white rounded-lg border border-[#E5E7EB]">
+			<div class="max-h-44 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-white rounded-lg border border-[#E4E6E2]">
 				{#if visibleDiscovered.length === 0}
-					<p class="text-[11px] text-[#6B7280] py-2 px-1">
+					<p class="text-[11px] text-[#6B726D] py-2 px-1">
 						Tidak ada model cocok pada filter ini.
 					</p>
 				{:else}
@@ -247,10 +247,10 @@
 								onSelectDiscovered(dm, cap);
 							}}
 							class="px-2 py-1 rounded text-[10px] border cursor-pointer text-left {modelId === dm.id
-								? 'bg-[#0E6B2B] text-white border-[#0E6B2B]'
+								? 'bg-[#1B4332] text-white border-[#1B4332]'
 								: dm.isFreeHint
-									? 'bg-[#F7FDF6] text-[#0E6B2B] border-[#C6F0C2] hover:bg-[#E8F9E6]'
-									: 'bg-[#FAFAFA] text-[#374151] border-[#E5E7EB] hover:bg-[#F3F4F6]'}"
+									? 'bg-[#F7FDF6] text-[#1B4332] border-[#D5E2D9] hover:bg-[#E9EFEA]'
+									: 'bg-[#F7F8F6] text-[#374151] border-[#E4E6E2] hover:bg-[#F4F5F3]'}"
 						>
 							<span class="font-mono">{dm.id}</span>
 							{#if dm.contextWindow}
@@ -276,17 +276,17 @@
 			</div>
 
 			<!-- Transparansi jumlah tampil + tombol tampilkan lebih banyak / semua -->
-			<div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#6B7280]">
+			<div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#6B726D]">
 				<span>
-					Menampilkan <strong class="text-[#111111]">{visibleDiscovered.length}</strong> dari
-					<strong class="text-[#111111]">{matchedDiscovered.length}</strong> model cocok
+					Menampilkan <strong class="text-[#1F2421]">{visibleDiscovered.length}</strong> dari
+					<strong class="text-[#1F2421]">{matchedDiscovered.length}</strong> model cocok
 				</span>
 				{#if visibleDiscovered.length < matchedDiscovered.length}
 					<div class="flex items-center gap-2">
 						<button
 							type="button"
 							onclick={() => (visibleLimit += 100)}
-							class="text-[#0E6B2B] font-medium hover:underline cursor-pointer"
+							class="text-[#1B4332] font-medium hover:underline cursor-pointer"
 						>
 							+100 lagi
 						</button>
@@ -294,7 +294,7 @@
 						<button
 							type="button"
 							onclick={() => (visibleLimit = matchedDiscovered.length)}
-							class="text-[#0E6B2B] font-medium hover:underline cursor-pointer"
+							class="text-[#1B4332] font-medium hover:underline cursor-pointer"
 						>
 							Tampilkan Semua ({matchedDiscovered.length})
 						</button>
@@ -315,7 +315,7 @@
 			oninput={(e) => onChangeModelId(e.currentTarget.value)}
 			required
 			placeholder="Contoh: gemini-2.5-flash / qwen-vl-max / llama-3.3-70b-versatile"
-			class="w-full px-3 py-2 font-mono text-[11px] bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:border-[#0E6B2B]"
+			class="w-full px-3 py-2 font-mono text-[11px] bg-white border border-[#E4E6E2] rounded-xl focus:outline-none focus:border-[#1B4332]"
 		/>
 	</div>
 </div>

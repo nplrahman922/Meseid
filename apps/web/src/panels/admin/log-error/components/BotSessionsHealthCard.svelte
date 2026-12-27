@@ -26,7 +26,7 @@
 	}
 
 	function statusBadge(status: string): string {
-		if (status === 'connected') return 'bg-[#E9F9EA] text-[#0E6B2B] border-[#C6F0C2]';
+		if (status === 'connected') return 'bg-[#E9F9EA] text-[#1B4332] border-[#D5E2D9]';
 		if (status === 'error') return 'bg-red-100 text-red-800 border-red-200';
 		return 'bg-amber-50 text-amber-800 border-amber-200';
 	}
@@ -41,33 +41,33 @@
 	}
 </script>
 
-<section class="bg-white rounded-2xl border border-[#E5E7EB] shadow-2xs overflow-hidden font-inter">
-	<div class="px-5 py-4 border-b border-[#F3F4F6] flex flex-wrap items-center justify-between gap-3">
+<section class="bg-white rounded-2xl border border-[#E4E6E2] shadow-2xs overflow-hidden font-inter">
+	<div class="px-5 py-4 border-b border-[#F4F5F3] flex flex-wrap items-center justify-between gap-3">
 		<div>
-			<h2 class="text-sm font-intel font-semibold text-[#111111]">Kesehatan Sesi Bot &amp; Koneksi Kanal</h2>
-			<p class="text-xs text-[#6B7280] mt-0.5">
+			<h2 class="text-sm font-inter font-semibold text-[#1F2421]">Kesehatan Sesi Bot &amp; Koneksi Kanal</h2>
+			<p class="text-xs text-[#6B726D] mt-0.5">
 				Metadata status WhatsApp, Telegram, dan Google OAuth lintas tenant (tanpa token/kredensial).
 			</p>
 		</div>
-		<div class="flex items-center gap-1.5 bg-[#F3F4F6] p-1 rounded-lg text-xs">
+		<div class="flex items-center gap-1.5 bg-[#F4F5F3] p-1 rounded-lg text-xs">
 			<button
 				type="button"
 				onclick={() => (filterStatus = 'all')}
-				class="px-2.5 py-1 rounded-md font-medium transition cursor-pointer {filterStatus === 'all' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#6B7280]'}"
+				class="px-2.5 py-1 rounded-md font-medium transition cursor-pointer {filterStatus === 'all' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#6B726D]'}"
 			>
 				Semua ({data?.summary.totalConnections ?? 0})
 			</button>
 			<button
 				type="button"
 				onclick={() => (filterStatus = 'issues')}
-				class="px-2.5 py-1 rounded-md font-medium transition cursor-pointer {filterStatus === 'issues' ? 'bg-white text-red-700 shadow-xs' : 'text-[#6B7280]'}"
+				class="px-2.5 py-1 rounded-md font-medium transition cursor-pointer {filterStatus === 'issues' ? 'bg-white text-red-700 shadow-xs' : 'text-[#6B726D]'}"
 			>
 				Bermasalah ({(data?.summary.errorCount ?? 0) + (data?.summary.disconnectedCount ?? 0)})
 			</button>
 			<button
 				type="button"
 				onclick={() => (filterStatus = 'connected')}
-				class="px-2.5 py-1 rounded-md font-medium transition cursor-pointer {filterStatus === 'connected' ? 'bg-white text-[#0E6B2B] shadow-xs' : 'text-[#6B7280]'}"
+				class="px-2.5 py-1 rounded-md font-medium transition cursor-pointer {filterStatus === 'connected' ? 'bg-white text-[#1B4332] shadow-xs' : 'text-[#6B726D]'}"
 			>
 				Terhubung ({data?.summary.healthyCount ?? 0})
 			</button>
@@ -76,15 +76,15 @@
 
 	<div class="overflow-x-auto">
 		{#if loading && !data}
-			<p class="text-xs text-[#6B7280] py-8 text-center">Memuat status koneksi kanal...</p>
+			<p class="text-xs text-[#6B726D] py-8 text-center">Memuat status koneksi kanal...</p>
 		{:else if filteredItems.length === 0}
-			<p class="text-xs text-[#6B7280] py-8 text-center">
+			<p class="text-xs text-[#6B726D] py-8 text-center">
 				Tidak ada koneksi kanal untuk filter yang dipilih.
 			</p>
 		{:else}
 			<table class="w-full text-left border-collapse">
 				<thead>
-					<tr class="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px] font-semibold text-[#6B7280] uppercase">
+					<tr class="bg-[#F7F8F6] border-b border-[#E4E6E2] text-[11px] font-semibold text-[#6B726D] uppercase">
 						<th class="px-4 py-2.5">Tenant / Owner</th>
 						<th class="px-4 py-2.5">Kanal</th>
 						<th class="px-4 py-2.5">Status</th>
@@ -92,13 +92,13 @@
 						<th class="px-4 py-2.5 text-right">Tindakan</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-[#F3F4F6] text-xs">
+				<tbody class="divide-y divide-[#F4F5F3] text-xs">
 					{#each filteredItems as row (`${row.channelType}-${row.connectionId}`)}
 						{@const key = `${row.channelType}-${row.connectionId}`}
-						<tr class="hover:bg-[#FAFAFA]">
+						<tr class="hover:bg-[#F7F8F6]">
 							<td class="px-4 py-2.5">
 								<p class="font-semibold text-[#111827]">{row.businessName}</p>
-								<p class="text-[11px] text-[#6B7280]">{row.email}</p>
+								<p class="text-[11px] text-[#6B726D]">{row.email}</p>
 							</td>
 							<td class="px-4 py-2.5 whitespace-nowrap">
 								<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full border {channelBadge(row.channelType)}">
@@ -125,7 +125,7 @@
 										<span>{busyKey === key ? 'Mereset...' : 'Reset Status'}</span>
 									</button>
 								{:else}
-									<span class="text-[11px] text-[#9CA3AF]">Sudah non-aktif</span>
+									<span class="text-[11px] text-[#8A918C]">Sudah non-aktif</span>
 								{/if}
 							</td>
 						</tr>

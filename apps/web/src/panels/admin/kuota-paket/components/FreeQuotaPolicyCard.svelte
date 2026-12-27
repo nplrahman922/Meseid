@@ -93,13 +93,13 @@
 	}
 </script>
 
-<section class="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-2xs space-y-4">
+<section class="rounded-2xl bg-white border border-[#E4E6E2] p-5 shadow-2xs space-y-4">
 	<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 		<div>
-			<h2 class="text-sm font-intel font-semibold text-[#111111]">
+			<h2 class="text-sm font-inter font-semibold text-[#1F2421]">
 				2. Kebijakan Kuota Gratis & Promo Unlimited
 			</h2>
-			<p class="text-xs font-inter text-[#6B7280] mt-0.5">
+			<p class="text-xs font-inter text-[#6B726D] mt-0.5">
 				Atur batas subsidi harian/mingguan USD bagi akun Gratis serta jadwal Promo Unlimited (berlaku langsung tanpa restart server).
 			</p>
 		</div>
@@ -107,7 +107,7 @@
 		<button
 			type="button"
 			onclick={openCreatePromo}
-			class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#0E6B2B] hover:bg-[#0B5522] text-white text-xs font-inter font-medium cursor-pointer shrink-0 transition-colors"
+			class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] text-white text-xs font-inter font-medium cursor-pointer shrink-0 transition-colors"
 		>
 			<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<line x1="12" y1="5" x2="12" y2="19" />
@@ -119,53 +119,53 @@
 
 	<div class="grid grid-cols-1 {policies.length > 1 ? 'md:grid-cols-2' : ''} gap-3 text-xs font-inter">
 		{#each policies as pol (pol.id)}
-			<article class="rounded-xl border border-[#E5E7EB] p-4 space-y-3 bg-[#FAFAFA]/60">
+			<article class="rounded-xl border border-[#E4E6E2] p-4 space-y-3 bg-[#F7F8F6]/60">
 				<div class="flex items-start justify-between gap-2">
 					<div>
-						<div class="font-semibold text-[#111111] flex flex-wrap items-center gap-1.5">
+						<div class="font-semibold text-[#1F2421] flex flex-wrap items-center gap-1.5">
 							<span>{pol.display_name}</span>
 							{#if pol.is_unlimited}
-								<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#E8F9E6] text-[#0E6B2B] border border-[#1ED10E]/30">
+								<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#E9EFEA] text-[#1B4332] border border-[#1B4332]/30">
 									Promo Unlimited
 								</span>
 							{/if}
 						</div>
-						<div class="text-[11px] text-[#6B7280] mt-0.5">
+						<div class="text-[11px] text-[#6B726D] mt-0.5">
 							<code>{pol.policy_code}</code> · Cakupan: <strong>{pol.scope_type === 'global' ? 'Global' : 'Per Owner'}</strong> · Prioritas {pol.priority}
 						</div>
 					</div>
 					<span
 						class="px-2.5 py-0.5 rounded-full text-[10px] font-medium border shrink-0 {pol.is_active
-							? 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30'
-							: 'bg-[#F3F4F6] text-[#6B7280] border-[#E5E7EB]'}"
+							? 'bg-[#E9EFEA] text-[#1B4332] border-[#1B4332]/30'
+							: 'bg-[#F4F5F3] text-[#6B726D] border-[#E4E6E2]'}"
 					>
 						{pol.is_active ? 'Aktif' : 'Nonaktif'}
 					</span>
 				</div>
 
-				<div class="relative z-10 grid grid-cols-2 gap-3 text-[11px] bg-white/95 border border-[#E5E7EB] rounded-xl p-3">
+				<div class="relative z-10 grid grid-cols-2 gap-3 text-[11px] bg-white/95 border border-[#E4E6E2] rounded-xl p-3">
 					<div>
-						<div class="text-[#6B7280]">Batas Harian</div>
-						<div class="font-intel font-semibold text-xs text-[#111111] mt-0.5">
+						<div class="text-[#6B726D]">Batas Harian</div>
+						<div class="font-inter font-semibold text-xs text-[#1F2421] mt-0.5">
 							{formatUsd(Number(pol.daily_credit_usd), 4)}
-							<span class="font-inter font-normal text-[11px] text-[#6B7280]">(≈ {formatIdr(Number(pol.daily_credit_usd) * fxRateIdr)})</span>
+							<span class="font-inter font-normal text-[11px] text-[#6B726D]">(≈ {formatIdr(Number(pol.daily_credit_usd) * fxRateIdr)})</span>
 						</div>
 					</div>
 					<div>
-						<div class="text-[#6B7280]">Batas Mingguan</div>
-						<div class="font-intel font-semibold text-xs text-[#111111] mt-0.5">
+						<div class="text-[#6B726D]">Batas Mingguan</div>
+						<div class="font-inter font-semibold text-xs text-[#1F2421] mt-0.5">
 							{formatUsd(Number(pol.weekly_credit_usd), 4)}
-							<span class="font-inter font-normal text-[11px] text-[#6B7280]">(≈ {formatIdr(Number(pol.weekly_credit_usd) * fxRateIdr)})</span>
+							<span class="font-inter font-normal text-[11px] text-[#6B726D]">(≈ {formatIdr(Number(pol.weekly_credit_usd) * fxRateIdr)})</span>
 						</div>
 					</div>
 				</div>
 
 				<div class="relative z-10 flex items-center justify-between gap-2 pt-1 text-[11px] text-[#4B5563]">
-					<span>Saat kuota habis: <strong class="text-[#111111]">{behaviorLabel(pol.exhausted_behavior)}</strong></span>
+					<span>Saat kuota habis: <strong class="text-[#1F2421]">{behaviorLabel(pol.exhausted_behavior)}</strong></span>
 					<button
 						type="button"
 						onclick={() => openEdit(pol)}
-						class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E5E7EB] text-[#0E6B2B] font-medium hover:bg-[#E8F9E6] hover:border-[#C6F0C2] cursor-pointer transition-colors"
+						class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E4E6E2] text-[#1B4332] font-medium hover:bg-[#E9EFEA] hover:border-[#D5E2D9] cursor-pointer transition-colors"
 					>
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -179,10 +179,10 @@
 	</div>
 
 	{#if showForm}
-		<form onsubmit={handleSubmit} class="rounded-xl border border-[#C6F0C2] bg-[#F7FDF6] p-4 space-y-3 text-xs font-inter">
+		<form onsubmit={handleSubmit} class="rounded-xl border border-[#D5E2D9] bg-[#F7FDF6] p-4 space-y-3 text-xs font-inter">
 			<div class="flex items-center justify-between">
-				<h3 class="text-xs font-intel font-semibold text-[#0E6B2B]">Editor Kebijakan Kuota Gratis</h3>
-				<button type="button" onclick={() => (showForm = false)} aria-label="Tutup editor" class="p-1 rounded-lg text-[#6B7280] hover:text-[#111111] hover:bg-white/70 cursor-pointer">
+				<h3 class="text-xs font-inter font-semibold text-[#1B4332]">Editor Kebijakan Kuota Gratis</h3>
+				<button type="button" onclick={() => (showForm = false)} aria-label="Tutup editor" class="p-1 rounded-lg text-[#6B726D] hover:text-[#1F2421] hover:bg-white/70 cursor-pointer">
 					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<line x1="18" y1="6" x2="6" y2="18" />
 						<line x1="6" y1="6" x2="18" y2="18" />
@@ -193,15 +193,15 @@
 			<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 				<div>
 					<label for="pol-code" class="block text-[11px] font-medium text-[#374151] mb-1">Kode Kebijakan *</label>
-					<input id="pol-code" type="text" bind:value={policyCode} required class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]" />
+					<input id="pol-code" type="text" bind:value={policyCode} required class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]" />
 				</div>
 				<div>
 					<label for="pol-name" class="block text-[11px] font-medium text-[#374151] mb-1">Nama Tampilan *</label>
-					<input id="pol-name" type="text" bind:value={displayName} required class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]" />
+					<input id="pol-name" type="text" bind:value={displayName} required class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]" />
 				</div>
 				<div>
 					<label for="pol-scope" class="block text-[11px] font-medium text-[#374151] mb-1">Cakupan</label>
-					<select id="pol-scope" bind:value={scopeType} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]">
+					<select id="pol-scope" bind:value={scopeType} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]">
 						<option value="global">Global (Semua Akun Gratis)</option>
 						<option value="owner">Khusus 1 Owner</option>
 					</select>
@@ -211,7 +211,7 @@
 			{#if scopeType === 'owner'}
 				<div>
 					<label for="pol-owner" class="block text-[11px] font-medium text-[#374151] mb-1">Pilih Target Owner *</label>
-					<select id="pol-owner" bind:value={ownerId} required class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]">
+					<select id="pol-owner" bind:value={ownerId} required class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]">
 						<option value="">-- Pilih Owner --</option>
 						{#each owners as o (o.ownerId)}
 							<option value={o.ownerId}>{o.businessName} ({o.email})</option>
@@ -223,40 +223,40 @@
 			<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
 				<div>
 					<label for="pol-day" class="block text-[11px] font-medium text-[#374151] mb-1">Kuota Harian (USD)</label>
-					<input id="pol-day" type="number" step="0.001" min="0" bind:value={dailyCreditUsd} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]" />
+					<input id="pol-day" type="number" step="0.001" min="0" bind:value={dailyCreditUsd} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]" />
 				</div>
 				<div>
 					<label for="pol-week" class="block text-[11px] font-medium text-[#374151] mb-1">Kuota Mingguan (USD)</label>
-					<input id="pol-week" type="number" step="0.001" min="0" bind:value={weeklyCreditUsd} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]" />
+					<input id="pol-week" type="number" step="0.001" min="0" bind:value={weeklyCreditUsd} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]" />
 				</div>
 				<div>
 					<label for="pol-beh" class="block text-[11px] font-medium text-[#374151] mb-1">Saat Kuota Habis</label>
-					<select id="pol-beh" bind:value={exhaustedBehavior} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]">
+					<select id="pol-beh" bind:value={exhaustedBehavior} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]">
 						<option value="pause_ai">Jeda AI sementara</option>
 						<option value="deterministic_only">Balasan standar (tanpa AI)</option>
 					</select>
 				</div>
 				<div>
 					<label for="pol-prio" class="block text-[11px] font-medium text-[#374151] mb-1">Prioritas</label>
-					<input id="pol-prio" type="number" bind:value={priority} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]" />
+					<input id="pol-prio" type="number" bind:value={priority} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]" />
 				</div>
 			</div>
 
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 				<div>
 					<label for="pol-start" class="block text-[11px] font-medium text-[#374151] mb-1">Promo Mulai (Opsional)</label>
-					<input id="pol-start" type="datetime-local" bind:value={promoStartsAt} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]" />
+					<input id="pol-start" type="datetime-local" bind:value={promoStartsAt} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]" />
 				</div>
 				<div>
 					<label for="pol-end" class="block text-[11px] font-medium text-[#374151] mb-1">Promo Berakhir (Opsional)</label>
-					<input id="pol-end" type="datetime-local" bind:value={promoEndsAt} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B]" />
+					<input id="pol-end" type="datetime-local" bind:value={promoEndsAt} class="w-full px-3 py-2 text-xs font-inter text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332]" />
 				</div>
 			</div>
 
 			<div class="flex flex-wrap items-center gap-4">
 				<label class="inline-flex items-center gap-2 cursor-pointer">
 					<input type="checkbox" bind:checked={isUnlimited} />
-					<span class="font-medium text-[#0E6B2B]">Aktifkan Mode Promo Unlimited</span>
+					<span class="font-medium text-[#1B4332]">Aktifkan Mode Promo Unlimited</span>
 				</label>
 				<label class="inline-flex items-center gap-2 cursor-pointer">
 					<input type="checkbox" bind:checked={isActive} />
@@ -264,9 +264,9 @@
 				</label>
 			</div>
 
-			<div class="flex justify-end gap-2 pt-2 border-t border-[#C6F0C2]">
-				<button type="button" onclick={() => (showForm = false)} class="px-3.5 py-2 rounded-xl bg-white border border-[#D1D5DB] text-[#4B5563] hover:bg-[#F9FAFB] cursor-pointer">Batal</button>
-				<button type="submit" disabled={saving} class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0E6B2B] hover:bg-[#0B5522] text-white font-medium cursor-pointer disabled:opacity-50">
+			<div class="flex justify-end gap-2 pt-2 border-t border-[#D5E2D9]">
+				<button type="button" onclick={() => (showForm = false)} class="px-3.5 py-2 rounded-xl bg-white border border-[#D1D5DB] text-[#4B5563] hover:bg-[#F7F8F6] cursor-pointer">Batal</button>
+				<button type="submit" disabled={saving} class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] text-white font-medium cursor-pointer disabled:opacity-50">
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<polyline points="20 6 9 17 4 12" />
 					</svg>

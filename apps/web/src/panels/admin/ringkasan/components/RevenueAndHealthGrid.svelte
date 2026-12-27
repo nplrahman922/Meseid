@@ -43,10 +43,10 @@
 		<div class="space-y-4">
 			<div class="flex items-start justify-between gap-3">
 				<div>
-					<h2 class="text-sm font-intel font-semibold text-[#111111]">
+					<h2 class="text-sm font-inter font-semibold text-[#1F2421]">
 						Pendapatan Midtrans ({periodLabel})
 					</h2>
-					<p class="text-xs font-inter text-[#6B7280] mt-0.5">
+					<p class="text-xs font-inter text-[#6B726D] mt-0.5">
 						Agregat transaksi lunas yang telah terverifikasi dari riwayat pembayaran.
 					</p>
 				</div>
@@ -76,12 +76,12 @@
 					/>
 					<div class="relative z-10 space-y-1 max-w-[66%]">
 						<span class="text-xs font-inter font-medium text-[#1B4332]">Total Pendapatan Bruto</span>
-						<div class="text-2xl sm:text-3xl font-intel font-semibold text-[#1B4332]">
+						<div class="text-2xl sm:text-3xl font-inter font-semibold text-[#1B4332]">
 							{formatIdr(revenue.grossIdr)}
 						</div>
 						<div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-inter text-[#374151] pt-1">
 							<span><strong>{revenue.paidOrdersCount}</strong> transaksi lunas</span>
-							<span class="text-[#9CA3AF]">·</span>
+							<span class="text-[#8A918C]">·</span>
 							<span class="text-[#4B5563]">{revenue.activeProSubscriptions} langganan Pro aktif</span>
 						</div>
 					</div>
@@ -91,11 +91,11 @@
 				<div class="space-y-2">
 					<div class="flex items-center justify-between text-xs font-inter">
 						<span class="text-[#4B5563]">Langganan Pro ({subSharePct}%)</span>
-						<span class="font-medium text-[#111111]">{formatIdr(revenue.subscriptionPaidIdr)}</span>
+						<span class="font-medium text-[#1F2421]">{formatIdr(revenue.subscriptionPaidIdr)}</span>
 					</div>
 					<div class="flex items-center justify-between text-xs font-inter">
 						<span class="text-[#4B5563]">Top-Up Kredit AI ({topupSharePct}%)</span>
-						<span class="font-medium text-[#111111]">{formatIdr(revenue.topupPaidIdr)}</span>
+						<span class="font-medium text-[#1F2421]">{formatIdr(revenue.topupPaidIdr)}</span>
 					</div>
 					<div class="w-full h-2.5 rounded-full bg-neutral-100 overflow-hidden flex">
 						<div class="h-full bg-[#1B4332]" style="width: {subSharePct}%;"></div>
@@ -104,18 +104,18 @@
 				</div>
 
 				<!-- Status Order -->
-				<div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-[#F3F4F6] text-center">
+				<div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-[#F4F5F3] text-center">
 					<div class="rounded-xl bg-white border border-[#E4E6E2] p-2.5">
-						<div class="text-lg font-intel font-semibold text-[#1B4332]">{revenue.paidOrdersCount}</div>
-						<div class="text-[11px] font-inter text-[#6B7280]">Lunas</div>
+						<div class="text-lg font-inter font-semibold text-[#1B4332]">{revenue.paidOrdersCount}</div>
+						<div class="text-[11px] font-inter text-[#6B726D]">Lunas</div>
 					</div>
 					<div class="rounded-xl bg-white border border-[#E4E6E2] p-2.5">
-						<div class="text-lg font-intel font-semibold text-amber-700">{revenue.pendingOrdersCount}</div>
-						<div class="text-[11px] font-inter text-[#6B7280]">Pending</div>
+						<div class="text-lg font-inter font-semibold text-amber-700">{revenue.pendingOrdersCount}</div>
+						<div class="text-[11px] font-inter text-[#6B726D]">Pending</div>
 					</div>
 					<div class="rounded-xl bg-white border border-[#E4E6E2] p-2.5">
-						<div class="text-lg font-intel font-semibold text-red-600">{revenue.failedOrdersCount}</div>
-						<div class="text-[11px] font-inter text-[#6B7280]">Gagal / Expire</div>
+						<div class="text-lg font-inter font-semibold text-red-600">{revenue.failedOrdersCount}</div>
+						<div class="text-[11px] font-inter text-[#6B726D]">Gagal / Expire</div>
 					</div>
 				</div>
 			{/if}
@@ -126,10 +126,10 @@
 	<div class="bg-[#F7F8F6] rounded-2xl border border-[#E4E6E2] p-5 space-y-4">
 		<div class="flex items-start justify-between gap-3">
 			<div>
-				<h2 class="text-sm font-intel font-semibold text-[#111111]">
+				<h2 class="text-sm font-inter font-semibold text-[#1F2421]">
 					Sebaran Error 24 Jam &amp; Alert Aktif
 				</h2>
-				<p class="text-xs font-inter text-[#6B7280] mt-0.5">
+				<p class="text-xs font-inter text-[#6B726D] mt-0.5">
 					Ringkasan kesehatan layanan 24 jam terakhir dan daftar insiden yang masih terbuka.
 				</p>
 			</div>
@@ -150,24 +150,24 @@
 		{:else if health}
 			<!-- Komponen Error 24 Jam -->
 			<div class="space-y-2">
-				<div class="text-xs font-intel font-semibold text-[#374151]">Log Error / Warning per Komponen (24 Jam)</div>
+				<div class="text-xs font-inter font-semibold text-[#374151]">Log Error / Warning per Komponen (24 Jam)</div>
 				{#if health.errors24hByComponent.length === 0}
 					<div class="rounded-xl bg-[#E9EFEA] border border-[#D5E2D9] px-3.5 py-3 text-xs font-inter text-[#1B4332]">
 						Tidak ada log error atau warning dalam 24 jam terakhir. Semua komponen berjalan bersih.
 					</div>
 				{:else}
-					<div class="divide-y divide-[#F3F4F6] rounded-xl border border-[#E5E7EB] overflow-hidden">
+					<div class="divide-y divide-[#F4F5F3] rounded-xl border border-[#E4E6E2] overflow-hidden">
 						{#each health.errors24hByComponent.slice(0, 6) as row}
-							<div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-inter bg-white hover:bg-[#FAFAFA]">
+							<div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-inter bg-white hover:bg-[#F7F8F6]">
 								<div class="flex items-center gap-2 min-w-0">
 									<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase border {severityBadge(row.level)}">
 										{row.level}
 									</span>
-									<span class="font-medium text-[#111111] truncate">{row.component}</span>
+									<span class="font-medium text-[#1F2421] truncate">{row.component}</span>
 								</div>
 								<div class="flex items-center gap-3 shrink-0">
-									<span class="text-[11px] text-[#9CA3AF] hidden sm:inline">{formatSyncTime(row.lastOccurredAt)}</span>
-									<span class="font-intel font-semibold text-[#111111]">{row.count}x</span>
+									<span class="text-[11px] text-[#8A918C] hidden sm:inline">{formatSyncTime(row.lastOccurredAt)}</span>
+									<span class="font-inter font-semibold text-[#1F2421]">{row.count}x</span>
 								</div>
 							</div>
 						{/each}
@@ -176,27 +176,27 @@
 			</div>
 
 			<!-- Open Alerts Terbaru -->
-			<div class="space-y-2 pt-2 border-t border-[#F3F4F6]">
+			<div class="space-y-2 pt-2 border-t border-[#F4F5F3]">
 				<div class="flex items-center justify-between">
-					<span class="text-xs font-intel font-semibold text-[#374151]">Alert Terbuka Terbaru</span>
-					<span class="text-[11px] font-inter text-[#6B7280]">{health.openAlertsCount} open</span>
+					<span class="text-xs font-inter font-semibold text-[#374151]">Alert Terbuka Terbaru</span>
+					<span class="text-[11px] font-inter text-[#6B726D]">{health.openAlertsCount} open</span>
 				</div>
 				{#if health.recentOpenAlerts.length === 0}
-					<div class="rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] px-3.5 py-3 text-xs font-inter text-[#6B7280]">
+					<div class="rounded-xl bg-[#F7F8F6] border border-[#E4E6E2] px-3.5 py-3 text-xs font-inter text-[#6B726D]">
 						Tidak ada alert terbuka saat ini.
 					</div>
 				{:else}
 					<div class="space-y-2">
 						{#each health.recentOpenAlerts as alert}
-							<div class="rounded-xl border border-[#E5E7EB] p-3 bg-[#FAFAFA]/70 space-y-1">
+							<div class="rounded-xl border border-[#E4E6E2] p-3 bg-[#F7F8F6]/70 space-y-1">
 								<div class="flex items-center justify-between gap-2">
 									<div class="flex items-center gap-2 min-w-0">
 										<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border {severityBadge(alert.severity)}">
 											{alert.severity}
 										</span>
-										<span class="text-xs font-inter font-semibold text-[#111111] truncate">{alert.title}</span>
+										<span class="text-xs font-inter font-semibold text-[#1F2421] truncate">{alert.title}</span>
 									</div>
-									<span class="text-[10px] font-inter text-[#9CA3AF] shrink-0">{formatSyncTime(alert.createdAt)}</span>
+									<span class="text-[10px] font-inter text-[#8A918C] shrink-0">{formatSyncTime(alert.createdAt)}</span>
 								</div>
 								<p class="text-[11px] font-inter text-[#4B5563] line-clamp-2">{alert.description}</p>
 							</div>

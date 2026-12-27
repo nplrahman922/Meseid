@@ -125,11 +125,11 @@
 	});
 </script>
 
-<section class="bg-white border border-[#E5E7EB] border-t-4 border-t-[#0E6B2B] rounded-2xl p-5 sm:p-6 space-y-5">
+<section class="bg-white border border-[#E4E6E2] border-t-4 border-t-[#1B4332] rounded-2xl p-5 sm:p-6 space-y-5">
 	<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
 		<div class="space-y-1">
 			<div class="flex flex-wrap items-center gap-2">
-				<h2 class="text-base sm:text-lg font-intel font-semibold text-[#111111]">
+				<h2 class="text-base sm:text-lg font-inter font-semibold text-[#1F2421]">
 					Konfigurasi Asisten Copilot AI (Sidebar Owner)
 				</h2>
 				<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[11px] font-inter font-semibold">
@@ -149,16 +149,16 @@
 			<input
 				type="checkbox"
 				bind:checked={isEnabled}
-				class="w-4 h-4 rounded border-[#D1D5DB] text-[#0E6B2B] focus:ring-[#0E6B2B]"
+				class="w-4 h-4 rounded border-[#D1D5DB] text-[#1B4332] focus:ring-[#1B4332]"
 			/>
-			<span class="text-xs sm:text-sm font-inter font-medium text-[#111111]">
+			<span class="text-xs sm:text-sm font-inter font-medium text-[#1F2421]">
 				Aktifkan Copilot Global
 			</span>
 		</label>
 	</div>
 
 	{#if loading}
-		<div class="py-6 text-xs font-inter text-[#6B7280]">Memuat konfigurasi Copilot AI...</div>
+		<div class="py-6 text-xs font-inter text-[#6B726D]">Memuat konfigurasi Copilot AI...</div>
 	{:else}
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 			<div class="space-y-4">
@@ -176,7 +176,7 @@
 					{onNotice}
 				/>
 
-				<div class="pt-3 border-t border-[#F3F4F6]">
+				<div class="pt-3 border-t border-[#F4F5F3]">
 					<CopilotModelPickerField
 						idPrefix="copilot-fallback"
 						providerLabel="Provider Fallback (Opsional)"
@@ -205,7 +205,7 @@
 							min="1"
 							max="10000"
 							bind:value={proDailyMessageLimit}
-							class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#111111]"
+							class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#1F2421]"
 						/>
 					</div>
 					<div class="space-y-1.5">
@@ -218,7 +218,7 @@
 							min="256"
 							max="8192"
 							bind:value={maxOutputTokens}
-							class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#111111]"
+							class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#1F2421]"
 						/>
 					</div>
 					<div class="space-y-1.5">
@@ -231,7 +231,7 @@
 							min="1"
 							max="8"
 							bind:value={maxToolIterations}
-							class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#111111]"
+							class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#1F2421]"
 						/>
 					</div>
 					<div class="space-y-1.5">
@@ -244,14 +244,14 @@
 							min="1"
 							max="120"
 							bind:value={proposalTtlMinutes}
-							class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#111111]"
+							class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#1F2421]"
 						/>
 					</div>
 				</div>
 
-				<div class="rounded-xl border p-3.5 space-y-2 {lastTestStatus === 'passed' ? 'bg-[#F0FDF4] border-[#BBF7D0]' : lastTestStatus === 'failed' ? 'bg-red-50 border-red-200' : 'bg-[#FAFAFA] border-[#E5E7EB]'}">
+				<div class="rounded-xl border p-3.5 space-y-2 {lastTestStatus === 'passed' ? 'bg-[#E9EFEA] border-[#D5E2D9]' : lastTestStatus === 'failed' ? 'bg-red-50 border-red-200' : 'bg-[#F7F8F6] border-[#E4E6E2]'}">
 					<div class="flex items-center justify-between gap-2">
-						<div class="flex items-center gap-1.5 text-xs font-inter font-semibold {lastTestStatus === 'passed' ? 'text-[#0E6B2B]' : lastTestStatus === 'failed' ? 'text-red-700' : 'text-[#374151]'}">
+						<div class="flex items-center gap-1.5 text-xs font-inter font-semibold {lastTestStatus === 'passed' ? 'text-[#1B4332]' : lastTestStatus === 'failed' ? 'text-red-700' : 'text-[#374151]'}">
 							<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
 								<polyline points="22 4 12 14.01 9 11.01" />
@@ -271,7 +271,7 @@
 							type="button"
 							disabled={testing || !primaryProviderId || !primaryModelId.trim()}
 							onclick={handleTestSandbox}
-							class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-xs font-inter font-medium text-[#111111] cursor-pointer disabled:opacity-50"
+							class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F7F8F6] text-xs font-inter font-medium text-[#1F2421] cursor-pointer disabled:opacity-50"
 						>
 							<svg class="w-3.5 h-3.5 {testing ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<polygon points="5 3 19 12 5 21 5 3" />
@@ -291,7 +291,7 @@
 			</div>
 		</div>
 
-		<div class="pt-3 border-t border-[#F3F4F6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+		<div class="pt-3 border-t border-[#F4F5F3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 			<p class="text-[11px] font-inter text-[#4B5563]">
 				Pemakaian token & biaya Copilot otomatis tercatat pada <code>token_usage_logs (feature='copilot')</code> dan tampil di tab <strong>Token & Biaya</strong>.
 			</p>
@@ -299,7 +299,7 @@
 				type="button"
 				disabled={saving}
 				onclick={handleSave}
-				class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0E6B2B] hover:bg-[#0B5522] text-white text-xs sm:text-sm font-inter font-semibold cursor-pointer disabled:opacity-50 shrink-0"
+				class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] text-white text-xs sm:text-sm font-inter font-semibold cursor-pointer disabled:opacity-50 shrink-0"
 			>
 				<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />

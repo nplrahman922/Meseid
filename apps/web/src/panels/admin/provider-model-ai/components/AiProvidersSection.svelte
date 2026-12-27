@@ -40,13 +40,13 @@
 	}
 </script>
 
-<section class="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-2xs space-y-4">
+<section class="rounded-2xl bg-white border border-[#E4E6E2] p-5 shadow-2xs space-y-4">
 	<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 		<div>
-			<h2 class="text-sm font-intel font-semibold text-[#111111]">
+			<h2 class="text-sm font-inter font-semibold text-[#1F2421]">
 				1. Daftar Provider API AI (Multi-Platform)
 			</h2>
-			<p class="text-xs font-inter text-[#6B7280] mt-0.5">
+			<p class="text-xs font-inter text-[#6B726D] mt-0.5">
 				Kelola kredensial OpenRouter, Google Gemini Direct, Groq, Qwen DashScope, Hugging Face, atau Custom Gateway. API Key dienkripsi AES-256-GCM.
 			</p>
 		</div>
@@ -54,7 +54,7 @@
 		<button
 			type="button"
 			onclick={onAddProvider}
-			class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#0E6B2B] hover:bg-[#0B5522] text-white text-xs font-inter font-medium transition-colors cursor-pointer shrink-0"
+			class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] text-white text-xs font-inter font-medium transition-colors cursor-pointer shrink-0"
 		>
 			<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<line x1="12" y1="5" x2="12" y2="19" />
@@ -86,41 +86,41 @@
 
 	{#if loading && providers.length === 0}
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-3 animate-pulse">
-			<div class="h-32 rounded-xl bg-[#F3F4F6]"></div>
-			<div class="h-32 rounded-xl bg-[#F3F4F6]"></div>
+			<div class="h-32 rounded-xl bg-[#F4F5F3]"></div>
+			<div class="h-32 rounded-xl bg-[#F4F5F3]"></div>
 		</div>
 	{:else if providers.length === 0}
-		<div class="rounded-xl bg-[#FAFAFA] border border-dashed border-[#E5E7EB] py-8 px-4 text-center space-y-2">
+		<div class="rounded-xl bg-[#F7F8F6] border border-dashed border-[#E4E6E2] py-8 px-4 text-center space-y-2">
 			<p class="text-xs sm:text-sm font-inter text-[#4B5563]">
 				Belum ada provider eksternal tambahan yang didaftarkan.
 			</p>
-			<p class="text-[11px] font-inter text-[#6B7280]">
+			<p class="text-[11px] font-inter text-[#6B726D]">
 				Klik <strong>+ Tambah Provider AI</strong> untuk menghubungkan OpenRouter, Gemini Direct, Groq, Qwen DashScope, atau Hugging Face.
 			</p>
 		</div>
 	{:else}
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 			{#each providers as prov (prov.id)}
-				<article class="rounded-xl border border-[#E5E7EB] p-4 space-y-3 bg-white hover:border-[#C6F0C2] transition-colors">
+				<article class="rounded-xl border border-[#E4E6E2] p-4 space-y-3 bg-white hover:border-[#D5E2D9] transition-colors">
 					<div class="flex items-start justify-between gap-2">
 						<div class="min-w-0">
 							<div class="flex flex-wrap items-center gap-1.5">
-								<h3 class="text-sm font-intel font-semibold text-[#111111] truncate">
+								<h3 class="text-sm font-inter font-semibold text-[#1F2421] truncate">
 									{prov.displayName}
 								</h3>
-								<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F3F4F6] text-[#374151]">
+								<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F4F5F3] text-[#374151]">
 									{driverLabel(prov.driverType)}
 								</span>
 							</div>
-							<div class="text-[11px] font-inter text-[#6B7280] mt-0.5 truncate" title={prov.baseUrl}>
+							<div class="text-[11px] font-inter text-[#6B726D] mt-0.5 truncate" title={prov.baseUrl}>
 								<code>{prov.providerCode}</code> · {prov.baseUrl}
 							</div>
 						</div>
 
 						<span
 							class="px-2 py-0.5 rounded-full text-[10px] font-medium border shrink-0 {prov.isActive
-								? 'bg-[#E8F9E6] text-[#0E6B2B] border-[#1ED10E]/30'
-								: 'bg-[#F3F4F6] text-[#6B7280] border-[#E5E7EB]'}"
+								? 'bg-[#E9EFEA] text-[#1B4332] border-[#1B4332]/30'
+								: 'bg-[#F4F5F3] text-[#6B726D] border-[#E4E6E2]'}"
 						>
 							{prov.isActive ? 'Aktif' : 'Nonaktif'}
 						</span>
@@ -129,15 +129,15 @@
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-inter text-[#4B5563]">
 						<span>
 							API Key:
-							<strong class="text-[#111111]">
+							<strong class="text-[#1F2421]">
 								{prov.hasApiKey ? prov.apiKeyHint || 'Tersimpan' : 'Tanpa Key'}
 							</strong>
 						</span>
 						<span>·</span>
-						<span>Preset terkait: <strong class="text-[#111111]">{prov.presetCount}</strong></span>
+						<span>Preset terkait: <strong class="text-[#1F2421]">{prov.presetCount}</strong></span>
 						{#if prov.lastTestStatus}
 							<span>·</span>
-							<span class="{prov.lastTestStatus === 'healthy' ? 'text-[#0E6B2B]' : 'text-red-600'} font-medium">
+							<span class="{prov.lastTestStatus === 'healthy' ? 'text-[#1B4332]' : 'text-red-600'} font-medium">
 								{prov.lastTestStatus === 'healthy'
 									? `OK (${prov.lastTestLatencyMs ?? 0} ms)`
 									: 'Gagal Uji'}
@@ -150,17 +150,17 @@
 							{prov.lastTestError}
 						</div>
 					{:else if prov.lastTestedAt}
-						<div class="text-[10px] text-[#9CA3AF] font-inter">
+						<div class="text-[10px] text-[#8A918C] font-inter">
 							Uji terakhir: {formatSyncTime(prov.lastTestedAt)}
 						</div>
 					{/if}
 
-					<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F3F4F6] text-xs font-inter">
+					<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F4F5F3] text-xs font-inter">
 						<button
 							type="button"
 							disabled={testingProviderId === prov.id}
 							onclick={() => onTestProvider(prov)}
-							class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#E8F9E6] text-[#0E6B2B] hover:bg-[#D5F5D1] font-medium cursor-pointer disabled:opacity-50"
+							class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#E9EFEA] text-[#1B4332] hover:bg-[#DCE7DF] font-medium cursor-pointer disabled:opacity-50"
 						>
 							<svg class="w-3.5 h-3.5 shrink-0 {testingProviderId === prov.id ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
 							<span>{testingProviderId === prov.id ? 'Menguji...' : 'Uji Koneksi'}</span>
@@ -168,7 +168,7 @@
 						<button
 							type="button"
 							onclick={() => onEditProvider(prov)}
-							class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB] cursor-pointer"
+							class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#E4E6E2] text-[#374151] hover:bg-[#F7F8F6] cursor-pointer"
 						>
 							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
 							<span>Edit</span>
@@ -176,7 +176,7 @@
 						<button
 							type="button"
 							onclick={() => onToggleProvider(prov)}
-							class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB] cursor-pointer"
+							class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#E4E6E2] text-[#374151] hover:bg-[#F7F8F6] cursor-pointer"
 						>
 							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0" /><line x1="12" y1="2" x2="12" y2="12" /></svg>
 							<span>{prov.isActive ? 'Nonaktifkan' : 'Aktifkan'}</span>

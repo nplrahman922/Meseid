@@ -104,12 +104,12 @@
 			class="fixed inset-0 bg-black/35 backdrop-blur-[1px] cursor-pointer"
 		></button>
 
-		<div class="relative z-10 w-full max-w-xl bg-white rounded-2xl border border-[#E5E7EB] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-			<div class="px-5 py-4 border-b border-[#E5E7EB] bg-[#FAFAFA] flex items-center justify-between">
-				<h2 class="text-sm font-intel font-semibold text-[#111111]">
+		<div class="relative z-10 w-full max-w-xl bg-white rounded-2xl border border-[#E4E6E2] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+			<div class="px-5 py-4 border-b border-[#E4E6E2] bg-[#F7F8F6] flex items-center justify-between">
+				<h2 class="text-sm font-inter font-semibold text-[#1F2421]">
 					{editingProvider ? 'Edit Provider API AI' : 'Tambah Provider API AI'}
 				</h2>
-				<button type="button" onclick={onClose} title="Tutup" aria-label="Tutup modal" class="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#E5E7EB]/60 hover:text-[#111111] cursor-pointer">
+				<button type="button" onclick={onClose} title="Tutup" aria-label="Tutup modal" class="p-1.5 rounded-lg text-[#6B726D] hover:bg-[#E4E6E2]/60 hover:text-[#1F2421] cursor-pointer">
 					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
 				</button>
 			</div>
@@ -124,17 +124,17 @@
 									type="button"
 									onclick={() => applyTemplate(tpl)}
 									class="px-2.5 py-1 rounded-lg border text-[11px] transition-colors cursor-pointer {providerCode === tpl.providerCode
-										? 'bg-[#0E6B2B] text-white border-[#0E6B2B] font-medium'
+										? 'bg-[#1B4332] text-white border-[#1B4332] font-medium'
 										: tpl.recommended
-											? 'bg-[#E8F9E6]/70 text-[#0E6B2B] border-[#C6F0C2] hover:bg-[#E8F9E6]'
-											: 'bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-[#F9FAFB]'}"
+											? 'bg-[#E9EFEA]/70 text-[#1B4332] border-[#D5E2D9] hover:bg-[#E9EFEA]'
+											: 'bg-white text-[#4B5563] border-[#E4E6E2] hover:bg-[#F7F8F6]'}"
 								>
 									{tpl.label}
 								</button>
 							{/each}
 						</div>
 						{#if selectedTemplateNote}
-							<p class="text-[11px] text-[#4B5563] bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg px-3 py-2">
+							<p class="text-[11px] text-[#4B5563] bg-[#F7F8F6] border border-[#E4E6E2] rounded-lg px-3 py-2">
 								{selectedTemplateNote}
 							</p>
 						{/if}
@@ -156,7 +156,7 @@
 							bind:value={providerCode}
 							required
 							placeholder="openrouter / gemini-direct / groq"
-							class="w-full px-3 py-2 text-xs font-inter text-[#111827] placeholder:text-[#9CA3AF] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B] focus:ring-2 focus:ring-[#0E6B2B]/15"
+							class="w-full px-3 py-2 text-xs font-inter text-[#111827] placeholder:text-[#8A918C] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/15"
 						/>
 					</div>
 					<div>
@@ -167,7 +167,7 @@
 							bind:value={displayName}
 							required
 							placeholder="OpenRouter Multi-Model"
-							class="w-full px-3 py-2 text-xs font-inter text-[#111827] placeholder:text-[#9CA3AF] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B] focus:ring-2 focus:ring-[#0E6B2B]/15"
+							class="w-full px-3 py-2 text-xs font-inter text-[#111827] placeholder:text-[#8A918C] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/15"
 						/>
 					</div>
 				</div>
@@ -178,7 +178,7 @@
 						<select
 							id="prov-driver"
 							bind:value={driverType}
-							class="w-full px-3 py-2 text-xs font-inter text-[#111827] border border-[#D1D5DB] rounded-lg bg-white focus:outline-none focus:border-[#0E6B2B] focus:ring-2 focus:ring-[#0E6B2B]/15"
+							class="w-full px-3 py-2 text-xs font-inter text-[#111827] border border-[#D1D5DB] rounded-lg bg-white focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/15"
 						>
 							<option value="openrouter">OpenRouter</option>
 							<option value="gemini_openai">Google Gemini Direct (OpenAI-Compat)</option>
@@ -197,7 +197,7 @@
 							bind:value={baseUrl}
 							required
 							placeholder="https://openrouter.ai/api/v1"
-							class="w-full px-3 py-2 text-xs font-inter text-[#111827] placeholder:text-[#9CA3AF] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B] focus:ring-2 focus:ring-[#0E6B2B]/15"
+							class="w-full px-3 py-2 text-xs font-inter text-[#111827] placeholder:text-[#8A918C] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/15"
 						/>
 					</div>
 				</div>
@@ -212,9 +212,9 @@
 						bind:value={apiKey}
 						autocomplete="new-password"
 						placeholder={editingProvider?.apiKeyHint ? `Key aktif: ${editingProvider.apiKeyHint}` : 'sk-... / AIza... / gsk_... / hf_...'}
-						class="w-full px-3 py-2 text-xs font-inter text-[#111827] placeholder:text-[#9CA3AF] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B] focus:ring-2 focus:ring-[#0E6B2B]/15"
+						class="w-full px-3 py-2 text-xs font-inter text-[#111827] placeholder:text-[#8A918C] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/15"
 					/>
-					<p class="text-[11px] text-[#6B7280] mt-1">
+					<p class="text-[11px] text-[#6B726D] mt-1">
 						Terenkripsi AES-256-GCM di PostgreSQL. Owner tidak pernah memiliki izin membaca tabel ini.
 					</p>
 				</div>
@@ -225,20 +225,20 @@
 						id="prov-headers"
 						rows="3"
 						bind:value={extraHeadersText}
-						class="w-full px-3 py-2 font-mono text-[11px] leading-relaxed text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0E6B2B] focus:ring-2 focus:ring-[#0E6B2B]/15"
+						class="w-full px-3 py-2 font-mono text-[11px] leading-relaxed text-[#111827] bg-white border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/15"
 					></textarea>
 				</div>
 
 				<label class="inline-flex items-center gap-2 cursor-pointer select-none">
-					<input type="checkbox" bind:checked={isActive} class="rounded text-[#0E6B2B]" />
-					<span class="text-[#111111] font-medium">Aktifkan provider ini</span>
+					<input type="checkbox" bind:checked={isActive} class="rounded text-[#1B4332]" />
+					<span class="text-[#1F2421] font-medium">Aktifkan provider ini</span>
 				</label>
 
-				<div class="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E7EB]">
+				<div class="flex items-center justify-end gap-2 pt-2 border-t border-[#E4E6E2]">
 					<button
 						type="button"
 						onclick={onClose}
-						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F9FAFB] cursor-pointer"
+						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E4E6E2] text-[#4B5563] hover:bg-[#F7F8F6] cursor-pointer"
 					>
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
 						<span>Batal</span>
@@ -246,7 +246,7 @@
 					<button
 						type="submit"
 						disabled={saving}
-						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0E6B2B] hover:bg-[#0B5522] text-white font-medium cursor-pointer disabled:opacity-50"
+						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] text-white font-medium cursor-pointer disabled:opacity-50"
 					>
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
 						<span>{saving ? 'Menyimpan...' : editingProvider ? 'Simpan Perubahan' : 'Simpan Provider'}</span>
