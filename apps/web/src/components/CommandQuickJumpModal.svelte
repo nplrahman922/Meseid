@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import DashboardNavIcon from './icons/DashboardNavIcon.svelte';
+	import { setThemePreference } from '../lib/theme/theme.store';
+	import type { ThemePreference } from '../lib/theme/theme.types';
 
 	interface JumpItem {
 		id: string;
@@ -9,6 +11,7 @@
 		keywords: string;
 		href?: string;
 		proOnly?: boolean;
+		themeMode?: ThemePreference;
 	}
 
 	interface Props {
@@ -34,7 +37,10 @@
 		{ id: 'dokumen', label: 'Dokumen', group: 'Bisnis', keywords: 'pdf excel invoice drive laporan', proOnly: true },
 		{ id: 'jadwal', label: 'Jadwal', group: 'Bisnis', keywords: 'calendar booking pengingat agenda' },
 		{ id: 'langganan', label: 'Langganan', group: 'Bisnis', keywords: 'pro billing topup midtrans paket' },
-		{ id: 'pengaturan', label: 'Pengaturan', group: 'Bisnis', keywords: 'profil bisnis timezone ekspor data' }
+		{ id: 'pengaturan', label: 'Pengaturan', group: 'Bisnis', keywords: 'profil bisnis timezone ekspor data' },
+		{ id: 'theme-light', label: 'Tema Terang (Warm Paper)', group: 'Tampilan', keywords: 'tema theme light terang siang mode', themeMode: 'light' },
+		{ id: 'theme-dark', label: 'Tema Gelap (Night Theme)', group: 'Tampilan', keywords: 'tema theme dark night malam gelap mode', themeMode: 'dark' },
+		{ id: 'theme-system', label: 'Tema Ikut Sistem OS', group: 'Tampilan', keywords: 'tema theme system sistem otomatis auto os mode', themeMode: 'system' }
 	];
 
 	let filtered = $derived.by(() => {
@@ -54,6 +60,10 @@
 
 	function handlePick(item: JumpItem) {
 		onClose();
+		if (item.themeMode) {
+			setThemePreference(item.themeMode);
+			return;
+		}
 		if (item.href) {
 			goto(item.href);
 			return;

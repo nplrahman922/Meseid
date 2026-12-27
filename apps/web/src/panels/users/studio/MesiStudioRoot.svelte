@@ -336,7 +336,7 @@
 		</div>
 	</div>
 {:else}
-	<div class="h-screen bg-[#F3F3EE] p-0 sm:p-2.5 lg:p-4 flex overflow-hidden">
+	<div data-shell="studio" class="h-screen bg-[#F3F3EE] p-0 sm:p-2.5 lg:p-4 flex overflow-hidden">
 		<div class="flex-1 min-w-0 flex bg-white sm:rounded-2xl sm:border sm:border-[#E5E5DF] shadow-[0_2px_12px_rgba(31,36,33,0.04)] overflow-hidden">
 			<div class="hidden md:flex h-full">
 				<StudioSidebar

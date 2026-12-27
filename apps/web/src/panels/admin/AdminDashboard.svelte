@@ -139,7 +139,7 @@
 	</div>
 {:else}
 	<!-- Warm Paper Shell v2 — Admin Console Edition -->
-	<div class="h-screen w-full bg-[#ECEEEB] p-0 sm:p-2.5 lg:p-3.5 flex overflow-hidden text-[#1F2421] antialiased">
+	<div data-shell="admin" class="h-screen w-full bg-[#ECEEEB] p-0 sm:p-2.5 lg:p-3.5 flex overflow-hidden text-[#1F2421] antialiased">
 		<div class="flex-1 min-w-0 flex flex-col bg-white sm:rounded-2xl sm:border sm:border-[#E2E5E1] shadow-[0_2px_12px_rgba(24,41,32,0.05)] overflow-hidden">
 			<!-- Signature 3px Deep Botanical Pine Console Accent Strip -->
 			<div class="h-[3px] w-full bg-[#1B4332] shrink-0"></div>

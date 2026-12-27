@@ -263,7 +263,7 @@
 	/>
 {:else}
 	<!-- Warm Paper Shell v2 -->
-	<div class="h-screen w-full bg-[#F3F3EE] p-0 sm:p-2.5 lg:p-3.5 flex overflow-hidden text-[#1F2421]">
+	<div data-shell="owner" class="h-screen w-full bg-[#F3F3EE] p-0 sm:p-2.5 lg:p-3.5 flex overflow-hidden text-[#1F2421]">
 		<div class="flex-1 min-w-0 flex bg-white sm:rounded-2xl sm:border sm:border-[#E5E5DF] shadow-[0_2px_12px_rgba(31,36,33,0.04)] overflow-hidden">
 			<UserSidebar
 				{activeTab}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DashboardNavIcon from './icons/DashboardNavIcon.svelte';
 	import MeseidBrandLogo from './MeseidBrandLogo.svelte';
+	import ThemeSwitcher from './ThemeSwitcher.svelte';
 
 	export interface AdminNavItem {
 		id: string;
@@ -133,7 +134,8 @@
 		</div>
 
 		<!-- Footer -->
-		<div class="px-4 py-3.5 border-t border-[#E4E6E2] bg-[#F4F5F3] space-y-2 shrink-0">
+		<div class="px-4 py-3.5 border-t border-[#E4E6E2] bg-[#F4F5F3] space-y-2.5 shrink-0">
+			<ThemeSwitcher variant="admin" />
 			<div class="flex items-center gap-2.5 min-w-0">
 				<span class="w-7 h-7 rounded-full bg-[#1B4332] text-white text-[11px] font-inter font-semibold flex items-center justify-center shrink-0">
 					{adminInitials}
