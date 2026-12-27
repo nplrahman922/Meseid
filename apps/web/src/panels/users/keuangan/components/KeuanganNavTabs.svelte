@@ -18,14 +18,14 @@
 	];
 </script>
 
-<div class="flex flex-wrap items-center gap-x-7 gap-y-2.5 border-b border-[#E5E7EB] pt-1 pb-3 text-xs sm:text-sm font-intel">
+<div class="flex flex-wrap items-center gap-x-7 gap-y-2.5 border-b border-[#E5E5DF] pt-1 pb-3 text-xs sm:text-sm font-inter">
 	{#each tabs as tab}
 		<button
 			type="button"
 			onclick={() => onSelectTab?.(tab.id)}
 			class="px-1 py-1.5 whitespace-nowrap transition-colors cursor-pointer {activeTab === tab.id || (tab.id === 'laporan' && activeTab === 'neraca')
-				? 'border-b-2 border-[#1ED10E] text-[#0E6B2B] font-semibold'
-				: 'text-[#6B7280] hover:text-[#111111]'}"
+				? 'border-b-2 border-[#1D5E37] text-[#1D5E37] font-semibold'
+				: 'text-[#6B726D] hover:text-[#1F2421]'}"
 		>
 			{tab.label}
 		</button>

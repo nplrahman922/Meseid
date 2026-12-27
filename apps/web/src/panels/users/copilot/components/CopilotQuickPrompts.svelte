@@ -41,13 +41,13 @@
 </script>
 
 {#if visible}
-	<div class="px-3.5 pt-2 pb-1.5 bg-white border-t border-[#F3F4F6] flex flex-wrap gap-1.5 shrink-0">
+	<div class="px-3.5 pt-2 pb-1.5 bg-white border-t border-[#F3F3EE] flex flex-wrap gap-1.5 shrink-0">
 		{#each suggestions as text}
 			<button
 				type="button"
 				{disabled}
 				onclick={() => onSelectPrompt(text)}
-				class="px-2.5 py-1 rounded-full bg-[#F8FAF9] hover:bg-[#F0FDF4] border border-[#E5E7EB] hover:border-[#BBF7D0] text-[11px] font-inter font-medium text-[#374151] hover:text-[#0E6B2B] transition-colors cursor-pointer disabled:opacity-50"
+				class="px-2.5 py-1 rounded-full bg-[#FAF9F6] hover:bg-[#EEF5F0] border border-[#E5E5DF] hover:border-[#D1E0D3] text-[11px] font-inter font-medium text-[#374151] hover:text-[#1D5E37] transition-colors cursor-pointer disabled:opacity-50"
 			>
 				{text}
 			</button>

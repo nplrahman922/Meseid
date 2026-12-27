@@ -97,15 +97,15 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5">
-	<h2 class="text-base sm:text-lg font-semibold text-[#111111]">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5">
+	<h2 class="text-base sm:text-lg font-semibold text-[#1F2421]">
 		Profil usaha
 	</h2>
 
 	<form onsubmit={handleSubmit} class="space-y-4">
 		<!-- Nama Usaha -->
 		<div class="space-y-1.5">
-			<label for="business-name" class="block text-xs font-semibold text-[#111111]">
+			<label for="business-name" class="block text-xs font-semibold text-[#1F2421]">
 				Nama usaha
 			</label>
 			<input
@@ -113,19 +113,19 @@
 				type="text"
 				bind:value={businessName}
 				required
-				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 			/>
 		</div>
 
 		<!-- Jenis Usaha -->
 		<div class="space-y-1.5">
-			<label for="business-type" class="block text-xs font-semibold text-[#111111]">
+			<label for="business-type" class="block text-xs font-semibold text-[#1F2421]">
 				Jenis usaha
 			</label>
 			<select
 				id="business-type"
 				bind:value={businessType}
-				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 			>
 				{#each BUSINESS_TYPE_OPTIONS as opt}
 					<option value={opt.value}>{opt.label}</option>
@@ -137,7 +137,7 @@
 					type="text"
 					bind:value={customBusinessType}
 					placeholder="Sebutkan bidang usaha Anda (misal: SaaS / Konsultan)"
-					class="w-full mt-2 px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+					class="w-full mt-2 px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 				/>
 			{/if}
 		</div>
@@ -145,7 +145,7 @@
 		<!-- Deskripsi / Alamat & Telepon -->
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 			<div class="space-y-1.5">
-				<label for="business-address" class="block text-xs font-semibold text-[#111111]">
+				<label for="business-address" class="block text-xs font-semibold text-[#1F2421]">
 					Deskripsi / Alamat usaha
 				</label>
 				<input
@@ -153,11 +153,11 @@
 					type="text"
 					bind:value={address}
 					placeholder="Contoh: Jl. Merdeka No. 10, Jakarta"
-					class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+					class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 				/>
 			</div>
 			<div class="space-y-1.5">
-				<label for="business-phone" class="block text-xs font-semibold text-[#111111]">
+				<label for="business-phone" class="block text-xs font-semibold text-[#1F2421]">
 					Telepon / WhatsApp Pemilik
 				</label>
 				<input
@@ -165,7 +165,7 @@
 					type="text"
 					bind:value={phone}
 					placeholder="Contoh: 6281234567890"
-					class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+					class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 				/>
 			</div>
 		</div>
@@ -173,7 +173,7 @@
 		<!-- Zona Waktu -->
 		<div class="space-y-1.5">
 			<div class="flex items-center justify-between gap-2">
-				<label for="business-timezone" class="block text-xs font-semibold text-[#111111]">
+				<label for="business-timezone" class="block text-xs font-semibold text-[#1F2421]">
 					Zona waktu ({getTimezoneCode(timezone)})
 				</label>
 				<button
@@ -187,7 +187,7 @@
 			<select
 				id="business-timezone"
 				bind:value={timezone}
-				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
+				class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#D1D5DB] rounded-lg text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A]"
 			>
 				{#each TIMEZONE_OPTIONS as opt}
 					<option value={opt.value}>{opt.label}</option>
@@ -197,7 +197,7 @@
 				{/if}
 			</select>
 			{#if detectedMsg}
-				<p class="text-[11px] text-[#0E6B2B]">{detectedMsg}</p>
+				<p class="text-[11px] text-[#1D5E37]">{detectedMsg}</p>
 			{/if}
 		</div>
 

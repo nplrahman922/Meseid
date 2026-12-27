@@ -52,14 +52,14 @@
 	</div>
 
 	<!-- Title -->
-	<h1 class="text-2xl sm:text-3xl md:text-[32px] font-intel text-[#111111] font-normal text-center mb-8 sm:mb-12 tracking-normal select-none">
+	<h1 class="text-2xl sm:text-3xl md:text-[32px] font-inter text-[#1F2421] font-normal text-center mb-8 sm:mb-12 tracking-normal select-none">
 		Mari Berkenalan Terlebih Dahulu
 	</h1>
 
 	<!-- Input Pill (Disamarkan: soft neutral border + green focus) -->
 	<form onsubmit={handleSubmit} class="w-full max-w-lg sm:max-w-xl px-2 sm:px-0 mb-8 sm:mb-12">
 		<div
-			class="relative flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-6 py-4.5 sm:py-5 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20"
+			class="relative flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-6 py-4.5 sm:py-5 shadow-xs transition-all focus-within:border-[#5E9375] focus-within:ring-2 focus-within:ring-[#5E9375]/20"
 		>
 			<input
 				type="text"
@@ -67,14 +67,14 @@
 				bind:this={inputElement}
 				onkeydown={handleKeydown}
 				placeholder="Masukkan nama lengkap atau panggilan Anda..."
-				class="w-full bg-transparent text-base sm:text-lg font-intel text-[#111111] placeholder:text-neutral-400 placeholder:font-intel border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent pr-8"
+				class="w-full bg-transparent text-base sm:text-lg font-inter text-[#1F2421] placeholder:text-neutral-400 placeholder:font-inter border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent pr-8"
 				aria-label="Masukkan Nama Anda"
 				autocomplete="name"
 			/>
 			<button
 				type="submit"
 				disabled={!isValid}
-				class="absolute right-6 transition-colors font-intel text-xl font-normal select-none {isValid ? 'text-neutral-500 hover:text-[#5FD068] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
+				class="absolute right-6 transition-colors font-inter text-xl font-normal select-none {isValid ? 'text-neutral-500 hover:text-[#5E9375] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
 				aria-label="Langkah berikutnya"
 				title={isValid ? 'Lanjutkan' : 'Masukkan nama Anda terlebih dahulu'}
 			>
@@ -89,7 +89,7 @@
 			type="button"
 			onclick={handleSubmit}
 			disabled={!isValid}
-			class="text-sm sm:text-base font-intel transition-colors select-none inline-flex items-center gap-1.5 {isValid ? 'text-[#111111] hover:text-[#1ED10E] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
+			class="text-sm sm:text-base font-inter transition-colors select-none inline-flex items-center gap-1.5 {isValid ? 'text-[#1F2421] hover:text-[#1D5E37] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
 			title={isValid ? 'Lanjutkan' : 'Masukkan nama Anda terlebih dahulu'}
 		>
 			<span>Lanjutkan &rarr;</span>

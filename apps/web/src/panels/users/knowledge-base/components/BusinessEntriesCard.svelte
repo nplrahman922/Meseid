@@ -54,20 +54,20 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs">
 	<!-- Card Title -->
 	<div class="flex items-center justify-between">
-		<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+		<h2 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">
 			Entri usaha
 		</h2>
 		{#if isLoading}
-			<span class="text-xs font-inter text-[#0E6B2B] animate-pulse">Memuat data...</span>
+			<span class="text-xs font-inter text-[#1D5E37] animate-pulse">Memuat data...</span>
 		{/if}
 	</div>
 
 	<!-- Search Input -->
 	<div class="space-y-1.5">
-		<label for="kb-search-input" class="block text-xs font-intel font-medium text-[#111111]">
+		<label for="kb-search-input" class="block text-xs font-inter font-medium text-[#1F2421]">
 			Cari entri
 		</label>
 		<input
@@ -75,7 +75,7 @@
 			type="text"
 			bind:value={searchQuery}
 			placeholder="Cari judul atau jawaban..."
-			class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+			class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5DF] rounded-xl text-xs sm:text-sm font-inter text-[#1F2421] placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 		/>
 	</div>
 
@@ -86,22 +86,22 @@
 			<select
 				id="kb-category-select"
 				bind:value={selectedCategory}
-				class="px-3 py-1.5 bg-white border border-[#111111] rounded-xl text-xs font-intel text-[#111111] cursor-pointer focus:outline-none"
+				class="px-3 py-1.5 bg-white border border-[#DCDCD5] rounded-xl text-xs font-inter text-[#1F2421] cursor-pointer focus:outline-none"
 			>
 				{#each categories as cat}
 					<option value={cat}>Kategori: {cat}</option>
 				{/each}
 			</select>
 		</div>
-		<div class="text-xs font-intel text-[#6B7280]">
+		<div class="text-xs font-inter text-[#6B726D]">
 			{filteredEntries.length} entri · Urutan: terbaru diperbarui
 		</div>
 	</div>
 
 	<!-- Table Area -->
-	<div class="overflow-x-auto border-t border-[#E5E7EB] pt-2">
-		<table class="w-full text-left text-xs font-intel">
-			<thead class="text-[#6B7280] border-b border-[#E5E7EB]">
+	<div class="overflow-x-auto border-t border-[#E5E5DF] pt-2">
+		<table class="w-full text-left text-xs font-inter">
+			<thead class="text-[#6B726D] border-b border-[#E5E5DF]">
 				<tr>
 					<th class="py-2.5 px-3 font-normal">Judul / Pertanyaan</th>
 					<th class="py-2.5 px-3 font-normal">Kategori</th>
@@ -111,10 +111,10 @@
 					<th class="py-2.5 px-3 font-normal text-right">Tindakan</th>
 				</tr>
 			</thead>
-			<tbody class="divide-y divide-[#F3F4F6]">
+			<tbody class="divide-y divide-[#F3F3EE]">
 				{#if filteredEntries.length === 0}
 					<tr>
-						<td colspan="6" class="py-8 text-center text-[#9CA3AF] font-intel">
+						<td colspan="6" class="py-8 text-center text-[#8A918C] font-inter">
 							{#if isLoading}
 								Sedang mengambil entri knowledge base...
 							{:else if searchQuery}
@@ -126,11 +126,11 @@
 					</tr>
 				{:else}
 					{#each filteredEntries as item (item.id)}
-						<tr class="hover:bg-[#F9FAFB] transition-colors">
-							<td class="py-3 px-3 font-medium text-[#111111] max-w-[180px]">
+						<tr class="hover:bg-[#FAF9F6] transition-colors">
+							<td class="py-3 px-3 font-medium text-[#1F2421] max-w-[180px]">
 								{item.title}
 							</td>
-							<td class="py-3 px-3 text-[#6B7280] whitespace-nowrap">
+							<td class="py-3 px-3 text-[#6B726D] whitespace-nowrap">
 								{item.category}
 							</td>
 							<td class="py-3 px-3 whitespace-nowrap">
@@ -144,7 +144,7 @@
 									</span>
 								{:else}
 									<div class="flex flex-col items-start gap-1">
-										<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-green-50 text-[#0E6B2B] border border-green-200" title="Dapat dijawab ke pelanggan umum">
+										<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-green-50 text-[#1D5E37] border border-green-200" title="Dapat dijawab ke pelanggan umum">
 											<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 												<polyline points="20 6 9 17 4 12" />
 											</svg>
@@ -161,7 +161,7 @@
 									</div>
 								{/if}
 							</td>
-							<td class="py-3 px-3 text-[#111111] max-w-xs">
+							<td class="py-3 px-3 text-[#1F2421] max-w-xs">
 								<div class="truncate" title={item.content}>{item.content}</div>
 								{#if item.media && item.media.length > 0}
 									<div class="flex items-center gap-1.5 mt-1.5">
@@ -169,16 +169,16 @@
 											<img
 												src={getKnowledgeBaseMediaUrl(item.id, m.id)}
 												alt={m.alt_description || m.file_name}
-												class="w-7 h-7 rounded object-cover border border-[#E5E7EB]"
+												class="w-7 h-7 rounded object-cover border border-[#E5E5DF]"
 											/>
 										{/each}
-										<span class="text-[10px] font-medium text-[#0E6B2B] bg-green-50 border border-green-200 px-1.5 py-0.5 rounded">
+										<span class="text-[10px] font-medium text-[#1D5E37] bg-green-50 border border-green-200 px-1.5 py-0.5 rounded">
 											{item.media.length} Foto
 										</span>
 									</div>
 								{/if}
 							</td>
-							<td class="py-3 px-3 text-[#6B7280] whitespace-nowrap">
+							<td class="py-3 px-3 text-[#6B726D] whitespace-nowrap">
 								{formatDate(item.updated_at || item.updatedAt || item.created_at)}
 							</td>
 							<td class="py-3 px-3 text-right whitespace-nowrap">
@@ -188,7 +188,7 @@
 										onclick={() => onEditEntry?.(item)}
 										title="Edit entri"
 										aria-label="Edit entri"
-										class="p-1.5 rounded-lg text-[#374151] hover:text-[#0E6B2B] hover:bg-[#E8F9E6] transition-colors cursor-pointer"
+										class="p-1.5 rounded-lg text-[#374151] hover:text-[#1D5E37] hover:bg-[#EAEFE9] transition-colors cursor-pointer"
 									>
 										<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 											<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -217,7 +217,7 @@
 	</div>
 
 	<!-- Footer Counter -->
-	<div class="text-[11px] font-intel text-[#6B7280] pt-1 border-t border-[#F3F4F6]">
+	<div class="text-[11px] font-inter text-[#6B726D] pt-1 border-t border-[#F3F3EE]">
 		Menampilkan 1–{filteredEntries.length} dari {entries.length} entri · {selectedCategory === 'Semua' ? 'Semua kategori' : selectedCategory}
 	</div>
 </div>

@@ -150,7 +150,7 @@
 	}
 </script>
 
-<div class="flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-2 sm:py-6 select-none font-intel overflow-hidden">
+<div class="flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-2 sm:py-6 select-none font-inter overflow-hidden">
 	{#key viewMode}
 		<div
 			in:fly={{ x: subDirection * 40, duration: 280, easing: cubicOut }}
@@ -169,17 +169,17 @@
 					</div>
 
 					<!-- Title -->
-					<h1 class="text-2xl sm:text-3xl md:text-[32px] font-intel text-[#111111] font-normal text-center mb-12 sm:mb-16 tracking-tight leading-relaxed">
+					<h1 class="text-2xl sm:text-3xl md:text-[32px] font-inter text-[#1F2421] font-normal text-center mb-12 sm:mb-16 tracking-tight leading-relaxed">
 						Kenalkan Bisnis Anda<br />
 						kepada AI
 					</h1>
 
 					<!-- Navigation Controls ("← Kembali   Lanjutkan →") -->
-					<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-intel">
+					<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-inter">
 						<button
 							type="button"
 							onclick={onBack}
-							class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
+							class="text-[#1F2421] hover:text-[#1D5E37] transition-colors cursor-pointer select-none"
 						>
 							&larr; Kembali
 						</button>
@@ -189,7 +189,7 @@
 								subDirection = 1;
 								viewMode = 'form';
 							}}
-							class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
+							class="text-[#1F2421] hover:text-[#1D5E37] transition-colors cursor-pointer select-none"
 						>
 							Lanjutkan &rarr;
 						</button>
@@ -199,7 +199,7 @@
 				<!-- Screen B: Knowledge Base Form -->
 				<div class="flex flex-col items-center justify-center w-full">
 			<!-- Title -->
-			<h1 class="text-2xl sm:text-3xl md:text-[32px] font-intel text-[#111111] font-normal text-center mb-6 sm:mb-8 tracking-tight">
+			<h1 class="text-2xl sm:text-3xl md:text-[32px] font-inter text-[#1F2421] font-normal text-center mb-6 sm:mb-8 tracking-tight">
 				Basis Pengetahuan AI
 			</h1>
 
@@ -231,12 +231,12 @@
 						<div class="mb-5">
 							<label
 								for={`kb-title-${card.id}`}
-								class="block text-sm sm:text-base font-intel text-[#111111] mb-2 font-normal"
+								class="block text-sm sm:text-base font-inter text-[#1F2421] mb-2 font-normal"
 							>
 								Judul / Topik
 							</label>
 							<div
-								class="flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-5 py-3.5 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20"
+								class="flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-5 py-3.5 shadow-xs transition-all focus-within:border-[#5E9375] focus-within:ring-2 focus-within:ring-[#5E9375]/20"
 							>
 								<input
 									id={`kb-title-${card.id}`}
@@ -244,7 +244,7 @@
 									bind:value={card.title}
 									oninput={triggerDraftSave}
 									placeholder="Contoh: Daftar Menu, Jam Operasional, Kebijakan Retur..."
-									class="w-full bg-transparent text-sm sm:text-base font-intel text-[#111111] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent"
+									class="w-full bg-transparent text-sm sm:text-base font-inter text-[#1F2421] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent"
 								/>
 							</div>
 						</div>
@@ -253,12 +253,12 @@
 						<div class="mb-5">
 							<label
 								for={`kb-category-${card.id}`}
-								class="block text-sm sm:text-base font-intel text-[#111111] mb-2 font-normal"
+								class="block text-sm sm:text-base font-inter text-[#1F2421] mb-2 font-normal"
 							>
 								Kategori
 							</label>
 							<div
-								class="flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-5 py-3.5 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20"
+								class="flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-5 py-3.5 shadow-xs transition-all focus-within:border-[#5E9375] focus-within:ring-2 focus-within:ring-[#5E9375]/20"
 							>
 								<input
 									id={`kb-category-${card.id}`}
@@ -266,7 +266,7 @@
 									bind:value={card.category}
 									oninput={triggerDraftSave}
 									placeholder="Contoh: Produk, Layanan, FAQ..."
-									class="w-full bg-transparent text-sm sm:text-base font-intel text-[#111111] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent"
+									class="w-full bg-transparent text-sm sm:text-base font-inter text-[#1F2421] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent"
 								/>
 							</div>
 						</div>
@@ -275,12 +275,12 @@
 						<div class="mb-6">
 							<label
 								for={`kb-description-${card.id}`}
-								class="block text-sm sm:text-base font-intel text-[#111111] mb-2 font-normal"
+								class="block text-sm sm:text-base font-inter text-[#1F2421] mb-2 font-normal"
 							>
 								Deskripsi / Informasi Lengkap
 							</label>
 							<div
-								class="w-full rounded-2xl border border-neutral-300 bg-white px-5 py-4 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20"
+								class="w-full rounded-2xl border border-neutral-300 bg-white px-5 py-4 shadow-xs transition-all focus-within:border-[#5E9375] focus-within:ring-2 focus-within:ring-[#5E9375]/20"
 							>
 								<textarea
 									id={`kb-description-${card.id}`}
@@ -288,7 +288,7 @@
 									oninput={triggerDraftSave}
 									placeholder="Tuliskan detail informasi, harga, atau aturan yang perlu diketahui AI..."
 									rows="4"
-									class="w-full bg-transparent text-sm sm:text-base font-intel text-[#111111] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent resize-none"
+									class="w-full bg-transparent text-sm sm:text-base font-inter text-[#1F2421] placeholder:text-neutral-400 border-0 border-none outline-none focus:outline-none focus:ring-0 focus:border-transparent resize-none"
 								></textarea>
 							</div>
 						</div>
@@ -296,7 +296,7 @@
 						<!-- Bottom Row Inside Card: Khusus Asisten Internal & Tambah Topik + Button -->
 						<div class="flex items-center justify-between pt-2 gap-3">
 							<div
-								class="flex items-center gap-2 cursor-pointer text-sm sm:text-base font-intel text-[#111111]"
+								class="flex items-center gap-2 cursor-pointer text-sm sm:text-base font-inter text-[#1F2421]"
 								onclick={() => {
 									card.onlyAssistant = !card.onlyAssistant;
 									triggerDraftSave();
@@ -316,7 +316,7 @@
 									class="w-5 h-5 rounded-xs border border-neutral-400 flex items-center justify-center bg-white select-none shrink-0"
 								>
 									{#if card.onlyAssistant}
-										<svg class="w-3.5 h-3.5 text-[#111111]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<svg class="w-3.5 h-3.5 text-[#1F2421]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 											<polyline points="20 6 9 17 4 12" />
 										</svg>
 									{/if}
@@ -327,7 +327,7 @@
 							<button
 								type="button"
 								onclick={handleAddCard}
-								class="px-5 py-2.5 rounded-full bg-[#5FD068] hover:bg-[#52c847] text-white text-sm sm:text-base font-intel shadow-xs hover:shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
+								class="px-5 py-2.5 rounded-full bg-[#5E9375] hover:bg-[#52c847] text-white text-sm sm:text-base font-inter shadow-xs hover:shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
 								title="Tambah kartu topik baru"
 							>
 								Tambah +
@@ -343,13 +343,13 @@
 					type="button"
 					onclick={handleSubmit}
 					disabled={!isValid}
-					class="px-12 py-3 rounded-full text-white text-base font-intel transition-all {isValid ? 'bg-[#5FD068] hover:bg-[#52c847] shadow-xs hover:shadow-md active:scale-95 cursor-pointer' : 'bg-neutral-300 cursor-not-allowed'}"
+					class="px-12 py-3 rounded-full text-white text-base font-inter transition-all {isValid ? 'bg-[#5E9375] hover:bg-[#52c847] shadow-xs hover:shadow-md active:scale-95 cursor-pointer' : 'bg-neutral-300 cursor-not-allowed'}"
 					title={isValid ? 'Simpan draf' : 'Masukkan minimal 1 topik beserta deskripsi atau kategori'}
 				>
 					Simpan Draf
 				</button>
 				{#if submitFeedback}
-					<span class="inline-flex items-center gap-1 text-xs text-[#1ED10E] mt-2 animate-in fade-in duration-150">
+					<span class="inline-flex items-center gap-1 text-xs text-[#1D5E37] mt-2 animate-in fade-in duration-150">
 						<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<polyline points="20 6 9 17 4 12" />
 						</svg>
@@ -359,11 +359,11 @@
 			</div>
 
 			<!-- Navigation Controls ("← Kembali   Lanjutkan →") -->
-			<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-intel">
+			<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-inter">
 				<button
 					type="button"
 					onclick={handleBack}
-					class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
+					class="text-[#1F2421] hover:text-[#1D5E37] transition-colors cursor-pointer select-none"
 				>
 					&larr; Kembali
 				</button>
@@ -371,7 +371,7 @@
 					type="button"
 					onclick={handleNext}
 					disabled={!isValid}
-					class="transition-colors select-none {isValid ? 'text-[#111111] hover:text-[#1ED10E] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
+					class="transition-colors select-none {isValid ? 'text-[#1F2421] hover:text-[#1D5E37] cursor-pointer' : 'text-neutral-300 cursor-not-allowed'}"
 					title={isValid ? 'Lanjutkan' : 'Masukkan minimal 1 topik beserta deskripsi atau kategori'}
 				>
 					Lanjutkan &rarr;

@@ -41,16 +41,16 @@
 </script>
 
 <div class="space-y-4">
-	<h2 class="text-xl sm:text-2xl font-intel font-normal text-[#111111] tracking-wide">
+	<h2 class="text-xl sm:text-2xl font-inter font-normal text-[#1F2421] tabular-nums tracking-wide">
 		Unduh versi terbaru
 	</h2>
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
 		{#each items as item (item.id)}
-			<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 flex flex-col justify-between space-y-6">
+			<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 flex flex-col justify-between space-y-6">
 				<!-- Top row: Icon + Format Badge -->
 				<div class="flex items-start justify-between">
-					<div class="w-10 h-10 rounded-xl bg-[#F0FDF4] border border-[#DCFCE7] flex items-center justify-center text-[#16A34A]">
+					<div class="w-10 h-10 rounded-xl bg-[#EEF5F0] border border-[#D1E0D3] flex items-center justify-center text-[#16A34A]">
 						<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 							<path
 								stroke-linecap="round"
@@ -67,20 +67,20 @@
 
 				<!-- Middle: File info -->
 				<div class="space-y-1">
-					<h3 class="text-sm font-semibold text-[#111111]">
+					<h3 class="text-sm font-semibold text-[#1F2421]">
 						{item.fileName}
 					</h3>
-					<p class="text-xs text-[#6B7280]">
+					<p class="text-xs text-[#6B726D]">
 						{item.fileSize} · {item.updatedAt} · {item.version}
 					</p>
 				</div>
 
 				<!-- Bottom: Download action button -->
-				<div class="pt-2 border-t border-[#F3F4F6]">
+				<div class="pt-2 border-t border-[#F3F3EE]">
 					<button
 						type="button"
 						onclick={() => handleDownload(item)}
-						class="text-xs font-medium text-[#16A34A] hover:text-[#15803D] flex items-center gap-1.5 transition-colors cursor-pointer"
+						class="text-xs font-medium text-[#16A34A] hover:text-[#1D5E37] flex items-center gap-1.5 transition-colors cursor-pointer"
 					>
 						<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 							<path

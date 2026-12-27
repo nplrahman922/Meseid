@@ -16,8 +16,8 @@
 	];
 </script>
 
-<div class="flex-1 min-h-0 p-5 flex flex-col justify-center bg-[#F7FAF8] overflow-y-auto">
-	<div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-4 shadow-xs">
+<div class="flex-1 min-h-0 p-5 flex flex-col justify-center bg-[#EEF5F0] overflow-y-auto">
+	<div class="bg-white border border-[#E5E5DF] rounded-2xl p-5 space-y-4 shadow-xs">
 		<div class="flex flex-col items-center text-center gap-2.5">
 			<CopilotMascotAvatar mood="sleepy" size="lg" />
 			<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[11px] font-inter font-semibold">
@@ -27,7 +27,7 @@
 				</svg>
 				<span>Khusus Paket Pro</span>
 			</span>
-			<h3 class="text-base font-inter font-bold text-[#111111]">
+			<h3 class="text-base font-inter font-bold text-[#1F2421]">
 				Asisten Copilot AI Terkunci
 			</h3>
 		</div>
@@ -36,10 +36,10 @@
 			Fitur <strong>Asisten Copilot AI (Mesi)</strong> hanya tersedia untuk akun <strong>Paket Pro aktif</strong>. Upgrade langganan Anda untuk mengelola bisnis cukup lewat obrolan.
 		</p>
 
-		<ul class="space-y-2 rounded-xl bg-[#F8FAF9] border border-[#E5E7EB] p-3.5">
+		<ul class="space-y-2 rounded-xl bg-[#FAF9F6] border border-[#E5E5DF] p-3.5">
 			{#each benefits as item}
 				<li class="flex items-start gap-2 text-xs font-inter text-[#374151]">
-					<svg class="w-3.5 h-3.5 text-[#0E6B2B] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<svg class="w-3.5 h-3.5 text-[#1D5E37] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<polyline points="20 6 9 17 4 12" />
 					</svg>
 					<span>{item}</span>
@@ -51,7 +51,7 @@
 			<button
 				type="button"
 				onclick={onUpgrade}
-				class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E6B2B] hover:bg-[#0B5522] text-white text-xs sm:text-sm font-inter font-semibold transition-colors cursor-pointer"
+				class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1D5E37] hover:bg-[#164A2B] text-white text-xs sm:text-sm font-inter font-semibold transition-colors cursor-pointer"
 			>
 				<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M2 18h20" />
@@ -63,7 +63,7 @@
 			<button
 				type="button"
 				onclick={onClose}
-				class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#D1D5DB] hover:bg-[#F3F4F6] text-xs font-inter font-medium text-[#374151] transition-colors cursor-pointer"
+				class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#D1D5DB] hover:bg-[#F3F3EE] text-xs font-inter font-medium text-[#374151] transition-colors cursor-pointer"
 			>
 				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<line x1="18" y1="6" x2="6" y2="18" />

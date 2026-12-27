@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Meseid — Join Us</title>
+	<title>Masuk - Meseid</title>
 	<meta name="description" content="Login or Sign Up with Google to start using Meseid AI business assistant." />
 </svelte:head>
 

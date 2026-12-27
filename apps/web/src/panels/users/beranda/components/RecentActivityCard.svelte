@@ -49,12 +49,12 @@
 
 	{#if loading && activities.length === 0}
 		<div class="space-y-3">
-			<div class="h-10 rounded-lg bg-[#F3F4F6] animate-pulse"></div>
-			<div class="h-10 rounded-lg bg-[#F3F4F6] animate-pulse"></div>
-			<div class="h-10 rounded-lg bg-[#F3F4F6] animate-pulse"></div>
+			<div class="h-10 rounded-lg bg-[#F3F3EE] animate-pulse"></div>
+			<div class="h-10 rounded-lg bg-[#F3F3EE] animate-pulse"></div>
+			<div class="h-10 rounded-lg bg-[#F3F3EE] animate-pulse"></div>
 		</div>
 	{:else if activities.length === 0}
-		<p class="text-xs font-inter text-[#6B7280] py-6">
+		<p class="text-xs font-inter text-[#6B726D] py-6">
 			Belum ada aktivitas tercatat. Pesan masuk, transaksi keuangan, agenda, atau dokumen baru akan muncul otomatis di sini.
 		</p>
 	{:else}

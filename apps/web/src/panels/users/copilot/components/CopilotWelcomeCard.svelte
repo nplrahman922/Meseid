@@ -37,16 +37,16 @@
 	] as const;
 </script>
 
-<div class="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-2xs space-y-4">
+<div class="rounded-2xl bg-white border border-[#E5E5DF] p-5 shadow-2xs space-y-4">
 	<div class="flex flex-col items-center text-center gap-2.5">
 		<CopilotMascotAvatar mood="idle" size="lg" />
 		<div class="space-y-1">
-			<h3 class="text-sm font-inter font-bold text-[#111111]">
+			<h3 class="text-sm font-inter font-bold text-[#1F2421]">
 				Halo, saya Mesi! Siap bantu {businessName}
 			</h3>
 			<p class="text-xs font-inter text-[#4B5563] leading-relaxed max-w-[300px]">
 				Cukup ceritakan apa yang ingin diubah. Setiap perubahan ke database akan tampil dalam
-				<strong class="font-semibold text-[#111111]">Kartu Pratinjau</strong> lebih dulu sebelum disimpan.
+				<strong class="font-semibold text-[#1F2421]">Kartu Pratinjau</strong> lebih dulu sebelum disimpan.
 			</p>
 		</div>
 	</div>
@@ -57,9 +57,9 @@
 				type="button"
 				{disabled}
 				onclick={() => onSelectPrompt(card.prompt)}
-				class="group text-left p-2.5 rounded-xl bg-[#FAFAFA] hover:bg-[#F0FDF4] border border-[#E5E7EB] hover:border-[#BBF7D0] transition-all cursor-pointer disabled:opacity-50 space-y-1"
+				class="group text-left p-2.5 rounded-xl bg-[#FAF9F6] hover:bg-[#EEF5F0] border border-[#E5E5DF] hover:border-[#D1E0D3] transition-all cursor-pointer disabled:opacity-50 space-y-1"
 			>
-				<div class="w-7 h-7 rounded-lg bg-white border border-[#E5E7EB] group-hover:border-[#BBF7D0] text-[#0E6B2B] flex items-center justify-center">
+				<div class="w-7 h-7 rounded-lg bg-white border border-[#E5E5DF] group-hover:border-[#D1E0D3] text-[#1D5E37] flex items-center justify-center">
 					{#if card.id === 'kb'}
 						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -82,10 +82,10 @@
 						</svg>
 					{/if}
 				</div>
-				<div class="text-xs font-inter font-semibold text-[#111111] group-hover:text-[#0E6B2B]">
+				<div class="text-xs font-inter font-semibold text-[#1F2421] group-hover:text-[#1D5E37]">
 					{card.title}
 				</div>
-				<div class="text-[11px] font-inter text-[#6B7280] leading-snug">
+				<div class="text-[11px] font-inter text-[#6B726D] leading-snug">
 					{card.subtitle}
 				</div>
 			</button>

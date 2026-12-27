@@ -279,7 +279,7 @@
 	}}
 />
 
-<div class="flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-2 sm:py-6 select-none font-intel">
+<div class="flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-2 sm:py-6 select-none font-inter">
 	<div class="flex items-center justify-center w-full mb-6 sm:mb-8">
 		<img
 			src="/svg/overview/integration-overview2.svg"
@@ -288,7 +288,7 @@
 		/>
 	</div>
 
-	<h1 class="text-2xl sm:text-3xl md:text-[32px] font-intel text-[#111111] font-normal text-center mb-3 tracking-normal">
+	<h1 class="text-2xl sm:text-3xl md:text-[32px] font-inter text-[#1F2421] font-normal text-center mb-3 tracking-normal">
 		{headerTitle}
 	</h1>
 
@@ -363,11 +363,11 @@
 	{/if}
 
 	{#if subStep !== 'telegram-otp'}
-		<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-intel pt-2">
+		<div class="flex items-center justify-center gap-10 text-sm sm:text-base font-inter pt-2">
 			<button
 				type="button"
 				onclick={handleBackNavigation}
-				class="text-[#111111] hover:text-[#1ED10E] transition-colors cursor-pointer select-none"
+				class="text-[#1F2421] hover:text-[#1D5E37] transition-colors cursor-pointer select-none"
 			>
 				&larr; Kembali
 			</button>
@@ -379,7 +379,7 @@
 					disabled={!isBotsStepValid}
 					class={`transition-colors select-none ${
 						isBotsStepValid
-							? 'text-[#111111] hover:text-[#1ED10E] cursor-pointer'
+							? 'text-[#1F2421] hover:text-[#1D5E37] cursor-pointer'
 							: 'text-neutral-300 cursor-not-allowed pointer-events-none'
 					}`}
 				>
@@ -392,7 +392,7 @@
 					disabled={!isPhoneValid}
 					class={`transition-colors select-none ${
 						isPhoneValid
-							? 'text-[#111111] hover:text-[#1ED10E] cursor-pointer'
+							? 'text-[#1F2421] hover:text-[#1D5E37] cursor-pointer'
 							: 'text-neutral-300 cursor-not-allowed pointer-events-none'
 					}`}
 				>
@@ -405,7 +405,7 @@
 					disabled={!isOtpComplete || isVerifying}
 					class={`transition-colors select-none ${
 						isOtpComplete && !isVerifying
-							? 'text-[#111111] hover:text-[#1ED10E] cursor-pointer'
+							? 'text-[#1F2421] hover:text-[#1D5E37] cursor-pointer'
 							: 'text-neutral-300 cursor-not-allowed pointer-events-none'
 					}`}
 				>

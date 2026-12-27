@@ -269,30 +269,30 @@
 
 {#if isOpen}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 overflow-y-auto">
-		<div class="bg-white rounded-2xl border border-[#E5E7EB] w-full max-w-2xl p-5 sm:p-6 space-y-5 shadow-xl my-auto">
+		<div class="bg-white rounded-2xl border border-[#E5E5DF] w-full max-w-2xl p-5 sm:p-6 space-y-5 shadow-xl my-auto">
 			<!-- Header & Stepper -->
 			<div class="space-y-3">
 				<div class="flex items-center justify-between">
-					<h3 class="text-base font-intel font-semibold text-[#111111]">
+					<h3 class="text-base font-inter font-semibold text-[#1F2421]">
 						{editingSheet ? 'Atur Sumber Live Spreadsheet' : 'Hubungkan Live Spreadsheet'}
 					</h3>
-					<button type="button" onclick={onClose} aria-label="Tutup modal" class="p-1.5 rounded-lg text-[#6B7280] hover:text-[#111111] hover:bg-gray-100 cursor-pointer">
+					<button type="button" onclick={onClose} aria-label="Tutup modal" class="p-1.5 rounded-lg text-[#6B726D] hover:text-[#1F2421] hover:bg-gray-100 cursor-pointer">
 						<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 							<line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
 						</svg>
 					</button>
 				</div>
-				<div class="flex items-center gap-2 text-[11px] font-intel">
-					<span class="px-2.5 py-1 rounded-full {step === 1 ? 'bg-[#0E6B2B] text-white font-medium' : 'bg-[#F0FDF4] text-[#0E6B2B]'}">1. Pilih Sumber</span>
+				<div class="flex items-center gap-2 text-[11px] font-inter">
+					<span class="px-2.5 py-1 rounded-full {step === 1 ? 'bg-[#1D5E37] text-white font-medium' : 'bg-[#EEF5F0] text-[#1D5E37]'}">1. Pilih Sumber</span>
 					<span class="text-[#D1D5DB]">/</span>
-					<span class="px-2.5 py-1 rounded-full {step === 2 ? 'bg-[#0E6B2B] text-white font-medium' : step > 2 ? 'bg-[#F0FDF4] text-[#0E6B2B]' : 'bg-gray-100 text-[#6B7280]'}">2. Tab &amp; Keamanan Kolom</span>
+					<span class="px-2.5 py-1 rounded-full {step === 2 ? 'bg-[#1D5E37] text-white font-medium' : step > 2 ? 'bg-[#EEF5F0] text-[#1D5E37]' : 'bg-gray-100 text-[#6B726D]'}">2. Tab &amp; Keamanan Kolom</span>
 					<span class="text-[#D1D5DB]">/</span>
-					<span class="px-2.5 py-1 rounded-full {step === 3 ? 'bg-[#0E6B2B] text-white font-medium' : 'bg-gray-100 text-[#6B7280]'}">3. Visibilitas &amp; Aturan AI</span>
+					<span class="px-2.5 py-1 rounded-full {step === 3 ? 'bg-[#1D5E37] text-white font-medium' : 'bg-gray-100 text-[#6B726D]'}">3. Visibilitas &amp; Aturan AI</span>
 				</div>
 			</div>
 
 			{#if errorMsg}
-				<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-intel text-red-700">
+				<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-inter text-red-700">
 					{errorMsg}
 				</div>
 			{/if}
@@ -355,28 +355,28 @@
 			{/if}
 
 			<!-- Footer Buttons -->
-			<div class="flex items-center justify-between gap-3 pt-2 border-t border-[#F3F4F6]">
-				<button type="button" onclick={onClose} class="px-4 py-2 text-xs font-intel font-medium border border-[#D1D5DB] rounded-xl text-[#374151] hover:bg-gray-50 cursor-pointer">
+			<div class="flex items-center justify-between gap-3 pt-2 border-t border-[#F3F3EE]">
+				<button type="button" onclick={onClose} class="px-4 py-2 text-xs font-inter font-medium border border-[#D1D5DB] rounded-xl text-[#374151] hover:bg-gray-50 cursor-pointer">
 					Batal
 				</button>
 				<div class="flex items-center gap-2">
 					{#if (step === 2 && !editingSheet) || step === 3}
-						<button type="button" onclick={() => (step = step === 3 ? 2 : 1)} class="px-4 py-2 text-xs font-intel font-medium border border-[#D1D5DB] rounded-xl text-[#374151] hover:bg-gray-50 cursor-pointer">
+						<button type="button" onclick={() => (step = step === 3 ? 2 : 1)} class="px-4 py-2 text-xs font-inter font-medium border border-[#D1D5DB] rounded-xl text-[#374151] hover:bg-gray-50 cursor-pointer">
 							Kembali
 						</button>
 					{/if}
 					{#if step === 1}
-						<button type="button" disabled={busy} onclick={handleStep1Next} class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-intel font-medium text-[#111111] bg-[#1ED10E] hover:bg-[#1bb80d] rounded-xl cursor-pointer disabled:opacity-50">
+						<button type="button" disabled={busy} onclick={handleStep1Next} class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#164A2B] rounded-xl cursor-pointer disabled:opacity-50">
 							<span>{busy ? 'Memeriksa...' : 'Periksa & Lanjut'}</span>
 							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
 						</button>
 					{:else if step === 2}
-						<button type="button" disabled={busy || selectedColumns.length === 0} onclick={() => (step = 3)} class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-intel font-medium text-[#111111] bg-[#1ED10E] hover:bg-[#1bb80d] rounded-xl cursor-pointer disabled:opacity-50">
+						<button type="button" disabled={busy || selectedColumns.length === 0} onclick={() => (step = 3)} class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#164A2B] rounded-xl cursor-pointer disabled:opacity-50">
 							<span>Lanjut</span>
 							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
 						</button>
 					{:else}
-						<button type="button" disabled={busy} onclick={handleSave} class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-intel font-medium text-[#111111] bg-[#1ED10E] hover:bg-[#1bb80d] rounded-xl cursor-pointer disabled:opacity-50">
+						<button type="button" disabled={busy} onclick={handleSave} class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#164A2B] rounded-xl cursor-pointer disabled:opacity-50">
 							<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
 							<span>{busy ? 'Menyimpan...' : editingSheet ? 'Simpan Perubahan' : 'Simpan & Sinkronkan'}</span>
 						</button>

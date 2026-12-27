@@ -157,11 +157,11 @@
 </script>
 
 <svelte:head>
-	<title>Meseid — Pengaturan Awal</title>
+	<title>Pengaturan Awal - Meseid</title>
 </svelte:head>
 
 {#if isReady}
-	<div class="min-h-screen w-full flex flex-col justify-between bg-white text-[#111111] font-intel overflow-x-hidden">
+	<div class="min-h-screen w-full flex flex-col justify-between bg-white text-[#1F2421] font-inter overflow-x-hidden">
 		<!-- Top Navigation Header -->
 		<OverviewNavbar {currentStep} onReset={handleDevReset} onSkip={handleSkip} />
 

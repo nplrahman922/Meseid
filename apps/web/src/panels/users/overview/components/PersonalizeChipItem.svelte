@@ -55,14 +55,14 @@
 </script>
 
 {#if isEditing}
-	<div class="flex items-center gap-2 w-full rounded-2xl border-2 border-[#5FD068] bg-white px-4 py-2 shadow-xs">
+	<div class="flex items-center gap-2 w-full rounded-2xl border-2 border-[#5E9375] bg-white px-4 py-2 shadow-xs">
 		{#if multiline}
 			<textarea
 				bind:this={fieldEl}
 				bind:value={draft}
 				rows={2}
 				onkeydown={handleKeydown}
-				class="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-intel text-[#111111] border-0 outline-none focus:ring-0 resize-none leading-snug select-text"
+				class="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-inter text-[#1F2421] border-0 outline-none focus:ring-0 resize-none leading-snug select-text"
 				aria-label={editTitle}
 			></textarea>
 		{:else}
@@ -71,7 +71,7 @@
 				bind:this={fieldEl}
 				bind:value={draft}
 				onkeydown={handleKeydown}
-				class="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-intel text-[#111111] border-0 outline-none focus:ring-0 select-text"
+				class="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-inter text-[#1F2421] border-0 outline-none focus:ring-0 select-text"
 				aria-label={editTitle}
 			/>
 		{/if}
@@ -79,7 +79,7 @@
 			<button
 				type="button"
 				onclick={saveEdit}
-				class="p-1.5 rounded-lg bg-[#5FD068] text-white hover:bg-[#52c847] transition-colors cursor-pointer shrink-0"
+				class="p-1.5 rounded-lg bg-[#5E9375] text-white hover:bg-[#52c847] transition-colors cursor-pointer shrink-0"
 				title="Simpan perubahan"
 				aria-label="Simpan perubahan"
 			>
@@ -103,7 +103,7 @@
 	</div>
 {:else}
 	<div class="flex items-center gap-2.5 w-full">
-		<div class="px-5 py-2.5 rounded-2xl bg-[#5FD068] text-white text-sm sm:text-base font-intel shadow-xs inline-flex items-center min-w-0 max-w-full">
+		<div class="px-5 py-2.5 rounded-2xl bg-[#5E9375] text-white text-sm sm:text-base font-inter shadow-xs inline-flex items-center min-w-0 max-w-full">
 			<span class="break-words min-w-0 select-text">{value}</span>
 		</div>
 

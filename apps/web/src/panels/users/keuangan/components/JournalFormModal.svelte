@@ -129,12 +129,12 @@
 
 {#if open}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-		<div class="bg-white rounded-2xl border border-[#E5E7EB] w-full max-w-lg p-5 sm:p-6 space-y-4 shadow-xl">
+		<div class="bg-white rounded-2xl border border-[#E5E5DF] w-full max-w-lg p-5 sm:p-6 space-y-4 shadow-xl">
 			<div class="flex items-center justify-between">
-				<h3 class="text-base font-semibold text-[#111111]">
+				<h3 class="text-base font-semibold text-[#1F2421]">
 					{editingJournal ? `Edit Transaksi (${editingJournal.journal_number})` : 'Catat Transaksi Jurnal Baru'}
 				</h3>
-				<button type="button" onclick={onClose} class="text-xs text-[#6B7280] hover:text-[#111111] cursor-pointer">Tutup ✕</button>
+				<button type="button" onclick={onClose} class="text-xs text-[#6B726D] hover:text-[#1F2421] cursor-pointer">Tutup ✕</button>
 			</div>
 
 			{#if errMsg}
@@ -144,23 +144,23 @@
 			<div class="space-y-3 text-xs">
 				<div class="grid grid-cols-2 gap-3">
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">Tanggal Transaksi</span>
+						<span class="font-medium text-[#1F2421]">Tanggal Transaksi</span>
 						<input type="date" bind:value={txDate} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 					</label>
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">Nominal (Rp)</span>
+						<span class="font-medium text-[#1F2421]">Nominal (Rp)</span>
 						<input type="number" min="1" bind:value={amount} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 					</label>
 				</div>
 
 				<label class="block space-y-1">
-					<span class="font-medium text-[#111111]">Keterangan / Deskripsi</span>
+					<span class="font-medium text-[#1F2421]">Keterangan / Deskripsi</span>
 					<input bind:value={description} placeholder="Contoh: Penjualan katering harian" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 				</label>
 
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">Akun Debit (Bertambah/Masuk)</span>
+						<span class="font-medium text-[#1F2421]">Akun Debit (Bertambah/Masuk)</span>
 						<select bind:value={debitCode} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg bg-white">
 							{#each accounts as a (a.id)}
 								<option value={a.code}>{a.code} — {a.name}</option>
@@ -168,7 +168,7 @@
 						</select>
 					</label>
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">Akun Kredit (Sumber/Keluar)</span>
+						<span class="font-medium text-[#1F2421]">Akun Kredit (Sumber/Keluar)</span>
 						<select bind:value={creditCode} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg bg-white">
 							{#each accounts as a (a.id)}
 								<option value={a.code}>{a.code} — {a.name}</option>
@@ -180,11 +180,11 @@
 				{#if needsParty}
 					<div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-gray-50 border border-gray-200">
 						<label class="block space-y-1">
-							<span class="font-medium text-[#111111]">Nama Supplier / Pelanggan</span>
+							<span class="font-medium text-[#1F2421]">Nama Supplier / Pelanggan</span>
 							<input bind:value={partyName} placeholder="Contoh: Toko Jaya" class="w-full px-3 py-1.5 border border-[#D1D5DB] rounded-lg bg-white" />
 						</label>
 						<label class="block space-y-1">
-							<span class="font-medium text-[#111111]">Jatuh Tempo (Opsional)</span>
+							<span class="font-medium text-[#1F2421]">Jatuh Tempo (Opsional)</span>
 							<input type="date" bind:value={dueDate} class="w-full px-3 py-1.5 border border-[#D1D5DB] rounded-lg bg-white" />
 						</label>
 					</div>
@@ -197,7 +197,7 @@
 					type="button"
 					disabled={saving}
 					onclick={handleSubmit}
-					class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl cursor-pointer disabled:opacity-50"
+					class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-xl cursor-pointer disabled:opacity-50"
 				>
 					{saving ? 'Menyimpan...' : editingJournal ? 'Simpan Revisi' : 'Catat Transaksi'}
 				</button>

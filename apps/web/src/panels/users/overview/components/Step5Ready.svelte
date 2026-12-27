@@ -200,7 +200,7 @@
 
 		<!-- Teks Sambutan Selamat Datang Dinamis -->
 		<h1
-			class="mt-10 sm:mt-12 text-2xl sm:text-3xl md:text-[32px] font-intel text-black font-normal tracking-tight text-center leading-snug sm:leading-relaxed"
+			class="mt-10 sm:mt-12 text-2xl sm:text-3xl md:text-[32px] font-inter text-black font-normal tracking-tight text-center leading-snug sm:leading-relaxed"
 		>
 			Selamat Datang, {displayName}. Cukup Kirim Pesan,<br />
 			Pembukuan Bisnis Langsung Beres.
@@ -209,7 +209,7 @@
 
 	<!-- Teks Memuat di Bagian Bawah Layar -->
 	<div class="pt-8 pb-4 sm:pb-8 text-center">
-		<p class="font-intel text-black text-sm sm:text-base font-normal tracking-tight">
+		<p class="font-inter text-black text-sm sm:text-base font-normal tracking-tight">
 			Memuat...
 		</p>
 	</div>

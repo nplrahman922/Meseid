@@ -80,27 +80,27 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs">
 	<!-- Card Title & Status Badge -->
 	<div class="flex items-center justify-between">
-		<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">WhatsApp</h2>
+		<h2 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">WhatsApp</h2>
 		{#if channelState.status === 'connected'}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
-				<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-inter font-medium bg-[#EAEFE9] text-[#1D5E37] border border-[#D1E0D3]">
+				<span class="w-1.5 h-1.5 rounded-full bg-[#1D5E37]"></span>
 				Terhubung
 			</span>
 		{:else if channelState.status === 'connecting' || channelState.status === 'qr_ready'}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-inter font-medium bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
 				<span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse"></span>
 				{channelState.status === 'qr_ready' ? 'Menunggu Scan' : 'Menghubungkan...'}
 			</span>
 		{:else if channelState.status === 'conflict'}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#FEF2F2] text-[#EF4444] border border-[#FCA5A5]">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-inter font-medium bg-[#FEF2F2] text-[#EF4444] border border-[#FCA5A5]">
 				<span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
 				Konflik Akun
 			</span>
 		{:else}
-			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#FEF2F2] text-[#EF4444] border border-[#FCA5A5]">
+			<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-inter font-medium bg-[#FEF2F2] text-[#EF4444] border border-[#FCA5A5]">
 				<span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
 				Terputus
 			</span>
@@ -108,9 +108,9 @@
 	</div>
 
 	<!-- Connected Account Text -->
-	<div class="text-xs sm:text-sm font-intel text-[#4B5563]">
+	<div class="text-xs sm:text-sm font-inter text-[#4B5563]">
 		{#if channelState.status === 'connected' && channelState.phoneNumber}
-			{channelState.businessName} · Nomor bot <span class="font-semibold text-[#111111]">+{channelState.phoneNumber}</span>
+			{channelState.businessName} · Nomor bot <span class="font-semibold text-[#1F2421]">+{channelState.phoneNumber}</span>
 		{:else}
 			{channelState.businessName} · Bot WhatsApp Toko
 		{/if}
@@ -118,22 +118,22 @@
 
 	<!-- QR Area or Active State -->
 	{#if channelState.status === 'connected'}
-		<div class="w-full bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl py-8 flex flex-col items-center justify-center text-center space-y-2">
-			<div class="w-10 h-10 rounded-full bg-[#DCFCE7] flex items-center justify-center text-[#16A34A]">
+		<div class="w-full bg-[#EEF5F0] border border-[#D1E0D3] rounded-xl py-8 flex flex-col items-center justify-center text-center space-y-2">
+			<div class="w-10 h-10 rounded-full bg-[#D1E0D3] flex items-center justify-center text-[#16A34A]">
 				<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
 				</svg>
 			</div>
-			<div class="text-xs sm:text-sm font-intel font-medium text-[#166534]">
+			<div class="text-xs sm:text-sm font-inter font-medium text-[#166534]">
 				Bot WhatsApp Aktif & Siap Menerima Pesan
 			</div>
-			<p class="text-[11px] font-inter text-[#15803D] max-w-sm">
+			<p class="text-[11px] font-inter text-[#1D5E37] max-w-sm">
 				Bot siap melayani chat pelanggan, pencatatan transaksi kas, dan pembacaan struk belanja.
 			</p>
 		</div>
 	{:else if channelState.status === 'qr_ready' && qrDataUrl}
-		<div class="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl py-6 flex flex-col items-center justify-center text-center space-y-3">
-			<div class="p-2.5 bg-white rounded-xl border border-[#E5E7EB] shadow-xs">
+		<div class="w-full bg-[#FAF9F6] border border-[#E5E5DF] rounded-xl py-6 flex flex-col items-center justify-center text-center space-y-3">
+			<div class="p-2.5 bg-white rounded-xl border border-[#E5E5DF] shadow-xs">
 				<img src={qrDataUrl} alt="Scan QR WhatsApp" class="w-56 h-56 object-contain" />
 			</div>
 			<p class="text-xs font-inter text-[#4B5563] max-w-xs leading-relaxed">
@@ -141,11 +141,11 @@
 			</p>
 		</div>
 	{:else}
-		<div class="w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl py-10 flex flex-col items-center justify-center text-center space-y-2">
-			<div class="text-xs sm:text-sm font-intel tracking-widest text-[#6B7280]">
+		<div class="w-full bg-[#FAF9F6] border border-[#E5E5DF] rounded-xl py-10 flex flex-col items-center justify-center text-center space-y-2">
+			<div class="text-xs sm:text-sm font-inter tracking-widest text-[#6B726D]">
 				[ QR CODE ]
 			</div>
-			<p class="text-[11px] font-inter text-[#9CA3AF] max-w-xs">
+			<p class="text-[11px] font-inter text-[#8A918C] max-w-xs">
 				{channelState.status === 'connecting' ? 'Menyiapkan kode QR WhatsApp...' : 'Klik "Hubungkan ulang" untuk menghasilkan QR Code baru.'}
 			</p>
 		</div>
@@ -163,7 +163,7 @@
 			type="button"
 			disabled={isProcessing}
 			onclick={handleReconnect}
-			class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer disabled:opacity-50"
+			class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-inter font-medium text-[#1F2421] bg-white border border-[#DCDCD5] rounded-xl hover:bg-[#F3F3EE] transition-colors cursor-pointer disabled:opacity-50"
 		>
 			<svg class="w-3.5 h-3.5 {isProcessing ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<path d="M21 12a9 9 0 1 1-2.64-6.36" />
@@ -176,7 +176,7 @@
 				type="button"
 				disabled={isProcessing}
 				onclick={handleDisconnect}
-				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#EF4444] bg-white border border-[#FCA5A5] rounded-xl hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
+				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-inter font-medium text-[#EF4444] bg-white border border-[#FCA5A5] rounded-xl hover:bg-[#FEF2F2] transition-colors cursor-pointer disabled:opacity-50"
 			>
 				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
@@ -188,11 +188,11 @@
 	</div>
 
 	<!-- Verified Owner Contact Status Footer -->
-	<div class="pt-4 border-t border-[#F3F4F6] flex items-center justify-between text-xs font-intel gap-2">
+	<div class="pt-4 border-t border-[#F3F3EE] flex items-center justify-between text-xs font-inter gap-2">
 		<div class="flex items-center gap-1.5 flex-wrap">
-			<span class="text-[#6B7280]">Nomor Pribadi Owner:</span>
+			<span class="text-[#6B726D]">Nomor Pribadi Owner:</span>
 			{#if channelState.ownerPhone}
-				<span class="inline-flex items-center gap-1 text-[#0E6B2B] font-medium">
+				<span class="inline-flex items-center gap-1 text-[#1D5E37] font-medium">
 					<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
 					</svg>
@@ -205,7 +205,7 @@
 		<button
 			type="button"
 			onclick={() => (isChangePhoneModalOpen = true)}
-			class="px-2.5 py-1 text-xs font-intel font-medium text-[#0E6B2B] hover:text-[#0A4D1F] hover:bg-[#E8F9E6] rounded-lg transition-colors cursor-pointer border border-[#C6F0C2] shrink-0"
+			class="px-2.5 py-1 text-xs font-inter font-medium text-[#1D5E37] hover:text-[#0A4D1F] hover:bg-[#EAEFE9] rounded-lg transition-colors cursor-pointer border border-[#D1E0D3] shrink-0"
 		>
 			{channelState.ownerPhone ? 'Ganti Nomor' : 'Verifikasi Nomor'}
 		</button>

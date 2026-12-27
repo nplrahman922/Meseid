@@ -52,10 +52,10 @@
 				bind:this={otpInputs[index]}
 				oninput={(e) => onOtpInput(index, e)}
 				onkeydown={(e) => onOtpKeydown(index, e)}
-				class="w-11 h-14 sm:w-13 sm:h-16 text-xl sm:text-2xl font-bold font-intel text-center rounded-2xl border bg-white transition-all outline-none focus:outline-none select-all {
+				class="w-11 h-14 sm:w-13 sm:h-16 text-xl sm:text-2xl font-bold font-inter text-center rounded-2xl border bg-white transition-all outline-none focus:outline-none select-all {
 					digit
-						? 'border-[#5FD068] ring-2 ring-[#5FD068]/20 text-[#111111]'
-						: 'border-neutral-300 text-neutral-400 focus:border-[#5FD068] focus:ring-2 focus:ring-[#5FD068]/20'
+						? 'border-[#5E9375] ring-2 ring-[#5E9375]/20 text-[#1F2421]'
+						: 'border-neutral-300 text-neutral-400 focus:border-[#5E9375] focus:ring-2 focus:ring-[#5E9375]/20'
 				}"
 				aria-label={`Digit OTP ${index + 1}`}
 			/>
@@ -73,7 +73,7 @@
 		disabled={!isOtpComplete || isVerifying}
 		class="w-full py-4 px-6 rounded-2xl text-white font-medium text-base shadow-xs transition-all flex items-center justify-center gap-2 mb-4 {
 			isOtpComplete && !isVerifying
-				? 'bg-[#5FD068] hover:bg-[#52c847] hover:shadow-md cursor-pointer active:scale-[0.99]'
+				? 'bg-[#5E9375] hover:bg-[#52c847] hover:shadow-md cursor-pointer active:scale-[0.99]'
 				: 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
 		}"
 	>
@@ -93,7 +93,7 @@
 			<button
 				type="button"
 				onclick={onResend}
-				class="text-[#5FD068] hover:underline font-medium cursor-pointer"
+				class="text-[#5E9375] hover:underline font-medium cursor-pointer"
 			>
 				Kirim Ulang Kode Verifikasi
 			</button>

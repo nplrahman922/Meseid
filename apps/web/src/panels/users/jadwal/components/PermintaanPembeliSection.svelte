@@ -94,10 +94,10 @@
 	<!-- Section Title & Cleanup Trigger -->
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div>
-			<h2 class="text-xl sm:text-2xl font-intel font-normal text-[#111111] tracking-wide">
+			<h2 class="text-xl sm:text-2xl font-inter font-normal text-[#1F2421] tabular-nums tracking-wide">
 				Antrean Permohonan Reservasi
 			</h2>
-			<p class="text-xs font-inter text-[#6B7280] mt-0.5">
+			<p class="text-xs font-inter text-[#6B726D] mt-0.5">
 				Ditampilkan {PAGE_SIZE} permohonan per halaman agar tetap ringkas meski antrean ramai.
 			</p>
 		</div>
@@ -106,7 +106,7 @@
 			<button
 				type="button"
 				onclick={() => (showCleanupConfirm = !showCleanupConfirm)}
-				class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#E5E7EB] bg-white text-[#4B5563] hover:text-red-600 hover:border-red-200 hover:bg-red-50/40 transition-colors cursor-pointer"
+				class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#E5E5DF] bg-white text-[#4B5563] hover:text-red-600 hover:border-red-200 hover:bg-red-50/40 transition-colors cursor-pointer"
 			>
 				<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<polyline points="3 6 5 6 21 6" />
@@ -157,11 +157,11 @@
 					type="button"
 					onclick={() => selectTab(tab.id as QueueTab)}
 					class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-colors cursor-pointer {activeTab === tab.id
-						? 'bg-[#111111] text-white border-[#111111] font-medium'
-						: 'bg-white text-[#4B5563] border-[#E5E7EB] hover:bg-[#F9FAFB]'}"
+						? 'bg-[#1D5E37] text-white border-[#1D5E37] font-medium'
+						: 'bg-white text-[#4B5563] border-[#E5E5DF] hover:bg-[#FAF9F6]'}"
 				>
 					<span>{tab.label}</span>
-					<span class="px-1.5 py-0.2 rounded-full text-[10px] {activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-[#F3F4F6] text-[#4B5563]'}">
+					<span class="px-1.5 py-0.2 rounded-full text-[10px] {activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-[#F3F3EE] text-[#4B5563]'}">
 						{tab.count}
 					</span>
 				</button>
@@ -170,7 +170,7 @@
 
 		{#if tabFiltered.length > PAGE_SIZE || searchQuery}
 			<div class="relative w-full sm:w-56">
-				<svg class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-3.5 h-3.5 text-[#8A918C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<circle cx="11" cy="11" r="8" />
 					<line x1="21" y1="21" x2="16.65" y2="16.65" />
 				</svg>
@@ -179,7 +179,7 @@
 					bind:value={searchQuery}
 					oninput={() => (currentPage = 1)}
 					placeholder="Cari nama / pesanan..."
-					class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+					class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-[#E5E5DF] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 				/>
 			</div>
 		{/if}
@@ -200,14 +200,14 @@
 	{/if}
 
 	{#if pagedInquiries.length === 0}
-		<div class="bg-white rounded-2xl border border-[#E5E7EB] p-8 text-center text-[#6B7280] space-y-2.5">
-			<div class="w-11 h-11 mx-auto rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">
+		<div class="bg-white rounded-2xl border border-[#E5E5DF] p-8 text-center text-[#6B726D] space-y-2.5">
+			<div class="w-11 h-11 mx-auto rounded-full bg-[#F3F3EE] flex items-center justify-center text-[#6B726D]">
 				<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
 					<path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
 				</svg>
 			</div>
-			<h3 class="text-sm font-semibold text-[#111111]">
+			<h3 class="text-sm font-semibold text-[#1F2421]">
 				{#if searchQuery}
 					Tidak Ada Permohonan yang Cocok
 				{:else if activeTab === 'active'}
@@ -216,7 +216,7 @@
 					Belum Ada Riwayat pada Kategori Ini
 				{/if}
 			</h3>
-			<p class="text-xs text-[#6B7280] max-w-md mx-auto">
+			<p class="text-xs text-[#6B726D] max-w-md mx-auto">
 				{#if activeTab === 'active' && approvedItems.length > 0}
 					Semua permohonan baru sudah ditangani. Anda dapat melihat {approvedItems.length} pesanan disetujui pada tab <strong>Disetujui</strong> atau langsung di kalender.
 				{:else}
@@ -229,11 +229,11 @@
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 			{#each pagedInquiries as item (item.id)}
 				{@const past = isPastSlot(item)}
-				<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4 flex flex-col justify-between">
+				<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 space-y-4 flex flex-col justify-between">
 					<div class="space-y-3">
 						<!-- Title & Status Badge -->
 						<div class="flex items-start justify-between gap-2">
-							<h3 class="text-sm sm:text-base font-semibold text-[#111111] leading-snug">
+							<h3 class="text-sm sm:text-base font-semibold text-[#1F2421] leading-snug">
 								{item.customerName} - {item.orderSummary}
 							</h3>
 							{#if canDeleteFromQueue(item)}
@@ -242,7 +242,7 @@
 									onclick={() => handleActionClick(item.id, 'hapus')}
 									title="Hapus dari daftar antrean (agenda kalender tetap tersimpan)"
 									aria-label="Hapus dari daftar antrean"
-									class="p-1.5 rounded-lg text-[#9CA3AF] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+									class="p-1.5 rounded-lg text-[#8A918C] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
 								>
 									<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 										<polyline points="3 6 5 6 21 6" />
@@ -273,17 +273,17 @@
 
 						<!-- Timing & Channel Note -->
 						<div class="space-y-1 font-mono text-xs">
-							<div class="font-semibold text-[#111111]">
+							<div class="font-semibold text-[#1F2421]">
 								{item.slotDate} · {item.slotTime}
 							</div>
-							<div class="text-[#6B7280] font-inter">
+							<div class="text-[#6B726D] font-inter">
 								<span class="capitalize">{item.channel}</span> · diterima {item.receivedAt}.
 							</div>
 						</div>
 					</div>
 
 					<!-- Action Buttons -->
-					<div class="pt-3 border-t border-[#F3F4F6] flex flex-wrap items-center gap-2">
+					<div class="pt-3 border-t border-[#F3F3EE] flex flex-wrap items-center gap-2">
 						{#if item.status === 'approved'}
 							<span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#16A34A] py-1">
 								<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -310,7 +310,7 @@
 							<button
 								type="button"
 								onclick={() => handleActionClick(item.id, 'usul_waktu')}
-								class="ml-auto px-2.5 py-1 text-[11px] font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
+								class="ml-auto px-2.5 py-1 text-[11px] font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#1F2421] hover:bg-gray-50 transition-colors cursor-pointer"
 							>
 								Kirim ulang usulan
 							</button>
@@ -325,14 +325,14 @@
 							<button
 								type="button"
 								onclick={() => handleActionClick(item.id, 'setujui_ubah')}
-								class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
+								class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#1F2421] hover:bg-gray-50 transition-colors cursor-pointer"
 							>
 								Setujui setelah ubah
 							</button>
 							<button
 								type="button"
 								onclick={() => handleActionClick(item.id, 'tolak')}
-								class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
+								class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#1F2421] hover:bg-gray-50 transition-colors cursor-pointer"
 							>
 								Tolak
 							</button>
@@ -347,7 +347,7 @@
 							<button
 								type="button"
 								onclick={() => handleActionClick(item.id, 'tolak')}
-								class="px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer"
+								class="px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#1F2421] hover:bg-gray-50 transition-colors cursor-pointer"
 							>
 								Tolak
 							</button>
@@ -359,7 +359,7 @@
 
 		<!-- Pagination Footer -->
 		{#if totalPages > 1}
-			<div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#6B7280]">
+			<div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-[#6B726D]">
 				<span>
 					Menampilkan {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredInquiries.length)} dari {filteredInquiries.length} permohonan
 				</span>
@@ -368,7 +368,7 @@
 						type="button"
 						disabled={safePage <= 1}
 						onclick={() => (currentPage = Math.max(1, safePage - 1))}
-						class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-[#111111] hover:bg-[#F9FAFB] disabled:opacity-40 cursor-pointer"
+						class="px-3 py-1.5 rounded-lg border border-[#E5E5DF] bg-white text-[#1F2421] hover:bg-[#FAF9F6] disabled:opacity-40 cursor-pointer"
 					>
 						Sebelumnya
 					</button>
@@ -379,7 +379,7 @@
 						type="button"
 						disabled={safePage >= totalPages}
 						onclick={() => (currentPage = Math.min(totalPages, safePage + 1))}
-						class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-[#111111] hover:bg-[#F9FAFB] disabled:opacity-40 cursor-pointer"
+						class="px-3 py-1.5 rounded-lg border border-[#E5E5DF] bg-white text-[#1F2421] hover:bg-[#FAF9F6] disabled:opacity-40 cursor-pointer"
 					>
 						Berikutnya
 					</button>

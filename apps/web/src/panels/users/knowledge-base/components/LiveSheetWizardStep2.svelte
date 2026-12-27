@@ -34,11 +34,11 @@
 	);
 </script>
 
-<div class="space-y-4 text-xs font-intel">
+<div class="space-y-4 text-xs font-inter">
 	<!-- Pemilih Tab & Baris Header -->
-	<div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB]">
+	<div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E5DF]">
 		<label class="sm:col-span-6 block space-y-1">
-			<span class="font-medium text-[#111111]">Tab Lembar Kerja</span>
+			<span class="font-medium text-[#1F2421]">Tab Lembar Kerja</span>
 			{#if inspectResult.sheets.length > 1}
 				<select
 					value={selectedSheetName}
@@ -65,7 +65,7 @@
 		</label>
 
 		<label class="sm:col-span-3 block space-y-1">
-			<span class="font-medium text-[#111111]">Baris Header (1-20)</span>
+			<span class="font-medium text-[#1F2421]">Baris Header (1-20)</span>
 			<input
 				type="number"
 				min="1"
@@ -81,9 +81,9 @@
 				type="button"
 				disabled={reloading}
 				onclick={onReloadInspect}
-				class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:bg-gray-50 text-[#111111] font-medium cursor-pointer disabled:opacity-50"
+				class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:bg-gray-50 text-[#1F2421] font-medium cursor-pointer disabled:opacity-50"
 			>
-				<svg class="w-3.5 h-3.5 {reloading ? 'animate-spin text-[#0E6B2B]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-3.5 h-3.5 {reloading ? 'animate-spin text-[#1D5E37]' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 12a9 9 0 1 1-2.64-6.36" />
 					<polyline points="21 3 21 9 15 9" />
 				</svg>
@@ -95,33 +95,33 @@
 	<!-- Keamanan Kolom (Column Allowlist) -->
 	<div class="space-y-2">
 		<div class="flex flex-wrap items-center justify-between gap-2">
-			<div class="font-semibold text-[#111111]">
+			<div class="font-semibold text-[#1F2421]">
 				Pilih Kolom yang Boleh Dibaca AI ({selectedColumns.length}/{inspectResult.headers.length})
 			</div>
 			<div class="flex items-center gap-2 text-[11px]">
-				<button type="button" onclick={onSelectAllColumns} class="text-[#0E6B2B] hover:underline cursor-pointer">
+				<button type="button" onclick={onSelectAllColumns} class="text-[#1D5E37] hover:underline cursor-pointer">
 					Pilih Semua
 				</button>
 				<span class="text-[#D1D5DB]">|</span>
-				<button type="button" onclick={onClearColumns} class="text-[#6B7280] hover:underline cursor-pointer">
+				<button type="button" onclick={onClearColumns} class="text-[#6B726D] hover:underline cursor-pointer">
 					Kosongkan
 				</button>
 			</div>
 		</div>
 
-		<p class="text-[11px] text-[#6B7280] leading-relaxed">
+		<p class="text-[11px] text-[#6B726D] leading-relaxed">
 			Kolom yang <strong>tidak dicentang</strong> akan dibuang oleh sistem sebelum masuk ke AI. Hilangkan centang pada kolom sensitif (seperti nomor WA pribadi, nama supplier, atau harga modal) untuk KB Publik.
 		</p>
 
 		<div class="flex flex-wrap gap-2">
 			{#each inspectResult.headers as col}
 				{@const checked = selectedColumns.includes(col)}
-				<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors {checked ? 'bg-[#F0FDF4] border-[#0E6B2B] text-[#0E6B2B] font-medium' : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:bg-gray-50'}">
+				<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors {checked ? 'bg-[#EEF5F0] border-[#1D5E37] text-[#1D5E37] font-medium' : 'bg-white border-[#E5E5DF] text-[#6B726D] hover:bg-gray-50'}">
 					<input
 						type="checkbox"
 						{checked}
 						onchange={() => onToggleColumn(col)}
-						class="accent-[#0E6B2B] rounded"
+						class="accent-[#1D5E37] rounded"
 					/>
 					<span>{col}</span>
 				</label>
@@ -131,8 +131,8 @@
 
 	<!-- Pratinjau Langsung (Hanya Kolom Tercentang) -->
 	<div class="space-y-1.5">
-		<div class="flex items-center justify-between text-[11px] text-[#6B7280]">
-			<span class="font-medium text-[#111111]">Pratinjau Data yang Akan Dilihat AI</span>
+		<div class="flex items-center justify-between text-[11px] text-[#6B726D]">
+			<span class="font-medium text-[#1F2421]">Pratinjau Data yang Akan Dilihat AI</span>
 			<span>Menampilkan {inspectResult.previewRows.length} dari {inspectResult.totalValidRows} baris valid</span>
 		</div>
 
@@ -141,19 +141,19 @@
 				Pilih minimal 1 kolom di atas untuk melihat pratinjau data AI.
 			</div>
 		{:else}
-			<div class="overflow-x-auto rounded-xl border border-[#E5E7EB]">
+			<div class="overflow-x-auto rounded-xl border border-[#E5E5DF]">
 				<table class="w-full text-left text-[11px]">
-					<thead class="bg-[#F9FAFB] text-[#374151] border-b border-[#E5E7EB]">
+					<thead class="bg-[#FAF9F6] text-[#374151] border-b border-[#E5E5DF]">
 						<tr>
 							{#each visiblePreviewColumns as col}
 								<th class="py-2 px-2.5 font-semibold whitespace-nowrap">{col}</th>
 							{/each}
 						</tr>
 					</thead>
-					<tbody class="divide-y divide-[#F3F4F6] bg-white">
+					<tbody class="divide-y divide-[#F3F3EE] bg-white">
 						{#if inspectResult.previewRows.length === 0}
 							<tr>
-								<td colspan={visiblePreviewColumns.length} class="py-4 text-center text-[#9CA3AF]">
+								<td colspan={visiblePreviewColumns.length} class="py-4 text-center text-[#8A918C]">
 									Belum ada baris data di bawah baris header ke-{headerRowIndex}.
 								</td>
 							</tr>

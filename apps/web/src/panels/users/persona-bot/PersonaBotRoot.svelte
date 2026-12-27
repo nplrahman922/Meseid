@@ -298,7 +298,7 @@
 	});
 </script>
 
-<div class="w-full max-w-5xl mx-auto space-y-6 pb-12 font-intel">
+<div class="w-full max-w-5xl mx-auto space-y-6 pb-12 font-inter">
 	<!-- 1. Header with Title & Progress Line (Clean Zero Emoji) -->
 	<PersonaBotHeader
 		{businessName}
@@ -307,12 +307,12 @@
 	/>
 
 	<!-- 2. Dual-Persona Main Tab Switcher -->
-	<div class="bg-white rounded-2xl border border-[#E5E7EB] p-3 shadow-xs">
+	<div class="bg-white rounded-2xl border border-[#E5E5DF] p-3 shadow-xs">
 		<div class="grid grid-cols-2 gap-2">
 			<button
 				type="button"
 				onclick={() => (activeTab = 'assistant')}
-				class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl text-xs sm:text-sm font-intel font-medium transition-all cursor-pointer {activeTab === 'assistant' ? 'bg-[#0E6B2B] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
+				class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl text-xs sm:text-sm font-inter font-medium transition-all cursor-pointer {activeTab === 'assistant' ? 'bg-[#1D5E37] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
 			>
 				<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
 				<span>Asisten Pemilik</span>
@@ -324,7 +324,7 @@
 			<button
 				type="button"
 				onclick={() => (activeTab = 'admin')}
-				class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl text-xs sm:text-sm font-intel font-medium transition-all cursor-pointer {activeTab === 'admin' ? 'bg-[#0E6B2B] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
+				class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl text-xs sm:text-sm font-inter font-medium transition-all cursor-pointer {activeTab === 'admin' ? 'bg-[#1D5E37] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
 			>
 				<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
 				<span>Admin Toko</span>

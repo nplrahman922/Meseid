@@ -153,12 +153,12 @@
 	});
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs font-intel">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 shadow-xs font-inter">
 	<!-- Header & KPI Pills -->
 	<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 		<div>
 			<div class="flex flex-wrap items-center gap-2">
-				<h2 class="text-base sm:text-lg font-medium text-[#111111]">
+				<h2 class="text-base sm:text-lg font-medium text-[#1F2421]">
 					Pantauan Pelanggaran Grup
 				</h2>
 				<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700 border border-gray-200">
@@ -172,7 +172,7 @@
 					{summary.flagged_three_plus} Perlu Tinjauan (≥ 3x Peringatan)
 				</span>
 			</div>
-			<p class="text-xs text-[#6B7280] mt-1">
+			<p class="text-xs text-[#6B726D] mt-1">
 				Pemblokiran tetap diputuskan manual oleh Owner. Gunakan tombol Blokir untuk menghentikan respons bot ke pelanggar.
 			</p>
 		</div>

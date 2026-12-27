@@ -45,10 +45,10 @@
 	}
 </script>
 
-<div class="space-y-2 p-3 rounded-xl border border-dashed border-[#D1D5DB] bg-[#F9FAFB]">
+<div class="space-y-2 p-3 rounded-xl border border-dashed border-[#D1D5DB] bg-[#FAF9F6]">
 	<div class="flex items-center justify-between gap-2">
-		<span class="font-medium text-[#111111]">Lampiran Foto / Poster (Opsional)</span>
-		<span class="text-[11px] text-[#6B7280]">{totalCount}/3 foto · Maks 5 MB</span>
+		<span class="font-medium text-[#1F2421]">Lampiran Foto / Poster (Opsional)</span>
+		<span class="text-[11px] text-[#6B726D]">{totalCount}/3 foto · Maks 5 MB</span>
 	</div>
 
 	<input
@@ -56,13 +56,13 @@
 		bind:value={altNote}
 		{disabled}
 		placeholder="Keterangan singkat foto untuk AI (opsional, mis. Poster paket harga kelas)"
-		class="w-full px-3 py-1.5 bg-white border border-[#E5E7EB] rounded-lg text-[11px] font-intel text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+		class="w-full px-3 py-1.5 bg-white border border-[#E5E5DF] rounded-lg text-[11px] font-inter text-[#1F2421] placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 	/>
 
 	{#if existingMedia.length > 0 || pendingUploads.length > 0}
 		<div class="grid grid-cols-3 gap-2 pt-1">
 			{#each existingMedia as item (item.id)}
-				<div class="relative group rounded-lg overflow-hidden border border-[#E5E7EB] bg-white">
+				<div class="relative group rounded-lg overflow-hidden border border-[#E5E5DF] bg-white">
 					{#if kbId}
 						<img
 							src={getKnowledgeBaseMediaUrl(kbId, item.id)}
@@ -85,7 +85,7 @@
 			{/each}
 
 			{#each pendingUploads as pending, idx (idx)}
-				<div class="relative rounded-lg overflow-hidden border border-[#0E6B2B]/40 bg-white">
+				<div class="relative rounded-lg overflow-hidden border border-[#1D5E37]/40 bg-white">
 					<img
 						src={URL.createObjectURL(pending.file)}
 						alt={pending.file.name}
@@ -99,7 +99,7 @@
 					>
 						Batal
 					</button>
-					<div class="px-1.5 py-1 text-[10px] text-[#0E6B2B] truncate" title={pending.file.name}>
+					<div class="px-1.5 py-1 text-[10px] text-[#1D5E37] truncate" title={pending.file.name}>
 						Siap upload: {pending.file.name}
 					</div>
 				</div>
@@ -109,7 +109,7 @@
 
 	{#if totalCount < 3}
 		<label
-			class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#D1D5DB] hover:border-[#0E6B2B] text-[#111111] rounded-lg text-[11px] font-medium cursor-pointer"
+			class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#D1D5DB] hover:border-[#1D5E37] text-[#1F2421] rounded-lg text-[11px] font-medium cursor-pointer"
 		>
 			<span>+ Pilih Foto (JPG/PNG/WEBP)</span>
 			<input

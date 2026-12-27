@@ -98,16 +98,16 @@
 
 {#if isOpen}
 	<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in">
-		<div class="bg-white rounded-2xl border border-[#E5E7EB] shadow-xl w-full max-w-md p-6 space-y-5">
+		<div class="bg-white rounded-2xl border border-[#E5E5DF] shadow-xl w-full max-w-md p-6 space-y-5">
 			<!-- Header -->
-			<div class="flex items-center justify-between pb-3 border-b border-[#F3F4F6]">
-				<h3 class="text-base font-semibold text-[#111111]">
+			<div class="flex items-center justify-between pb-3 border-b border-[#F3F3EE]">
+				<h3 class="text-base font-semibold text-[#1F2421]">
 					Tambah Jadwal Baru
 				</h3>
 				<button
 					type="button"
 					onclick={onClose}
-					class="text-[#9CA3AF] hover:text-[#111111] transition-colors p-1"
+					class="text-[#8A918C] hover:text-[#1F2421] transition-colors p-1"
 				>
 					✕
 				</button>
@@ -199,7 +199,7 @@
 								bind:value={customReminderMin}
 								class="w-28 px-3 py-1.5 text-xs rounded-lg border border-[#D1D5DB] focus:outline-hidden focus:border-[#16A34A]"
 							/>
-							<span class="text-xs text-[#6B7280]">menit sebelum acara (+ notif jam mulai)</span>
+							<span class="text-xs text-[#6B726D]">menit sebelum acara (+ notif jam mulai)</span>
 						</div>
 					{/if}
 				</div>
@@ -218,7 +218,7 @@
 				</div>
 
 				<!-- Actions -->
-				<div class="pt-3 flex items-center justify-end gap-2 border-t border-[#F3F4F6]">
+				<div class="pt-3 flex items-center justify-end gap-2 border-t border-[#F3F3EE]">
 					<button
 						type="button"
 						onclick={onClose}
@@ -230,7 +230,7 @@
 					<button
 						type="submit"
 						disabled={isSubmitting}
-						class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl transition-colors disabled:opacity-60"
+						class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-xl transition-colors disabled:opacity-60"
 					>
 						{isSubmitting ? 'Menyimpan...' : 'Simpan ke Jadwal'}
 					</button>

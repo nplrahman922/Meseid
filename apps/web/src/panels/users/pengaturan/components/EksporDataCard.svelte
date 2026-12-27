@@ -26,8 +26,8 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
-	<h2 class="text-base sm:text-lg font-semibold text-[#111111]">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-4">
+	<h2 class="text-base sm:text-lg font-semibold text-[#1F2421]">
 		Minta ekspor data
 	</h2>
 
@@ -40,7 +40,7 @@
 		class={`border rounded-xl p-3.5 text-xs leading-relaxed ${
 			exportStatus === 'error'
 				? 'bg-red-50 border-red-200 text-red-700'
-				: 'bg-[#F0FDF4] border-[#DCFCE7] text-[#166534]'
+				: 'bg-[#EEF5F0] border-[#D1E0D3] text-[#166534]'
 		}`}
 	>
 		{#if exportStatus === 'not_requested'}
@@ -66,22 +66,22 @@
 			type="button"
 			disabled={exportStatus === 'processing'}
 			onclick={handleRequest}
-			class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#111111] hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-60"
+			class="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[#D1D5DB] bg-white text-[#1F2421] hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-60"
 		>
 			{#if exportStatus === 'processing'}
-				<svg class="w-4 h-4 shrink-0 animate-spin text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-4 h-4 shrink-0 animate-spin text-[#1D5E37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 12a9 9 0 1 1-6.219-8.56" />
 				</svg>
 				<span>Menyiapkan (.zip)...</span>
 			{:else if exportStatus === 'ready'}
-				<svg class="w-4 h-4 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-4 h-4 shrink-0 text-[#1D5E37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
 					<polyline points="7 10 12 15 17 10" />
 					<line x1="12" y1="15" x2="12" y2="3" />
 				</svg>
 				<span>Unduh ulang salinan (.zip)</span>
 			{:else}
-				<svg class="w-4 h-4 shrink-0 text-[#0E6B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-4 h-4 shrink-0 text-[#1D5E37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
 					<polyline points="7 10 12 15 17 10" />
 					<line x1="12" y1="15" x2="12" y2="3" />
@@ -89,7 +89,7 @@
 				<span>Minta &amp; unduh ekspor data</span>
 			{/if}
 		</button>
-		<span class="text-xs text-[#6B7280]">
+		<span class="text-xs text-[#6B726D]">
 			Ekspor tidak menghapus data atau menghentikan bot.
 		</span>
 	</div>

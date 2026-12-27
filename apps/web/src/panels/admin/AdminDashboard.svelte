@@ -121,7 +121,7 @@
 </script>
 
 <svelte:head>
-	<title>Meseid Admin — {currentLabel}</title>
+	<title>{currentLabel} - Meseid Admin</title>
 </svelte:head>
 
 {#if !isAuthorized}

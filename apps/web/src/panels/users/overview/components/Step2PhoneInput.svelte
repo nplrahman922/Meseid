@@ -72,7 +72,7 @@
 	<!-- Connected Bot Indicator Badge -->
 	<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-100 text-neutral-600 text-xs mb-4 font-medium">
 		{#if whatsappConnected}
-			<span class="w-2 h-2 rounded-full bg-[#5FD068]"></span>
+			<span class="w-2 h-2 rounded-full bg-[#5E9375]"></span>
 			<span>Mengirim OTP melalui Bot WhatsApp yang terhubung</span>
 		{:else}
 			<span class="w-2 h-2 rounded-full bg-[#111111]"></span>
@@ -81,13 +81,13 @@
 	</div>
 
 	<!-- Owner Identity Notice -->
-	<div class="w-full mb-5 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 leading-relaxed font-intel">
+	<div class="w-full mb-5 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 leading-relaxed font-inter">
 		<strong class="font-semibold text-emerald-950 block mb-1">Nomor Pribadi Pemilik (Bukan Nomor Bot Toko)</strong>
 		<span>Masukkan nomor WhatsApp pribadi Anda. Saat Anda mengirim pesan ke bot toko dari nomor ini, sistem mengenali Anda sebagai Pemilik Bisnis (untuk mengakses Asisten Bisnis dan pembukuan). Pelanggan akan tetap dilayani oleh Admin Layanan Pelanggan.</span>
 	</div>
 
 	<!-- Phone Input Pill with Country Dropdown -->
-	<div class="relative flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-4 sm:px-5 py-3 sm:py-3.5 mb-4 shadow-xs transition-all focus-within:border-[#5FD068] focus-within:ring-2 focus-within:ring-[#5FD068]/20">
+	<div class="relative flex items-center w-full rounded-2xl border border-neutral-300 bg-white px-4 sm:px-5 py-3 sm:py-3.5 mb-4 shadow-xs transition-all focus-within:border-[#5E9375] focus-within:ring-2 focus-within:ring-[#5E9375]/20">
 		<!-- Country Code Selector Dropdown -->
 		<div class="relative">
 			<button
@@ -114,7 +114,7 @@
 							type="text"
 							bind:value={countrySearchQuery}
 							placeholder="Cari negara..."
-							class="w-full text-xs font-intel px-2.5 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 outline-none focus:border-[#5FD068]"
+							class="w-full text-xs font-inter px-2.5 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 outline-none focus:border-[#5E9375]"
 							onclick={(e) => e.stopPropagation()}
 						/>
 					</div>
@@ -131,7 +131,7 @@
 								}}
 								class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs sm:text-sm hover:bg-neutral-100 transition-colors cursor-pointer {
 									selectedCountry.code === country.code
-										? 'bg-[#5FD068]/10 text-[#5FD068] font-medium'
+										? 'bg-[#5E9375]/10 text-[#5E9375] font-medium'
 										: 'text-neutral-700'
 								}"
 								role="option"
@@ -170,7 +170,7 @@
 			value={phoneNumber}
 			oninput={(e) => onPhoneChange((e.target as HTMLInputElement).value)}
 			placeholder="812-3456-7890"
-			class="flex-1 bg-transparent text-base sm:text-lg font-intel text-[#111111] placeholder:text-neutral-400 border-0 outline-none focus:outline-none focus:ring-0 pl-3.5 pr-2"
+			class="flex-1 bg-transparent text-base sm:text-lg font-inter text-[#1F2421] placeholder:text-neutral-400 border-0 outline-none focus:outline-none focus:ring-0 pl-3.5 pr-2"
 			onkeydown={(e) => e.key === 'Enter' && onSendOtp()}
 			autocomplete="tel"
 		/>
@@ -187,7 +187,7 @@
 		disabled={!isPhoneValid || isSendingOtp}
 		class="w-full py-4 px-6 rounded-2xl text-white font-medium text-base shadow-xs transition-all flex items-center justify-center gap-2 mb-4 {
 			isPhoneValid && !isSendingOtp
-				? 'bg-[#5FD068] hover:bg-[#52c847] hover:shadow-md cursor-pointer active:scale-[0.99]'
+				? 'bg-[#5E9375] hover:bg-[#52c847] hover:shadow-md cursor-pointer active:scale-[0.99]'
 				: 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
 		}"
 	>

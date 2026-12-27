@@ -52,11 +52,11 @@
 
 {#if open}
 	<div class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
-		<div class="bg-white rounded-2xl border border-[#E5E7EB] shadow-xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+		<div class="bg-white rounded-2xl border border-[#E5E5DF] shadow-xl max-w-lg w-full p-5 sm:p-6 space-y-4">
 			<div class="flex items-start justify-between gap-3">
 				<div>
-					<h3 class="text-base font-semibold text-[#111111]">Pulihkan Spreadsheet dari Data Meseid</h3>
-					<p class="text-xs text-[#6B7280] mt-1">
+					<h3 class="text-base font-semibold text-[#1F2421]">Pulihkan Spreadsheet dari Data Meseid</h3>
+					<p class="text-xs text-[#6B726D] mt-1">
 						Data transaksi Anda tetap tersimpan aman di sistem Meseid. Gunakan pemulihan ini jika ada tab/tabel yang terhapus, bergeser, atau teredit salah secara manual.
 					</p>
 				</div>
@@ -73,21 +73,21 @@
 					type="button"
 					onclick={() => (recoveryMode = 'tab')}
 					class="p-3 rounded-xl border text-left transition-colors cursor-pointer {recoveryMode === 'tab'
-						? 'border-[#16A34A] bg-[#F0FDF4] text-[#111111]'
-						: 'border-[#E5E7EB] hover:bg-gray-50 text-[#4B5563]'}"
+						? 'border-[#16A34A] bg-[#EEF5F0] text-[#1F2421]'
+						: 'border-[#E5E5DF] hover:bg-gray-50 text-[#4B5563]'}"
 				>
 					<div class="font-semibold">Pulihkan 1 Tab Rusak</div>
-					<div class="text-[11px] text-[#6B7280] mt-0.5">Simpan tab lama sebagai arsip cadangan, lalu susun ulang rapi &amp; isi kembali dari catatan Meseid.</div>
+					<div class="text-[11px] text-[#6B726D] mt-0.5">Simpan tab lama sebagai arsip cadangan, lalu susun ulang rapi &amp; isi kembali dari catatan Meseid.</div>
 				</button>
 				<button
 					type="button"
 					onclick={() => (recoveryMode = 'full')}
 					class="p-3 rounded-xl border text-left transition-colors cursor-pointer {recoveryMode === 'full'
-						? 'border-amber-500 bg-amber-50 text-[#111111]'
-						: 'border-[#E5E7EB] hover:bg-gray-50 text-[#4B5563]'}"
+						? 'border-amber-500 bg-amber-50 text-[#1F2421]'
+						: 'border-[#E5E5DF] hover:bg-gray-50 text-[#4B5563]'}"
 				>
 					<div class="font-semibold">Buat Ulang 4 File (01–04)</div>
-					<div class="text-[11px] text-[#6B7280] mt-0.5">Buat ulang seluruh 4 file Google Sheets baru dari catatan Meseid (jika file hilang atau rusak total).</div>
+					<div class="text-[11px] text-[#6B726D] mt-0.5">Buat ulang seluruh 4 file Google Sheets baru dari catatan Meseid (jika file hilang atau rusak total).</div>
 				</button>
 			</div>
 
@@ -114,7 +114,7 @@
 				<div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">{errMsg}</div>
 			{/if}
 
-			<div class="flex justify-end gap-2 pt-2 border-t border-[#F3F4F6]">
+			<div class="flex justify-end gap-2 pt-2 border-t border-[#F3F3EE]">
 				<button type="button" onclick={onClose} class="px-4 py-2 text-xs font-medium rounded-xl border border-[#D1D5DB] text-[#374151] hover:bg-gray-50 cursor-pointer">
 					Batal
 				</button>
@@ -124,7 +124,7 @@
 					onclick={handleSubmit}
 					class="px-4 py-2 text-xs font-medium rounded-xl text-white transition-colors cursor-pointer disabled:opacity-50 {recoveryMode === 'full'
 						? 'bg-amber-600 hover:bg-amber-700'
-						: 'bg-[#16A34A] hover:bg-[#15803D]'}"
+						: 'bg-[#16A34A] hover:bg-[#1D5E37]'}"
 				>
 					{busy ? 'Memulihkan...' : recoveryMode === 'tab' ? `Pulihkan Tab ${selectedTab}` : 'Bangun Ulang Semua Spreadsheet'}
 				</button>

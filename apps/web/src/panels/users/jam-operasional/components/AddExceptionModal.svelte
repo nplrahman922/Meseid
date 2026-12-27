@@ -83,17 +83,17 @@
 
 {#if isOpen}
 	<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-		<div class="bg-white rounded-2xl border border-[#E5E7EB] w-full max-w-md p-6 shadow-xl space-y-5">
+		<div class="bg-white rounded-2xl border border-[#E5E5DF] w-full max-w-md p-6 shadow-xl space-y-5">
 			<!-- Header -->
-			<div class="flex items-center justify-between pb-3 border-b border-[#F3F4F6]">
-				<h3 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+			<div class="flex items-center justify-between pb-3 border-b border-[#F3F3EE]">
+				<h3 class="text-base sm:text-lg font-inter font-medium text-[#1F2421]">
 					{editingException ? 'Edit Pengecualian Tanggal' : 'Tambah Pengecualian Tanggal'}
 				</h3>
 				<button
 					type="button"
 					aria-label="Tutup Modal"
 					onclick={onClose}
-					class="text-[#9CA3AF] hover:text-[#111111] transition-colors cursor-pointer text-lg"
+					class="text-[#8A918C] hover:text-[#1F2421] transition-colors cursor-pointer text-lg"
 				>
 					✕
 				</button>
@@ -109,7 +109,7 @@
 			<form onsubmit={handleSubmit} class="space-y-4">
 				<!-- Tanggal -->
 				<div class="space-y-1.5">
-					<label for="exception-date-input" class="block text-xs font-intel font-medium text-[#111111]">
+					<label for="exception-date-input" class="block text-xs font-inter font-medium text-[#1F2421]">
 						Tanggal Pengecualian
 					</label>
 					<input
@@ -117,13 +117,13 @@
 						type="date"
 						bind:value={date}
 						required
-						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5DF] rounded-xl text-xs sm:text-sm font-inter text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 					/>
 				</div>
 
 				<!-- Alasan -->
 				<div class="space-y-1.5">
-					<label for="exception-reason-input" class="block text-xs font-intel font-medium text-[#111111]">
+					<label for="exception-reason-input" class="block text-xs font-inter font-medium text-[#1F2421]">
 						Keterangan Libur / Acara
 					</label>
 					<input
@@ -132,18 +132,18 @@
 						bind:value={reason}
 						placeholder="Misal: Libur Idul Fitri / Acara Keluarga"
 						required
-						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-xl text-xs sm:text-sm font-intel text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+						class="w-full px-3.5 py-2.5 bg-white border border-[#E5E5DF] rounded-xl text-xs sm:text-sm font-inter text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 					/>
 				</div>
 
 				<!-- Toggle Tutup Sepanjang Hari -->
-				<div class="p-3 rounded-xl border border-[#E5E7EB] flex items-center justify-between bg-[#FAFAFA]">
-					<span class="text-xs font-intel text-[#111111]">Tutup sepanjang hari</span>
+				<div class="p-3 rounded-xl border border-[#E5E5DF] flex items-center justify-between bg-[#FAF9F6]">
+					<span class="text-xs font-inter text-[#1F2421]">Tutup sepanjang hari</span>
 					<button
 						type="button"
 						aria-label="Toggle Tutup Sepanjang Hari"
 						onclick={() => (isClosedAllDay = !isClosedAllDay)}
-						class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out {isClosedAllDay ? 'bg-[#0E6B2B]' : 'bg-[#D1D5DB]'}"
+						class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out {isClosedAllDay ? 'bg-[#1D5E37]' : 'bg-[#D1D5DB]'}"
 					>
 						<span
 							class="pointer-events-none inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out mt-[3px] {isClosedAllDay ? 'translate-x-4.5 ml-0' : 'translate-x-1'}"
@@ -157,29 +157,29 @@
 						<input
 							type="time"
 							bind:value={openTime}
-							class="w-full px-3 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-center text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+							class="w-full px-3 py-2 bg-white border border-[#E5E5DF] rounded-xl text-xs font-inter text-center text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 						/>
-						<span class="text-xs text-[#6B7280]">sampai</span>
+						<span class="text-xs text-[#6B726D]">sampai</span>
 						<input
 							type="time"
 							bind:value={closeTime}
-							class="w-full px-3 py-2 bg-white border border-[#E5E7EB] rounded-xl text-xs font-intel text-center text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#0E6B2B]"
+							class="w-full px-3 py-2 bg-white border border-[#E5E5DF] rounded-xl text-xs font-inter text-center text-[#1F2421] focus:outline-none focus:ring-1 focus:ring-[#1D5E37]"
 						/>
 					</div>
 				{/if}
 
 				<!-- Actions -->
-				<div class="flex items-center justify-end gap-3 pt-3 border-t border-[#F3F4F6]">
+				<div class="flex items-center justify-end gap-3 pt-3 border-t border-[#F3F3EE]">
 					<button
 						type="button"
 						onclick={onClose}
-						class="px-4 py-2 text-xs font-intel font-medium text-[#4B5563] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] rounded-xl transition-colors cursor-pointer"
+						class="px-4 py-2 text-xs font-inter font-medium text-[#4B5563] bg-white border border-[#E5E5DF] hover:bg-[#FAF9F6] rounded-xl transition-colors cursor-pointer"
 					>
 						Batal
 					</button>
 					<button
 						type="submit"
-						class="px-5 py-2 text-xs font-intel font-medium text-[#111111] bg-[#1ED10E] hover:bg-[#1bb80d] rounded-xl transition-colors cursor-pointer shadow-xs"
+						class="px-5 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] hover:bg-[#164A2B] rounded-xl transition-colors cursor-pointer shadow-xs"
 					>
 						Simpan
 					</button>

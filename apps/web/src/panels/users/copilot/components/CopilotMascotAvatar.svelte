@@ -46,8 +46,8 @@
 		class="rounded-full bg-white overflow-hidden flex items-center justify-center shadow-xs {sizeClasses[
 			size
 		]} {ringTone === 'white'
-			? 'ring-2 ring-white/85 border border-[#DCFCE7]'
-			: 'border border-[#BBF7D0]'}"
+			? 'ring-2 ring-white/85 border border-[#D1E0D3]'
+			: 'border border-[#D1E0D3]'}"
 	>
 		<img
 			src={moodSources[mood]}
@@ -60,7 +60,7 @@
 
 	{#if showStatusDot}
 		<span
-			class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#0E6B2B] {dotColorClasses[
+			class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#1D5E37] {dotColorClasses[
 				mood
 			]}"
 		></span>

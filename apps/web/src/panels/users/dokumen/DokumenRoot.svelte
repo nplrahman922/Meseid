@@ -185,7 +185,7 @@
 			</div>
 			<a
 				href="/dashboard?tab=langganan"
-				class="shrink-0 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold text-center transition-colors"
+				class="shrink-0 px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#1D5E37] text-white text-xs font-semibold text-center transition-colors"
 			>
 				Upgrade ke Pro
 			</a>
@@ -208,13 +208,13 @@
 
 	<!-- 2. Studio Pembuatan Dokumen (2 Mode Rapi) -->
 	<div class="space-y-3">
-		<div class="flex flex-wrap items-center gap-2 border-b border-[#E5E7EB] pb-2.5 text-xs sm:text-sm font-intel">
+		<div class="flex flex-wrap items-center gap-2 border-b border-[#E5E5DF] pb-2.5 text-xs sm:text-sm font-inter">
 			<button
 				type="button"
 				onclick={() => (studioTab = 'laporan')}
 				class="px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer {studioTab === 'laporan'
-					? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-					: 'text-[#6B7280] hover:text-[#111111] hover:bg-gray-50'}"
+					? 'bg-[#EAEFE9] text-[#1D5E37] font-semibold'
+					: 'text-[#6B726D] hover:text-[#1F2421] hover:bg-gray-50'}"
 			>
 				Ekspor Laporan Keuangan
 			</button>
@@ -222,8 +222,8 @@
 				type="button"
 				onclick={() => (studioTab = 'bisnis')}
 				class="px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer {studioTab === 'bisnis'
-					? 'bg-[#E8F9E6] text-[#0E6B2B] font-semibold'
-					: 'text-[#6B7280] hover:text-[#111111] hover:bg-gray-50'}"
+					? 'bg-[#EAEFE9] text-[#1D5E37] font-semibold'
+					: 'text-[#6B726D] hover:text-[#1F2421] hover:bg-gray-50'}"
 			>
 				Buat Dokumen Bisnis (Invoice / Penawaran / Kwitansi)
 			</button>

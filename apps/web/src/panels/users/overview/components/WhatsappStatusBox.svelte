@@ -26,7 +26,7 @@
 	}: Props = $props();
 </script>
 
-<div class="w-full rounded-2xl border-2 border-[#5FD068] bg-white p-4 sm:p-5 flex flex-col items-center my-2 shadow-xs shrink-0 overflow-hidden">
+<div class="w-full rounded-2xl border-2 border-[#5E9375] bg-white p-4 sm:p-5 flex flex-col items-center my-2 shadow-xs shrink-0 overflow-hidden">
 	{#if connectionStatus === 'open'}
 		<div class="flex flex-col items-center text-center space-y-2.5 py-4 animate-in fade-in duration-300">
 			<div class="w-14 h-14 rounded-full bg-emerald-100 border-2 border-emerald-500 text-emerald-600 flex items-center justify-center shadow-xs">
@@ -133,7 +133,7 @@
 					type="button"
 					onclick={onReset}
 					disabled={isResetting || isDisconnecting}
-					class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5FD068] hover:bg-[#4eb856] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+					class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5E9375] hover:bg-[#4eb856] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
 				>
 					<svg class="w-3.5 h-3.5 {isResetting ? 'animate-spin' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<path d="M21 12a9 9 0 1 1-2.64-6.36" />

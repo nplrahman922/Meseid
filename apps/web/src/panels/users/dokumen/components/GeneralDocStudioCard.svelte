@@ -84,13 +84,13 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-4">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div>
-			<h2 class="text-base sm:text-lg font-semibold text-[#111111]">
+			<h2 class="text-base sm:text-lg font-semibold text-[#1F2421]">
 				Buat Dokumen Bisnis (Invoice / Penawaran / Kwitansi)
 			</h2>
-			<p class="text-xs text-[#6B7280]">Simpan dokumen terstruktur yang mudah diedit kapan saja dengan riwayat versi otomatis.</p>
+			<p class="text-xs text-[#6B726D]">Simpan dokumen terstruktur yang mudah diedit kapan saja dengan riwayat versi otomatis.</p>
 		</div>
 		<div class="flex gap-1.5 text-xs">
 			{#each (['invoice', 'quotation', 'receipt'] as GeneralDocTemplateKey[]) as tpl}
@@ -100,7 +100,7 @@
 						templateKey = tpl;
 						if (tpl === 'receipt') paymentStatus = 'paid';
 					}}
-					class="px-3 py-1 rounded-lg border cursor-pointer capitalize {templateKey === tpl ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-[#4B5563] border-[#D1D5DB]'}"
+					class="px-3 py-1 rounded-lg border cursor-pointer capitalize {templateKey === tpl ? 'bg-[#1D5E37] text-white border-[#1D5E37]' : 'bg-white text-[#4B5563] border-[#D1D5DB]'}"
 				>
 					{tpl}
 				</button>
@@ -114,19 +114,19 @@
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Kepada / Penerima *</span>
+			<span class="font-medium text-[#1F2421]">Kepada / Penerima *</span>
 			<input bind:value={recipientName} placeholder="Nama pelanggan / perusahaan" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 		</label>
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">No. WhatsApp / Telp</span>
+			<span class="font-medium text-[#1F2421]">No. WhatsApp / Telp</span>
 			<input bind:value={recipientPhone} placeholder="08..." class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 		</label>
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Tanggal Terbit</span>
+			<span class="font-medium text-[#1F2421]">Tanggal Terbit</span>
 			<input type="date" bind:value={issueDate} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 		</label>
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Format Output</span>
+			<span class="font-medium text-[#1F2421]">Format Output</span>
 			<select bind:value={outputFormat} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg bg-white">
 				<option value="pdf">PDF Resmi (.pdf)</option>
 				<option value="docx">Word (.docx)</option>
@@ -136,7 +136,7 @@
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Status Pembayaran</span>
+			<span class="font-medium text-[#1F2421]">Status Pembayaran</span>
 			<select bind:value={paymentStatus} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg bg-white">
 				<option value="unpaid">Belum Lunas</option>
 				<option value="partial">Dibayar Sebagian</option>
@@ -144,7 +144,7 @@
 			</select>
 		</label>
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Metode Pembayaran</span>
+			<span class="font-medium text-[#1F2421]">Metode Pembayaran</span>
 			<select bind:value={paymentMethod} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg bg-white">
 				<option value="Transfer Bank">Transfer Bank</option>
 				<option value="Tunai">Tunai</option>
@@ -152,23 +152,23 @@
 			</select>
 		</label>
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Diskon (Rp)</span>
+			<span class="font-medium text-[#1F2421]">Diskon (Rp)</span>
 			<input type="number" min="0" bind:value={discount} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-right" />
 		</label>
 		<label class="block space-y-1">
-			<span class="font-medium text-[#111111]">Pajak / PPN (%)</span>
+			<span class="font-medium text-[#1F2421]">Pajak / PPN (%)</span>
 			<input type="number" min="0" max="100" bind:value={taxRatePercent} class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-right" />
 		</label>
 	</div>
 
 	<label class="block space-y-1 text-xs">
-		<span class="font-medium text-[#111111]">Catatan / Keterangan Pembayaran</span>
+		<span class="font-medium text-[#1F2421]">Catatan / Keterangan Pembayaran</span>
 		<input bind:value={notes} placeholder="Mis. Pembayaran termin 1 kontrak jasa servis / No. rek tujuan" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg" />
 	</label>
 
 	<div class="space-y-2">
 		<div class="flex items-center justify-between text-xs">
-			<span class="font-medium text-[#111111]">Item Baris</span>
+			<span class="font-medium text-[#1F2421]">Item Baris</span>
 			<button type="button" onclick={addItem} class="text-[#16A34A] hover:underline font-medium cursor-pointer">+ Tambah Item</button>
 		</div>
 		{#each items as item, idx}
@@ -181,15 +181,15 @@
 		{/each}
 	</div>
 
-	<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F3F4F6] text-xs">
-		<div class="text-[#111111]">
+	<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F3F3EE] text-xs">
+		<div class="text-[#1F2421]">
 			Estimasi Total: <strong class="text-sm">Rp {netTotal().toLocaleString('id-ID')}</strong>
 		</div>
 		<button
 			type="button"
 			disabled={saving || !isPro}
 			onclick={handleCreate}
-			class="px-5 py-2 font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-lg cursor-pointer disabled:opacity-50"
+			class="px-5 py-2 font-medium text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-lg cursor-pointer disabled:opacity-50"
 		>
 			{!isPro ? 'Khusus Paket Pro' : saving ? 'Menyimpan...' : `Buat ${templateKey.toUpperCase()} (${outputFormat.toUpperCase()})`}
 		</button>

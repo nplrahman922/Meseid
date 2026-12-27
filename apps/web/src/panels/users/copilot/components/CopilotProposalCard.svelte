@@ -16,10 +16,10 @@
 	class="rounded-xl border p-3 space-y-2.5 bg-white {proposal.status === 'pending'
 		? proposal.diffPreview.riskLevel === 'sensitive'
 			? 'border-[#FDE68A] border-l-4 border-l-[#D97706]'
-			: 'border-[#D1D5DB] border-l-4 border-l-[#0E6B2B]'
+			: 'border-[#D1D5DB] border-l-4 border-l-[#1D5E37]'
 		: proposal.status === 'applied'
-			? 'border-[#BBF7D0] bg-[#F0FDF4]/40'
-			: 'border-[#E5E7EB] opacity-85'}"
+			? 'border-[#D1E0D3] bg-[#EEF5F0]/40'
+			: 'border-[#E5E5DF] opacity-85'}"
 >
 	{#if proposal.status === 'pending' && proposal.diffPreview.riskLevel === 'sensitive'}
 		<div class="rounded-lg bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-2 flex items-start gap-2 text-[11px] font-inter text-[#92400E] leading-snug">
@@ -36,16 +36,16 @@
 	{/if}
 	<div class="flex items-center justify-between gap-2">
 		<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-inter font-semibold {proposal.status === 'applied'
-			? 'bg-[#F0FDF4] text-[#0E6B2B] border border-[#BBF7D0]'
+			? 'bg-[#EEF5F0] text-[#1D5E37] border border-[#D1E0D3]'
 			: proposal.status === 'rejected' || proposal.status === 'expired'
-				? 'bg-[#F3F4F6] text-[#6B7280]'
+				? 'bg-[#F3F3EE] text-[#6B726D]'
 				: proposal.status === 'reverted'
 					? 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
-					: 'bg-[#F0FDF4] text-[#0E6B2B] border border-[#BBF7D0]'}">
+					: 'bg-[#EEF5F0] text-[#1D5E37] border border-[#D1E0D3]'}">
 			<span>{proposal.diffPreview.domainLabel} · {proposal.diffPreview.operationLabel}</span>
 		</span>
 
-		<span class="text-[10.5px] font-inter text-[#6B7280]">
+		<span class="text-[10.5px] font-inter text-[#6B726D]">
 			{#if proposal.status === 'pending'}
 				Menunggu persetujuan
 			{:else if proposal.status === 'applied'}
@@ -62,10 +62,10 @@
 		</span>
 	</div>
 
-	<div class="rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] p-2.5 space-y-2">
+	<div class="rounded-lg bg-[#FAF9F6] border border-[#E5E5DF] p-2.5 space-y-2">
 		{#each proposal.diffPreview.changes as ch}
 			<div class="space-y-0.5">
-				<div class="text-[10px] font-inter font-semibold uppercase tracking-wide text-[#6B7280]">
+				<div class="text-[10px] font-inter font-semibold uppercase tracking-wide text-[#6B726D]">
 					{ch.fieldLabel}
 				</div>
 				{#if ch.before}
@@ -74,7 +74,7 @@
 					</div>
 				{/if}
 				{#if ch.after}
-					<div class="text-xs font-inter font-semibold text-[#0E6B2B] break-words">
+					<div class="text-xs font-inter font-semibold text-[#1D5E37] break-words">
 						{ch.after}
 					</div>
 				{/if}
@@ -88,7 +88,7 @@
 				type="button"
 				disabled={busy}
 				onclick={() => onApprove(proposal.id)}
-				class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0E6B2B] hover:bg-[#0B5522] text-white text-xs font-inter font-semibold cursor-pointer disabled:opacity-50"
+				class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#1D5E37] hover:bg-[#164A2B] text-white text-xs font-inter font-semibold cursor-pointer disabled:opacity-50"
 			>
 				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<polyline points="20 6 9 17 4 12" />
@@ -99,7 +99,7 @@
 				type="button"
 				disabled={busy}
 				onclick={() => onReject(proposal.id)}
-				class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F4F6] text-xs font-inter font-medium text-[#4B5563] cursor-pointer disabled:opacity-50"
+				class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F3F3EE] text-xs font-inter font-medium text-[#4B5563] cursor-pointer disabled:opacity-50"
 			>
 				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<line x1="18" y1="6" x2="6" y2="18" />
@@ -113,7 +113,7 @@
 			type="button"
 			disabled={busy}
 			onclick={() => onRevert(proposal.id)}
-			class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-xs font-inter font-medium text-[#374151] cursor-pointer disabled:opacity-50"
+			class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#FAF9F6] text-xs font-inter font-medium text-[#374151] cursor-pointer disabled:opacity-50"
 		>
 			<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<polyline points="9 14 4 9 9 4" />

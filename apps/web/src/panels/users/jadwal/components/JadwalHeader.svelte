@@ -29,7 +29,7 @@
 <header class="w-full space-y-4">
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div class="space-y-1">
-			<h1 class="text-2xl sm:text-3xl font-intel font-normal text-[#111111] tracking-wide">
+			<h1 class="text-2xl sm:text-3xl font-inter font-normal text-[#1F2421] tabular-nums tracking-wide">
 				Agenda &amp; Kalender Bisnis
 			</h1>
 			<p class="text-sm font-inter text-[#4B5563]">
@@ -38,7 +38,7 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2 text-xs">
-			<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E7EB] bg-white text-[#374151]">
+			<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E5DF] bg-white text-[#374151]">
 				<span class="w-2 h-2 rounded-full {googleConnected ? 'bg-[#16A34A]' : 'bg-gray-400'}"></span>
 				<span>Google Calendar · {googleConnected ? `Terhubung (${tzLabel})` : 'Belum Terhubung'}</span>
 			</span>
@@ -56,8 +56,8 @@
 					onclick={onToggleSettings}
 					title={showSettings ? 'Tutup Pengaturan Sync & Pengingat' : 'Pengaturan Sync & Pengingat'}
 					class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer font-medium {showSettings
-						? 'border-[#16A34A] bg-[#F0FDF4] text-[#15803D]'
-						: 'border-[#D1D5DB] bg-white text-[#111111] hover:bg-[#F9FAFB]'}"
+						? 'border-[#16A34A] bg-[#EEF5F0] text-[#1D5E37]'
+						: 'border-[#D1D5DB] bg-white text-[#1F2421] hover:bg-[#FAF9F6]'}"
 				>
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<circle cx="12" cy="12" r="3" />
@@ -69,11 +69,5 @@
 		</div>
 	</div>
 
-	<div class="w-full flex items-center py-1">
-		<div class="relative w-full flex items-center">
-			<div class="w-2.5 h-2.5 rounded-full border-2 border-[#1ED10E] bg-white shrink-0"></div>
-			<div class="flex-1 h-[1.5px] bg-[#1ED10E]/60"></div>
-			<div class="w-2.5 h-2.5 rounded-full border-2 border-[#1ED10E] bg-white shrink-0"></div>
-		</div>
-	</div>
+	<div class="w-full h-px bg-[#EFEFE9]"></div>
 </header>

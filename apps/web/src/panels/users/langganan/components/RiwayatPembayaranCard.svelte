@@ -30,18 +30,18 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-4">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<h2 class="text-base sm:text-lg font-semibold text-[#111111]">
+		<h2 class="text-base sm:text-lg font-semibold text-[#1F2421]">
 			Riwayat Pembayaran Midtrans &amp; Mutasi Kredit USD
 		</h2>
-		<div class="inline-flex rounded-xl border border-[#E5E7EB] p-1 bg-gray-50 text-xs">
+		<div class="inline-flex rounded-xl border border-[#E5E5DF] p-1 bg-gray-50 text-xs">
 			<button
 				type="button"
 				onclick={() => (activeTab = 'payments')}
 				class="px-3 py-1 rounded-lg cursor-pointer transition-colors {activeTab === 'payments'
-					? 'bg-white text-[#111111] font-semibold shadow-2xs'
-					: 'text-[#6B7280] hover:text-[#111111]'}"
+					? 'bg-white text-[#1F2421] font-semibold shadow-2xs'
+					: 'text-[#6B726D] hover:text-[#1F2421]'}"
 			>
 				Pembayaran ({payments.length})
 			</button>
@@ -49,8 +49,8 @@
 				type="button"
 				onclick={() => (activeTab = 'ledger')}
 				class="px-3 py-1 rounded-lg cursor-pointer transition-colors {activeTab === 'ledger'
-					? 'bg-white text-[#111111] font-semibold shadow-2xs'
-					: 'text-[#6B7280] hover:text-[#111111]'}"
+					? 'bg-white text-[#1F2421] font-semibold shadow-2xs'
+					: 'text-[#6B726D] hover:text-[#1F2421]'}"
 			>
 				Mutasi Kredit ({ledger.length})
 			</button>
@@ -58,15 +58,15 @@
 	</div>
 
 	{#if loading}
-		<p class="text-xs font-mono text-[#6B7280]">Memuat riwayat...</p>
+		<p class="text-xs font-mono text-[#6B726D]">Memuat riwayat...</p>
 	{:else if activeTab === 'payments'}
 		{#if payments.length === 0}
-			<p class="text-xs font-mono text-[#6B7280] py-4">Belum ada riwayat checkout Midtrans pada akun ini.</p>
+			<p class="text-xs font-mono text-[#6B726D] py-4">Belum ada riwayat checkout Midtrans pada akun ini.</p>
 		{:else}
 			<div class="overflow-x-auto">
 				<table class="w-full text-left font-mono text-xs">
 					<thead>
-						<tr class="text-[#374151] border-b border-[#E5E7EB]">
+						<tr class="text-[#374151] border-b border-[#E5E5DF]">
 							<th class="py-2.5 pr-4 font-normal">Order ID</th>
 							<th class="py-2.5 px-4 font-normal">Produk</th>
 							<th class="py-2.5 px-4 font-normal">Tanggal</th>
@@ -74,10 +74,10 @@
 							<th class="py-2.5 pl-4 font-normal">Status</th>
 						</tr>
 					</thead>
-					<tbody class="divide-y divide-[#F3F4F6]">
+					<tbody class="divide-y divide-[#F3F3EE]">
 						{#each payments as item (item.id)}
-							<tr class="hover:bg-[#FAFAFA] transition-colors">
-								<td class="py-3 pr-4 text-[#111111] font-semibold">{item.orderId}</td>
+							<tr class="hover:bg-[#FAF9F6] transition-colors">
+								<td class="py-3 pr-4 text-[#1F2421] font-semibold">{item.orderId}</td>
 								<td class="py-3 px-4 text-[#4B5563]">
 									{item.productType === 'topup'
 										? `Top-Up (${item.packageCode || '-'})`
@@ -87,7 +87,7 @@
 									{/if}
 								</td>
 								<td class="py-3 px-4 text-[#4B5563]">{formatDate(item.createdAt)}</td>
-								<td class="py-3 px-4 text-[#111111]">Rp {item.grossAmountIdr.toLocaleString('id-ID')}</td>
+								<td class="py-3 px-4 text-[#1F2421]">Rp {item.grossAmountIdr.toLocaleString('id-ID')}</td>
 								<td class="py-3 pl-4">
 									<button
 										type="button"
@@ -112,27 +112,27 @@
 			</div>
 		{/if}
 	{:else if ledger.length === 0}
-		<p class="text-xs font-mono text-[#6B7280] py-4">Belum ada mutasi pemakaian atau pengisian kredit AI USD.</p>
+		<p class="text-xs font-mono text-[#6B726D] py-4">Belum ada mutasi pemakaian atau pengisian kredit AI USD.</p>
 	{:else}
 		<div class="overflow-x-auto">
 			<table class="w-full text-left font-mono text-xs">
 				<thead>
-					<tr class="text-[#374151] border-b border-[#E5E7EB]">
+					<tr class="text-[#374151] border-b border-[#E5E5DF]">
 						<th class="py-2.5 pr-4 font-normal">Waktu</th>
 						<th class="py-2.5 px-4 font-normal">Keterangan</th>
 						<th class="py-2.5 px-4 font-normal text-right">Nominal (USD)</th>
 						<th class="py-2.5 pl-4 font-normal text-right">Saldo Akhir</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-[#F3F4F6]">
+				<tbody class="divide-y divide-[#F3F3EE]">
 					{#each ledger as row (row.id)}
-						<tr class="hover:bg-[#FAFAFA] transition-colors">
+						<tr class="hover:bg-[#FAF9F6] transition-colors">
 							<td class="py-2.5 pr-4 text-[#4B5563] whitespace-nowrap">{formatDate(row.createdAt)}</td>
-							<td class="py-2.5 px-4 text-[#111111]">{row.description}</td>
+							<td class="py-2.5 px-4 text-[#1F2421]">{row.description}</td>
 							<td class="py-2.5 px-4 text-right whitespace-nowrap {row.amountUsd >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-700'}">
 								{row.amountUsd >= 0 ? '+' : '-'}${Math.abs(row.amountUsd).toFixed(6)}
 							</td>
-							<td class="py-2.5 pl-4 text-right text-[#111111] whitespace-nowrap">
+							<td class="py-2.5 pl-4 text-right text-[#1F2421] whitespace-nowrap">
 								${row.balanceAfterUsd.toFixed(4)}
 							</td>
 						</tr>
@@ -142,7 +142,7 @@
 		</div>
 	{/if}
 
-	<p class="text-xs text-[#6B7280] font-mono pt-1">
+	<p class="text-xs text-[#6B726D] font-mono pt-1">
 		Catatan langganan &amp; kredit AI terpisah sepenuhnya dari jurnal pembukuan usaha (SAK EMKM).
 	</p>
 </div>

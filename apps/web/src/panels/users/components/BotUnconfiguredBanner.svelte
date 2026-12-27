@@ -15,7 +15,7 @@
 <aside
 	role="alert"
 	aria-live="polite"
-	class="relative w-full rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-amber-50/90 to-amber-100/40 p-4 sm:p-5 shadow-xs font-intel text-neutral-800 transition-all duration-200"
+	class="relative w-full rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-amber-50/90 to-amber-100/40 p-4 sm:p-5 shadow-xs font-inter text-neutral-800 transition-all duration-200"
 >
 	<div class="flex items-start justify-between gap-3 sm:gap-4">
 		<!-- Icon Badge -->

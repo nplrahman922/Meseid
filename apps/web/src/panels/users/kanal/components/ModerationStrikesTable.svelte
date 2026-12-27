@@ -33,10 +33,10 @@
 	}
 </script>
 
-<div class="rounded-xl border border-[#E5E7EB] overflow-hidden bg-white">
+<div class="rounded-xl border border-[#E5E5DF] overflow-hidden bg-white">
 	<div class="overflow-x-auto">
 		<table class="w-full text-left text-xs">
-			<thead class="text-[#6B7280] border-b border-[#E5E7EB] bg-[#FAFAFA]">
+			<thead class="text-[#6B726D] border-b border-[#E5E5DF] bg-[#FAF9F6]">
 				<tr>
 					<th class="py-2.5 px-4 font-medium">Peringatan</th>
 					<th class="py-2.5 px-4 font-medium">Anggota &amp; Asal Grup</th>
@@ -44,7 +44,7 @@
 					<th class="py-2.5 px-4 font-medium text-right">Aksi</th>
 				</tr>
 			</thead>
-			<tbody class="divide-y divide-[#F3F4F6]">
+			<tbody class="divide-y divide-[#F3F3EE]">
 				{#if isLoading}
 					<tr>
 						<td colspan="4" class="py-8 text-center text-gray-400">
@@ -59,7 +59,7 @@
 					</tr>
 				{:else}
 					{#each strikes as item (item.id)}
-						<tr class="hover:bg-[#F9FAFB] transition-colors">
+						<tr class="hover:bg-[#FAF9F6] transition-colors">
 							<td class="py-3 px-4 align-top whitespace-nowrap">
 								<span
 									class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] border {getStrikeBadgeClass(item.warning_count)}"
@@ -77,7 +77,7 @@
 
 							<td class="py-3 px-4 align-top">
 								<div class="flex items-center gap-2 flex-wrap">
-									<span class="font-semibold text-[#111111]">
+									<span class="font-semibold text-[#1F2421]">
 										{item.sender_name || item.sender_id}
 									</span>
 									<span

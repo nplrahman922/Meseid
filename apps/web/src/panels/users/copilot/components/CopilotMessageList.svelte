@@ -40,7 +40,7 @@
 	});
 </script>
 
-<div bind:this={containerEl} class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 bg-[#F7FAF8]">
+<div bind:this={containerEl} class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 bg-[#EEF5F0]">
 	{#if messages.length === 0 && !sending}
 		<CopilotWelcomeCard {businessName} disabled={sending} {onSelectPrompt} />
 	{/if}
@@ -48,7 +48,7 @@
 	{#each messages as msg (msg.id)}
 		{#if msg.role === 'user'}
 			<div class="flex justify-end">
-				<div class="max-w-[85%] rounded-2xl rounded-br-sm bg-[#0E6B2B] text-white px-3.5 py-2.5 text-xs font-inter leading-relaxed whitespace-pre-wrap break-words shadow-2xs">
+				<div class="max-w-[85%] rounded-2xl rounded-br-sm bg-[#1D5E37] text-white px-3.5 py-2.5 text-xs font-inter leading-relaxed whitespace-pre-wrap break-words shadow-2xs">
 					{msg.content}
 				</div>
 			</div>
@@ -59,10 +59,10 @@
 				</div>
 				<div class="flex-1 min-w-0 space-y-2.5">
 					{#if msg.toolSteps && msg.toolSteps.length > 0}
-						<div class="rounded-xl bg-[#F0FDF4]/85 border border-[#DCFCE7] px-3 py-2 space-y-1">
+						<div class="rounded-xl bg-[#EEF5F0]/85 border border-[#D1E0D3] px-3 py-2 space-y-1">
 							{#each msg.toolSteps as step}
 								<div class="flex items-center gap-2 text-[11px] font-inter text-[#374151]">
-									<svg class="w-3.5 h-3.5 shrink-0 {step.status === 'error' ? 'text-red-600' : 'text-[#0E6B2B]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<svg class="w-3.5 h-3.5 shrink-0 {step.status === 'error' ? 'text-red-600' : 'text-[#1D5E37]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 										{#if step.status === 'error'}
 											<circle cx="12" cy="12" r="10" />
 											<line x1="15" y1="9" x2="9" y2="15" />
@@ -78,7 +78,7 @@
 					{/if}
 
 					{#if msg.content}
-						<div class="rounded-2xl rounded-tl-sm bg-white border border-[#E5E7EB]/90 px-3.5 py-2.5 text-xs font-inter text-[#1F2937] shadow-2xs space-y-1.5 break-words">
+						<div class="rounded-2xl rounded-tl-sm bg-white border border-[#E5E5DF]/90 px-3.5 py-2.5 text-xs font-inter text-[#1F2937] shadow-2xs space-y-1.5 break-words">
 							{@html renderCopilotMarkdown(msg.content)}
 						</div>
 					{/if}
@@ -104,13 +104,13 @@
 	{#if sending}
 		<div class="flex items-center gap-2.5">
 			<CopilotMascotAvatar mood={loadingMood === 'typing' ? 'typing' : 'thinking'} size="sm" />
-			<div class="rounded-2xl rounded-tl-sm bg-white border border-[#DCFCE7] px-3.5 py-2.5 shadow-2xs space-y-0.5">
-				<div class="text-xs font-inter font-semibold text-[#0E6B2B]">
+			<div class="rounded-2xl rounded-tl-sm bg-white border border-[#D1E0D3] px-3.5 py-2.5 shadow-2xs space-y-0.5">
+				<div class="text-xs font-inter font-semibold text-[#1D5E37]">
 					{loadingMood === 'typing'
 						? 'Mesi sedang menyusun balasan...'
 						: 'Mesi sedang membaca konteks bisnis...'}
 				</div>
-				<div class="text-[11px] font-inter text-[#6B7280]">
+				<div class="text-[11px] font-inter text-[#6B726D]">
 					Memeriksa data akun Anda secara aman
 				</div>
 			</div>

@@ -70,12 +70,12 @@
 
 {#if open}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-		<div class="bg-white rounded-2xl border border-[#E5E7EB] w-full max-w-lg p-6 space-y-4 shadow-xl">
+		<div class="bg-white rounded-2xl border border-[#E5E5DF] w-full max-w-lg p-6 space-y-4 shadow-xl">
 			<div class="flex items-center justify-between">
-				<h3 class="text-base font-intel font-semibold text-[#111111]">
+				<h3 class="text-base font-inter font-semibold text-[#1F2421]">
 					Tautkan Folder &amp; Spreadsheet Google Drive
 				</h3>
-				<button type="button" onclick={onClose} class="inline-flex items-center gap-1 text-xs text-[#6B7280] hover:text-[#111111] cursor-pointer">
+				<button type="button" onclick={onClose} class="inline-flex items-center gap-1 text-xs text-[#6B726D] hover:text-[#1F2421] cursor-pointer">
 					<span>Tutup</span>
 					<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<line x1="18" y1="6" x2="6" y2="18" />
@@ -94,29 +94,29 @@
 
 			<div class="space-y-3 text-xs">
 				<label class="block space-y-1">
-					<span class="font-medium text-[#111111]">Folder Utama Usaha (Meseid / Nama Usaha)</span>
+					<span class="font-medium text-[#1F2421]">Folder Utama Usaha (Meseid / Nama Usaha)</span>
 					<input bind:value={rootInput} placeholder="https://drive.google.com/drive/folders/..." class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 				</label>
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">01 Kas &amp; Jurnal</span>
+						<span class="font-medium text-[#1F2421]">01 Kas &amp; Jurnal</span>
 						<input bind:value={s01Input} placeholder="Tautan Spreadsheet 01" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 					</label>
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">02 Utang, Piutang &amp; Aset</span>
+						<span class="font-medium text-[#1F2421]">02 Utang, Piutang &amp; Aset</span>
 						<input bind:value={s02Input} placeholder="Tautan Spreadsheet 02" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 					</label>
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">03 Laporan Keuangan</span>
+						<span class="font-medium text-[#1F2421]">03 Laporan Keuangan</span>
 						<input bind:value={s03Input} placeholder="Tautan Spreadsheet 03" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 					</label>
 					<label class="block space-y-1">
-						<span class="font-medium text-[#111111]">04 Helper SPT PP 55</span>
+						<span class="font-medium text-[#1F2421]">04 Helper SPT PP 55</span>
 						<input bind:value={s04Input} placeholder="Tautan Spreadsheet 04" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 					</label>
 				</div>
 				<label class="block space-y-1">
-					<span class="font-medium text-[#111111]">05 Folder Arsip Laporan (PDF / XLSX)</span>
+					<span class="font-medium text-[#1F2421]">05 Folder Arsip Laporan (PDF / XLSX)</span>
 					<input bind:value={exportInput} placeholder="Tautan Folder 05" class="w-full px-3 py-2 border border-[#D1D5DB] rounded-xl" />
 				</label>
 			</div>
@@ -129,7 +129,7 @@
 					type="button"
 					disabled={saving}
 					onclick={handleSubmit}
-					class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#15803D] rounded-xl cursor-pointer disabled:opacity-50"
+					class="px-4 py-2 text-xs font-medium text-white bg-[#16A34A] hover:bg-[#1D5E37] rounded-xl cursor-pointer disabled:opacity-50"
 				>
 					{saving ? 'Menyimpan...' : 'Simpan Tautan'}
 				</button>
