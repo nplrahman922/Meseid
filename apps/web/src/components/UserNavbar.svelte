@@ -37,7 +37,7 @@
 
 <header class="w-full bg-white border-b border-[#EFEFE9] h-14 flex items-center justify-between px-4 sm:px-6 z-20 select-none shrink-0 gap-3">
 	<!-- Desktop Left: Breadcrumb & Quick Search Trigger -->
-	<div class="hidden md:flex items-center gap-4 min-w-0">
+	<div class="hidden md:flex items-center gap-3 min-w-0">
 		<span class="font-inter text-[13px] text-[#3D4440] font-medium truncate">
 			{breadcrumb}
 		</span>
@@ -46,14 +46,15 @@
 			<button
 				type="button"
 				onclick={onOpenSearch}
-				class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-[#F1F1EB] border border-[#E5E5DF] text-xs font-inter text-[#78807A] transition-colors cursor-pointer"
+				title="Cari menu atau data (Ctrl+K)"
+				class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#FAF9F6] hover:bg-[#F1F1EB] border border-[#E5E5DF] text-xs font-inter text-[#78807A] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 			>
-				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<circle cx="11" cy="11" r="8" />
 					<line x1="21" y1="21" x2="16.65" y2="16.65" />
 				</svg>
-				<span>Cari menu atau data...</span>
-				<span class="ml-2 px-1.5 py-0.5 rounded bg-white border border-[#E5E5DF] text-[10px] font-mono text-[#6B726D]">
+				<span class={isCopilotOpen ? 'hidden' : 'hidden lg:inline'}>Cari menu atau data...</span>
+				<span class="px-1.5 py-0.5 rounded bg-white border border-[#E5E5DF] text-[10px] font-mono text-[#6B726D] shrink-0">
 					Ctrl K
 				</span>
 			</button>
@@ -156,14 +157,14 @@
 				<img
 					src={isPro ? '/img/copilot/mesi-idle.gif?v=2' : '/img/copilot/mesi-sleepy.gif?v=2'}
 					alt="Mesi AI"
-					class="w-5 h-5 rounded-full bg-white object-contain"
+					class="mesi-mascot-frame w-5 h-5 rounded-full bg-white object-contain"
 				/>
-				<span>Tanya Mesi</span>
+				<span class="whitespace-nowrap">Tanya Mesi</span>
 			</button>
 		{/if}
 
 		{#if dateText}
-			<span class="hidden xl:inline-block pl-2 border-l border-[#EAEAE4] font-inter text-xs text-[#78807A] whitespace-nowrap">
+			<span class="{isCopilotOpen ? 'hidden' : 'hidden xl:inline-block'} pl-2 border-l border-[#EAEAE4] font-inter text-xs text-[#78807A] whitespace-nowrap">
 				{dateText}
 			</span>
 		{/if}

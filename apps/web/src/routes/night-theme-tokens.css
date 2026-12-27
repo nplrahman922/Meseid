@@ -1,0 +1,341 @@
+/* Meseid Dashboard v2 Night Theme — Exhaustive Token Mappings
+ * Eliminates all light-mode surface, hairline divider, badge, & ink leaks across Owner, Admin, Copilot & Studio
+ */
+
+/* 1. Neutral & Grey Surface Tokens + Hairline Dividers (h-px) & Empty Chart Bars */
+html.dark [class~="bg-[#E5E5DF]"],
+html.dark [class~="bg-[#EAEAE4]"],
+html.dark [class~="bg-[#EFEFE9]"],
+html.dark [class~="bg-[#ECEEEB]"],
+html.dark [class~="bg-[#E4E6E2]/60"],
+html.dark [class~="bg-[#E8EAE6]"],
+html.dark [class~="bg-[#EAECE8]"],
+html.dark [class~="bg-[#D1D5DB]"],
+html.dark [class~="bg-gray-200"],
+html.dark [class~="bg-gray-200/80"],
+html.dark [class~="bg-neutral-200"],
+html.dark [class~="bg-neutral-200/60"] {
+  background-color: #2A322E;
+}
+
+html.dark [class~="bg-[#F0F0EA]"],
+html.dark [class~="bg-[#F1F1EB]"],
+html.dark [class~="bg-[#F2F2EC]"],
+html.dark [class~="bg-[#F4F4EF]"],
+html.dark [class~="bg-[#F4F4F0]"],
+html.dark [class~="bg-[#F5F5F0]"],
+html.dark [class~="bg-[#F7F8F6]/60"],
+html.dark [class~="bg-[#F7F8F6]/70"],
+html.dark [class~="bg-[#F8FAFC]"],
+html.dark [class~="bg-gray-50"],
+html.dark [class~="bg-gray-50/50"],
+html.dark [class~="bg-gray-50/60"],
+html.dark [class~="bg-gray-50/70"],
+html.dark [class~="bg-gray-50/80"],
+html.dark [class~="bg-gray-100"],
+html.dark [class~="bg-gray-100/70"],
+html.dark [class~="bg-neutral-50"],
+html.dark [class~="bg-neutral-50/70"],
+html.dark [class~="bg-neutral-100"],
+html.dark [class~="bg-neutral-100/70"],
+html.dark [class~="bg-neutral-100/80"],
+html.dark [class~="bg-neutral-100/90"],
+html.dark [class~="bg-slate-50"],
+html.dark [class~="bg-slate-100"],
+html.dark main [class~="bg-[#F3F3EE]"] {
+  background-color: #202723;
+}
+
+/* 2. Botanical / Emerald / Mint Surface Tokens (including opacity variants) */
+html.dark [class~="bg-[#1D5E37]"],
+html.dark [class~="bg-[#1B4332]"],
+html.dark [class~="bg-[#0A4D1F]"],
+html.dark [class~="bg-[#0B5723]"],
+html.dark [class~="bg-[#0c5924]"] {
+  background-color: #2F855A;
+}
+
+html.dark [class~="hover:bg-[#164A2B]"]:hover,
+html.dark [class~="hover:bg-[#143326]"]:hover {
+  background-color: #389E6B;
+}
+
+html.dark [class~="bg-[#EAEFE9]"],
+html.dark [class~="bg-[#EAEFE9]/60"],
+html.dark [class~="bg-[#EAEFE9]/70"],
+html.dark [class~="bg-[#EEF5F0]"],
+html.dark [class~="bg-[#EEF5F0]/40"],
+html.dark [class~="bg-[#EEF5F0]/60"],
+html.dark [class~="bg-[#EEF5F0]/70"],
+html.dark [class~="bg-[#EEF5F0]/85"],
+html.dark [class~="bg-[#E9EFEA]"],
+html.dark [class~="bg-[#E9EFEA]/45"],
+html.dark [class~="bg-[#E9EFEA]/60"],
+html.dark [class~="bg-[#E9EFEA]/70"],
+html.dark [class~="bg-[#E4ECE7]"],
+html.dark [class~="bg-[#E9F3EC]"],
+html.dark [class~="bg-[#E9F9EA]"],
+html.dark [class~="bg-[#EAF5F3]"],
+html.dark [class~="bg-[#E2EFE6]"],
+html.dark [class~="bg-[#DCE7DC]"],
+html.dark [class~="bg-[#DCE7DF]"],
+html.dark [class~="bg-[#DCECE0]"],
+html.dark [class~="bg-[#D5F4D7]"],
+html.dark [class~="bg-[#d6f5d2]"],
+html.dark [class~="bg-[#D1E0D3]"],
+html.dark [class~="bg-[#F5FDF4]"],
+html.dark [class~="bg-[#F7FDF6]"],
+html.dark [class~="bg-[#f4fae9]"],
+html.dark [class~="bg-emerald-50"],
+html.dark [class~="bg-emerald-50/20"],
+html.dark [class~="bg-emerald-50/30"],
+html.dark [class~="bg-emerald-50/40"],
+html.dark [class~="bg-emerald-50/50"],
+html.dark [class~="bg-emerald-50/70"],
+html.dark [class~="bg-emerald-50/90"],
+html.dark [class~="bg-emerald-100"],
+html.dark [class~="bg-emerald-100/70"],
+html.dark [class~="bg-emerald-100/90"],
+html.dark [class~="bg-green-50"],
+html.dark [class~="bg-green-100"] {
+  background-color: #1B2E24;
+}
+
+/* 3. Semantic Status Surfaces (Amber / Red / Blue / Purple / Indigo) */
+html.dark [class~="bg-[#FFFBEB]"],
+html.dark [class~="bg-[#FEF3C7]"],
+html.dark [class~="bg-[#FEFCE8]"],
+html.dark [class~="bg-amber-50"],
+html.dark [class~="bg-amber-50/30"],
+html.dark [class~="bg-amber-50/60"],
+html.dark [class~="bg-amber-50/70"],
+html.dark [class~="bg-amber-50/80"],
+html.dark [class~="bg-amber-50/90"],
+html.dark [class~="bg-amber-100"],
+html.dark [class~="bg-amber-100/70"],
+html.dark [class~="bg-amber-200/90"],
+html.dark [class~="bg-yellow-50"] {
+  background-color: #292113;
+}
+
+html.dark [class~="bg-[#FEF2F2]"],
+html.dark [class~="bg-[#FEE2E2]"],
+html.dark [class~="bg-red-50"],
+html.dark [class~="bg-red-50/30"],
+html.dark [class~="bg-red-50/40"],
+html.dark [class~="bg-red-50/70"],
+html.dark [class~="bg-red-100"],
+html.dark [class~="bg-rose-50"] {
+  background-color: #2B1618;
+}
+
+html.dark [class~="bg-[#EFF6FF]"],
+html.dark [class~="bg-blue-50"],
+html.dark [class~="bg-blue-50/50"],
+html.dark [class~="bg-sky-50"],
+html.dark [class~="bg-sky-100"],
+html.dark [class~="bg-indigo-50"] {
+  background-color: #152236;
+}
+
+html.dark [class~="bg-purple-50"],
+html.dark [class~="bg-purple-100"] {
+  background-color: #241933;
+}
+
+/* 4. Borders & Dividers */
+html.dark [class~="border-[#E5E5DF]"],
+html.dark [class~="border-[#EAEAE4]"],
+html.dark [class~="border-[#EFEFE9]"],
+html.dark [class~="border-[#DCDCD5]"],
+html.dark [class~="border-[#D1D5DB]"],
+html.dark [class~="border-[#E5E7EB]"],
+html.dark [class~="border-[#F3F4F6]"],
+html.dark [class~="border-[#F4F5F3]"],
+html.dark [class~="border-gray-100"],
+html.dark [class~="border-gray-200"],
+html.dark [class~="border-gray-300"],
+html.dark [class~="border-neutral-200"],
+html.dark [class~="border-neutral-300"],
+html.dark [class~="border-slate-200"],
+html.dark [class~="border-slate-300"] {
+  border-color: #2A322E;
+}
+
+html.dark [class~="border-[#E4E6E2]"],
+html.dark [class~="border-[#E2E5E1]"],
+html.dark [class~="border-[#ECEEEB]"],
+html.dark [class~="border-[#D8DCD7]"] {
+  border-color: #26302C;
+}
+
+html.dark [class~="border-[#D1E0D3]"],
+html.dark [class~="border-[#D5E2D9]"],
+html.dark [class~="border-[#C6DFCD]"],
+html.dark [class~="border-emerald-200"],
+html.dark [class~="border-emerald-300"],
+html.dark [class~="border-green-200"] {
+  border-color: #2D4A3A;
+}
+
+html.dark [class~="border-[#FDE68A]"],
+html.dark [class~="border-amber-200"],
+html.dark [class~="border-amber-300"],
+html.dark [class~="border-yellow-200"] {
+  border-color: #5C471D;
+}
+
+html.dark [class~="border-red-200"],
+html.dark [class~="border-red-300"],
+html.dark [class~="border-rose-200"] {
+  border-color: #5E262B;
+}
+
+html.dark [class~="border-blue-200"],
+html.dark [class~="border-sky-200"],
+html.dark [class~="border-indigo-200"] {
+  border-color: #28426B;
+}
+
+html.dark [class~="border-purple-200"] {
+  border-color: #462D66;
+}
+
+html.dark [class~="divide-[#E5E5DF]"] > :not(:last-child),
+html.dark [class~="divide-[#EFEFE9]"] > :not(:last-child),
+html.dark [class~="divide-[#E4E6E2]"] > :not(:last-child),
+html.dark [class~="divide-gray-100"] > :not(:last-child),
+html.dark [class~="divide-gray-200"] > :not(:last-child),
+html.dark [class~="divide-neutral-100"] > :not(:last-child),
+html.dark [class~="divide-neutral-200"] > :not(:last-child),
+html.dark [class~="divide-slate-100"] > :not(:last-child),
+html.dark [class~="divide-slate-200"] > :not(:last-child) {
+  border-color: #262F2B;
+}
+
+/* 5. Typography Ink Hierarchy (eliminates dark-text-on-dark-bg across all forms, buttons & diffs) */
+html.dark [class~="text-[#1F2421]"],
+html.dark [class~="text-[#182920]"],
+html.dark [class~="text-[#111111]"],
+html.dark [class~="text-[#111827]"],
+html.dark [class~="text-[#1F2937]"],
+html.dark [class~="text-[#28302B]"],
+html.dark [class~="text-gray-900"],
+html.dark [class~="text-gray-800"],
+html.dark [class~="text-neutral-900"],
+html.dark [class~="text-neutral-800"],
+html.dark [class~="text-slate-900"],
+html.dark [class~="text-slate-800"] {
+  color: #EDF1EE;
+}
+
+html.dark [class~="text-[#374151]"],
+html.dark [class~="text-[#4B5563]"],
+html.dark [class~="text-[#3D4440]"],
+html.dark [class~="text-[#3F4944]"],
+html.dark [class~="text-[#525A55]"],
+html.dark [class~="text-[#4C6356]"],
+html.dark [class~="text-[#55615B]"],
+html.dark [class~="text-gray-700"],
+html.dark [class~="text-gray-600"],
+html.dark [class~="text-neutral-700"],
+html.dark [class~="text-neutral-600"],
+html.dark [class~="text-slate-700"],
+html.dark [class~="text-slate-600"] {
+  color: #C7D1CB;
+}
+
+html.dark [class~="text-[#6B726D]"],
+html.dark [class~="text-[#6B7280]"],
+html.dark [class~="text-[#78807A]"],
+html.dark [class~="text-[#7D8781]"],
+html.dark [class~="text-[#8A918C]"],
+html.dark [class~="text-gray-500"],
+html.dark [class~="text-gray-400"],
+html.dark [class~="text-neutral-500"],
+html.dark [class~="text-slate-500"] {
+  color: #96A39C;
+}
+
+html.dark [class~="text-[#1D5E37]"],
+html.dark [class~="text-[#1B4332]"],
+html.dark [class~="text-[#0A4D1F]"],
+html.dark [class~="text-[#0c5924]"],
+html.dark [class~="text-[#14532D]"],
+html.dark [class~="text-[#166534]"],
+html.dark [class~="text-[#143B34]"],
+html.dark [class~="text-[#1E4D45]"],
+html.dark [class~="text-[#2E7D70]"],
+html.dark [class~="text-emerald-700"],
+html.dark [class~="text-emerald-800"],
+html.dark [class~="text-emerald-900"],
+html.dark [class~="text-green-700"],
+html.dark [class~="text-green-800"] {
+  color: #8BE0AC;
+}
+
+html.dark [class~="text-[#92400E]"],
+html.dark [class~="text-[#854D0E]"],
+html.dark [class~="text-[#B45309]"],
+html.dark [class~="text-amber-700"],
+html.dark [class~="text-amber-800"],
+html.dark [class~="text-amber-900"] {
+  color: #FCD34D;
+}
+
+html.dark [class~="text-[#B91C1C]"],
+html.dark [class~="text-[#991B1B]"],
+html.dark [class~="text-[#DC2626]"],
+html.dark [class~="text-[#EF4444]"],
+html.dark [class~="text-red-600"],
+html.dark [class~="text-red-700"],
+html.dark [class~="text-red-800"],
+html.dark [class~="text-red-900"],
+html.dark [class~="text-rose-700"] {
+  color: #FCA5A5;
+}
+
+html.dark [class~="text-[#2563EB]"],
+html.dark [class~="text-blue-700"],
+html.dark [class~="text-blue-800"],
+html.dark [class~="text-sky-700"],
+html.dark [class~="text-indigo-700"] {
+  color: #93C5FD;
+}
+
+html.dark [class~="text-purple-700"],
+html.dark [class~="text-purple-800"] {
+  color: #D8B4FE;
+}
+
+/* 6. Interactive Hover Surfaces */
+html.dark [class~="hover:bg-[#F1F1EB]"]:hover,
+html.dark [class~="hover:bg-[#EFEFE9]"]:hover,
+html.dark [class~="hover:bg-[#FAF9F6]"]:hover,
+html.dark [class~="hover:bg-[#F3F3EE]"]:hover,
+html.dark [class~="hover:bg-[#EAECE8]"]:hover,
+html.dark [class~="hover:bg-[#E8EAE6]"]:hover,
+html.dark [class~="hover:bg-[#F4F5F3]"]:hover,
+html.dark [class~="hover:bg-gray-50"]:hover,
+html.dark [class~="hover:bg-gray-100"]:hover,
+html.dark [class~="hover:bg-neutral-50"]:hover,
+html.dark [class~="hover:bg-neutral-100"]:hover {
+  background-color: #242C28;
+}
+
+html.dark [class~="hover:bg-[#EAEFE9]"]:hover,
+html.dark [class~="hover:bg-[#E9EFEA]"]:hover,
+html.dark [class~="hover:bg-[#DCE7DF]"]:hover,
+html.dark [class~="hover:bg-[#DCECE0]"]:hover,
+html.dark [class~="hover:bg-emerald-50"]:hover {
+  background-color: #243C2F;
+}
+
+html.dark [class~="hover:text-[#1D5E37]"]:hover,
+html.dark [class~="hover:text-[#1B4332]"]:hover {
+  color: #A6ECC0;
+}
+
+html.dark [class~="hover:text-[#1F2421]"]:hover {
+  color: #FFFFFF;
+}

@@ -192,7 +192,7 @@
 
 		<!-- Footer -->
 		<div class="px-4 py-3.5 border-t border-[#EAEAE4] bg-[#FAF9F6] space-y-2.5 shrink-0">
-			<ThemeSwitcher variant="owner" />
+			<ThemeSwitcher variant="owner" compact={true} />
 			<div class="space-y-1.5">
 				<div class="font-inter text-[11.5px] text-[#6B726D] truncate">
 					{userName} · {userRole}

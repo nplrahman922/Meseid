@@ -15,12 +15,21 @@
 				: 'Dokumen & Laporan'
 	);
 
-	const proBenefits = [
-		'Pencatatan jurnal otomatis, buku kas, utang-piutang, aset tetap, dan kalkulasi pajak UMKM.',
-		'Ekspor laporan Laba Rugi, Neraca, dan Buku Kas resmi dalam format PDF & Excel (15 tab).',
-		'Sinkronisasi Workspace Google Drive & Google Sheets serta generator Invoice, Penawaran, dan Kwitansi.',
-		'Pembukuan langsung via chat WhatsApp dan Telegram oleh Asisten AI.'
-	];
+	const proBenefits = $derived(
+		feature === 'prospek'
+			? [
+					'Deteksi otomatis pelanggan potensial yang berhenti di tengah percakapan berbasis konteks Knowledge Base bisnis Anda.',
+					'Persetujuan owner 1-klik via WhatsApp, Telegram, atau Dashboard sebelum pesan follow-up dikirim.',
+					'Penjadwalan cerdas (3 hari, 1 minggu, 1 bulan) lengkap dengan pembatalan otomatis saat pelanggan membalas lebih dulu.',
+					'Proteksi Anti-Spam WhatsApp otomatis: hanya di jam operasional, jeda acak natural, dan khusus chat pribadi.'
+				]
+			: [
+					'Pencatatan jurnal otomatis, buku kas, utang-piutang, aset tetap, dan kalkulasi pajak UMKM.',
+					'Ekspor laporan Laba Rugi, Neraca, dan Buku Kas resmi dalam format PDF & Excel (15 tab).',
+					'Sinkronisasi Workspace Google Drive & Google Sheets serta generator Invoice, Penawaran, dan Kwitansi.',
+					'Pembukuan langsung via chat WhatsApp dan Telegram oleh Asisten AI.'
+				]
+	);
 </script>
 
 <section class="w-full max-w-3xl mx-auto py-8 sm:py-12">
@@ -64,11 +73,19 @@
 			</div>
 		</div>
 
-		<p class="text-sm font-inter text-[#4B5563] leading-relaxed">
-			Halaman <strong>Keuangan</strong> dan <strong>Dokumen</strong> adalah satu paket fitur terpadu yang
-			hanya tersedia untuk akun <strong>Paket Pro</strong>. Akun Gratis tidak dapat mengakses maupun
-			menggunakan fitur pembukuan dan dokumen bisnis sebelum melakukan upgrade langganan.
-		</p>
+		{#if feature === 'prospek'}
+			<p class="text-sm font-inter text-[#4B5563] leading-relaxed">
+				Fitur <strong>Prospek &amp; Follow-Up AI</strong> hanya tersedia untuk akun <strong>Paket Pro</strong>.
+				AI membantu mendeteksi pelanggan potensial yang berhenti di tengah jalan, menyiapkan draf pesan tindak lanjut,
+				dan hanya mengirimkannya setelah mendapat persetujuan Anda.
+			</p>
+		{:else}
+			<p class="text-sm font-inter text-[#4B5563] leading-relaxed">
+				Halaman <strong>Keuangan</strong> dan <strong>Dokumen</strong> adalah satu paket fitur terpadu yang
+				hanya tersedia untuk akun <strong>Paket Pro</strong>. Akun Gratis tidak dapat mengakses maupun
+				menggunakan fitur pembukuan dan dokumen bisnis sebelum melakukan upgrade langganan.
+			</p>
+		{/if}
 
 		<div class="rounded-xl bg-[#FAF9F6] border border-[#E5E5DF] p-4 sm:p-5 space-y-3">
 			<div class="text-xs font-inter font-semibold uppercase tracking-wide text-[#6B726D]">

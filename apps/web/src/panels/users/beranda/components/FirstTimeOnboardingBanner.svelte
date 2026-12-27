@@ -39,9 +39,13 @@
 				type="button"
 				disabled={dismissing}
 				onclick={onStart}
-				class="px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] rounded-xl hover:bg-[#164A2B] transition-colors cursor-pointer disabled:opacity-50"
+				class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-inter font-medium text-white bg-[#1D5E37] rounded-xl hover:bg-[#164A2B] transition-colors cursor-pointer disabled:opacity-50"
 			>
-				Mulai Onboarding &rarr;
+				<span>Mulai Onboarding</span>
+				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<line x1="5" y1="12" x2="19" y2="12" />
+					<polyline points="12 5 19 12 12 19" />
+				</svg>
 			</button>
 		</div>
 	</div>

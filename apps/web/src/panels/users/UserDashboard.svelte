@@ -49,6 +49,7 @@
 	}: Props = $props();
 
 	let isAuthorized = $state(false);
+	let mainScrollEl = $state<HTMLElement | null>(null);
 	let isBotUnconfigured = $state(false);
 	let isBannerDismissed = $state(false);
 	let isTzBannerDismissed = $state(false);
@@ -235,6 +236,10 @@
 			await logoutUser('/');
 		}
 	}
+	$effect(() => {
+		activeTab;
+		mainScrollEl?.scrollTo({ top: 0 });
+	});
 </script>
 
 <svelte:window onkeydown={handleGlobalKeydown} />
@@ -291,7 +296,7 @@
 					onRefresh={handleManualRefresh}
 				/>
 
-				<main class="flex-1 min-h-0 p-4 sm:p-6 md:p-7 bg-white overflow-y-auto">
+				<main bind:this={mainScrollEl} class="flex-1 min-h-0 p-4 sm:p-6 md:p-7 bg-white overflow-y-auto">
 				<!-- Warning Banner: Bot Belum Dikonfigurasi -->
 				{#if isBotUnconfigured && !isBannerDismissed}
 					<div class="w-full max-w-5xl mx-auto mb-6 animate-in fade-in duration-200">

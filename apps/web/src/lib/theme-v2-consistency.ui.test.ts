@@ -95,10 +95,22 @@ describe('Dashboard v2 Theme Consistency Guardrail', () => {
 		expect(layoutCss).toContain('--color-v2-night-owner-frame');
 		expect(layoutCss).toContain('--color-v2-night-admin-frame');
 		expect(layoutCss).toContain('./night-theme.css');
+		expect(layoutCss).toContain('./night-theme-tokens.css');
 
 		const nightCss = readFileSync(join(SRC_ROOT, 'routes/night-theme.css'), 'utf-8');
 		expect(nightCss).toContain('html.dark');
 		expect(nightCss).toContain('.meseid-brand-logo');
 		expect(nightCss).toContain('.theme-switcher-track');
+		expect(nightCss).toContain('to-white');
+
+		const nightTokensCss = readFileSync(join(SRC_ROOT, 'routes/night-theme-tokens.css'), 'utf-8');
+		expect(nightTokensCss).toContain('bg-[#E5E5DF]');
+		expect(nightTokensCss).toContain('text-[#374151]');
+		expect(nightTokensCss).toContain('bg-neutral-100');
+
+		const userSidebar = readFileSync(join(SRC_ROOT, 'components/UserSidebar.svelte'), 'utf-8');
+		const adminSidebar = readFileSync(join(SRC_ROOT, 'components/AdminSidebar.svelte'), 'utf-8');
+		expect(userSidebar).toContain('compact={true}');
+		expect(adminSidebar).toContain('compact={true}');
 	});
 });

@@ -43,10 +43,10 @@
 
 <div class="relative inline-flex shrink-0">
 	<div
-		class="rounded-full bg-white overflow-hidden flex items-center justify-center shadow-xs {sizeClasses[
+		class="mesi-mascot-frame rounded-full bg-white overflow-hidden flex items-center justify-center shadow-xs {sizeClasses[
 			size
 		]} {ringTone === 'white'
-			? 'ring-2 ring-white/85 border border-[#D1E0D3]'
+			? 'ring-2 ring-white/50 border border-[#D1E0D3]'
 			: 'border border-[#D1E0D3]'}"
 	>
 		<img
