@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DashboardNavIcon from './icons/DashboardNavIcon.svelte';
+	import MeseidBrandLogo from './MeseidBrandLogo.svelte';
 
 	export interface NavItem {
 		id: string;
@@ -139,7 +140,7 @@
 		<div class="flex-1 min-h-0 overflow-y-auto px-4 pt-5 pb-4 space-y-5">
 			<div class="flex items-center justify-between gap-2 px-1">
 				<a href="/dashboard" class="block">
-					<img src="/panel/logo_horizontal.svg?v=2" alt="Meseid" class="h-8 w-auto object-contain block" />
+					<MeseidBrandLogo class="h-8 w-auto block" />
 				</a>
 				{#if isMobile}
 					<button
