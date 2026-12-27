@@ -2,6 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import AdminNavbar from '../../components/AdminNavbar.svelte';
 	import AdminSidebar from '../../components/AdminSidebar.svelte';
+	import MeseidBrandLogo from '../../components/MeseidBrandLogo.svelte';
 	import EmptyState501 from '../../components/EmptyState501.svelte';
 	import RingkasanRoot from './ringkasan/RingkasanRoot.svelte';
 	import DaftarOwnerRoot from './daftar-owner/DaftarOwnerRoot.svelte';
@@ -127,7 +128,7 @@
 {#if !isAuthorized}
 	<div class="min-h-screen w-full flex flex-col items-center justify-center bg-[#ECEEEB] text-[#1B4332]">
 		<div class="flex flex-col items-center gap-4">
-			<img src="/panel/logo_horizontal.svg" alt="Meseid" class="h-9 w-auto animate-pulse" />
+			<MeseidBrandLogo class="h-9 w-auto animate-pulse" />
 			<div class="flex items-center gap-2 text-xs text-[#55615B] font-inter">
 				<svg class="w-4 h-4 animate-spin text-[#1B4332]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -138,7 +139,7 @@
 	</div>
 {:else}
 	<!-- Warm Paper Shell v2 — Admin Console Edition -->
-	<div class="h-screen w-full bg-[#ECEEEB] p-0 sm:p-2.5 lg:p-3.5 flex overflow-hidden text-[#1F2421] antialiased">
+	<div data-shell="admin" class="h-screen w-full bg-[#ECEEEB] p-0 sm:p-2.5 lg:p-3.5 flex overflow-hidden text-[#1F2421] antialiased">
 		<div class="flex-1 min-w-0 flex flex-col bg-white sm:rounded-2xl sm:border sm:border-[#E2E5E1] shadow-[0_2px_12px_rgba(24,41,32,0.05)] overflow-hidden">
 			<!-- Signature 3px Deep Botanical Pine Console Accent Strip -->
 			<div class="h-[3px] w-full bg-[#1B4332] shrink-0"></div>

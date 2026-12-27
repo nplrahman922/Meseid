@@ -1,0 +1,334 @@
+/* Meseid Dashboard v2 Night Theme
+ * Owner: Warm Obsidian Paper (#0E1110 / #141816 / #161A18 / #1C211E)
+ * Admin: Deep Slate Console  (#0B0E0D / #111514 / #131816 / #181E1C)
+ */
+
+html.dark {
+  color-scheme: dark;
+  background-color: #0E1110;
+  color: #EDF1EE;
+}
+
+html.dark body {
+  background-color: #0E1110;
+  color: #EDF1EE;
+}
+
+/* Adaptive Meseid Brand Logo wordmark & antenna dot (keeps #1DD205 mark intact) */
+html.dark .meseid-brand-logo {
+  color: #EDF1EE;
+}
+
+/* 1. App Shells, Sidebars, Headers & Canvases (Owner / Studio defaults) */
+html.dark [class~="bg-[#F3F3EE]"] {
+  background-color: #0E1110;
+}
+
+html.dark aside[class~="bg-[#FAF9F6]"],
+html.dark aside [class~="bg-[#FAF9F6]"],
+html.dark [role="dialog"] [class~="bg-[#FAF9F6]"] {
+  background-color: #141816;
+}
+
+html.dark header[class~="bg-white"],
+html.dark main[class~="bg-white"],
+html.dark [data-shell="owner"] > [class~="bg-white"],
+html.dark [data-shell="studio"] > [class~="bg-white"] {
+  background-color: #161A18;
+}
+
+/* Elevated Cards, Panels, Modals, & Drawers */
+html.dark [class~="bg-[#FAF9F6]"],
+html.dark [class~="bg-white/70"],
+html.dark [class~="bg-white/80"],
+html.dark [class~="bg-white/85"],
+html.dark [class~="bg-white/90"],
+html.dark [class~="bg-white/95"],
+html.dark main [class~="bg-white"],
+html.dark aside [class~="bg-white"],
+html.dark header [class~="bg-white"],
+html.dark [role="dialog"] [class~="bg-white"],
+html.dark [class~="fixed"][class~="bg-white"] {
+  background-color: #1C211E;
+}
+
+html.dark [class~="bg-[#F4F4EF]"],
+html.dark [class~="bg-[#F1F1EB]"],
+html.dark [class~="bg-[#EFEFE9]"],
+html.dark [class~="bg-[#F5F5F0]"],
+html.dark [class~="bg-gray-50"],
+html.dark [class~="bg-gray-100"],
+html.dark [class~="bg-slate-50"],
+html.dark [class~="bg-slate-100"],
+html.dark main [class~="bg-[#F3F3EE]"] {
+  background-color: #222825;
+}
+
+/* 2. Admin Console Deep Slate Refinements */
+html.dark [data-shell="admin"],
+html.dark [class~="bg-[#ECEEEB]"] {
+  background-color: #0B0E0D;
+}
+
+html.dark [data-shell="admin"] > [class~="bg-white"],
+html.dark [data-shell="admin"] header[class~="bg-white"],
+html.dark [data-shell="admin"] main[class~="bg-white"] {
+  background-color: #131816;
+}
+
+html.dark [data-shell="admin"] aside[class~="bg-[#F4F5F3]"],
+html.dark [data-shell="admin"] aside [class~="bg-[#F4F5F3]"],
+html.dark [class~="bg-[#F4F5F3]"] {
+  background-color: #111514;
+}
+
+html.dark [data-shell="admin"] [class~="bg-[#F7F8F6]"],
+html.dark [data-shell="admin"] main [class~="bg-white"],
+html.dark [class~="bg-[#F7F8F6]"] {
+  background-color: #181E1C;
+}
+
+html.dark [data-shell="admin"] [class~="bg-[#1B4332]"][class~="h-[3px]"] {
+  background-color: #2F855A;
+}
+
+/* 3. Borders & Hairlines */
+html.dark [class~="border-[#E5E5DF]"],
+html.dark [class~="border-[#EAEAE4]"],
+html.dark [class~="border-[#EFEFE9]"],
+html.dark [class~="border-[#DCDCD5]"],
+html.dark [class~="border-gray-200"],
+html.dark [class~="border-gray-300"],
+html.dark [class~="border-slate-200"] {
+  border-color: #2A312D;
+}
+
+html.dark [class~="border-[#E4E6E2]"],
+html.dark [class~="border-[#E2E5E1]"],
+html.dark [class~="border-[#ECEEEB]"],
+html.dark [class~="border-[#D8DCD7]"] {
+  border-color: #26302C;
+}
+
+html.dark [class~="divide-[#E5E5DF]"] > :not(:last-child),
+html.dark [class~="divide-[#EFEFE9]"] > :not(:last-child),
+html.dark [class~="divide-[#E4E6E2]"] > :not(:last-child),
+html.dark [class~="divide-gray-100"] > :not(:last-child),
+html.dark [class~="divide-gray-200"] > :not(:last-child) {
+  border-color: #262E2A;
+}
+
+/* 4. Typography Ink Hierarchy */
+html.dark [class~="text-[#1F2421]"],
+html.dark [class~="text-[#182920]"],
+html.dark [class~="text-[#111111]"],
+html.dark [class~="text-gray-900"],
+html.dark [class~="text-gray-800"],
+html.dark [class~="text-slate-900"] {
+  color: #EDF1EE;
+}
+
+html.dark [class~="text-[#3D4440]"],
+html.dark [class~="text-[#3F4944]"],
+html.dark [class~="text-[#525A55]"],
+html.dark [class~="text-[#4C6356]"],
+html.dark [class~="text-[#55615B]"],
+html.dark [class~="text-gray-700"],
+html.dark [class~="text-gray-600"] {
+  color: #C2CBC5;
+}
+
+html.dark [class~="text-[#6B726D]"],
+html.dark [class~="text-[#78807A]"],
+html.dark [class~="text-[#7D8781]"],
+html.dark [class~="text-[#8A918C]"],
+html.dark [class~="text-gray-500"],
+html.dark [class~="text-gray-400"] {
+  color: #939E98;
+}
+
+/* 5. Botanical Accents, Active Nav Pills & Primary CTAs */
+html.dark [class~="bg-[#1D5E37]"],
+html.dark [class~="bg-[#1B4332]"] {
+  background-color: #2F855A;
+}
+
+html.dark [class~="hover:bg-[#164A2B]"]:hover,
+html.dark [class~="hover:bg-[#143326]"]:hover {
+  background-color: #389E6B;
+}
+
+html.dark [class~="bg-[#EAEFE9]"],
+html.dark [class~="bg-[#EEF5F0]"],
+html.dark [class~="bg-[#E9EFEA]"],
+html.dark [class~="bg-[#E4ECE7]"],
+html.dark [class~="bg-emerald-50"],
+html.dark [class~="bg-green-50"] {
+  background-color: #1E3126;
+}
+
+html.dark [class~="border-[#D1E0D3]"],
+html.dark [class~="border-[#D5E2D9]"],
+html.dark [class~="border-emerald-200"],
+html.dark [class~="border-green-200"] {
+  border-color: #2D4A3A;
+}
+
+html.dark [class~="text-[#1D5E37]"],
+html.dark [class~="text-[#1B4332]"],
+html.dark [class~="text-emerald-700"],
+html.dark [class~="text-emerald-800"],
+html.dark [class~="text-green-700"] {
+  color: #86D9A5;
+}
+
+/* 6. Interactive Hover Surfaces */
+html.dark [class~="hover:bg-[#F1F1EB]"]:hover,
+html.dark [class~="hover:bg-[#EFEFE9]"]:hover,
+html.dark [class~="hover:bg-[#FAF9F6]"]:hover,
+html.dark [class~="hover:bg-[#F3F3EE]"]:hover,
+html.dark [class~="hover:bg-[#EAECE8]"]:hover,
+html.dark [class~="hover:bg-[#E8EAE6]"]:hover,
+html.dark [class~="hover:bg-[#F4F5F3]"]:hover,
+html.dark [class~="hover:bg-gray-50"]:hover,
+html.dark [class~="hover:bg-gray-100"]:hover {
+  background-color: #242B27;
+}
+
+html.dark [class~="hover:bg-[#EAEFE9]"]:hover,
+html.dark [class~="hover:bg-[#E9EFEA]"]:hover,
+html.dark [class~="hover:bg-[#DCE7DF]"]:hover {
+  background-color: #253D30;
+}
+
+html.dark [class~="hover:text-[#1D5E37]"]:hover,
+html.dark [class~="hover:text-[#1B4332]"]:hover {
+  color: #9EE3B8;
+}
+
+html.dark [class~="hover:text-[#1F2421]"]:hover {
+  color: #FFFFFF;
+}
+
+/* 7. Semantic Status Colors (Amber / Red / Blue) */
+html.dark [class~="bg-[#FFFBEB]"],
+html.dark [class~="bg-amber-50"],
+html.dark [class~="bg-yellow-50"] {
+  background-color: #282012;
+}
+
+html.dark [class~="border-[#FDE68A]"],
+html.dark [class~="border-amber-200"],
+html.dark [class~="border-yellow-200"] {
+  border-color: #5C471D;
+}
+
+html.dark [class~="text-[#92400E]"],
+html.dark [class~="text-[#B45309]"],
+html.dark [class~="text-amber-700"],
+html.dark [class~="text-amber-800"] {
+  color: #FCD34D;
+}
+
+html.dark [class~="bg-[#FEF2F2]"],
+html.dark [class~="bg-red-50"],
+html.dark [class~="bg-rose-50"] {
+  background-color: #2B1618;
+}
+
+html.dark [class~="border-red-200"],
+html.dark [class~="border-rose-200"] {
+  border-color: #5E262B;
+}
+
+html.dark [class~="text-[#B91C1C]"],
+html.dark [class~="text-red-700"],
+html.dark [class~="text-red-600"],
+html.dark [class~="text-rose-700"] {
+  color: #FCA5A5;
+}
+
+html.dark [class~="bg-[#EFF6FF]"],
+html.dark [class~="bg-blue-50"],
+html.dark [class~="bg-sky-50"] {
+  background-color: #142136;
+}
+
+html.dark [class~="border-blue-200"],
+html.dark [class~="border-sky-200"] {
+  border-color: #28426B;
+}
+
+html.dark [class~="text-[#2563EB]"],
+html.dark [class~="text-blue-700"],
+html.dark [class~="text-sky-700"] {
+  color: #93C5FD;
+}
+
+/* 8. Form Controls (Inputs, Selects, Textareas, Checkboxes) */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class~="bg-transparent"]),
+html.dark select,
+html.dark textarea {
+  background-color: #121614;
+  border-color: #2E3632;
+  color: #EDF1EE;
+}
+
+html.dark input[class~="bg-transparent"] {
+  background-color: transparent;
+  color: #EDF1EE;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #6E7872;
+}
+
+html.dark input:focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: #389E6B;
+}
+
+/* 9. ThemeSwitcher Segmented Control in Night Mode */
+html.dark .theme-switcher-track {
+  background-color: #0E1210;
+  border-color: #26302B;
+}
+
+html.dark .theme-switcher-btn-active-owner {
+  background-color: #1E3126;
+  border-color: #2D4A3A;
+  color: #86D9A5;
+}
+
+html.dark .theme-switcher-btn-active-admin {
+  background-color: #1C2E26;
+  border-color: #2A4035;
+  color: #7FD4A4;
+}
+
+/* 10. Tables & Scrollbars */
+html.dark thead,
+html.dark th[class~="bg-[#FAF9F6]"],
+html.dark th[class~="bg-[#F7F8F6]"] {
+  background-color: #181D1A;
+}
+
+html.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #121614;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #2C3530;
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3B4741;
+}

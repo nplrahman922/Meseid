@@ -5,6 +5,7 @@
 	import type { CopilotThreadSummary } from '../../copilot/copilot.types';
 	import type { StudioTabId } from '../studio.types';
 	import { formatDomainTag, formatRelativeTimeId } from '../studio-format.helper';
+	import ThemeSwitcher from '../../../../components/ThemeSwitcher.svelte';
 
 	interface Props {
 		businessName: string;
@@ -259,8 +260,9 @@
 		</div>
 	</div>
 
-	<!-- Footer: Pro Quota & Back to Dashboard -->
+	<!-- Footer: Theme Switcher, Pro Quota & Back to Dashboard -->
 	<div class="px-3.5 py-3 border-t border-[#EAEAE4] space-y-2.5 bg-[#FAF9F6]">
+		<ThemeSwitcher variant="owner" />
 		<div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-white border border-[#EAEAE4] text-xs font-inter">
 			<span class="inline-flex items-center gap-1.5 text-[#525A55]">
 				<svg class="w-3.5 h-3.5 text-[#1D5E37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import DashboardNavIcon from './icons/DashboardNavIcon.svelte';
+	import MeseidBrandLogo from './MeseidBrandLogo.svelte';
+	import ThemeSwitcher from './ThemeSwitcher.svelte';
 
 	export interface NavItem {
 		id: string;
@@ -139,7 +141,7 @@
 		<div class="flex-1 min-h-0 overflow-y-auto px-4 pt-5 pb-4 space-y-5">
 			<div class="flex items-center justify-between gap-2 px-1">
 				<a href="/dashboard" class="block">
-					<img src="/panel/logo_horizontal.svg?v=2" alt="Meseid" class="h-8 w-auto object-contain block" />
+					<MeseidBrandLogo class="h-8 w-auto block" />
 				</a>
 				{#if isMobile}
 					<button
@@ -189,22 +191,25 @@
 		</div>
 
 		<!-- Footer -->
-		<div class="px-4 py-3.5 border-t border-[#EAEAE4] bg-[#FAF9F6] space-y-1.5 shrink-0">
-			<div class="font-inter text-[11.5px] text-[#6B726D] truncate">
-				{userName} · {userRole}
+		<div class="px-4 py-3.5 border-t border-[#EAEAE4] bg-[#FAF9F6] space-y-2.5 shrink-0">
+			<ThemeSwitcher variant="owner" />
+			<div class="space-y-1.5">
+				<div class="font-inter text-[11.5px] text-[#6B726D] truncate">
+					{userName} · {userRole}
+				</div>
+				<button
+					type="button"
+					onclick={onLogout}
+					class="font-inter text-xs text-[#6B726D] hover:text-[#B91C1C] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+				>
+					<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+						<polyline points="16 17 21 12 16 7" />
+						<line x1="21" y1="12" x2="9" y2="12" />
+					</svg>
+					<span>Keluar dari akun</span>
+				</button>
 			</div>
-			<button
-				type="button"
-				onclick={onLogout}
-				class="font-inter text-xs text-[#6B726D] hover:text-[#B91C1C] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-			>
-				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-					<polyline points="16 17 21 12 16 7" />
-					<line x1="21" y1="12" x2="9" y2="12" />
-				</svg>
-				<span>Keluar dari akun</span>
-			</button>
 		</div>
 	</div>
 {/snippet}
