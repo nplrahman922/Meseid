@@ -4,7 +4,7 @@ export type StudioTabId = 'chat' | 'mcp' | 'audit';
 
 export type McpExecutionMode = 'direct_with_undo' | 'review_first';
 
-export type McpAllowedDomain = 'kb' | 'persona' | 'jam-operasional' | 'kanal';
+export type McpAllowedDomain = 'kb' | 'persona' | 'jam-operasional' | 'kanal' | 'followup';
 
 export type McpClientPreset = 'claude-code' | 'antigravity' | 'cursor';
 
@@ -61,5 +61,6 @@ export const ALL_MCP_DOMAIN_OPTIONS: Array<{
 	{ id: 'kb', label: 'Knowledge Base & FAQ', shortLabel: 'KB' },
 	{ id: 'persona', label: 'Persona & Model AI', shortLabel: 'Persona' },
 	{ id: 'jam-operasional', label: 'Jam Operasional & Libur', shortLabel: 'Jam Buka' },
-	{ id: 'kanal', label: 'Moderasi & Akses WA', shortLabel: 'Moderasi & WA' }
+	{ id: 'kanal', label: 'Moderasi & Akses WA', shortLabel: 'Moderasi & WA' },
+	{ id: 'followup', label: 'Prospek & Follow-Up AI', shortLabel: 'Follow-Up' }
 ];

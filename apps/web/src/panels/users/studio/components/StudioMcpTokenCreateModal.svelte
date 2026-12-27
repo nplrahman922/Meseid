@@ -19,7 +19,13 @@
 	let name = $state('Claude Code Laptop');
 	let executionMode = $state<McpExecutionMode>('direct_with_undo');
 	let allowSensitiveActions = $state(false);
-	let selectedDomains = $state<McpAllowedDomain[]>(['kb', 'persona', 'jam-operasional', 'kanal']);
+	let selectedDomains = $state<McpAllowedDomain[]>([
+		'kb',
+		'persona',
+		'jam-operasional',
+		'kanal',
+		'followup'
+	]);
 	let expiresInDays = $state<string>('never');
 
 	function toggleDomain(domain: McpAllowedDomain) {

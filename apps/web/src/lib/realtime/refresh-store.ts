@@ -6,6 +6,7 @@ export type OwnerRealtimeDomain =
 	| 'kb'
 	| 'persona'
 	| 'jam-operasional'
+	| 'followup'
 	| 'keuangan'
 	| 'dokumen'
 	| 'jadwal'
@@ -32,6 +33,7 @@ export const ALL_OWNER_DOMAINS: OwnerRealtimeDomain[] = [
 	'kb',
 	'persona',
 	'jam-operasional',
+	'followup',
 	'keuangan',
 	'dokumen',
 	'jadwal',

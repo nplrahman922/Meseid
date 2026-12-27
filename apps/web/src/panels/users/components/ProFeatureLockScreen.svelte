@@ -1,6 +1,6 @@
 <script lang="ts">
 	interface Props {
-		feature: 'keuangan' | 'dokumen';
+		feature: 'keuangan' | 'dokumen' | 'prospek';
 		onUpgrade?: () => void;
 		onBack?: () => void;
 	}
@@ -8,7 +8,11 @@
 	let { feature, onUpgrade, onBack }: Props = $props();
 
 	let featureTitle = $derived(
-		feature === 'keuangan' ? 'Keuangan & Pembukuan' : 'Dokumen & Laporan'
+		feature === 'keuangan'
+			? 'Keuangan & Pembukuan'
+			: feature === 'prospek'
+				? 'Prospek & Follow-Up AI'
+				: 'Dokumen & Laporan'
 	);
 
 	const proBenefits = [

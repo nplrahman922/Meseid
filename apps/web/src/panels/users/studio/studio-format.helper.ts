@@ -7,6 +7,7 @@ const DOMAIN_SHORT_MAP: Record<string, string> = {
 	'persona-bot': 'Persona',
 	'jam-operasional': 'Jam Buka',
 	kanal: 'Moderasi & WA',
+	followup: 'Follow-Up',
 	beranda: 'Umum'
 };
 
