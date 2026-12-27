@@ -67,7 +67,7 @@
 			<!-- Brand + ADMIN pill -->
 			<div class="flex items-center justify-between gap-2 px-1">
 				<a href="/dashboard-admin" class="inline-flex items-center gap-2 min-w-0">
-					<img src="/panel/logo_horizontal.svg" alt="Meseid" class="h-7.5 w-auto object-contain block" />
+					<img src="/panel/logo_horizontal.svg?v=2" alt="Meseid" class="h-7.5 w-auto object-contain block" />
 					<span class="px-1.5 py-0.5 rounded-md bg-[#E4ECE7] text-[#1B4332] text-[10px] font-inter font-semibold tracking-wide shrink-0">
 						ADMIN
 					</span>

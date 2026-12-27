@@ -61,7 +61,7 @@
 	<!-- Mobile Header -->
 	<div class="flex md:hidden items-center justify-between w-full gap-2">
 		<a href="/dashboard" class="flex items-center shrink-0">
-			<img src="/panel/logo_horizontal.svg" alt="Meseid" class="h-7 w-auto object-contain" />
+			<img src="/panel/logo_horizontal.svg?v=2" alt="Meseid" class="h-7 w-auto object-contain" />
 		</a>
 
 		<div class="flex items-center gap-1.5">
