@@ -269,7 +269,7 @@ describe("Knowledge Base & Unanswered Questions: Unit & Integrity Tests", () => 
   });
 
   it("TEST 7: Verifikasi Rute Elysia di owner.ts", () => {
-    const ownerRoutesSrc = readFileSync(resolve(__dirname, "../../../src/routes/owner.ts"), "utf-8");
+    const ownerRoutesSrc = readFileSync(resolve(__dirname, "../../../src/routes/owner.ts"), "utf-8").replace(/\r\n/g, "\n");
     expect(ownerRoutesSrc.includes('.get(\n    "/kb/unanswered"')).toBe(true);
     expect(ownerRoutesSrc.includes('.put(\n    "/kb/unanswered/:id/resolve"')).toBe(true);
     expect(ownerRoutesSrc.includes('.post(\n    "/kb/batch"')).toBe(true);

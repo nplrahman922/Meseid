@@ -108,6 +108,11 @@
 	<div class="rounded-xl bg-[#FAF9F6] border border-[#ECECE6] p-3.5 space-y-1">
 		<div class="text-[11px] font-inter font-semibold text-[#6B726D]">Ringkasan AI</div>
 		<p class="text-[13px] font-inter text-[#1F2421] leading-relaxed">{lead.aiSummary}</p>
+		{#if lead.aiReason}
+			<p class="text-[11.5px] font-inter text-[#525A55] leading-relaxed">
+				<span class="font-medium text-[#3D4440]">Alasan kecocokan:</span> {lead.aiReason}
+			</p>
+		{/if}
 		{#if lead.scheduledSendAt && lead.status === 'scheduled'}
 			<div class="pt-1 inline-flex items-center gap-1.5 text-xs font-inter text-[#1D5E37] font-medium">
 				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

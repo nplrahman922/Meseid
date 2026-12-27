@@ -2,6 +2,7 @@ import type { Tx } from "../../../../db/client";
 import { createModuleLogger } from "../../../../logs";
 import { publishOwnerRealtimeEvent } from "../../../realtime";
 import { evaluateLeadPotentialAi } from "../ai/evaluate-lead-potential.ai";
+import { loadOwnerFollowupKbContext } from "../ai/followup-kb-context.builder";
 import { generateFollowupShortCode } from "../followup-schedule.helper";
 import {
   mapFollowupLeadRow,
@@ -42,7 +43,9 @@ export async function scanOwnerInactiveLeadsAction(
   }
 
   const [ownerMeta] = await tx<any[]>`
-    SELECT o.business_name, o.business_type, bc.admin_bot_name, bc.admin_persona_prompt
+    SELECT
+      o.business_name, o.business_type, o.custom_business_type, o.business_description,
+      bc.admin_bot_name, bc.admin_persona_prompt
     FROM owners o
     LEFT JOIN bot_configs bc ON bc.owner_id = o.id
     WHERE o.id = ${ownerId}::uuid
@@ -134,10 +137,23 @@ export async function scanOwnerInactiveLeadsAction(
       const inactivityHours =
         (Date.now() - new Date(cand.last_message_at).getTime()) / (60 * 60 * 1000);
 
+      const transcriptForKb = ordered.map((m) => m.content).join(" ");
+      const kbSummaryText = config.use_kb_context
+        ? await loadOwnerFollowupKbContext(tx, ownerId, transcriptForKb)
+        : null;
+
       const evaluation = await evaluateLeadPotentialAi({
         ownerId,
         businessName: String(ownerMeta.business_name || "Bisnis Anda"),
         businessType: String(ownerMeta.business_type || "lainnya"),
+        customBusinessType: ownerMeta.custom_business_type
+          ? String(ownerMeta.custom_business_type)
+          : null,
+        businessDescription: ownerMeta.business_description
+          ? String(ownerMeta.business_description)
+          : null,
+        kbSummaryText,
+        customLeadCriteria: config.custom_lead_criteria,
         adminBotName: String(ownerMeta.admin_bot_name || "Admin Toko"),
         adminPersonaPrompt: ownerMeta.admin_persona_prompt
           ? String(ownerMeta.admin_persona_prompt)

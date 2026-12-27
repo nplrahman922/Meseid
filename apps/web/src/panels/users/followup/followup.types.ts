@@ -20,6 +20,8 @@ export interface ProactiveFollowupConfig {
 	notify_channel: FollowupNotifyChannel;
 	custom_notify_recipient: string | null;
 	respect_operating_hours: boolean;
+	use_kb_context: boolean;
+	custom_lead_criteria: string | null;
 }
 
 export interface ProactiveFollowupLead {

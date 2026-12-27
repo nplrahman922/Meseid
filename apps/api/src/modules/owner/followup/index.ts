@@ -31,6 +31,8 @@ export const followupRoutes = new Elysia({ prefix: "/followup" })
       ),
       custom_notify_recipient: t.Optional(t.Union([t.String(), t.Null()])),
       respect_operating_hours: t.Optional(t.Boolean()),
+      use_kb_context: t.Optional(t.Boolean()),
+      custom_lead_criteria: t.Optional(t.Union([t.String(), t.Null()])),
     }),
   })
   .post("/scan", scanFollowupLeadsController)
