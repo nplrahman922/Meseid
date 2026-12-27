@@ -28,24 +28,24 @@
 	}
 </script>
 
-<section class="rounded-2xl bg-white border border-[#E5E7EB] p-5 shadow-2xs space-y-4">
+<section class="rounded-2xl bg-white border border-[#E4E6E2] p-5 shadow-2xs space-y-4">
 	<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 		<div>
-			<h2 class="text-sm font-intel font-semibold text-[#111111]">
+			<h2 class="text-sm font-inter font-semibold text-[#1F2421]">
 				Tren Harian Biaya AI & Volume Token
 			</h2>
-			<p class="text-xs font-inter text-[#6B7280] mt-0.5">
+			<p class="text-xs font-inter text-[#6B726D] mt-0.5">
 				Perbandingan harian biaya modal provider, nilai tertagih, serta pemotongan kredit dompet pelanggan (WIB).
 			</p>
 		</div>
 
-		<div class="inline-flex items-center p-1 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] self-start sm:self-auto">
+		<div class="inline-flex items-center p-1 rounded-xl bg-[#F7F8F6] border border-[#E4E6E2] self-start sm:self-auto">
 			<button
 				type="button"
 				onclick={() => (chartMode = 'cost')}
 				class="px-3 py-1 text-xs font-inter rounded-lg cursor-pointer transition-colors {chartMode === 'cost'
-					? 'bg-[#0E6B2B] text-white font-medium'
-					: 'text-[#4B5563] hover:bg-[#F3F4F6]'}"
+					? 'bg-[#1B4332] text-white font-medium'
+					: 'text-[#4B5563] hover:bg-[#F4F5F3]'}"
 			>
 				Biaya (USD/IDR)
 			</button>
@@ -53,8 +53,8 @@
 				type="button"
 				onclick={() => (chartMode = 'tokens')}
 				class="px-3 py-1 text-xs font-inter rounded-lg cursor-pointer transition-colors {chartMode === 'tokens'
-					? 'bg-[#0E6B2B] text-white font-medium'
-					: 'text-[#4B5563] hover:bg-[#F3F4F6]'}"
+					? 'bg-[#1B4332] text-white font-medium'
+					: 'text-[#4B5563] hover:bg-[#F4F5F3]'}"
 			>
 				Token & Request
 			</button>
@@ -62,9 +62,9 @@
 	</div>
 
 	{#if loading && trend.length === 0}
-		<div class="h-44 rounded-xl bg-[#F9FAFB] animate-pulse"></div>
+		<div class="h-44 rounded-xl bg-[#F7F8F6] animate-pulse"></div>
 	{:else if trend.length === 0}
-		<div class="rounded-xl bg-[#FAFAFA] border border-dashed border-[#E5E7EB] py-10 text-center text-xs font-inter text-[#6B7280]">
+		<div class="rounded-xl bg-[#F7F8F6] border border-dashed border-[#E4E6E2] py-10 text-center text-xs font-inter text-[#6B726D]">
 			Belum ada data telemetri AI pada periode dan filter yang dipilih.
 		</div>
 	{:else}
@@ -76,20 +76,20 @@
 					Modal Provider
 				</span>
 				<span class="inline-flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-xs bg-[#0E6B2B]"></span>
+					<span class="w-2.5 h-2.5 rounded-xs bg-[#1B4332]"></span>
 					Nilai Tertagih
 				</span>
 				<span class="inline-flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-xs bg-[#1ED10E]"></span>
+					<span class="w-2.5 h-2.5 rounded-xs bg-[#1B4332]"></span>
 					Potong Wallet Pro
 				</span>
 			{:else}
 				<span class="inline-flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-xs bg-[#0E6B2B]"></span>
+					<span class="w-2.5 h-2.5 rounded-xs bg-[#1B4332]"></span>
 					Total Token
 				</span>
 				<span class="inline-flex items-center gap-1.5">
-					<span class="w-2.5 h-2.5 rounded-xs bg-[#1ED10E]"></span>
+					<span class="w-2.5 h-2.5 rounded-xs bg-[#1B4332]"></span>
 					Output Token
 				</span>
 			{/if}
@@ -97,7 +97,7 @@
 
 		<!-- Bar Chart Container -->
 		<div class="overflow-x-auto pb-1">
-			<div class="flex items-end gap-3 min-w-[420px] h-48 pt-4 px-2 border-b border-[#E5E7EB]">
+			<div class="flex items-end gap-3 min-w-[420px] h-48 pt-4 px-2 border-b border-[#E4E6E2]">
 				{#each trend as day (day.date)}
 					<div class="flex-1 min-w-[54px] flex flex-col items-center gap-2 h-full justify-end group">
 						<div class="w-full flex items-end justify-center gap-1 h-36">
@@ -109,23 +109,23 @@
 								></div>
 								<div
 									title="Tertagih {day.date}: {formatUsd(day.billedCostUsd, 5)} ({formatIdr(day.billedCostUsd * fxRateIdr)})"
-									class="w-3 sm:w-3.5 rounded-t bg-[#0E6B2B] transition-all"
+									class="w-3 sm:w-3.5 rounded-t bg-[#1B4332] transition-all"
 									style="height: {barPct(day.billedCostUsd, maxCost)}%;"
 								></div>
 								<div
 									title="Potong Wallet {day.date}: {formatUsd(day.walletDeductedUsd, 5)}"
-									class="w-3 sm:w-3.5 rounded-t bg-[#1ED10E] transition-all"
+									class="w-3 sm:w-3.5 rounded-t bg-[#1B4332] transition-all"
 									style="height: {barPct(day.walletDeductedUsd, maxCost)}%;"
 								></div>
 							{:else}
 								<div
 									title="Total Token {day.date}: {day.totalTokens.toLocaleString('id-ID')} ({day.requestsCount} req)"
-									class="w-4 sm:w-5 rounded-t bg-[#0E6B2B] transition-all"
+									class="w-4 sm:w-5 rounded-t bg-[#1B4332] transition-all"
 									style="height: {barPct(day.totalTokens, maxTokens)}%;"
 								></div>
 								<div
 									title="Output Token {day.date}: {day.outputTokens.toLocaleString('id-ID')}"
-									class="w-3 sm:w-3.5 rounded-t bg-[#1ED10E] transition-all"
+									class="w-3 sm:w-3.5 rounded-t bg-[#1B4332] transition-all"
 									style="height: {barPct(day.outputTokens, maxTokens)}%;"
 								></div>
 							{/if}
@@ -135,7 +135,7 @@
 							<div class="text-[10px] font-inter font-medium text-[#374151]">
 								{formatShortDayLabel(day.date)}
 							</div>
-							<div class="text-[9px] font-inter text-[#6B7280]">
+							<div class="text-[9px] font-inter text-[#6B726D]">
 								{#if chartMode === 'cost'}
 									{formatUsd(day.billedCostUsd, 3)}
 								{:else}

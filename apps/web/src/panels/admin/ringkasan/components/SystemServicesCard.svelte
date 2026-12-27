@@ -34,10 +34,10 @@
 <section aria-label="Status Infrastruktur dan Oracle" class="bg-[#F7F8F6] rounded-2xl border border-[#E4E6E2] p-5 space-y-4">
 	<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 		<div>
-			<h2 class="text-sm font-intel font-semibold text-[#111111]">
+			<h2 class="text-sm font-inter font-semibold text-[#1F2421]">
 				Infrastruktur Live, Oracle Kurs &amp; Sinkronisasi Katalog AI
 			</h2>
-			<p class="text-xs font-inter text-[#6B7280] mt-0.5">
+			<p class="text-xs font-inter text-[#6B726D] mt-0.5">
 				Hasil ping langsung ke layanan inti platform serta jadwal pembaruan oracle terakhir.
 			</p>
 		</div>
@@ -54,46 +54,46 @@
 			<!-- Database -->
 			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
-					<span class="text-xs font-inter font-semibold text-[#111111]">PostgreSQL</span>
+					<span class="text-xs font-inter font-semibold text-[#1F2421]">PostgreSQL</span>
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {badgeClass(services.database.status)}">
 						<span class="w-1.5 h-1.5 rounded-full {dotClass(services.database.status)}"></span>
 						{statusLabel(services.database.status)}
 					</span>
 				</div>
 				<div class="text-xs font-inter text-[#4B5563]">
-					Latensi query: <strong class="text-[#111111]">{services.database.latencyMs ?? 0} ms</strong>
+					Latensi query: <strong class="text-[#1F2421]">{services.database.latencyMs ?? 0} ms</strong>
 				</div>
-				<div class="text-[11px] font-inter text-[#9CA3AF] truncate">{services.database.detail || 'RLS aktif'}</div>
+				<div class="text-[11px] font-inter text-[#8A918C] truncate">{services.database.detail || 'RLS aktif'}</div>
 			</div>
 
 			<!-- Redis -->
 			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
-					<span class="text-xs font-inter font-semibold text-[#111111]">Redis Cache</span>
+					<span class="text-xs font-inter font-semibold text-[#1F2421]">Redis Cache</span>
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {badgeClass(services.redis.status)}">
 						<span class="w-1.5 h-1.5 rounded-full {dotClass(services.redis.status)}"></span>
 						{statusLabel(services.redis.status)}
 					</span>
 				</div>
 				<div class="text-xs font-inter text-[#4B5563]">
-					Ping: <strong class="text-[#111111]">{services.redis.latencyMs !== null ? `${services.redis.latencyMs} ms` : '—'}</strong>
+					Ping: <strong class="text-[#1F2421]">{services.redis.latencyMs !== null ? `${services.redis.latencyMs} ms` : '—'}</strong>
 				</div>
-				<div class="text-[11px] font-inter text-[#9CA3AF] truncate">{services.redis.detail || '—'}</div>
+				<div class="text-[11px] font-inter text-[#8A918C] truncate">{services.redis.detail || '—'}</div>
 			</div>
 
 			<!-- Bot Gateway -->
 			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
-					<span class="text-xs font-inter font-semibold text-[#111111]">Bot Gateway</span>
+					<span class="text-xs font-inter font-semibold text-[#1F2421]">Bot Gateway</span>
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {badgeClass(services.botGateway.status)}">
 						<span class="w-1.5 h-1.5 rounded-full {dotClass(services.botGateway.status)}"></span>
 						{statusLabel(services.botGateway.status)}
 					</span>
 				</div>
 				<div class="text-xs font-inter text-[#4B5563]">
-					Latensi: <strong class="text-[#111111]">{services.botGateway.latencyMs !== null ? `${services.botGateway.latencyMs} ms` : '—'}</strong>
+					Latensi: <strong class="text-[#1F2421]">{services.botGateway.latencyMs !== null ? `${services.botGateway.latencyMs} ms` : '—'}</strong>
 				</div>
-				<div class="text-[11px] font-inter text-[#9CA3AF] truncate">
+				<div class="text-[11px] font-inter text-[#8A918C] truncate">
 					{services.botGateway.detail || 'WA & Telegram'}
 				</div>
 			</div>
@@ -101,7 +101,7 @@
 			<!-- FX Oracle -->
 			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
-					<span class="text-xs font-inter font-semibold text-[#111111]">FX Oracle USD</span>
+					<span class="text-xs font-inter font-semibold text-[#1F2421]">FX Oracle USD</span>
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {services.lastFxSyncAt ? 'bg-[#E9EFEA] text-[#1B4332] border-[#D5E2D9]' : 'bg-amber-50 text-amber-800 border-amber-300'}">
 						Live
 					</span>
@@ -109,7 +109,7 @@
 				<div class="text-xs font-inter font-semibold text-[#1B4332]">
 					1 USD = {formatIdr(services.fxRateIdr)}
 				</div>
-				<div class="text-[11px] font-inter text-[#9CA3AF] truncate" title={services.fxSource || ''}>
+				<div class="text-[11px] font-inter text-[#8A918C] truncate" title={services.fxSource || ''}>
 					{formatSyncTime(services.lastFxSyncAt)}
 				</div>
 			</div>
@@ -117,15 +117,15 @@
 			<!-- AI Model Catalog -->
 			<div class="rounded-xl border border-[#E4E6E2] p-3.5 space-y-2 bg-white">
 				<div class="flex items-center justify-between gap-2">
-					<span class="text-xs font-inter font-semibold text-[#111111]">Katalog AI</span>
+					<span class="text-xs font-inter font-semibold text-[#1F2421]">Katalog AI</span>
 					<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-[#E9EFEA] text-[#1B4332] border-[#D5E2D9]">
 						{services.aiModelsEnabled}/{services.aiModelsTotal}
 					</span>
 				</div>
 				<div class="text-xs font-inter text-[#4B5563]">
-					Model aktif: <strong class="text-[#111111]">{services.aiModelsEnabled}</strong> dari {services.aiModelsTotal}
+					Model aktif: <strong class="text-[#1F2421]">{services.aiModelsEnabled}</strong> dari {services.aiModelsTotal}
 				</div>
-				<div class="text-[11px] font-inter text-[#9CA3AF] truncate">
+				<div class="text-[11px] font-inter text-[#8A918C] truncate">
 					Sync: {formatSyncTime(services.lastAiCatalogSyncAt)}
 				</div>
 			</div>

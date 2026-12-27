@@ -18,33 +18,33 @@
 
 <div
 	class="mx-5 rounded-xl border p-4 text-xs font-inter space-y-2.5 {result.ok
-		? 'bg-[#F7FDF6] border-[#1ED10E]/40'
+		? 'bg-[#F7FDF6] border-[#1B4332]/40'
 		: 'bg-red-50/70 border-red-200'}"
 >
 	<div class="flex items-start justify-between gap-2">
 		<div class="space-y-0.5">
 			<div class="flex flex-wrap items-center gap-2">
-				<span class="font-semibold {result.ok ? 'text-[#0E6B2B]' : 'text-red-700'}">
+				<span class="font-semibold {result.ok ? 'text-[#1B4332]' : 'text-red-700'}">
 					{result.ok ? 'Uji Sandbox Berhasil:' : 'Uji Sandbox Ditolak Provider:'} {result.displayName}
 				</span>
-				<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-[#E5E7EB] text-[#374151]">
+				<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-[#E4E6E2] text-[#374151]">
 					{result.providerCode} · {result.latencyMs} ms
 				</span>
 				{#if result.testedMaxTokens}
-					<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-[#E5E7EB] text-[#4B5563]">
+					<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white border border-[#E4E6E2] text-[#4B5563]">
 						max_tokens={result.testedMaxTokens.toLocaleString('id-ID')}
 					</span>
 				{/if}
 			</div>
-			<div class="text-[11px] font-mono text-[#6B7280]">{result.modelId}</div>
+			<div class="text-[11px] font-mono text-[#6B726D]">{result.modelId}</div>
 		</div>
-		<button type="button" onclick={onClose} title="Tutup" aria-label="Tutup hasil uji" class="p-1 rounded-lg text-[#6B7280] hover:bg-black/5 hover:text-[#111111] cursor-pointer">
+		<button type="button" onclick={onClose} title="Tutup" aria-label="Tutup hasil uji" class="p-1 rounded-lg text-[#6B726D] hover:bg-black/5 hover:text-[#1F2421] cursor-pointer">
 			<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
 		</button>
 	</div>
 
 	{#if result.ok}
-		<p class="text-[#111111] bg-white rounded-lg border border-[#E5E7EB] px-3 py-2 whitespace-pre-wrap">
+		<p class="text-[#1F2421] bg-white rounded-lg border border-[#E4E6E2] px-3 py-2 whitespace-pre-wrap">
 			{result.reply}
 		</p>
 	{:else if result.error}
@@ -58,7 +58,7 @@
 		<div class="flex flex-wrap items-center gap-2 text-[11px]">
 			<span class="font-medium text-[#374151]">Kuota Akun Live (Header API):</span>
 			{#if result.rateLimits.limitTokens}
-				<span class="px-2 py-0.5 rounded-md bg-white border border-[#C6F0C2] text-[#0E6B2B] font-medium">
+				<span class="px-2 py-0.5 rounded-md bg-white border border-[#D5E2D9] text-[#1B4332] font-medium">
 					Limit Token/Menit: {Number(result.rateLimits.limitTokens).toLocaleString('id-ID')}
 					{#if result.rateLimits.remainingTokens}
 						(sisa {Number(result.rateLimits.remainingTokens).toLocaleString('id-ID')})
@@ -66,7 +66,7 @@
 				</span>
 			{/if}
 			{#if result.rateLimits.limitRequests}
-				<span class="px-2 py-0.5 rounded-md bg-white border border-[#E5E7EB] text-[#374151]">
+				<span class="px-2 py-0.5 rounded-md bg-white border border-[#E4E6E2] text-[#374151]">
 					Limit Request: {Number(result.rateLimits.limitRequests).toLocaleString('id-ID')}
 					{#if result.rateLimits.remainingRequests}
 						(sisa {Number(result.rateLimits.remainingRequests).toLocaleString('id-ID')})
@@ -95,7 +95,7 @@
 					disabled={applyingFix}
 					onclick={() =>
 						onApplySuggestedMaxTokens(result.presetId!, result.rateLimitHint!.suggestedMaxTokens!)}
-					class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E6B2B] hover:bg-[#0B5522] text-white font-medium cursor-pointer disabled:opacity-50 shrink-0"
+					class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B4332] hover:bg-[#143326] text-white font-medium cursor-pointer disabled:opacity-50 shrink-0"
 				>
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
 					<span>

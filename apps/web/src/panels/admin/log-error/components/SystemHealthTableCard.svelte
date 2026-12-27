@@ -70,11 +70,11 @@
 	}
 </script>
 
-<section class="bg-white rounded-2xl border border-[#E5E7EB] shadow-2xs overflow-hidden font-inter">
-	<div class="px-5 py-4 border-b border-[#F3F4F6] flex flex-wrap items-center justify-between gap-3">
+<section class="bg-white rounded-2xl border border-[#E4E6E2] shadow-2xs overflow-hidden font-inter">
+	<div class="px-5 py-4 border-b border-[#F4F5F3] flex flex-wrap items-center justify-between gap-3">
 		<div>
-			<h2 class="text-sm font-intel font-semibold text-[#111111]">Log Sistem &amp; Kesehatan 24 Jam</h2>
-			<p class="text-xs text-[#6B7280] mt-0.5">
+			<h2 class="text-sm font-inter font-semibold text-[#1F2421]">Log Sistem &amp; Kesehatan 24 Jam</h2>
+			<p class="text-xs text-[#6B726D] mt-0.5">
 				Sinkronisasi otomatis peringatan dan error runtime dengan redaksi kredensial otomatis.
 			</p>
 		</div>
@@ -131,8 +131,8 @@
 
 	<!-- 24h Component Health Summary Strip (v_admin_system_health) -->
 	{#if data && data.health24h.length > 0}
-		<div class="px-5 py-3 bg-[#FAFAFA] border-b border-[#F3F4F6]">
-			<p class="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280] mb-2">
+		<div class="px-5 py-3 bg-[#F7F8F6] border-b border-[#F4F5F3]">
+			<p class="text-[11px] font-semibold uppercase tracking-wide text-[#6B726D] mb-2">
 				Ringkasan Insiden per Komponen (24 Jam Terakhir)
 			</p>
 			<div class="flex flex-wrap gap-2">
@@ -140,7 +140,7 @@
 					<button
 						type="button"
 						onclick={() => onFilterChange(row.level, row.component, localSearch)}
-						class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border bg-white hover:border-[#0E6B2B] transition text-xs cursor-pointer"
+						class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border bg-white hover:border-[#1B4332] transition text-xs cursor-pointer"
 					>
 						<span class="font-mono font-semibold text-[#111827]">{row.component}</span>
 						<span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded border {levelBadge(row.level)}">
@@ -155,13 +155,13 @@
 	<!-- Filters -->
 	<form
 		onsubmit={handleSearchSubmit}
-		class="px-5 py-3 border-b border-[#F3F4F6] flex flex-wrap items-center gap-2"
+		class="px-5 py-3 border-b border-[#F4F5F3] flex flex-wrap items-center gap-2"
 	>
 		<select
 			aria-label="Filter level log"
 			value={levelFilter}
 			onchange={(e) => onFilterChange((e.target as HTMLSelectElement).value, componentFilter, localSearch)}
-			class="text-xs font-inter text-[#111827] px-3 py-1.5 rounded-xl border border-[#E5E7EB] bg-white focus:outline-none focus:border-[#0E6B2B]"
+			class="text-xs font-inter text-[#111827] px-3 py-1.5 rounded-xl border border-[#E4E6E2] bg-white focus:outline-none focus:border-[#1B4332]"
 		>
 			<option value="all">Semua Level</option>
 			<option value="fatal">Fatal</option>
@@ -175,7 +175,7 @@
 			aria-label="Filter komponen log"
 			value={componentFilter}
 			onchange={(e) => onFilterChange(levelFilter, (e.target as HTMLSelectElement).value, localSearch)}
-			class="text-xs font-inter text-[#111827] px-3 py-1.5 rounded-xl border border-[#E5E7EB] bg-white focus:outline-none focus:border-[#0E6B2B]"
+			class="text-xs font-inter text-[#111827] px-3 py-1.5 rounded-xl border border-[#E4E6E2] bg-white focus:outline-none focus:border-[#1B4332]"
 		>
 			<option value="all">Semua Komponen</option>
 			{#each data?.components || [] as comp (comp)}
@@ -184,17 +184,17 @@
 		</select>
 
 		<div class="relative flex-1 min-w-[200px]">
-			<svg class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+			<svg class="w-3.5 h-3.5 text-[#8A918C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
 			<input
 				type="text"
 				bind:value={localSearch}
 				placeholder="Cari pesan, kode, atau komponen..."
-				class="w-full text-xs font-inter text-[#111827] placeholder:text-[#9CA3AF] pl-8 pr-3 py-1.5 rounded-xl border border-[#E5E7EB] bg-white focus:outline-none focus:border-[#0E6B2B]"
+				class="w-full text-xs font-inter text-[#111827] placeholder:text-[#8A918C] pl-8 pr-3 py-1.5 rounded-xl border border-[#E4E6E2] bg-white focus:outline-none focus:border-[#1B4332]"
 			/>
 		</div>
 		<button
 			type="submit"
-			class="inline-flex items-center gap-1.5 text-xs font-inter font-medium px-3 py-1.5 rounded-xl bg-[#0E6B2B] text-white hover:bg-[#0B5723] cursor-pointer"
+			class="inline-flex items-center gap-1.5 text-xs font-inter font-medium px-3 py-1.5 rounded-xl bg-[#1B4332] text-white hover:bg-[#0B5723] cursor-pointer"
 		>
 			<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
 			<span>Cari</span>
@@ -206,7 +206,7 @@
 					localSearch = '';
 					onFilterChange('all', 'all', '');
 				}}
-				class="inline-flex items-center gap-1 text-xs font-inter px-2.5 py-1.5 rounded-xl border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
+				class="inline-flex items-center gap-1 text-xs font-inter px-2.5 py-1.5 rounded-xl border border-[#E4E6E2] text-[#4B5563] hover:bg-[#F4F5F3] cursor-pointer"
 			>
 				<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
 				<span>Reset Filter</span>
@@ -217,15 +217,15 @@
 	<!-- Logs Table -->
 	<div class="overflow-x-auto">
 		{#if loading && !data}
-			<p class="text-xs text-[#6B7280] py-8 text-center">Memuat log sistem...</p>
+			<p class="text-xs text-[#6B726D] py-8 text-center">Memuat log sistem...</p>
 		{:else if !data || data.items.length === 0}
-			<p class="text-xs text-[#6B7280] py-8 text-center">
+			<p class="text-xs text-[#6B726D] py-8 text-center">
 				Belum ada catatan log sistem yang cocok dengan filter ini.
 			</p>
 		{:else}
 			<table class="w-full text-left border-collapse">
 				<thead>
-					<tr class="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px] font-semibold text-[#6B7280] uppercase">
+					<tr class="bg-[#F7F8F6] border-b border-[#E4E6E2] text-[11px] font-semibold text-[#6B726D] uppercase">
 						<th class="px-4 py-2.5">Waktu</th>
 						<th class="px-4 py-2.5">Level</th>
 						<th class="px-4 py-2.5">Komponen</th>
@@ -233,10 +233,10 @@
 						<th class="px-4 py-2.5 text-right">Metadata</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-[#F3F4F6] text-xs">
+				<tbody class="divide-y divide-[#F4F5F3] text-xs">
 					{#each data.items as log (log.id)}
-						<tr class="hover:bg-[#FAFAFA]">
-							<td class="px-4 py-2.5 whitespace-nowrap text-[#6B7280] font-mono text-[11px]">
+						<tr class="hover:bg-[#F7F8F6]">
+							<td class="px-4 py-2.5 whitespace-nowrap text-[#6B726D] font-mono text-[11px]">
 								{formatTime(log.createdAt)}
 							</td>
 							<td class="px-4 py-2.5 whitespace-nowrap">
@@ -249,26 +249,26 @@
 							</td>
 							<td class="px-4 py-2.5 max-w-md">
 								<p class="text-[#111827] break-words">{log.message}</p>
-								<p class="text-[10px] font-mono text-[#6B7280] mt-0.5">{log.code}</p>
+								<p class="text-[10px] font-mono text-[#6B726D] mt-0.5">{log.code}</p>
 							</td>
 							<td class="px-4 py-2.5 text-right whitespace-nowrap">
 								{#if Object.keys(log.metadata || {}).length > 0}
 									<button
 										type="button"
 										onclick={() => (expandedId = expandedId === log.id ? null : log.id)}
-										class="text-[11px] font-medium text-[#0E6B2B] hover:underline cursor-pointer"
+										class="text-[11px] font-medium text-[#1B4332] hover:underline cursor-pointer"
 									>
 										{expandedId === log.id ? 'Tutup JSON' : 'Lihat JSON'}
 									</button>
 								{:else}
-									<span class="text-[#9CA3AF]">-</span>
+									<span class="text-[#8A918C]">-</span>
 								{/if}
 							</td>
 						</tr>
 						{#if expandedId === log.id}
-							<tr class="bg-[#F9FAFB]">
+							<tr class="bg-[#F7F8F6]">
 								<td colspan="5" class="px-4 py-2.5">
-									<pre class="text-[11px] font-mono text-[#374151] bg-white border border-[#E5E7EB] rounded-lg p-3 overflow-x-auto">{JSON.stringify(log.metadata, null, 2)}</pre>
+									<pre class="text-[11px] font-mono text-[#374151] bg-white border border-[#E4E6E2] rounded-lg p-3 overflow-x-auto">{JSON.stringify(log.metadata, null, 2)}</pre>
 								</td>
 							</tr>
 						{/if}

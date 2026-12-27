@@ -77,7 +77,7 @@
 					models = [];
 					if (nextId) handleDiscover(nextId);
 				}}
-				class="flex-1 rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#111111] focus:border-[#0E6B2B] focus:outline-hidden"
+				class="flex-1 rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#1F2421] focus:border-[#1B4332] focus:outline-hidden"
 			>
 				<option value="">{emptyOptionLabel}</option>
 				{#each providers as p}
@@ -88,7 +88,7 @@
 				type="button"
 				disabled={!providerId || discovering}
 				onclick={() => handleDiscover()}
-				class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#D1D5DB] bg-[#FAFAFA] hover:bg-[#F3F4F6] text-xs font-inter font-medium text-[#374151] cursor-pointer disabled:opacity-50 shrink-0"
+				class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#D1D5DB] bg-[#F7F8F6] hover:bg-[#F4F5F3] text-xs font-inter font-medium text-[#374151] cursor-pointer disabled:opacity-50 shrink-0"
 			>
 				<svg
 					class="w-3.5 h-3.5 {discovering ? 'animate-spin' : ''}"
@@ -119,7 +119,7 @@
 			value={modelId}
 			oninput={(e) => onModelChange((e.currentTarget as HTMLInputElement).value)}
 			{placeholder}
-			class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#111111] focus:border-[#0E6B2B] focus:outline-hidden"
+			class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs sm:text-sm font-inter text-[#1F2421] focus:border-[#1B4332] focus:outline-hidden"
 		/>
 		<datalist id="{idPrefix}-discovered-models">
 			{#each models as m}

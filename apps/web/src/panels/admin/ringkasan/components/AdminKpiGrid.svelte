@@ -33,7 +33,7 @@
 	>
 		<div class="space-y-3">
 		<div class="flex items-center justify-between gap-2">
-			<span class="text-xs font-inter font-medium text-[#6B7280]">Total Owner &amp; Paket</span>
+			<span class="text-xs font-inter font-medium text-[#6B726D]">Total Owner &amp; Paket</span>
 			<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#E9EFEA] text-[#1B4332] shrink-0">
 				+{data?.stats.newOwnersInPeriod ?? 0} baru
 			</span>
@@ -42,12 +42,12 @@
 			<div class="h-8 w-24 rounded-lg bg-neutral-100 animate-pulse"></div>
 		{:else}
 			<div class="flex items-baseline gap-2">
-				<span class="text-3xl font-intel font-semibold text-[#111111]">{data?.stats.owners ?? 0}</span>
-				<span class="text-xs font-inter text-[#6B7280]">tenant ({data?.stats.users ?? 0} akun)</span>
+				<span class="text-3xl font-inter font-semibold text-[#1F2421] tabular-nums">{data?.stats.owners ?? 0}</span>
+				<span class="text-xs font-inter text-[#6B726D]">tenant ({data?.stats.users ?? 0} akun)</span>
 			</div>
 			<div class="text-xs font-inter text-[#4B5563] flex flex-wrap gap-x-3 gap-y-1">
 				<span class="text-[#1B4332] font-medium">{data?.stats.activeOwners ?? 0} aktif</span>
-				<span class={(data?.stats.suspendedOwners ?? 0) > 0 ? 'text-red-600 font-medium' : 'text-[#9CA3AF]'}>
+				<span class={(data?.stats.suspendedOwners ?? 0) > 0 ? 'text-red-600 font-medium' : 'text-[#8A918C]'}>
 					{data?.stats.suspendedOwners ?? 0} ditangguhkan
 				</span>
 			</div>
@@ -68,7 +68,7 @@
 	>
 		<div class="space-y-3">
 		<div class="flex items-center justify-between gap-2">
-			<span class="text-xs font-inter font-medium text-[#6B7280]">Kesehatan Kanal Bot</span>
+			<span class="text-xs font-inter font-medium text-[#6B726D]">Kesehatan Kanal Bot</span>
 			<span class="px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 {disconnectedChannels === 0 ? 'bg-[#E9EFEA] text-[#1B4332]' : 'bg-amber-100 text-amber-800'}">
 				{disconnectedChannels === 0 ? 'Semua Terhubung' : `${disconnectedChannels} putus`}
 			</span>
@@ -77,25 +77,25 @@
 			<div class="h-8 w-24 rounded-lg bg-neutral-100 animate-pulse"></div>
 		{:else}
 			<div class="flex items-baseline gap-2">
-				<span class="text-3xl font-intel font-semibold text-[#111111]">{connectedChannels}</span>
-				<span class="text-xs font-inter text-[#6B7280]">/ {totalChannels} kanal terhubung</span>
+				<span class="text-3xl font-inter font-semibold text-[#1F2421] tabular-nums">{connectedChannels}</span>
+				<span class="text-xs font-inter text-[#6B726D]">/ {totalChannels} kanal terhubung</span>
 			</div>
 			<div class="space-y-1 text-xs font-inter text-[#4B5563]">
 				<div class="flex items-center justify-between">
 					<span>WhatsApp</span>
-					<span class="font-medium text-[#111111]">
+					<span class="font-medium text-[#1F2421]">
 						{data?.channels.whatsappConnected ?? 0} / {data?.channels.whatsappTotal ?? 0} aktif
 					</span>
 				</div>
 				<div class="flex items-center justify-between">
 					<span>Telegram</span>
-					<span class="font-medium text-[#111111]">
+					<span class="font-medium text-[#1F2421]">
 						{data?.channels.telegramConnected ?? 0} / {data?.channels.telegramTotal ?? 0} aktif
 					</span>
 				</div>
 			</div>
-			<div class="pt-2 border-t border-[#E8EAE6] text-[11px] font-inter text-[#6B7280]">
-				Onboarding selesai: <strong class="text-[#111111]">{data?.stats.onboardingCompletedOwners ?? 0}/{data?.stats.owners ?? 0}</strong> tenant
+			<div class="pt-2 border-t border-[#E8EAE6] text-[11px] font-inter text-[#6B726D]">
+				Onboarding selesai: <strong class="text-[#1F2421]">{data?.stats.onboardingCompletedOwners ?? 0}/{data?.stats.owners ?? 0}</strong> tenant
 			</div>
 		{/if}
 		</div>
@@ -109,7 +109,7 @@
 	>
 		<div class="space-y-3">
 		<div class="flex items-center justify-between gap-2">
-			<span class="text-xs font-inter font-medium text-[#6B7280]">Beban &amp; Biaya AI</span>
+			<span class="text-xs font-inter font-medium text-[#6B726D]">Beban &amp; Biaya AI</span>
 			<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-sky-700 shrink-0">
 				{formatCompactNumber(data?.ai.totalTokens ?? 0)} token
 			</span>
@@ -118,13 +118,13 @@
 			<div class="h-8 w-28 rounded-lg bg-neutral-100 animate-pulse"></div>
 		{:else}
 			<div class="flex items-baseline gap-2">
-				<span class="text-3xl font-intel font-semibold text-[#111111]">{formatCompactNumber(data?.ai.requestsCount ?? 0)}</span>
-				<span class="text-xs font-inter text-[#6B7280]">request ({data?.ai.avgLatencyMs ?? 0} ms)</span>
+				<span class="text-3xl font-inter font-semibold text-[#1F2421] tabular-nums">{formatCompactNumber(data?.ai.requestsCount ?? 0)}</span>
+				<span class="text-xs font-inter text-[#6B726D]">request ({data?.ai.avgLatencyMs ?? 0} ms)</span>
 			</div>
 			<div class="space-y-1 text-xs font-inter">
 				<div class="flex items-center justify-between text-[#4B5563]">
 					<span>Modal Provider</span>
-					<span class="font-medium text-[#111111]">{formatUsd(data?.ai.providerCostUsd ?? 0)} ({formatIdr(providerIdr)})</span>
+					<span class="font-medium text-[#1F2421]">{formatUsd(data?.ai.providerCostUsd ?? 0)} ({formatIdr(providerIdr)})</span>
 				</div>
 				<div class="flex items-center justify-between text-[#4B5563]">
 					<span>Kredit Tertagih</span>
@@ -132,7 +132,7 @@
 				</div>
 			</div>
 			<div class="pt-2 border-t border-[#E8EAE6] flex items-center justify-between text-[11px] font-inter">
-				<span class="text-[#6B7280]">Estimasi Margin</span>
+				<span class="text-[#6B726D]">Estimasi Margin</span>
 				<span class={(data?.ai.marginUsd ?? 0) >= 0 ? 'font-semibold text-[#1B4332]' : 'font-semibold text-red-600'}>
 					{formatUsd(data?.ai.marginUsd ?? 0)} ({formatIdr(marginIdr)})
 				</span>
@@ -149,7 +149,7 @@
 	>
 		<div class="space-y-3">
 		<div class="flex items-center justify-between gap-2">
-			<span class="text-xs font-inter font-medium text-[#6B7280]">Insiden &amp; Alert</span>
+			<span class="text-xs font-inter font-medium text-[#6B726D]">Insiden &amp; Alert</span>
 			{#if (data?.health.criticalAlertsCount ?? 0) > 0}
 				<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-700">
 					{data?.health.criticalAlertsCount} critical
@@ -168,15 +168,15 @@
 			<div class="h-8 w-24 rounded-lg bg-neutral-100 animate-pulse"></div>
 		{:else}
 			<div class="flex items-baseline gap-2">
-				<span class="text-3xl font-intel font-semibold {(data?.health.openAlertsCount ?? 0) > 0 ? 'text-red-600' : 'text-[#111111]'}">
+				<span class="text-3xl font-inter font-semibold {(data?.health.openAlertsCount ?? 0) > 0 ? 'text-red-600' : 'text-[#1F2421]'}">
 					{data?.health.openAlertsCount ?? 0}
 				</span>
-				<span class="text-xs font-inter text-[#6B7280]">alert open</span>
+				<span class="text-xs font-inter text-[#6B726D]">alert open</span>
 			</div>
 			<div class="space-y-1 text-xs font-inter text-[#4B5563]">
 				<div class="flex items-center justify-between">
 					<span>Error/Fatal (24j)</span>
-					<span class="font-medium {(data?.health.errors24hTotal ?? 0) > 0 ? 'text-red-600' : 'text-[#111111]'}">
+					<span class="font-medium {(data?.health.errors24hTotal ?? 0) > 0 ? 'text-red-600' : 'text-[#1F2421]'}">
 						{data?.health.errors24hTotal ?? 0}
 					</span>
 				</div>
