@@ -48,18 +48,18 @@
 	}
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5 shadow-xs flex flex-col justify-between">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-5 flex flex-col justify-between">
 	<div class="flex items-start justify-between gap-2">
 		<div class="space-y-1">
-			<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+			<h2 class="text-base font-inter font-semibold text-[#1F2421]">
 				Arus kas minggu ini
 			</h2>
-			<p class="text-xs font-inter text-[#6B7280]">
+			<p class="text-xs font-inter text-[#6B726D]">
 				{summary?.periodLabel || 'Senin–Minggu berjalan'}
 			</p>
 		</div>
 		{#if summary}
-			<span class="text-[11px] font-intel font-medium px-2.5 py-0.5 rounded-full {summary.surplus >= 0 ? 'bg-[#E8F9E6] text-[#0E6B2B]' : 'bg-[#FEF2F2] text-[#DC2626]'}">
+			<span class="text-[11px] font-inter font-medium px-2.5 py-0.5 rounded-full {summary.surplus >= 0 ? 'bg-[#EAEFE9] text-[#1D5E37]' : 'bg-[#FEF2F2] text-[#B91C1C]'}">
 				{summary.surplus >= 0 ? 'Surplus' : 'Defisit'}
 			</span>
 		{/if}
@@ -78,11 +78,11 @@
 		</div>
 
 		<div class="space-y-2 pt-1">
-			<div class="h-24 w-full flex items-end justify-between gap-2 px-1 border-b border-[#E5E7EB]">
+			<div class="h-24 w-full flex items-end justify-between gap-2 px-1 border-b border-[#E5E5DF]">
 				{#each days as d (d.dayCode)}
 					<div class="flex-1 h-full flex flex-col justify-end items-center">
 						<div
-							class="w-full max-w-[26px] rounded-t-sm transition-all duration-300 {d.income > 0 ? 'bg-[#5FD068]' : d.expense > 0 ? 'bg-[#FCA5A5]' : 'bg-[#E5E7EB]'}"
+							class="w-full max-w-[26px] rounded-t-md transition-all duration-300 {d.income > 0 ? 'bg-[#5E9375]' : d.expense > 0 ? 'bg-[#E5A3A3]' : 'bg-[#E5E5DF]'}"
 							style="height: {getBarHeight(d.income > 0 ? d.income : d.expense)};"
 							title="{d.dayCode}: Masuk {formatRupiah(d.income)} · Keluar {formatRupiah(d.expense)}"
 						></div>
@@ -108,9 +108,13 @@
 		<button
 			type="button"
 			onclick={onViewFinance}
-			class="px-4 py-2 text-xs sm:text-sm font-intel font-medium text-[#111111] bg-white border border-[#111111] rounded-xl hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+			class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-inter font-medium text-[#1F2421] bg-white border border-[#DCDCD5] rounded-xl hover:bg-[#F1F1EB] transition-colors cursor-pointer"
 		>
-			Lihat Keuangan
+			<span>Lihat Keuangan</span>
+			<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<line x1="5" y1="12" x2="19" y2="12" />
+				<polyline points="12 5 19 12 12 19" />
+			</svg>
 		</button>
 	</div>
 </div>

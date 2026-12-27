@@ -18,13 +18,13 @@
 	const moderationToday = $derived(queue?.todayModerationCount ?? 0);
 </script>
 
-<div class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-4 shadow-xs">
-	<h2 class="text-base sm:text-lg font-intel font-medium text-[#111111]">
+<div class="bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 sm:p-6 space-y-4">
+	<h2 class="text-base font-inter font-semibold text-[#1F2421]">
 		Perlu tindak lanjut
 	</h2>
 
 	<div class="space-y-2.5 text-xs font-inter">
-		<div class="p-3 rounded-xl border flex items-center justify-between gap-2 {pendingBookings > 0 ? 'bg-amber-50 border-amber-200' : 'bg-[#F9FAFB] border-[#E5E7EB]'}">
+		<div class="p-3 rounded-xl border flex items-center justify-between gap-2 {pendingBookings > 0 ? 'bg-amber-50 border-amber-200' : 'bg-white border-[#E5E5DF]'}">
 			<div>
 				<div class="font-medium {pendingBookings > 0 ? 'text-amber-900' : 'text-[#111111]'}">
 					{pendingBookings} pengajuan reservasi pending
@@ -42,7 +42,7 @@
 			</button>
 		</div>
 
-		<div class="p-3 rounded-xl border flex items-center justify-between gap-2 {unresolvedKb > 0 ? 'bg-amber-50 border-amber-200' : 'bg-[#F9FAFB] border-[#E5E7EB]'}">
+		<div class="p-3 rounded-xl border flex items-center justify-between gap-2 {unresolvedKb > 0 ? 'bg-amber-50 border-amber-200' : 'bg-white border-[#E5E5DF]'}">
 			<div>
 				<div class="font-medium {unresolvedKb > 0 ? 'text-amber-900' : 'text-[#111111]'}">
 					{unresolvedKb} pertanyaan belum terjawab

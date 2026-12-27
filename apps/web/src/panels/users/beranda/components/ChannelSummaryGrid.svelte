@@ -17,20 +17,20 @@
 		<button
 			type="button"
 			onclick={() => onOpenChannel?.(item.channel)}
-			class="text-left bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-2.5 shadow-xs hover:border-[#0E6B2B]/40 transition-colors cursor-pointer"
+			class="text-left bg-[#FAF9F6] rounded-2xl border border-[#E5E5DF] p-5 space-y-2.5 hover:border-[#1D5E37]/40 transition-colors cursor-pointer"
 		>
 			<div class="flex items-center justify-between gap-2 w-full">
-				<span class="text-sm font-intel font-medium text-[#111111]">
+				<span class="text-sm font-inter font-semibold text-[#1F2421]">
 					{item.name}
 				</span>
 				{#if item.status === 'connected'}
-					<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#E8F9E6] text-[#0E6B2B] border border-[#C6F0C2]">
-						<span class="w-1.5 h-1.5 rounded-full bg-[#1ED10E]"></span>
+					<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-inter font-medium bg-[#EAEFE9] text-[#1D5E37] border border-[#D1E0D3]">
+						<span class="w-1.5 h-1.5 rounded-full bg-[#1D5E37]"></span>
 						Terhubung
 					</span>
 				{:else}
-					<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-intel font-medium bg-[#FEF2F2] text-[#EF4444] border border-[#FCA5A5]">
-						<span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>
+					<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-inter font-medium bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+						<span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>
 						Terputus
 					</span>
 				{/if}
