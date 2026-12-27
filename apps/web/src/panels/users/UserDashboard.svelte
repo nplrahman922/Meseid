@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import UserSidebar from '../../components/UserSidebar.svelte';
 	import UserNavbar from '../../components/UserNavbar.svelte';
+	import CommandQuickJumpModal from '../../components/CommandQuickJumpModal.svelte';
 	import EmptyState501 from '../../components/EmptyState501.svelte';
 	import BotUnconfiguredBanner from './components/BotUnconfiguredBanner.svelte';
 	import OwnerSuspendedScreen from './components/OwnerSuspendedScreen.svelte';
@@ -169,7 +170,7 @@
 	});
 
 	let currentLabel = $derived(tabLabels[activeTab] || 'Beranda');
-	let breadcrumbText = $derived(`Owner · ${currentLabel}`);
+	let breadcrumbText = $derived(`Owner / ${currentLabel}`);
 
 	let computedBusinessName = $derived(
 		propBusinessName || $authState.owner?.business_name || 'Bisnis Saya'
@@ -204,6 +205,16 @@
 	}
 
 	let isHelpModalOpen = $state(false);
+	let isQuickJumpOpen = $state(false);
+
+	function handleGlobalKeydown(e: KeyboardEvent) {
+		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+			e.preventDefault();
+			isQuickJumpOpen = !isQuickJumpOpen;
+		} else if (e.key === 'Escape' && isQuickJumpOpen) {
+			isQuickJumpOpen = false;
+		}
+	}
 
 	function handleHelpClick() {
 		isHelpModalOpen = true;
@@ -225,17 +236,18 @@
 	}
 </script>
 
+<svelte:window onkeydown={handleGlobalKeydown} />
+
 <svelte:head>
 	<title>Meseid Dashboard — {currentLabel}</title>
 </svelte:head>
 
 {#if !isAuthorized}
-	<!-- Minimalist loading state while verifying owner authentication -->
-	<div class="min-h-screen w-full flex flex-col items-center justify-center bg-[#FAFAFA] text-[#0E6B2B]">
+	<div class="min-h-screen w-full flex flex-col items-center justify-center bg-[#F3F3EE] text-[#1D5E37]">
 		<div class="flex flex-col items-center gap-4">
 			<img src="/panel/logo_horizontal.svg" alt="Meseid" class="h-9 w-auto animate-pulse" />
-			<div class="flex items-center gap-2 text-sm text-[#4B5563] font-inter">
-				<svg class="w-4 h-4 animate-spin text-[#0E6B2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+			<div class="flex items-center gap-2 text-xs text-[#6B726D] font-inter">
+				<svg class="w-4 h-4 animate-spin text-[#1D5E37]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
 				</svg>
 				<span>Memverifikasi akses...</span>
@@ -249,37 +261,36 @@
 		onLogout={handleLogout}
 	/>
 {:else}
-	<div class="min-h-screen w-full flex bg-[#FAFAFA] text-[#111111]">
-		<!-- Reusable Desktop & Mobile Sidebar -->
-		<UserSidebar
-			{activeTab}
-			businessName={computedBusinessName}
-			{businessRole}
-			userName={computedUserName}
-			{userRole}
-			{isPro}
-			isOpen={isMobileSidebarOpen}
-			onSelectTab={handleSelectTab}
-			onClose={closeMobileSidebar}
-			onLogout={handleLogout}
-		/>
-
-		<!-- Main Workspace Area -->
-		<div class="flex-1 flex flex-col min-w-0 min-h-screen">
-			<!-- Reusable Top Navbar -->
-			<UserNavbar
-				breadcrumb={breadcrumbText}
-				dateText={currentDateTime}
+	<!-- Warm Paper Shell v2 -->
+	<div class="h-screen w-full bg-[#F3F3EE] p-0 sm:p-2.5 lg:p-3.5 flex overflow-hidden text-[#1F2421]">
+		<div class="flex-1 min-w-0 flex bg-white sm:rounded-2xl sm:border sm:border-[#E5E5DF] shadow-[0_2px_12px_rgba(31,36,33,0.04)] overflow-hidden">
+			<UserSidebar
+				{activeTab}
+				businessName={computedBusinessName}
+				{businessRole}
+				userName={computedUserName}
+				{userRole}
 				{isPro}
-				isCopilotOpen={$copilotDrawerOpen}
-				onToggleSidebar={toggleMobileSidebar}
-				onToggleCopilot={toggleCopilotDrawer}
-				onHelpClick={handleHelpClick}
-				onRefresh={handleManualRefresh}
+				isOpen={isMobileSidebarOpen}
+				onSelectTab={handleSelectTab}
+				onClose={closeMobileSidebar}
+				onLogout={handleLogout}
 			/>
 
-			<!-- Canvas / Page Content -->
-			<main class="flex-1 p-4 sm:p-6 md:p-8 bg-[#FAFAFA] overflow-y-auto">
+			<div class="flex-1 flex flex-col min-w-0 min-h-0">
+				<UserNavbar
+					breadcrumb={breadcrumbText}
+					dateText={currentDateTime}
+					{isPro}
+					isCopilotOpen={$copilotDrawerOpen}
+					onToggleSidebar={toggleMobileSidebar}
+					onToggleCopilot={toggleCopilotDrawer}
+					onOpenSearch={() => (isQuickJumpOpen = true)}
+					onHelpClick={handleHelpClick}
+					onRefresh={handleManualRefresh}
+				/>
+
+				<main class="flex-1 min-h-0 p-4 sm:p-6 md:p-7 bg-white overflow-y-auto">
 				<!-- Warning Banner: Bot Belum Dikonfigurasi -->
 				{#if isBotUnconfigured && !isBannerDismissed}
 					<div class="w-full max-w-5xl mx-auto mb-6 animate-in fade-in duration-200">
@@ -341,7 +352,15 @@
 			{isPro}
 			onUpgradePro={() => handleSelectTab('langganan')}
 		/>
+		</div>
 	</div>
+
+	<CommandQuickJumpModal
+		open={isQuickJumpOpen}
+		{isPro}
+		onSelectTab={handleSelectTab}
+		onClose={() => (isQuickJumpOpen = false)}
+	/>
 
 	<HelpCenterModal
 		isOpen={isHelpModalOpen}
