@@ -16,6 +16,11 @@ import { upsertKanalAccessRuleTool } from "./kanal/upsert-access-rule.tool";
 import { updateGlobalAccessTool } from "./kanal/update-global-access.tool";
 import { listAvailableBotModelsTool } from "./ai-model/list-available-models.tool";
 import { updateBotModelTool } from "./ai-model/update-bot-model.tool";
+import { listFollowupLeadsTool } from "./followup/list-followup-leads.tool";
+import { getFollowupConfigTool } from "./followup/get-followup-config.tool";
+import { updateFollowupConfigTool } from "./followup/update-followup-config.tool";
+import { approveFollowupLeadTool } from "./followup/approve-followup-lead.tool";
+import { dismissFollowupLeadTool } from "./followup/dismiss-followup-lead.tool";
 
 const ALL_COPILOT_TOOLS: CopilotToolDefinition[] = [
   listKbTool,
@@ -35,6 +40,11 @@ const ALL_COPILOT_TOOLS: CopilotToolDefinition[] = [
   updateGlobalAccessTool,
   listAvailableBotModelsTool,
   updateBotModelTool,
+  listFollowupLeadsTool,
+  getFollowupConfigTool,
+  updateFollowupConfigTool,
+  approveFollowupLeadTool,
+  dismissFollowupLeadTool,
 ];
 
 const TOOL_MAP = new Map<string, CopilotToolDefinition>(

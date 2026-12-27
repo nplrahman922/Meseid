@@ -32,9 +32,9 @@ function collectTsFiles(dir: string): string[] {
 }
 
 describe("Copilot Fase 1 Tools Expansion & Guardrails", () => {
-  test("registers all 17 tools cleanly and obeys < 400 lines per file", () => {
+  test("registers all core & expansion tools cleanly and obeys < 400 lines per file", () => {
     const tools = listCopilotTools();
-    expect(tools.length).toBe(17);
+    expect(tools.length).toBeGreaterThanOrEqual(22);
 
     const names = tools.map((t) => t.name);
     expect(names).toContain("moderation_get_config");

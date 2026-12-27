@@ -25,6 +25,7 @@ function resolveOwnerDomainsFromPath(pathname: string): OwnerRealtimeDomain[] {
   if (pathname.startsWith("/api/owner/kb")) return ["kb", "beranda"];
   if (pathname.startsWith("/api/owner/personalisasi")) return ["persona"];
   if (pathname.startsWith("/api/owner/jam-operasional")) return ["jam-operasional", "beranda"];
+  if (pathname.startsWith("/api/owner/followup")) return ["followup", "beranda"];
   if (pathname.startsWith("/api/owner/kanal") || pathname.startsWith("/api/bot/")) {
     return ["kanal", "beranda"];
   }

@@ -22,6 +22,8 @@ import { ReplyFinalizer } from "./pipeline/reply-finalizer";
 import { FinanceChatOrchestrator } from "./pipeline/finance-chat.orchestrator";
 import { ScheduleCustomerBookingExecutor } from "./pipeline/schedule-customer-booking.executor";
 import { tryProcessOwnerScheduleFastPath } from "./pipeline/schedule-owner-fastpath.helper";
+import { tryProcessOwnerFollowupFastPath } from "./pipeline/followup-owner-fastpath.helper";
+import { cancelPendingFollowupsOnCustomerReplyAction } from "../owner/followup/actions/cancel-pending-on-customer-reply.action";
 import { aiAdapter } from "../../adapters/ai";
 
 const chatLogger = createModuleLogger("chat-service");
@@ -200,6 +202,22 @@ export class ChatService {
       }
 
       if (hasAssistantAccess) {
+        const ownerFollowupFast = await tryProcessOwnerFollowupFastPath({
+          owner,
+          channel: payload.channel,
+          userMessage: callbackText || cleanScheduleMessage,
+        });
+        if (ownerFollowupFast.handled && ownerFollowupFast.replyText) {
+          const styledReply = aiAdapter.styleChatReply(ownerFollowupFast.replyText, payload.channel);
+          await ChatPersister.persistInboundSuccess(payload, owner, styledReply, {
+            isOwner: isVerifiedOwnerSender,
+            persona,
+            summary: "Keputusan cepat prospek follow-up owner",
+            intent: "followup",
+          });
+          return { status: "success", reply_text: styledReply };
+        }
+
         const ownerScheduleFast = await tryProcessOwnerScheduleFastPath({
           owner,
           userMessage: cleanScheduleMessage,
@@ -226,6 +244,13 @@ export class ChatService {
           return { status: "success", reply_text: styledReply };
         }
       } else {
+        if (!isGroup && payload.sender_id) {
+          void cancelPendingFollowupsOnCustomerReplyAction({
+            ownerId: owner.owner_id,
+            channel: payload.channel,
+            customerSenderId: payload.sender_id,
+          });
+        }
         const customerBookingFast = await ScheduleCustomerBookingExecutor.tryProcessPendingFastPath({
           owner,
           payload,
