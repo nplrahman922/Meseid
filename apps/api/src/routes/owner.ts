@@ -42,6 +42,7 @@ import {
   updateJamOperasionalController,
   jadwalRoutes,
   berandaRoutes,
+  followupRoutes,
 } from "../modules/owner";
 import { dokumenRoutes } from "../modules/documents";
 import { keuanganRoutes } from "../modules/finance";
@@ -381,4 +382,5 @@ export const ownerRoutes = new Elysia()
   // 11. Asisten Copilot AI Sidebar & Meseid MCP Token Management (Khusus Pro)
   // ==========================================
   .use(copilotRoutes)
-  .use(ownerMcpRoutes);
+  .use(ownerMcpRoutes)
+  .use(followupRoutes);

@@ -6,6 +6,7 @@ import { redactSecrets } from "./lib/security-sanitize";
 import { enqueueSystemLogToDb } from "./logs/db-log-sink";
 import { startAiModelSyncScheduler } from "./lib/scheduler";
 import { startScheduleReminderScheduler } from "./lib/schedule-reminder.scheduler";
+import { startProactiveFollowupScheduler } from "./lib/proactive-followup.scheduler";
 import { startFxRateSyncScheduler } from "./modules/fx";
 
 export const app = new Elysia()
@@ -72,6 +73,7 @@ if (import.meta.main) {
   });
   startAiModelSyncScheduler(24);
   startScheduleReminderScheduler(30, 5);
+  startProactiveFollowupScheduler(15, 60);
   startFxRateSyncScheduler(2);
 }
 

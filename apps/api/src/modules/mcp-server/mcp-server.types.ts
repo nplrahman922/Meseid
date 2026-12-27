@@ -4,13 +4,14 @@ import type { OwnerRealtimeDomain } from "../realtime";
 
 export type McpExecutionMode = "direct_with_undo" | "review_first";
 
-export type McpAllowedDomain = "kb" | "persona" | "jam-operasional" | "kanal";
+export type McpAllowedDomain = "kb" | "persona" | "jam-operasional" | "kanal" | "followup";
 
 export const ALL_MCP_DOMAINS: McpAllowedDomain[] = [
   "kb",
   "persona",
   "jam-operasional",
   "kanal",
+  "followup",
 ];
 
 export const MCP_PROTOCOL_VERSION = "2025-03-26";

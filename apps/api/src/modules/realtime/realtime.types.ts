@@ -4,6 +4,7 @@ export type OwnerRealtimeDomain =
   | "kb"
   | "persona"
   | "jam-operasional"
+  | "followup"
   | "keuangan"
   | "dokumen"
   | "jadwal"

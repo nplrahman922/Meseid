@@ -13,3 +13,4 @@ export * from "./kanal";
 export * from "./jam-operasional";
 export * from "./jadwal";
 export * from "./beranda";
+export * from "./followup";
