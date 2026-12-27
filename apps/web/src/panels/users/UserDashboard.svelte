@@ -14,6 +14,7 @@
 	import KnowledgeBaseRoot from './knowledge-base/KnowledgeBaseRoot.svelte';
 	import PersonaBotRoot from './persona-bot/PersonaBotRoot.svelte';
 	import JamOperasionalRoot from './jam-operasional/JamOperasionalRoot.svelte';
+	import FollowupRoot from './followup/FollowupRoot.svelte';
 	import KeuanganRoot from './keuangan/KeuanganRoot.svelte';
 	import DokumenRoot from './dokumen/DokumenRoot.svelte';
 	import JadwalRoot from './jadwal/JadwalRoot.svelte';
@@ -150,6 +151,7 @@
 		'knowledge-base': 'Knowledge Base',
 		'persona-bot': 'Persona Bot',
 		'jam-operasional': 'Jam Operasional',
+		prospek: 'Prospek & Follow-Up',
 		keuangan: 'Keuangan',
 		dokumen: 'Dokumen',
 		jadwal: 'Jadwal',
@@ -299,76 +301,29 @@
 				{/if}
 
 				{#if activeTab === 'beranda'}
-					<BerandaRoot
-						businessName={computedBusinessName}
-						userName={computedUserName}
-						role={userRole}
-						dateText={currentDateTime}
-						onNavigateTab={handleSelectTab}
-					/>
+					<BerandaRoot businessName={computedBusinessName} userName={computedUserName} role={userRole} dateText={currentDateTime} onNavigateTab={handleSelectTab} />
 				{:else if activeTab === 'kanal'}
-					<KanalRoot
-						businessName={computedBusinessName}
-						userName={computedUserName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
+					<KanalRoot businessName={computedBusinessName} userName={computedUserName} role={userRole} dateText={currentDateTime} />
 				{:else if activeTab === 'knowledge-base'}
-					<KnowledgeBaseRoot
-						businessName={computedBusinessName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
+					<KnowledgeBaseRoot businessName={computedBusinessName} role={userRole} dateText={currentDateTime} />
 				{:else if activeTab === 'persona-bot'}
-					<PersonaBotRoot
-						businessName={computedBusinessName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
+					<PersonaBotRoot businessName={computedBusinessName} role={userRole} dateText={currentDateTime} />
 				{:else if activeTab === 'jam-operasional'}
-					<JamOperasionalRoot
-						businessName={computedBusinessName}
-						userName={computedUserName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
-				{:else if (activeTab === 'keuangan' || activeTab === 'dokumen') && !isPro}
-					<ProFeatureLockScreen
-						feature={activeTab}
-						onUpgrade={() => handleSelectTab('langganan')}
-						onBack={() => handleSelectTab('beranda')}
-					/>
+					<JamOperasionalRoot businessName={computedBusinessName} userName={computedUserName} role={userRole} dateText={currentDateTime} />
+				{:else if (activeTab === 'keuangan' || activeTab === 'dokumen' || activeTab === 'prospek') && !isPro}
+					<ProFeatureLockScreen feature={activeTab} onUpgrade={() => handleSelectTab('langganan')} onBack={() => handleSelectTab('beranda')} />
+				{:else if activeTab === 'prospek'}
+					<FollowupRoot />
 				{:else if activeTab === 'keuangan'}
-					<KeuanganRoot
-						businessName={computedBusinessName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
+					<KeuanganRoot businessName={computedBusinessName} role={userRole} dateText={currentDateTime} />
 				{:else if activeTab === 'dokumen'}
-					<DokumenRoot
-						businessName={computedBusinessName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
+					<DokumenRoot businessName={computedBusinessName} role={userRole} dateText={currentDateTime} />
 				{:else if activeTab === 'jadwal'}
-					<JadwalRoot
-						businessName={computedBusinessName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
+					<JadwalRoot businessName={computedBusinessName} role={userRole} dateText={currentDateTime} />
 				{:else if activeTab === 'langganan'}
-					<LanggananRoot
-						businessName={computedBusinessName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
+					<LanggananRoot businessName={computedBusinessName} role={userRole} dateText={currentDateTime} />
 				{:else if activeTab === 'pengaturan'}
-					<PengaturanRoot
-						businessName={computedBusinessName}
-						userName={computedUserName}
-						role={userRole}
-						dateText={currentDateTime}
-					/>
+					<PengaturanRoot businessName={computedBusinessName} userName={computedUserName} role={userRole} dateText={currentDateTime} />
 				{:else}
 					<div class="h-full min-h-[60vh] flex items-center justify-center">
 						<EmptyState501

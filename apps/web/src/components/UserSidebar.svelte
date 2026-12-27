@@ -39,6 +39,7 @@
 		{ id: 'knowledge-base', label: 'Knowledge Base', icon: '/panel/knowlede-base.svg' },
 		{ id: 'persona-bot', label: 'Persona Bot', icon: '/panel/persona-bot.svg' },
 		{ id: 'jam-operasional', label: 'Jam Operasional', icon: '/panel/jam-operasional.svg' },
+		{ id: 'prospek', label: 'Prospek & Follow-Up', icon: '/panel/kanal.svg', proOnly: true },
 		{ id: 'keuangan', label: 'Keuangan', icon: '/panel/keuangan.svg', proOnly: true }
 	];
 
