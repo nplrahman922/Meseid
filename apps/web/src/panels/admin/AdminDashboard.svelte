@@ -104,15 +104,6 @@
 		bumpAllAdminDomains(true);
 	}
 
-	let helpNotice = $state<string | null>(null);
-
-	function handleHelpClick() {
-		helpNotice = 'Pusat Bantuan Admin Meseid: Dokumentasi operasional dan pelaporan kendala.';
-		setTimeout(() => {
-			if (helpNotice?.includes('Pusat Bantuan Admin')) helpNotice = null;
-		}, 5000);
-	}
-
 	async function handleLogout() {
 		if (onLogout) {
 			onLogout();
@@ -168,7 +159,6 @@
 						adminName={navbarAdminLabel}
 						dateText={currentDateTime}
 						onRefresh={handleRefresh}
-						onHelpClick={handleHelpClick}
 						onToggleSidebar={toggleMobileSidebar}
 					/>
 
@@ -195,20 +185,5 @@
 			</div>
 		</div>
 	</div>
-
-	{#if helpNotice}
-		<div class="fixed bottom-6 right-6 z-50 max-w-sm flex items-start justify-between gap-3 px-4 py-3 bg-white border border-[#D5E2D9] text-[#1B4332] text-xs font-inter rounded-xl shadow-lg">
-			<span>{helpNotice}</span>
-			<button
-				type="button"
-				onclick={() => (helpNotice = null)}
-				class="p-1 rounded-lg text-[#1B4332]/70 hover:bg-[#E9EFEA] hover:text-[#1B4332] shrink-0 cursor-pointer"
-				title="Tutup bantuan"
-				aria-label="Tutup bantuan"
-			>
-				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-			</button>
-		</div>
-	{/if}
 {/if}
 

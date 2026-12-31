@@ -9,7 +9,6 @@
 		onToggleSidebar?: () => void;
 		onToggleCopilot?: () => void;
 		onOpenSearch?: () => void;
-		onHelpClick?: () => void;
 		onRefresh?: () => void;
 	}
 
@@ -21,7 +20,6 @@
 		onToggleSidebar,
 		onToggleCopilot,
 		onOpenSearch,
-		onHelpClick,
 		onRefresh
 	}: Props = $props();
 
@@ -117,19 +115,6 @@
 
 	<!-- Desktop Right Actions -->
 	<div class="hidden md:flex items-center gap-2.5 shrink-0">
-		<button
-			type="button"
-			onclick={onHelpClick}
-			class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF9F6] border border-[#E5E5DF] text-xs font-inter font-medium text-[#3D4440] transition-colors cursor-pointer"
-		>
-			<svg class="w-3.5 h-3.5 text-[#6B726D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<circle cx="12" cy="12" r="10" />
-				<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-				<line x1="12" y1="17" x2="12.01" y2="17" />
-			</svg>
-			<span>Bantuan</span>
-		</button>
-
 		{#if onRefresh}
 			<button
 				type="button"
