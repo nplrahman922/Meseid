@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="color-scheme" content="light dark" />
+		<meta name="color-scheme" content="light" />
 		<title>Meseid - Asisten Bisnis AI di WhatsApp dan Telegram</title>
 		<meta name="description" content="Meseid adalah asisten bisnis cerdas yang tinggal di WhatsApp dan Telegram. Catat transaksi, kirim struk, pantau pembukuan, dan layani pelanggan 24/7." />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
@@ -12,12 +12,15 @@
 		<script>
 			(function () {
 				try {
+					var path = window.location.pathname || '/';
+					var isDash = /^\/(dashboard|dashboard-admin|studio|keuangan|dokumen)(\/|$)/.test(path);
 					var pref = localStorage.getItem('meseid_theme') || 'system';
 					var prefersDark =
 						window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-					var isDark = pref === 'dark' || (pref === 'system' && prefersDark);
+					var isDark = isDash && (pref === 'dark' || (pref === 'system' && prefersDark));
 					document.documentElement.classList.toggle('dark', isDark);
 					document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+					document.documentElement.dataset.themeScope = isDash ? 'dashboard' : 'public';
 					document.documentElement.dataset.themePreference = pref;
 				} catch (_e) {}
 			})();
