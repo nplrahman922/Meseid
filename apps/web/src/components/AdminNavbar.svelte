@@ -6,7 +6,6 @@
 		adminName?: string;
 		dateText?: string;
 		onRefresh?: () => void;
-		onHelpClick?: () => void;
 		onToggleSidebar?: () => void;
 	}
 
@@ -15,7 +14,6 @@
 		adminName = 'System Admin',
 		dateText = '',
 		onRefresh,
-		onHelpClick,
 		onToggleSidebar
 	}: Props = $props();
 
@@ -94,20 +92,6 @@
 				<polyline points="21 3 21 9 15 9" />
 			</svg>
 			<span>Perbarui</span>
-		</button>
-
-		<button
-			type="button"
-			onclick={onHelpClick}
-			title="Bantuan operasional admin"
-			class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F4F5F3] border border-[#E2E5E1] text-xs font-inter font-medium text-[#3F4944] transition-colors cursor-pointer"
-		>
-			<svg class="w-3.5 h-3.5 text-[#6B726D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<circle cx="12" cy="12" r="10" />
-				<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-				<line x1="12" y1="17" x2="12.01" y2="17" />
-			</svg>
-			<span>Bantuan</span>
 		</button>
 
 		{#if dateText}

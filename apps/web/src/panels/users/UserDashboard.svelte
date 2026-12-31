@@ -10,7 +10,6 @@
 	import OwnerSuspendedScreen from './components/OwnerSuspendedScreen.svelte';
 	import ProFeatureLockScreen from './components/ProFeatureLockScreen.svelte';
 	import TimezoneSyncBanner from './components/TimezoneSyncBanner.svelte';
-	import HelpCenterModal from './components/HelpCenterModal.svelte';
 	import BerandaRoot from './beranda/BerandaRoot.svelte';
 	import KanalRoot from './kanal/KanalRoot.svelte';
 	import KnowledgeBaseRoot from './knowledge-base/KnowledgeBaseRoot.svelte';
@@ -206,7 +205,6 @@
 		isMobileSidebarOpen = false;
 	}
 
-	let isHelpModalOpen = $state(false);
 	let isQuickJumpOpen = $state(false);
 
 	function handleGlobalKeydown(e: KeyboardEvent) {
@@ -216,10 +214,6 @@
 		} else if (e.key === 'Escape' && isQuickJumpOpen) {
 			isQuickJumpOpen = false;
 		}
-	}
-
-	function handleHelpClick() {
-		isHelpModalOpen = true;
 	}
 
 	function handleManualRefresh() {
@@ -292,7 +286,6 @@
 					onToggleSidebar={toggleMobileSidebar}
 					onToggleCopilot={toggleCopilotDrawer}
 					onOpenSearch={() => (isQuickJumpOpen = true)}
-					onHelpClick={handleHelpClick}
 					onRefresh={handleManualRefresh}
 				/>
 
@@ -366,12 +359,6 @@
 		{isPro}
 		onSelectTab={handleSelectTab}
 		onClose={() => (isQuickJumpOpen = false)}
-	/>
-
-	<HelpCenterModal
-		isOpen={isHelpModalOpen}
-		onClose={() => (isHelpModalOpen = false)}
-		onNavigateTab={handleSelectTab}
 	/>
 {/if}
 
