@@ -1,6 +1,7 @@
 import { writable } from 'svelte/store';
 import {
 	THEME_STORAGE_KEY,
+	isDashboardThemeRoute,
 	parseThemePreference,
 	resolveThemePreference,
 	type ResolvedTheme,
@@ -17,6 +18,11 @@ function readSystemPrefersDark(): boolean {
 	return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+function readCurrentPathname(): string {
+	if (typeof window === 'undefined' || !window.location) return '/';
+	return window.location.pathname || '/';
+}
+
 function readStoredPreference(): ThemePreference {
 	if (typeof window === 'undefined') return 'system';
 	try {
@@ -28,19 +34,30 @@ function readStoredPreference(): ThemePreference {
 
 export function applyThemeToDocument(
 	preference: ThemePreference,
-	systemPrefersDark: boolean = readSystemPrefersDark()
+	systemPrefersDark: boolean = readSystemPrefersDark(),
+	pathname: string = readCurrentPathname()
 ): ResolvedTheme {
-	const next = resolveThemePreference(preference, systemPrefersDark);
-	resolvedTheme.set(next);
+	const isDashboard = isDashboardThemeRoute(pathname);
+	const desired = resolveThemePreference(preference, systemPrefersDark);
+	const effective: ResolvedTheme = isDashboard ? desired : 'light';
+	resolvedTheme.set(effective);
 
 	if (typeof document !== 'undefined') {
 		const root = document.documentElement;
-		root.classList.toggle('dark', next === 'dark');
-		root.dataset.theme = next;
+		const isDarkActive = effective === 'dark';
+		root.classList.toggle('dark', isDarkActive);
+		root.dataset.theme = effective;
+		root.dataset.themeScope = isDashboard ? 'dashboard' : 'public';
 		root.dataset.themePreference = preference;
 	}
 
-	return next;
+	return effective;
+}
+
+export function syncThemeForPath(pathname: string = readCurrentPathname()): ResolvedTheme {
+	const current = readStoredPreference();
+	themePreference.set(current);
+	return applyThemeToDocument(current, readSystemPrefersDark(), pathname);
 }
 
 export function setThemePreference(preference: ThemePreference): ResolvedTheme {
@@ -61,7 +78,7 @@ export function setThemePreference(preference: ThemePreference): ResolvedTheme {
 export function initThemeSync(): () => void {
 	const initial = readStoredPreference();
 	themePreference.set(initial);
-	applyThemeToDocument(initial);
+	applyThemeToDocument(initial, readSystemPrefersDark(), readCurrentPathname());
 
 	if (typeof window === 'undefined') {
 		return () => {};
@@ -75,7 +92,7 @@ export function initThemeSync(): () => void {
 	const handleMediaChange = (event: MediaQueryListEvent) => {
 		const current = readStoredPreference();
 		if (current === 'system') {
-			applyThemeToDocument('system', event.matches);
+			applyThemeToDocument('system', event.matches, readCurrentPathname());
 		}
 	};
 
@@ -83,7 +100,7 @@ export function initThemeSync(): () => void {
 		if (event.key !== THEME_STORAGE_KEY) return;
 		const nextPref = parseThemePreference(event.newValue);
 		themePreference.set(nextPref);
-		applyThemeToDocument(nextPref);
+		applyThemeToDocument(nextPref, readSystemPrefersDark(), readCurrentPathname());
 	};
 
 	mediaQuery?.addEventListener('change', handleMediaChange);
