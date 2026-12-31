@@ -21,12 +21,17 @@ export class TelegramMediaDownloader {
    */
   async downloadFile(
     ctx: Context,
-    fileId: string
+    fileId: string,
+    maxBytes: number = 10 * 1024 * 1024
   ): Promise<{ buffer: Buffer; filePath?: string } | undefined> {
     try {
       const fileInfo = await ctx.api.getFile(fileId);
       if (!fileInfo.file_path) {
         telegramLogger.warn(`File Telegram tidak memiliki file_path valid: ${fileId}`);
+        return undefined;
+      }
+      if (typeof fileInfo.file_size === 'number' && fileInfo.file_size > maxBytes) {
+        telegramLogger.warn(`File Telegram melebihi batas ukuran (${fileInfo.file_size} > ${maxBytes}): ${fileId}`);
         return undefined;
       }
 
@@ -44,7 +49,17 @@ export class TelegramMediaDownloader {
         return undefined;
       }
 
+      const contentLen = Number(response.headers.get('content-length') || 0);
+      if (contentLen > maxBytes) {
+        telegramLogger.warn(`Header Content-Length Telegram melebihi batas (${contentLen}): ${fileId}`);
+        return undefined;
+      }
+
       const arrayBuffer = await response.arrayBuffer();
+      if (arrayBuffer.byteLength > maxBytes) {
+        telegramLogger.warn(`Ukuran unduhan Telegram melebihi batas (${arrayBuffer.byteLength}): ${fileId}`);
+        return undefined;
+      }
       return {
         buffer: Buffer.from(arrayBuffer),
         filePath: fileInfo.file_path,

@@ -4,8 +4,16 @@
 		type CopilotMascotMood
 	} from '../../copilot/components/CopilotMascotAvatar.svelte';
 	import CopilotProposalCard from '../../copilot/components/CopilotProposalCard.svelte';
+	import CopilotAttachmentChip from '../../copilot/components/CopilotAttachmentChip.svelte';
+	import {
+		COPILOT_SAFE_FILE_ACCEPT,
+		readFileToCopilotAttachment
+	} from '../../copilot/copilot-file-policy.helper';
 	import { renderCopilotMarkdown } from '../../copilot/copilot-markdown.helper';
-	import type { CopilotMessageRecord } from '../../copilot/copilot.types';
+	import type {
+		CopilotMessageRecord,
+		CopilotUploadAttachment
+	} from '../../copilot/copilot.types';
 
 	interface Props {
 		threadTitle: string;
@@ -16,7 +24,7 @@
 		busyProposalId: string | null;
 		bannerError: string | null;
 		onDismissError: () => void;
-		onSend: (text: string) => void;
+		onSend: (text: string, attachment?: CopilotUploadAttachment | null) => void;
 		onApproveProposal: (id: string) => void;
 		onRejectProposal: (id: string) => void;
 		onRevertProposal: (id: string) => void;
@@ -38,6 +46,9 @@
 	}: Props = $props();
 
 	let draft = $state('');
+	let attachment = $state<CopilotUploadAttachment | null>(null);
+	let fileError = $state<string | null>(null);
+	let fileInputEl = $state<HTMLInputElement | null>(null);
 	let scrollContainer = $state<HTMLDivElement | null>(null);
 
 	const quickPrompts = [
@@ -76,9 +87,25 @@
 
 	function submitDraft() {
 		const clean = draft.trim();
-		if (!clean || sending) return;
+		if ((!clean && !attachment) || sending) return;
+		const payloadAtt = attachment;
 		draft = '';
-		onSend(clean);
+		attachment = null;
+		fileError = null;
+		onSend(clean, payloadAtt);
+	}
+
+	async function handleFileChange(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		fileError = null;
+		try {
+			attachment = await readFileToCopilotAttachment(file);
+		} catch (err: any) {
+			fileError = err?.message || 'Berkas ditolak oleh sistem keamanan.';
+		}
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
@@ -256,17 +283,47 @@
 
 			<!-- Soft Paper Composer Card -->
 			<div class="rounded-2xl bg-[#FAF9F6] border border-[#E5E5DF] focus-within:border-[#1D5E37]/50 transition-colors p-3 space-y-2.5">
+				{#if fileError}
+					<div class="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3 py-1.5 flex items-center justify-between gap-2 text-xs font-inter text-[#991B1B]">
+						<span class="break-words">{fileError}</span>
+						<button type="button" onclick={() => (fileError = null)} aria-label="Tutup peringatan lampiran" class="p-0.5 rounded hover:bg-[#FEE2E2] cursor-pointer shrink-0">
+							<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+						</button>
+					</div>
+				{/if}
+
+				{#if attachment}
+					<div class="flex items-center">
+						<CopilotAttachmentChip {attachment} disabled={sending} onRemove={() => { attachment = null; fileError = null; }} />
+					</div>
+				{/if}
+
+				<input bind:this={fileInputEl} type="file" accept={COPILOT_SAFE_FILE_ACCEPT} onchange={handleFileChange} class="hidden" aria-label="Pilih berkas lampiran aman" />
+
 				<textarea
 					bind:value={draft}
 					onkeydown={handleKeydown}
 					rows="2"
 					disabled={sending}
-					placeholder="Tulis perintah untuk mengubah KB, Persona Bot, Jam Operasional, Moderasi, atau Model AI..."
+					placeholder="Tulis perintah atau lampirkan berkas (PDF, DOCX, XLSX, PPTX, CSV, TXT, MD, JSON, PNG/JPG/WEBP)..."
 					class="w-full resize-none bg-transparent text-[13.5px] font-inter text-[#1F2421] placeholder:text-[#8A918C] focus:outline-hidden leading-relaxed"
 				></textarea>
 
 				<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
 					<div class="flex flex-wrap items-center gap-1.5">
+						<button
+							type="button"
+							disabled={sending}
+							onclick={() => fileInputEl?.click()}
+							title="Lampirkan berkas aman (maks 10 MB)"
+							aria-label="Lampirkan berkas aman"
+							class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E5DF] hover:border-[#1D5E37]/40 hover:bg-[#EEF5F0] text-[11.5px] font-inter text-[#1D5E37] font-medium transition-colors cursor-pointer disabled:opacity-50"
+						>
+							<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+							</svg>
+							<span>Lampirkan</span>
+						</button>
 						{#each capabilityPills as pill}
 							<button
 								type="button"
@@ -299,7 +356,7 @@
 
 					<button
 						type="button"
-						disabled={sending || !draft.trim()}
+						disabled={sending || (!draft.trim() && !attachment)}
 						onclick={submitDraft}
 						class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D5E37] hover:bg-[#164A2B] disabled:opacity-45 text-white text-xs sm:text-[13px] font-inter font-medium transition-colors cursor-pointer"
 					>

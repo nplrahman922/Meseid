@@ -2,7 +2,8 @@ import type {
 	CopilotAvailabilityStatus,
 	CopilotMessageRecord,
 	CopilotProposalRecord,
-	CopilotThreadSummary
+	CopilotThreadSummary,
+	CopilotUploadAttachment
 } from './copilot.types';
 
 async function parseError(res: Response, fallback: string): Promise<string> {
@@ -82,7 +83,8 @@ export async function deleteCopilotThread(threadId: string): Promise<void> {
 export async function sendCopilotMessage(
 	threadId: string,
 	content: string,
-	activeTab?: string
+	activeTab?: string,
+	attachment?: CopilotUploadAttachment | null
 ): Promise<{
 	userMessage: CopilotMessageRecord;
 	assistantMessage: CopilotMessageRecord;
@@ -93,7 +95,17 @@ export async function sendCopilotMessage(
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 		credentials: 'include',
-		body: JSON.stringify({ content, activeTab: activeTab || null })
+		body: JSON.stringify({
+			content,
+			activeTab: activeTab || null,
+			attachment: attachment
+				? {
+						fileName: attachment.fileName,
+						mimeType: attachment.mimeType,
+						dataBase64: attachment.dataBase64
+					}
+				: null
+		})
 	});
 	if (!res.ok) throw new Error(await parseError(res, 'Gagal mengirim pesan ke Asisten AI.'));
 	const json = await res.json();

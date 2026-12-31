@@ -16,10 +16,8 @@
 		sendCopilotMessage
 	} from '../copilot/copilot-api.service';
 	import type {
-		CopilotAvailabilityStatus,
-		CopilotMessageRecord,
-		CopilotProposalRecord,
-		CopilotThreadSummary
+		CopilotAvailabilityStatus, CopilotMessageRecord,
+		CopilotProposalRecord, CopilotThreadSummary, CopilotUploadAttachment
 	} from '../copilot/copilot.types';
 	import type { CopilotMascotMood } from '../copilot/components/CopilotMascotAvatar.svelte';
 	import CopilotProLockState from '../copilot/components/CopilotProLockState.svelte';
@@ -164,8 +162,8 @@
 		}
 	}
 
-	async function handleSendMessage(content: string) {
-		if (!content.trim() || sending) return;
+	async function handleSendMessage(content: string, attachment?: CopilotUploadAttachment | null) {
+		if ((!content.trim() && !attachment) || sending) return;
 		bannerError = null;
 		sending = true;
 		sendingPhase = 'thinking';
@@ -184,22 +182,21 @@
 			}
 
 			const tempId = `temp-${Date.now()}`;
+			const previewContent = attachment
+				? content.trim()
+					? `[Lampiran: ${attachment.fileName}]\n${content.trim()}`
+					: `[Lampiran: ${attachment.fileName}]`
+				: content;
 			messages = [
 				...messages,
 				{
-					id: tempId,
-					threadId,
-					role: 'user',
-					content,
-					toolSteps: [],
-					modelUsed: null,
-					promptTokens: 0,
-					completionTokens: 0,
+					id: tempId, threadId, role: 'user', content: previewContent,
+					toolSteps: [], modelUsed: null, promptTokens: 0, completionTokens: 0,
 					createdAt: new Date().toISOString()
 				}
 			];
 
-			const res = await sendCopilotMessage(threadId, content, 'studio');
+			const res = await sendCopilotMessage(threadId, content, 'studio', attachment);
 			messages = [
 				...messages.filter((m) => m.id !== tempId),
 				res.userMessage,

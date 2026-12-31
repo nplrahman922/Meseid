@@ -31,8 +31,18 @@ export const copilotRoutes = new Elysia({ prefix: "/copilot" })
   .post("/threads/:threadId/messages", sendCopilotMessageController as any, {
     params: t.Object({ threadId: t.String() }),
     body: t.Object({
-      content: t.String({ minLength: 1, maxLength: 4000 }),
+      content: t.String({ minLength: 0, maxLength: 4000 }),
       activeTab: t.Optional(t.Union([t.String(), t.Null()])),
+      attachment: t.Optional(
+        t.Union([
+          t.Object({
+            fileName: t.String({ minLength: 1, maxLength: 240 }),
+            mimeType: t.Optional(t.String({ maxLength: 160 })),
+            dataBase64: t.String({ minLength: 1, maxLength: 15_000_000 }),
+          }),
+          t.Null(),
+        ])
+      ),
     }),
   })
   .post("/proposals/:proposalId/approve", approveCopilotProposalController as any, {
