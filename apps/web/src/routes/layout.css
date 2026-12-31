@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(html.dark[data-theme-scope="dashboard"], html.dark[data-theme-scope="dashboard"] *));
 @import './night-theme.css';
 @import './night-theme-tokens.css';
 

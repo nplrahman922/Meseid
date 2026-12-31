@@ -1,195 +1,199 @@
-/* Meseid Dashboard v2 Night Theme — Core Shells, Surfaces, Elevation & Controls
+/* Meseid Dashboard v2 Night Theme - Core Shells, Surfaces, Elevation & Controls
  * Owner: Warm Obsidian Paper (#0E1110 / #141816 / #161A18 / #1C211E / inset #141916)
  * Admin: Deep Slate Console  (#0B0E0D / #111514 / #131816 / #181E1C / inset #121715)
  */
 
-html.dark {
+html {
+  color-scheme: light;
+}
+
+html.dark[data-theme-scope="dashboard"] {
   color-scheme: dark;
   background-color: #0E1110;
   color: #EDF1EE;
 }
 
-html.dark body {
+html.dark[data-theme-scope="dashboard"] body {
   background-color: #0E1110;
   color: #EDF1EE;
 }
 
 /* Adaptive Meseid Brand Logo wordmark & antenna dot (keeps #1DD205 mark intact) */
-html.dark .meseid-brand-logo {
+html.dark[data-theme-scope="dashboard"] .meseid-brand-logo {
   color: #EDF1EE;
 }
 
 /* 1. App Shells, Sidebars, Headers & Canvases (Owner / Studio defaults) */
-html.dark [class~="bg-[#F3F3EE]"] {
+html.dark[data-theme-scope="dashboard"] [class~="bg-[#F3F3EE]"] {
   background-color: #0E1110;
 }
 
-html.dark aside[class~="bg-[#FAF9F6]"],
-html.dark aside [class~="bg-[#FAF9F6]"],
-html.dark [role="dialog"] [class~="bg-[#FAF9F6]"] {
+html.dark[data-theme-scope="dashboard"] aside[class~="bg-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] aside [class~="bg-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] [role="dialog"] [class~="bg-[#FAF9F6]"] {
   background-color: #141816;
 }
 
-html.dark header[class~="bg-white"],
-html.dark main[class~="bg-white"],
-html.dark [data-shell="owner"] > [class~="bg-white"],
-html.dark [data-shell="studio"] > [class~="bg-white"] {
+html.dark[data-theme-scope="dashboard"] header[class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] main[class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] [data-shell="owner"] > [class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] [data-shell="studio"] > [class~="bg-white"] {
   background-color: #161A18;
 }
 
 /* Elevated Top-Level Cards, Panels, Modals, & Drawers */
-html.dark [class~="bg-[#FAF9F6]"],
-html.dark [class~="bg-white/40"],
-html.dark [class~="bg-white/50"],
-html.dark [class~="bg-white/60"],
-html.dark [class~="bg-white/70"],
-html.dark [class~="bg-white/80"],
-html.dark [class~="bg-white/85"],
-html.dark [class~="bg-white/90"],
-html.dark [class~="bg-white/95"],
-html.dark main [class~="bg-white"],
-html.dark aside [class~="bg-white"],
-html.dark header [class~="bg-white"],
-html.dark [role="dialog"] [class~="bg-white"],
-html.dark [class~="fixed"][class~="bg-white"] {
+html.dark[data-theme-scope="dashboard"] [class~="bg-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/40"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/50"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/60"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/70"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/80"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/85"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/90"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/95"],
+html.dark[data-theme-scope="dashboard"] main [class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] aside [class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] header [class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] [role="dialog"] [class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] [class~="fixed"][class~="bg-white"] {
   background-color: #1C211E;
 }
 
 /* Card-on-Card Editorial Depth (Sub-cards inside rounded-2xl parent cards get soft inset) */
-html.dark main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-white"],
-html.dark main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-[#FAF9F6]"],
-html.dark main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-[#F7F8F6]"],
-html.dark main [class~="rounded-2xl"] [class~="rounded-2xl"][class~="bg-white"],
-html.dark main [class~="rounded-2xl"] [class~="rounded-2xl"][class~="bg-[#FAF9F6]"],
-html.dark main [class~="rounded-2xl"] [class~="rounded-2xl"][class~="bg-[#F7F8F6]"] {
+html.dark[data-theme-scope="dashboard"] main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-[#F7F8F6]"],
+html.dark[data-theme-scope="dashboard"] main [class~="rounded-2xl"] [class~="rounded-2xl"][class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] main [class~="rounded-2xl"] [class~="rounded-2xl"][class~="bg-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] main [class~="rounded-2xl"] [class~="rounded-2xl"][class~="bg-[#F7F8F6]"] {
   background-color: #141916;
 }
 
 /* 2. Admin Console Deep Slate Refinements */
-html.dark [data-shell="admin"],
-html.dark [class~="bg-[#ECEEEB]"] {
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-[#ECEEEB]"] {
   background-color: #0B0E0D;
 }
 
-html.dark [data-shell="admin"] > [class~="bg-white"],
-html.dark [data-shell="admin"] header[class~="bg-white"],
-html.dark [data-shell="admin"] main[class~="bg-white"] {
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] > [class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] header[class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] main[class~="bg-white"] {
   background-color: #131816;
 }
 
-html.dark [data-shell="admin"] aside[class~="bg-[#F4F5F3]"],
-html.dark [data-shell="admin"] aside [class~="bg-[#F4F5F3]"],
-html.dark [class~="bg-[#F4F5F3]"] {
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] aside[class~="bg-[#F4F5F3]"],
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] aside [class~="bg-[#F4F5F3]"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-[#F4F5F3]"] {
   background-color: #111514;
 }
 
-html.dark [data-shell="admin"] [class~="bg-[#F7F8F6]"],
-html.dark [data-shell="admin"] main [class~="bg-white"],
-html.dark [class~="bg-[#F7F8F6]"] {
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] [class~="bg-[#F7F8F6]"],
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] main [class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-[#F7F8F6]"] {
   background-color: #181E1C;
 }
 
-html.dark [data-shell="admin"] main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-white"],
-html.dark [data-shell="admin"] main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-[#F7F8F6]"],
-html.dark [data-shell="admin"] main [class~="rounded-2xl"] [class~="rounded-2xl"][class~="bg-white"] {
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] main [class~="rounded-2xl"] [class~="rounded-xl"][class~="bg-[#F7F8F6]"],
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] main [class~="rounded-2xl"] [class~="rounded-2xl"][class~="bg-white"] {
   background-color: #121715;
 }
 
-html.dark [data-shell="admin"] [class~="bg-[#1B4332]"][class~="h-[3px]"] {
+html.dark[data-theme-scope="dashboard"] [data-shell="admin"] [class~="bg-[#1B4332]"][class~="h-[3px]"] {
   background-color: #2F855A;
 }
 
 /* 3. Neutralize Light-Mode Card Gradients (preserves dark-emerald CopilotHeader) */
-html.dark [class~="to-white"],
-html.dark [class~="via-white"],
-html.dark [class~="from-white"],
-html.dark [class~="to-[#FAF9F6]"],
-html.dark [class~="to-[#F7F8F6]"],
-html.dark [class~="to-[#EEF5F0]"],
-html.dark [class~="to-[#EAEFE9]"],
-html.dark [class~="to-[#E9EFEA]"],
-html.dark [class~="from-[#E9EFEA]"],
-html.dark [class~="from-[#EAEFE9]"],
-html.dark [class~="from-[#EEF5F0]"],
-html.dark [class~="from-[#FAF9F6]"],
-html.dark [class~="from-[#F7F8F6]"],
-html.dark [class~="from-emerald-50"],
-html.dark [class~="from-amber-50"],
-html.dark [class~="from-slate-50"],
-html.dark [class~="from-gray-50"] {
+html.dark[data-theme-scope="dashboard"] [class~="to-white"],
+html.dark[data-theme-scope="dashboard"] [class~="via-white"],
+html.dark[data-theme-scope="dashboard"] [class~="from-white"],
+html.dark[data-theme-scope="dashboard"] [class~="to-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] [class~="to-[#F7F8F6]"],
+html.dark[data-theme-scope="dashboard"] [class~="to-[#EEF5F0]"],
+html.dark[data-theme-scope="dashboard"] [class~="to-[#EAEFE9]"],
+html.dark[data-theme-scope="dashboard"] [class~="to-[#E9EFEA]"],
+html.dark[data-theme-scope="dashboard"] [class~="from-[#E9EFEA]"],
+html.dark[data-theme-scope="dashboard"] [class~="from-[#EAEFE9]"],
+html.dark[data-theme-scope="dashboard"] [class~="from-[#EEF5F0]"],
+html.dark[data-theme-scope="dashboard"] [class~="from-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] [class~="from-[#F7F8F6]"],
+html.dark[data-theme-scope="dashboard"] [class~="from-emerald-50"],
+html.dark[data-theme-scope="dashboard"] [class~="from-amber-50"],
+html.dark[data-theme-scope="dashboard"] [class~="from-slate-50"],
+html.dark[data-theme-scope="dashboard"] [class~="from-gray-50"] {
   background-image: none;
   background-color: #17211C;
 }
 
 /* 4. Frosted Light Overlays (e.g., Jam Operasional 24h overlay) */
-html.dark [class~="backdrop-blur-xs"][class~="bg-white/60"],
-html.dark [class~="backdrop-blur-sm"][class~="bg-white/60"],
-html.dark [class~="backdrop-blur-[2px]"][class~="bg-white/60"],
-html.dark [class~="bg-white/60"][class~="inset-0"],
-html.dark [class~="bg-white/70"][class~="inset-0"],
-html.dark [class~="bg-white/80"][class~="inset-0"] {
+html.dark[data-theme-scope="dashboard"] [class~="backdrop-blur-xs"][class~="bg-white/60"],
+html.dark[data-theme-scope="dashboard"] [class~="backdrop-blur-sm"][class~="bg-white/60"],
+html.dark[data-theme-scope="dashboard"] [class~="backdrop-blur-[2px]"][class~="bg-white/60"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/60"][class~="inset-0"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/70"][class~="inset-0"],
+html.dark[data-theme-scope="dashboard"] [class~="bg-white/80"][class~="inset-0"] {
   background-color: rgba(14, 17, 16, 0.78);
 }
 
 /* 5. Code & Pre Blocks (Mesi Studio MCP snippets, inline tokens) */
-html.dark pre,
-html.dark code[class~="bg-white"],
-html.dark code[class~="bg-[#F4F4F0]"],
-html.dark code[class~="bg-[#FAF9F6]"],
-html.dark code[class~="bg-gray-100"],
-html.dark code[class~="bg-neutral-100"] {
+html.dark[data-theme-scope="dashboard"] pre,
+html.dark[data-theme-scope="dashboard"] code[class~="bg-white"],
+html.dark[data-theme-scope="dashboard"] code[class~="bg-[#F4F4F0]"],
+html.dark[data-theme-scope="dashboard"] code[class~="bg-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] code[class~="bg-gray-100"],
+html.dark[data-theme-scope="dashboard"] code[class~="bg-neutral-100"] {
   background-color: #101412;
   border-color: #29322D;
   color: #D7E5DC;
 }
 
 /* 6. Mascot Avatar Soft Dark Frame (removes harsh white glare halo) */
-html.dark .mesi-mascot-frame {
+html.dark[data-theme-scope="dashboard"] .mesi-mascot-frame {
   background-color: #1E2823;
   border-color: #32463B;
 }
 
 /* 7. Form Controls (Inputs, Selects, Textareas, Checkboxes) */
-html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class~="bg-transparent"]),
-html.dark select,
-html.dark textarea {
+html.dark[data-theme-scope="dashboard"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class~="bg-transparent"]),
+html.dark[data-theme-scope="dashboard"] select,
+html.dark[data-theme-scope="dashboard"] textarea {
   background-color: #111513;
   border-color: #2C3530;
   color: #EDF1EE;
 }
 
-html.dark input[class~="bg-transparent"] {
+html.dark[data-theme-scope="dashboard"] input[class~="bg-transparent"] {
   background-color: transparent;
   color: #EDF1EE;
 }
 
-html.dark input:read-only:not([type="checkbox"]):not([type="radio"]),
-html.dark input:disabled:not([type="checkbox"]):not([type="radio"]) {
+html.dark[data-theme-scope="dashboard"] input:read-only:not([type="checkbox"]):not([type="radio"]),
+html.dark[data-theme-scope="dashboard"] input:disabled:not([type="checkbox"]):not([type="radio"]) {
   background-color: #161B18;
   color: #8E9A94;
 }
 
-html.dark input[type="checkbox"],
-html.dark input[type="radio"] {
+html.dark[data-theme-scope="dashboard"] input[type="checkbox"],
+html.dark[data-theme-scope="dashboard"] input[type="radio"] {
   background-color: #151A17;
   border-color: #3B4741;
   color: #2F855A;
 }
 
-html.dark input[type="checkbox"]:checked,
-html.dark input[type="radio"]:checked {
+html.dark[data-theme-scope="dashboard"] input[type="checkbox"]:checked,
+html.dark[data-theme-scope="dashboard"] input[type="radio"]:checked {
   background-color: #2F855A;
   border-color: #2F855A;
 }
 
-html.dark input::placeholder,
-html.dark textarea::placeholder {
+html.dark[data-theme-scope="dashboard"] input::placeholder,
+html.dark[data-theme-scope="dashboard"] textarea::placeholder {
   color: #6B7771;
 }
 
-html.dark input:focus,
-html.dark select:focus,
-html.dark textarea:focus {
+html.dark[data-theme-scope="dashboard"] input:focus,
+html.dark[data-theme-scope="dashboard"] select:focus,
+html.dark[data-theme-scope="dashboard"] textarea:focus {
   border-color: #389E6B;
 }
 
@@ -201,44 +205,44 @@ select {
 }
 
 /* 8. ThemeSwitcher Segmented Control in Night Mode */
-html.dark .theme-switcher-track {
+html.dark[data-theme-scope="dashboard"] .theme-switcher-track {
   background-color: #0E1210;
   border-color: #26302B;
 }
 
-html.dark .theme-switcher-btn-active-owner {
+html.dark[data-theme-scope="dashboard"] .theme-switcher-btn-active-owner {
   background-color: #1E3126;
   border-color: #2D4A3A;
   color: #86D9A5;
 }
 
-html.dark .theme-switcher-btn-active-admin {
+html.dark[data-theme-scope="dashboard"] .theme-switcher-btn-active-admin {
   background-color: #1C2E26;
   border-color: #2A4035;
   color: #7FD4A4;
 }
 
 /* 9. Tables & Scrollbars */
-html.dark thead,
-html.dark th[class~="bg-[#FAF9F6]"],
-html.dark th[class~="bg-[#F7F8F6]"] {
+html.dark[data-theme-scope="dashboard"] thead,
+html.dark[data-theme-scope="dashboard"] th[class~="bg-[#FAF9F6]"],
+html.dark[data-theme-scope="dashboard"] th[class~="bg-[#F7F8F6]"] {
   background-color: #141916;
 }
 
-html.dark ::-webkit-scrollbar {
+html.dark[data-theme-scope="dashboard"] ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-html.dark ::-webkit-scrollbar-track {
+html.dark[data-theme-scope="dashboard"] ::-webkit-scrollbar-track {
   background: #121614;
 }
 
-html.dark ::-webkit-scrollbar-thumb {
+html.dark[data-theme-scope="dashboard"] ::-webkit-scrollbar-thumb {
   background: #2C3530;
   border-radius: 9999px;
 }
 
-html.dark ::-webkit-scrollbar-thumb:hover {
+html.dark[data-theme-scope="dashboard"] ::-webkit-scrollbar-thumb:hover {
   background: #3B4741;
 }
