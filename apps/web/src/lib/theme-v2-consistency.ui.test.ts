@@ -98,15 +98,28 @@ describe('Dashboard v2 Theme Consistency Guardrail', () => {
 		expect(layoutCss).toContain('./night-theme-tokens.css');
 
 		const nightCss = readFileSync(join(SRC_ROOT, 'routes/night-theme.css'), 'utf-8');
-		expect(nightCss).toContain('html.dark');
+		expect(nightCss).toContain('html.dark[data-theme-scope="dashboard"]');
 		expect(nightCss).toContain('.meseid-brand-logo');
 		expect(nightCss).toContain('.theme-switcher-track');
 		expect(nightCss).toContain('to-white');
+		expect(nightCss).not.toMatch(/html\.dark(?!\[data-theme-scope="dashboard"\])/);
 
 		const nightTokensCss = readFileSync(join(SRC_ROOT, 'routes/night-theme-tokens.css'), 'utf-8');
 		expect(nightTokensCss).toContain('bg-[#E5E5DF]');
 		expect(nightTokensCss).toContain('text-[#374151]');
 		expect(nightTokensCss).toContain('bg-neutral-100');
+		expect(nightTokensCss).toContain('divide-[#ECECE6]');
+		expect(nightTokensCss).toContain('hover:bg-white');
+		expect(nightTokensCss).not.toMatch(/html\.dark(?!\[data-theme-scope="dashboard"\])/);
+
+		const appHtml = readFileSync(join(SRC_ROOT, 'app.html'), 'utf-8');
+		expect(appHtml).toContain('content="light"');
+		expect(appHtml).not.toContain('content="light dark"');
+		expect(appHtml).toContain('themeScope');
+
+		const rootLayout = readFileSync(join(SRC_ROOT, 'routes/+layout.svelte'), 'utf-8');
+		expect(rootLayout).toContain('afterNavigate');
+		expect(rootLayout).toContain('syncThemeForPath');
 
 		const userSidebar = readFileSync(join(SRC_ROOT, 'components/UserSidebar.svelte'), 'utf-8');
 		const adminSidebar = readFileSync(join(SRC_ROOT, 'components/AdminSidebar.svelte'), 'utf-8');
