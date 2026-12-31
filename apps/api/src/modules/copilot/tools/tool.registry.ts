@@ -13,6 +13,7 @@ import { updateModerationTool } from "./moderation/update-moderation.tool";
 import { resetModerationStrikeTool } from "./moderation/reset-moderation-strike.tool";
 import { getKanalAccessOverviewTool } from "./kanal/get-access-overview.tool";
 import { upsertKanalAccessRuleTool } from "./kanal/upsert-access-rule.tool";
+import { updateGroupWelcomeTool } from "./kanal/update-group-welcome.tool";
 import { updateGlobalAccessTool } from "./kanal/update-global-access.tool";
 import { listAvailableBotModelsTool } from "./ai-model/list-available-models.tool";
 import { updateBotModelTool } from "./ai-model/update-bot-model.tool";
@@ -37,6 +38,7 @@ const ALL_COPILOT_TOOLS: CopilotToolDefinition[] = [
   resetModerationStrikeTool,
   getKanalAccessOverviewTool,
   upsertKanalAccessRuleTool,
+  updateGroupWelcomeTool,
   updateGlobalAccessTool,
   listAvailableBotModelsTool,
   updateBotModelTool,

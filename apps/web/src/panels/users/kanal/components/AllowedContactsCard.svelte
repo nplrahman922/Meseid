@@ -4,6 +4,7 @@
 	import { syncOwnerWhatsappGroups } from '../kanal-bot.service';
 	import AccessRulesFilterBar from './AccessRulesFilterBar.svelte';
 	import AccessRulesTableRow from './AccessRulesTableRow.svelte';
+	import GroupWelcomeConfigModal from './GroupWelcomeConfigModal.svelte';
 
 	interface Props {
 		isOpenForAll?: boolean;
@@ -31,6 +32,7 @@
 	let assistantAccessNotice = $state<string | null>(null);
 	let isSyncingGroups = $state(false);
 	let groupSyncNotice = $state<{ type: 'success' | 'info' | 'error'; message: string } | null>(null);
+	let welcomeModalRule = $state<AccessRuleItem | null>(null);
 
 	let hasSharedAssistantAccess = $derived(
 		rules.some((r) => !r.is_owner && r.persona_mode === 'assistant' && r.status !== 'blocked')
@@ -361,6 +363,7 @@
 							onToggleBlock={toggleBlockStatus}
 							onUpdatePersona={updateGroupPersona}
 							onUpdateTriggerMode={updateTriggerMode}
+							onConfigureWelcome={(target) => (welcomeModalRule = target)}
 							onRefreshBehavior={refreshBehavior}
 						/>
 					{/each}
@@ -375,3 +378,12 @@
 		</div>
 	</div>
 </div>
+
+<GroupWelcomeConfigModal
+	rule={welcomeModalRule}
+	onClose={() => (welcomeModalRule = null)}
+	onSaved={(updated) => {
+		rules = rules.map((r) => (r.id === updated.id ? { ...r, ...updated } : r));
+		onRuleStatusChanged?.();
+	}}
+/>

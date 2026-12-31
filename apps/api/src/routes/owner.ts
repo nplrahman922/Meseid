@@ -2,6 +2,7 @@ import { Elysia, t } from "elysia";
 import { requireOwner } from "../middleware/auth";
 import {
   submitOnboardingBodySchema,
+  updateGroupWelcomeBodySchema,
   updateJamOperasionalBodySchema,
   updatePersonalisasiBodySchema,
 } from "./owner.schemas";
@@ -31,6 +32,7 @@ import {
   dismissOnboardingController,
   listAccessRulesController,
   upsertAccessRuleController,
+  updateGroupWelcomeController,
   toggleGlobalAccessController,
   analyzeContactBehaviorController,
   getKanalStatusController,
@@ -316,6 +318,11 @@ export const ownerRoutes = new Elysia()
       }),
     }
   )
+
+  // PUT /api/owner/kanal/groups/:id/welcome
+  .put("/kanal/groups/:id/welcome", updateGroupWelcomeController, {
+    body: updateGroupWelcomeBodySchema,
+  })
 
   // PUT /api/owner/kanal/global-access
   .put(

@@ -4,6 +4,7 @@ import { chatController } from './controllers/chat.controller';
 import { photoController } from './controllers/photo.controller';
 import { audioController } from './controllers/audio.controller';
 import { callbackController } from './controllers/callback.controller';
+import { groupWelcomeController } from './controllers/group-welcome.controller';
 
 export const telegramRouter = new Composer();
 
@@ -20,5 +21,6 @@ telegramRouter.on('message:photo', (ctx) => photoController.handlePhotoMessage(c
 telegramRouter.on('message:voice', (ctx) => audioController.handleVoiceMessage(ctx));
 telegramRouter.on('message:audio', (ctx) => audioController.handleAudioFileMessage(ctx));
 
-// 3. Rute Interaksi Tombol (Callback Query)
+// 3. Rute Interaksi Tombol & Sapaan Member Baru Grup
 telegramRouter.on('callback_query:data', (ctx) => callbackController.handleCallbackQuery(ctx));
+telegramRouter.on('message:new_chat_members', (ctx) => groupWelcomeController.handleNewChatMembers(ctx));

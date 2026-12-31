@@ -78,6 +78,11 @@ export interface AccessRuleItem {
 	status: 'active' | 'disabled' | 'blocked';
 	persona_mode: 'assistant' | 'admin';
 	trigger_mode: 'mention_or_reply' | 'always';
+	welcome_enabled?: boolean;
+	welcome_template?: string | null;
+	welcome_mention_member?: boolean;
+	welcome_delay_seconds?: number;
+	welcome_ai_enhance?: boolean;
 	behavior_summary: string | null;
 	behavior_analyzed_at: string | null;
 	last_interaction_at: string | null;

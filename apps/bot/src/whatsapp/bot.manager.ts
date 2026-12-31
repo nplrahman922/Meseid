@@ -17,6 +17,7 @@ import type { WhatsAppSessionEntry } from './session/session.types';
 import { OutboundSender } from './dispatch/outbound.sender';
 import { ConnectionEventHandler } from './events/connection.handler';
 import { GroupDiscoveryHandler } from './events/group-discovery.handler';
+import { GroupWelcomeHandler } from './events/group-welcome.handler';
 import { restoreWhatsAppSessionsFromDb } from './session/restore-whatsapp-sessions';
 import { ReconnectCoordinator } from './session/reconnect-coordinator';
 import { SessionWatchdog } from './session/session-watchdog';
@@ -134,8 +135,9 @@ export class WhatsAppBotManager {
       reconnectCoordinator: this.reconnectCoordinator,
     });
 
-    // 3. Pasang Router Pesan Masuk & Auto-Discovery Grup (groups.upsert / re-invite)
+    // 3. Pasang Router Pesan Masuk, Auto-Discovery Grup, & Sapaan Member Baru Grup
     GroupDiscoveryHandler.attach(entry);
+    GroupWelcomeHandler.attach(entry);
     sock.ev.on('messages.upsert', async (upsert) => {
       const sockPhone = (sock.user?.id || '').replace(/:\d+@.*$/, '').replace(/@.*$/, '');
       await whatsAppRouter.handleUpsert(

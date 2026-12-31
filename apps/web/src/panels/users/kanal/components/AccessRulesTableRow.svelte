@@ -9,6 +9,7 @@
 		onToggleBlock: (item: AccessRuleItem) => void;
 		onUpdatePersona: (item: AccessRuleItem, persona: 'assistant' | 'admin') => void;
 		onUpdateTriggerMode: (item: AccessRuleItem, trigger: 'mention_or_reply' | 'always') => void;
+		onConfigureWelcome?: (item: AccessRuleItem) => void;
 		onRefreshBehavior: (item: AccessRuleItem) => void;
 	}
 
@@ -20,6 +21,7 @@
 		onToggleBlock,
 		onUpdatePersona,
 		onUpdateTriggerMode,
+		onConfigureWelcome,
 		onRefreshBehavior
 	}: Props = $props();
 
@@ -155,6 +157,24 @@
 						<option value="always">Pemicu: Respons Semua Pesan</option>
 					</select>
 				</div>
+				{#if onConfigureWelcome}
+					<button
+						type="button"
+						onclick={() => onConfigureWelcome(item)}
+						title="Atur pesan sapaan otomatis untuk anggota baru di grup ini"
+						class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10.5px] font-medium border transition-colors cursor-pointer {item.welcome_enabled
+							? 'bg-[#EAEFE9] text-[#1D5E37] border-[#D1E0D3] hover:bg-[#DCE7DC]'
+							: 'bg-white text-[#525A55] border-[#DCDCD5] hover:bg-[#FAF9F6]'}"
+					>
+						<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+							<circle cx="8.5" cy="7" r="4" />
+							<line x1="20" y1="8" x2="20" y2="14" />
+							<line x1="23" y1="11" x2="17" y2="11" />
+						</svg>
+						<span>{item.welcome_enabled ? (item.welcome_ai_enhance ? 'Sapaan: Aktif (AI)' : 'Sapaan: Aktif') : 'Atur Sapaan'}</span>
+					</button>
+				{/if}
 			{/if}
 		</div>
 	</td>

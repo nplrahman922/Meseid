@@ -114,3 +114,14 @@ export const submitOnboardingBodySchema = t.Object({
     )
   ),
 });
+
+/**
+ * Skema validasi body untuk PUT /api/owner/kanal/groups/:id/welcome
+ */
+export const updateGroupWelcomeBodySchema = t.Object({
+  welcome_enabled: t.Boolean(),
+  welcome_template: t.Optional(t.Nullable(t.String({ maxLength: 1500 }))),
+  welcome_mention_member: t.Optional(t.Boolean()),
+  welcome_delay_seconds: t.Optional(t.Number({ minimum: 0, maximum: 30 })),
+  welcome_ai_enhance: t.Optional(t.Boolean()),
+});

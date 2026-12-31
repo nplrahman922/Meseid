@@ -15,6 +15,11 @@ export interface ChannelAccessRule {
   status: RuleStatus;
   persona_mode: GroupPersonaMode;
   trigger_mode: TriggerMode;
+  welcome_enabled: boolean;
+  welcome_template: string | null;
+  welcome_mention_member: boolean;
+  welcome_delay_seconds: number;
+  welcome_ai_enhance: boolean;
   behavior_summary: string | null;
   behavior_analyzed_at: Date | string | null;
   last_interaction_at: Date | string | null;
@@ -39,6 +44,14 @@ export interface UpsertAccessRuleInput {
   status?: RuleStatus;
   persona_mode?: GroupPersonaMode;
   trigger_mode?: TriggerMode;
+}
+
+export interface UpdateGroupWelcomeInput {
+  welcome_enabled: boolean;
+  welcome_template?: string | null;
+  welcome_mention_member?: boolean;
+  welcome_delay_seconds?: number;
+  welcome_ai_enhance?: boolean;
 }
 
 export interface AnalyzeBehaviorInput {
