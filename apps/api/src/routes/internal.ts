@@ -5,6 +5,7 @@ import {
   handleWhatsAppLoggedOutController,
   listActiveChannelsController,
   syncWhatsAppGroupsInternalController,
+  resolveGroupWelcomeController,
 } from "../modules/bot";
 import { internalIngestSystemLogController } from "../modules/admin/ops";
 
@@ -49,6 +50,25 @@ export const internalRoutes = new Elysia({ prefix: "/internal" })
         t.Object({
           id: t.String(),
           subject: t.Optional(t.String()),
+        })
+      ),
+    }),
+  })
+  .post("/group-welcome/resolve", resolveGroupWelcomeController, {
+    body: t.Object({
+      channel: t.Union([t.Literal("whatsapp"), t.Literal("telegram")]),
+      session_id: t.Optional(t.String()),
+      bot_id: t.Optional(t.String()),
+      owner_id: t.Optional(t.String()),
+      phone_number: t.Optional(t.String()),
+      group_id: t.String({ minLength: 1 }),
+      group_name: t.Optional(t.String()),
+      new_members: t.Array(
+        t.Object({
+          id: t.String(),
+          name: t.Optional(t.Nullable(t.String())),
+          username: t.Optional(t.Nullable(t.String())),
+          mentionToken: t.Optional(t.Nullable(t.String())),
         })
       ),
     }),

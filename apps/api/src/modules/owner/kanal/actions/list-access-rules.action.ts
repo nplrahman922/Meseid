@@ -40,6 +40,8 @@ export async function listAccessRulesAction(
   const allRows = await tx<ChannelAccessRule[]>`
     SELECT id, owner_id, channel, target_type, target_id, target_name,
            custom_label, status, persona_mode, trigger_mode,
+           welcome_enabled, welcome_template, welcome_mention_member,
+           welcome_delay_seconds, welcome_ai_enhance,
            behavior_summary, behavior_analyzed_at, last_interaction_at,
            created_at, updated_at
     FROM channel_access_rules
