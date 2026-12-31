@@ -3,6 +3,7 @@ import { commandController } from './controllers/command.controller';
 import { chatController } from './controllers/chat.controller';
 import { photoController } from './controllers/photo.controller';
 import { audioController } from './controllers/audio.controller';
+import { telegramDocumentController } from './controllers/document.controller';
 import { callbackController } from './controllers/callback.controller';
 import { groupWelcomeController } from './controllers/group-welcome.controller';
 
@@ -20,6 +21,7 @@ telegramRouter.on('edited_message:text', (ctx) => chatController.handleEditedTex
 telegramRouter.on('message:photo', (ctx) => photoController.handlePhotoMessage(ctx));
 telegramRouter.on('message:voice', (ctx) => audioController.handleVoiceMessage(ctx));
 telegramRouter.on('message:audio', (ctx) => audioController.handleAudioFileMessage(ctx));
+telegramRouter.on('message:document', (ctx) => telegramDocumentController.handleDocumentMessage(ctx));
 
 // 3. Rute Interaksi Tombol & Sapaan Member Baru Grup
 telegramRouter.on('callback_query:data', (ctx) => callbackController.handleCallbackQuery(ctx));

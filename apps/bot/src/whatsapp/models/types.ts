@@ -23,6 +23,7 @@ export interface InboundMessagePayload {
   callback_data?: string;
   attachments?: Array<{
     file_id?: string;
+    file_name?: string;
     file_type: string;
     mime_type?: string;
     file_size?: number;

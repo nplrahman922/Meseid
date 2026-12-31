@@ -5,6 +5,10 @@ import { getCopilotThreadDetailAction } from "../actions/get-thread-detail.actio
 import { appendCopilotMessageAction } from "../actions/append-message.action";
 import { createCopilotProposalAction } from "../actions/create-proposal.action";
 import type { CopilotMessageRecord, CopilotProposalRecord } from "../copilot.types";
+import {
+  processCopilotAttachment,
+  type CopilotAttachmentInput,
+} from "./copilot-attachment.processor";
 import { resolveCopilotRuntimeConfig } from "./copilot-model.resolver";
 import { buildCopilotChatMessages } from "./copilot-context.builder";
 import { runCopilotToolLoop } from "./copilot-tool-loop.runner";
@@ -26,10 +30,25 @@ export async function orchestrateCopilotMessage(params: {
   threadId: string;
   content: string;
   activeTab?: string | null;
+  attachment?: CopilotAttachmentInput;
   runOwnerTx: <T>(fn: (tx: Tx) => Promise<T>) => Promise<T>;
 }): Promise<SendCopilotMessageResult> {
   const cleanContent = params.content.trim();
-  if (!cleanContent) throw new Error("Pesan tidak boleh kosong.");
+  if (!cleanContent && !params.attachment) throw new Error("Pesan tidak boleh kosong.");
+
+  const processedAtt = params.attachment
+    ? await processCopilotAttachment({ ownerId: params.owner.id, attachment: params.attachment })
+    : null;
+
+  const storedUserContent = processedAtt
+    ? cleanContent
+      ? `${processedAtt.displayLabel}\n${cleanContent}`
+      : `${processedAtt.displayLabel}\nTolong baca dan analisis isi lampiran ini.`
+    : cleanContent;
+
+  const llmUserText = processedAtt?.fencedDocumentText
+    ? `${cleanContent || "Tolong baca dan analisis isi dokumen lampiran ini, lalu bantu sesuai kebutuhan bisnis saya."}\n\n${processedAtt.fencedDocumentText}`
+    : cleanContent || "Tolong baca dan analisis gambar lampiran ini.";
 
   const runtime = await resolveCopilotRuntimeConfig();
   const prep = await params.runOwnerTx(async (tx) => {
@@ -44,8 +63,8 @@ export async function orchestrateCopilotMessage(params: {
       threadId: params.threadId,
       ownerId: params.owner.id,
       role: "user",
-      content: cleanContent,
-      updateThreadTitleIfDefault: cleanContent,
+      content: storedUserContent,
+      updateThreadTitleIfDefault: storedUserContent,
     });
     return { detail, userMsg, remainingAfter: Math.max(0, status.dailyRemaining - 1) };
   });
@@ -55,7 +74,8 @@ export async function orchestrateCopilotMessage(params: {
     owner: params.owner,
     activeTab: params.activeTab || prep.detail.thread.activeTabHint,
     history: prep.detail.messages,
-    latestUserMessage: cleanContent,
+    latestUserMessage: llmUserText,
+    latestImageAttachment: processedAtt?.imagePart,
   });
 
   const loopResult = await params.runOwnerTx((tx) =>

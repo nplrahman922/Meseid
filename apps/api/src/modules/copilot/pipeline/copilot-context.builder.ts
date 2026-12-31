@@ -24,6 +24,10 @@ export function buildCopilotChatMessages(params: {
   activeTab?: string | null;
   history: CopilotMessageRecord[];
   latestUserMessage: string;
+  latestImageAttachment?: {
+    mimeType: "image/png" | "image/jpeg" | "image/webp";
+    dataBase64: string;
+  };
 }): AiMessage[] {
   const basePrompt = loadSystemPromptTemplate();
   const tabLabel = params.activeTab ? String(params.activeTab).trim() : "beranda";
@@ -50,6 +54,21 @@ export function buildCopilotChatMessages(params: {
     messages.push({ role: m.role, content: m.content });
   }
 
-  messages.push({ role: "user", content: params.latestUserMessage.trim() });
+  if (params.latestImageAttachment) {
+    messages.push({
+      role: "user",
+      content: [
+        { type: "text", text: params.latestUserMessage.trim() },
+        {
+          type: "image_url",
+          image_url: {
+            url: `data:${params.latestImageAttachment.mimeType};base64,${params.latestImageAttachment.dataBase64}`,
+          },
+        },
+      ],
+    });
+  } else {
+    messages.push({ role: "user", content: params.latestUserMessage.trim() });
+  }
   return messages;
 }

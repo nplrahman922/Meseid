@@ -101,14 +101,15 @@ export class ChatService {
       const preset = await PresetResolver.resolveRuntimePreset(owner.owner_id, persona);
       const hasDocAttachment = Boolean(
         payload.attachments?.some((a) => {
+          if (a.file_type === "document") return true;
+          if (a.file_type === "photo" || a.file_type === "audio") return false;
           const fmt = detectInboundFormat(a.mime_type, a.file_name);
-          return fmt === "pdf" || fmt === "docx" || fmt === "xlsx" || a.file_type === "document";
+          return fmt !== "image" && fmt !== "unknown";
         })
       );
-      const isProForDoc =
-        hasAssistantAccess && hasDocAttachment
-          ? await withSystemContext((tx) => getOwnerSubscriptionTierAction(tx, owner.owner_id)).then((s) => s.is_pro)
-          : undefined;
+      const isProForDoc = hasDocAttachment
+        ? await withSystemContext((tx) => getOwnerSubscriptionTierAction(tx, owner.owner_id)).then((s) => s.is_pro)
+        : undefined;
       const media = await MediaPreprocessor.preprocess({
         payload,
         preset,

@@ -2,10 +2,8 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { copilotDrawerOpen, closeCopilotDrawer, toggleCopilotDrawer } from './copilot.store';
 	import type {
-		CopilotAvailabilityStatus,
-		CopilotMessageRecord,
-		CopilotProposalRecord,
-		CopilotThreadSummary
+		CopilotAvailabilityStatus, CopilotMessageRecord,
+		CopilotProposalRecord, CopilotThreadSummary, CopilotUploadAttachment
 	} from './copilot.types';
 	import {
 		approveCopilotProposal,
@@ -164,7 +162,7 @@
 		}
 	}
 
-	async function handleSend(content: string) {
+	async function handleSend(content: string, attachment?: CopilotUploadAttachment | null) {
 		if (!effectivePro || sending) return;
 		bannerError = null;
 		resetIdleSleepyTimer();
@@ -182,7 +180,7 @@
 				activeThreadId = created.id;
 				threads = [created, ...threads];
 			}
-			const res = await sendCopilotMessage(threadId, content, activeTab);
+			const res = await sendCopilotMessage(threadId, content, activeTab, attachment);
 			messages = [...messages, res.userMessage, res.assistantMessage];
 			if (status) {
 				status = {

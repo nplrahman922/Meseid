@@ -58,6 +58,13 @@ export interface CopilotThreadSummary {
 	updatedAt: string;
 }
 
+export interface CopilotUploadAttachment {
+	fileName: string;
+	mimeType?: string;
+	fileSize: number;
+	dataBase64: string;
+}
+
 export interface CopilotAvailabilityStatus {
 	isPro: boolean;
 	isEnabled: boolean;

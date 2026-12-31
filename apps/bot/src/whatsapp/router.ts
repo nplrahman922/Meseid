@@ -6,6 +6,7 @@ import {
 } from './baileys.loader';
 import { commandController } from './controllers/command.controller';
 import { chatController } from './controllers/chat.controller';
+import { whatsAppDocumentController } from './controllers/document.controller';
 import { QuotedMessageExtractor } from './formatters/quoted-message.extractor';
 import { whatsappLogger } from '../logs';
 
@@ -120,6 +121,17 @@ export class WhatsAppRouter {
     // 3b. Ekstraksi Rekaman Suara / Voice Note
     if (contentType === 'audioMessage') {
       await chatController.handleAudioMessage(
+        sock,
+        msg,
+        sessionId,
+        botPhoneNumber
+      );
+      return;
+    }
+
+    // 3c. Ekstraksi Dokumen Multi-Format Aman (PDF, DOCX, XLSX, PPTX, CSV, TXT, MD, JSON, Gambar-as-Doc)
+    if (contentType === 'documentMessage' || contentType === 'documentWithCaptionMessage') {
+      await whatsAppDocumentController.handleDocumentMessage(
         sock,
         msg,
         sessionId,
