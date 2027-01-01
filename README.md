@@ -1,488 +1,287 @@
 <div align="center">
 
-<img src="apps/public/logo_polos.png" alt="Meseid Logo" width="200" />
+<img src="apps/web/static/favicon.svg" alt="Meseid Logo" width="96" />
 
 # Meseid
 
-**Asisten bisnis AI di WhatsApp dan Telegram untuk UMKM.**
+**AI Business Assistant on WhatsApp and Telegram for MSMEs (UMKM).**
 _Just text it. We'll do the books._
 
-![Status](https://img.shields.io/badge/status-in%20development-yellow)
-![Runtime](https://img.shields.io/badge/runtime-Bun%20%7C%20Node.js-black)
-![Backend](https://img.shields.io/badge/backend-Elysia.js%20%7C%20Hono-green)
+**English** | [Bahasa Indonesia](README.id.md)
+
+![Version](https://img.shields.io/badge/version-v2.4.0-1DD205)
+![Runtime](https://img.shields.io/badge/runtime-Bun%20%7C%20Node.js%2022-black)
+![Backend](https://img.shields.io/badge/backend-Elysia.js%20%7C%20Hono-0E6B2B)
 ![Frontend](https://img.shields.io/badge/frontend-SvelteKit%205%20%2B%20Tailwind%204-orange)
-![Database](https://img.shields.io/badge/database-PostgreSQL%2016-blue)
-![Web Server](https://img.shields.io/badge/proxy-Nginx-009639)
-![Docker](https://img.shields.io/badge/deploy-Docker-2496ED)
+![Database](https://img.shields.io/badge/database-PostgreSQL%2016%20%2B%20RLS-blue)
+![Cache](https://img.shields.io/badge/cache-Redis%207-DC382D)
+![Docker](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-purple)
 
 </div>
 
 ---
 
-## Daftar Isi
+## Table of Contents
 
-- [Tentang Proyek](#tentang-proyek)
-- [Fitur Utama](#fitur-utama)
-- [Arsitektur dan Alur Data](#arsitektur-dan-alur-data)
-- [Pemantauan Memory](#pemantauan-memory)
+- [About the Project](#about-the-project)
+- [Key Features](#key-features)
+- [Architecture and Data Flow](#architecture-and-data-flow)
 - [Tech Stack](#tech-stack)
-- [Struktur Folder](#struktur-folder)
-- [Instalasi & Menjalankan dengan Docker](#instalasi--menjalankan-dengan-docker)
-- [Setup Lokal Manual (Non-Docker)](#setup-lokal-manual-non-docker)
-- [Konfigurasi Environment](#konfigurasi-environment)
-- [Skema Database](#skema-database)
-- [Perintah yang Tersedia](#perintah-yang-tersedia)
-- [Pengujian](#pengujian)
-- [Keamanan dan Privasi](#keamanan-dan-privasi)
-- [Penulis](#penulis)
+- [Repository Structure](#repository-structure)
+- [Quick Start with Docker Compose](#quick-start-with-docker-compose)
+- [Manual Local Development](#manual-local-development)
+- [Environment Configuration](#environment-configuration)
+- [Testing, CI/CD, and Release Workflow](#testing-cicd-and-release-workflow)
+- [Security and Privacy](#security-and-privacy)
+- [Author and License](#author-and-license)
 
 ---
 
-## Tentang Proyek
+## About the Project
 
-Meseid adalah platform asisten bisnis berbasis AI untuk pelaku UMKM yang berjalan di **WhatsApp** dan **Telegram**, sehingga pengguna tidak perlu memasang aplikasi baru. Pemilik usaha (Owner) cukup mengirim pesan teks atau foto struk, dan Meseid akan mencatat transaksi, menyusun laporan, mengatur jadwal, serta menjawab pertanyaan pelanggan (Pembeli) selama 24 jam.
+**Meseid** is a multi-tenant AI business assistant platform built for MSMEs (UMKM) that operates directly inside **WhatsApp** and **Telegram**—so business owners and customers never need to install another app. Owners can send text, voice notes, receipts, or documents to record double-entry accounting transactions, generate financial statements, manage schedules, and automate 24/7 customer service grounded in their business Knowledge Base.
 
-Proyek ini diinisiasi dan didanai oleh client. Platform dimiliki client, sedangkan pelanggannya adalah pelaku UMKM.
+### User Roles
 
-### Peran Pengguna
-
-| Peran            | Deskripsi                                                                                        | Antarmuka                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| **Owner**        | Pelaku UMKM pemilik bisnis. Mengelola transaksi, laporan, jadwal, dan konfigurasi bot.           | WhatsApp/Telegram (mode Asisten) dan dashboard web |
-| **Pembeli**      | Pelanggan Owner. Hanya mendapat jawaban dari knowledge base, tanpa akses data sensitif.          | WhatsApp/Telegram (mode Pembeli)                   |
-| **Admin Sistem** | Memantau pemakaian token, biaya, log error, kuota, dan penangguhan akun. Hanya melihat metadata. | Panel admin web                                    |
+| Role             | Description                                                                                                              | Interface                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| **Owner**        | MSME business owner managing transactions, reports, schedules, Knowledge Base, bot personas, channels, and follow-ups.   | WhatsApp / Telegram (Assistant mode) & Owner Web App |
+| **Customer**     | End-customer chatting with the business. Strictly grounded in public Knowledge Base & live sheets; zero internal access. | WhatsApp / Telegram (Store Admin mode)               |
+| **System Admin** | Monitors platform health, AI providers/models, token usage, billing plans, error logs, and account status (metadata).    | Admin Web Console                                    |
 
 ---
 
-## Fitur Utama
+## Key Features
 
-Requirement dirumuskan dalam **49 functional requirement (FR-01 sampai FR-49)** yang dikelompokkan dalam lima modul, ditambah 8 kelompok non-functional requirement.
+### 1. Dual-Persona AI Engine & Secondary Guardrail Judge
+- **Owner Assistant (`assistant`)**: Private operational co-pilot for bookkeeping, financial analysis, receipt OCR, document reading, and scheduling.
+- **Store Admin (`admin`)**: 24/7 customer service grounded strictly in the tenant's public Knowledge Base, operating hours, and custom persona rules.
+- **Critique & Refine Loop**: Every customer-facing reply is audited by a Secondary Guardrail Judge with multi-turn conversation awareness to prevent hallucinations and internal data leaks.
 
-| Modul                    | Cakupan                                                                                                                           |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Asisten AI (Chat)**    | Identifikasi Owner/Pembeli, layanan Asisten, layanan Pembeli dari knowledge base, konfirmasi aksi, fallback saat AI gagal         |
-| **Keuangan dan Dokumen** | Jurnal umum, buku besar, neraca saldo, buku kas dan pembantu, OCR bukti transaksi, analisis dan penyusunan laporan, versi dokumen |
-| **Penjadwalan**          | Buat/edit/hapus jadwal, cek bentrok, pengingat, booking oleh Pembeli (Google Calendar)                                            |
-| **Dashboard Owner**      | Login Google, profil, tautan WhatsApp/Telegram, persona bot, knowledge base, jam operasional, langganan dan pembayaran            |
-| **Administrasi Sistem**  | Daftar Owner (metadata saja), pemakaian token dan biaya, log error, alert, kuota dan paket, penangguhan akun                      |
+### 2. Knowledge Base, Live Google Sheets, Media & Multi-Bubble Natural Reply
+- **Static Knowledge Base & Media**: Supports dynamic categories, public vs. internal visibility, and up to 3 image attachments per entry (catalogs, pricelists, QRIS payment codes) with anti-spam cooldowns.
+- **Multi-Bubble Natural Reply (1–3 Bubbles)**: Admin mode can split long responses or templates into 1–3 natural sequential chat bubbles with typing indicators (`typing`/`composing`). Includes both a global Persona Bot toggle and a per-entry **Separate Bubble** toggle (`send_as_separate_bubble`) so forms and templates are easy for customers to copy-paste.
+- **Live Spreadsheet Knowledge Base (Google Sheets)**: Connects live Google Sheets via Google Picker (`drive.file`), create-in-Drive (+ CSV import), or public read-only CSV links with **Column Allowlist** privacy, configurable header rows, keyword pre-filtering, and lazy refresh.
+- **Unanswered Questions Queue**: Automatically logs questions the bot could not answer so owners can convert them into Knowledge Base entries in one click.
 
-### Paket Langganan
+### 3. Safe 5-Layer Multi-Format File Reader (`v2.4.0`)
+- Safely ingests **PDF, DOCX, XLSX, CSV, TXT, and images** across WhatsApp, Telegram, and Mesi Copilot.
+- Protected by a 5-layer pipeline: extension/MIME/magic-byte verification, strict byte and page/row limits, sandboxed text extraction, prompt-injection sanitization, and tenant isolation.
 
-|                 | Gratis                                            | Pro                                                |
-| --------------- | ------------------------------------------------- | -------------------------------------------------- |
-| Model AI        | API AI gratis                                     | Beberapa model berbayar (misalnya Qwen, Kimi)      |
-| Batas pemakaian | Limit harian/bulanan                              | Kuota token sesuai paket, bisa top-up              |
-| Fitur           | Fitur inti chat, catat transaksi, layanan Pembeli | Seluruh fitur, kualitas jawaban dan OCR lebih baik |
-| Harga (usulan)  | Rp 0                                              | Rp 49.000/bulan                                    |
+### 4. Double-Entry Accounting & Versioned Financial Documents
+- Deterministic accounting engine: general journal (`jurnal_umum`), general ledger (`buku_besar`), cash book (`buku_kas`), subledgers (`buku_pembantu`), trial balance (`neraca_saldo`), fixed assets (`buku_aset_tetap`), and UMKM PP 55 tax tracking.
+- **All financial figures are computed deterministically in code—never hallucinated by AI.**
+- Two-step owner confirmation for mutating actions, receipt OCR, versioned document history, export to PDF/DOCX/XLSX, and Google Drive / Google Sheets sync.
 
-> Harga bersifat usulan dan perlu divalidasi dengan biaya model AI, biaya Midtrans, dan keputusan client.
+### 5. Scheduling, Group Moderation, Welcome Messages & Proactive Follow-Up
+- **Google Calendar Scheduling**: Create/edit/cancel schedules, conflict detection, automated reminders, and optional customer booking with owner approval.
+- **Group Moderation & Welcome Messages (`v2.3.0`)**: Smart AI or strict lexicon moderation with strike tracking, plus customizable WhatsApp/Telegram group welcome messages with member batching, cooldowns, and optional Pro AI variation.
+- **Proactive Follow-Up Engine**: KB-aware evaluator that identifies stalled or high-intent leads and drafts approval-first follow-up messages.
+
+### 6. Mesi Studio Copilot, MCP Server & Dashboard v2
+- **Mesi Studio & Meseid MCP Server**: Built-in web copilot plus an MCP server exposing Knowledge Base, persona, moderation, access rules, operating hours, AI model selection, and follow-up tools.
+- **Owner Dashboard & Admin Console v2 (`v2.1.0`–`v2.2.2`)**: Dashboard-scoped 3-mode theme (Light / Warm Obsidian Night / System), real-time SSE updates, multi-provider AI key management (encrypted AES-256-GCM in PostgreSQL), and Midtrans billing (Free & Pro tiers + top-up credits).
 
 ---
 
-## Arsitektur dan Alur Data
+## Architecture and Data Flow
 
-### Pendekatan: modular monolith + bot terpisah
+Meseid uses a **Modular Monolith API + Thin Bot Gateway** architecture across **5 isolated Docker containers**:
 
-Backend dibangun sebagai **satu API (modular monolith)** dengan modul yang jelas batasnya sesuai lima modul SRS. Proyek ini **tidak** dipecah menjadi banyak microservices karena pengembang satu orang, waktu 6 minggu, server pengembangan terbatas (RAM 4 GB), dan posting jurnal harus berjalan dalam satu transaksi database (rollback jika gagal).
+| Container    | Stack                                       | Responsibility                                                                        |
+| ------------ | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **web**      | SvelteKit 5 (Static SPA) + Nginx Alpine     | Landing page, Owner Dashboard, Admin Console, Mesi Studio & reverse proxy for `/api/` |
+| **api**      | Bun 1 + Elysia.js                           | Business logic, AI pipeline, accounting, documents, scheduling, MCP server & REST API |
+| **bot**      | Node.js 22 Slim + Hono + Baileys + grammY   | Thin WhatsApp & Telegram gateway: debounce pacing, typing indicators, media transport |
+| **postgres** | PostgreSQL 16 Alpine                        | Multi-tenant relational store enforced by Row-Level Security (`meseid_app` role)      |
+| **redis**    | Redis 7 Alpine                              | WhatsApp session sync, rate/cooldown caches, debounce buffers & distributed locks     |
 
-Satu pemisahan dilakukan dengan sengaja: **bot WhatsApp dan Telegram dijalankan di container sendiri**, terpisah dari API. Alasannya, Baileys tidak resmi dan menyimpan sesi koneksi yang panjang (risiko terbesar di SRS), serta pemakaian memory per container lebih mudah dilacak dan dibatasi. Jika sesi Baileys bermasalah, API dan dashboard tetap hidup.
-
-| Container    | Isi                                                                                                | Peran                                                           |
-| ------------ | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **api**      | Elysia.js: logika bisnis, keuangan, AI, dokumen, jadwal, langganan, REST untuk dashboard dan admin | Satu-satunya yang menyentuh data bisnis                         |
-| **bot**      | Baileys (WhatsApp) dan Telegram Bot API dalam satu service                                         | Gerbang kanal yang tipis                                        |
-| **postgres** | PostgreSQL dengan volume persisten                                                                 | Penyimpanan data                                                |
-| **web**      | SvelteKit 5 (SPA) + Nginx: Landing, dashboard Owner, panel Admin                                   | Antarmuka web pengguna & reverse proxy `/api/` ke container API |
-
-```
+```text
 WhatsApp (Baileys) ──┐
-                     ├──> [ bot ] ──(jaringan internal Docker)──> [ api ] ──> [ postgres ]
-Telegram Bot API ────┘                                              │
-                                                                    ├──> AI Provider (LLM / OCR)
-[ web ] (dashboard Owner + panel Admin) ──────────────────────────> ├──> Google Drive / Calendar / Gmail
-                                                                    └──> Midtrans (pembayaran)
+                     ├──> [ bot ] ──(internal Docker network)──> [ api ] ──> [ postgres (RLS) ]
+Telegram (grammY)  ──┘       │                                      │   └──> [ redis ]
+                             └──────────────> [ redis ]             ├──> Multi-Provider AI (LLM / OCR)
+                                                                    ├──> Google Workspace (Drive / Sheets / Calendar)
+[ web ] (Nginx + SvelteKit 5 SPA) ──(/api/*)──────────────────────> └──> Midtrans Payment Gateway
 ```
 
-### Aturan untuk bot: harus tipis
-
-Bot hanya **menerima pesan, meneruskannya ke API, lalu mengirim balasan**. Router Owner/Pembeli, konfirmasi aksi, pengecekan kuota, dan fallback tetap berada di API. Dengan begitu logika bisnis hanya ada di satu tempat dan prinsip SRS bahwa seluruh data melewati backend tetap terjaga.
-
-Konsekuensi yang harus ditangani:
-
-- **Autentikasi antar-service:** bot ke API memakai secret internal, dan komunikasi hanya lewat jaringan internal Docker.
-- **API tidak tersedia:** bot memiliki antrean/retry kecil agar pesan tidak hilang (sejalan dengan M2-H2).
-- **Idempotensi:** pesan yang dikirim ulang oleh bot tidak boleh menghasilkan transaksi atau jadwal ganda (TC-15).
-- **Sesi Baileys:** disimpan di volume Docker, bukan di dalam container, agar restart tidak meminta scan QR ulang.
-
-### Alur pemrosesan pesan
-
-1. Pesan masuk ke **bot** (WhatsApp/Telegram), diteruskan ke **api**.
-2. API memverifikasi keasliannya dan mengecek duplikat (idempotensi).
-3. API memeriksa langganan dan kuota token. Jika kuota habis atau AI gagal, balasan fallback dikirim.
-4. Pengirim dicocokkan dengan nomor/ID Owner terdaftar: Owner dilayani **mode Asisten**, selain itu **mode Pembeli** (hanya dari knowledge base).
-5. Konteks minimum dikirim ke AI Provider.
-6. Aksi yang mengubah data meminta **konfirmasi Owner** lebih dulu.
-7. Hasil disimpan ke PostgreSQL/Google Drive, pemakaian token dicatat, lalu balasan dikembalikan ke bot untuk dikirim ke pengguna.
-
-### Prinsip penting
-
-- Seluruh angka keuangan (saldo, laba rugi, neraca) **dihitung oleh logika program, bukan oleh AI**.
-- Transaksi disimpan setelah Owner menyetujui ringkasan.
-- Validasi jurnal: total debit harus sama dengan total kredit, dan posting berjalan dalam satu transaksi database.
-- Setiap laporan disimpan sebagai versi baru sebelum diekspor (PDF/Word/Excel).
-
-### Keputusan Arsitektur Terkini
-
-- **Telegram: webhook atau long polling.** SRS menyebut webhook Telegram (M1-H3). Pada fase development lokal menggunakan mode polling (dapat diubah ke webhook pada environment produksi via `.env`).
-- **Frontend dashboard:** **Telah diputuskan & diimplementasikan.** Dipisah menjadi service `web` mandiri berbasis SvelteKit statis (SPA) yang disajikan oleh Nginx Alpine, sekaligus berfungsi sebagai reverse proxy untuk rute `/api/` ke container `api`.
-- **Kapan worker lain dipisah:** Worker OCR dan analisis AI berat tetap berada di dalam modular monolith `api` untuk tahap awal, dan baru akan dipisah jika kebutuhan skalabilitas sudah terbukti.
+### Core Engineering Principles
+- **Thin Bot Gateway**: All authorization, idempotency, quotas, AI orchestration, and accounting live exclusively in `api`. WhatsApp/Telegram sessions are strictly bound to `owner_<owner_id>` (fail-closed; fallback `"default"` sessions are strictly forbidden).
+- **Non-Blocking DB Transactions**: PostgreSQL transactions never stay open during external HTTP, Google Workspace, or LLM API calls.
+- **File-Level SRP (`AGENTS.md`)**: Backend actions and controllers follow a strict *1 file = 1 operation* pattern with a hard limit of **400 lines per file** across `apps/api`, `apps/bot`, and `apps/web`.
 
 ---
 
 ## Tech Stack
 
-| Lapisan                        | Teknologi                                                              | Keterangan                                                                  |
-| ------------------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| **Runtime Backend (API)**      | [Bun](https://bun.sh) (v1+)                                            | Runtime performa tinggi untuk service `api`                                 |
-| **Backend API**                | [Elysia.js](https://elysiajs.com)                                      | Modular monolith: logika bisnis, akuntansi, AI, auth, & REST                |
-| **Runtime Bot**                | [Node.js](https://nodejs.org) (v22 Slim)                               | Runtime stabil untuk kompatibilitas socket & web crypto                     |
-| **Bot Gateway**                | [Hono](https://hono.dev) (`@hono/node-server`)                         | Micro-server internal perantara kanal chat ke backend API                   |
-| **Frontend Web**               | [SvelteKit](https://kit.svelte.dev) 5 + [Svelte 5](https://svelte.dev) | SPA untuk dashboard Owner, panel Admin, dan landing page                    |
-| **Web Server & Reverse Proxy** | [Nginx](https://nginx.org) Alpine                                      | Penyaji file statis SPA & proxy `http://localhost:8080/api/*` ke `api:3000` |
-| **Styling CSS**                | [Tailwind CSS](https://tailwindcss.com) v4                             | Framework utility-first CSS modern via `@tailwindcss/vite`                  |
-| **Database**                   | [PostgreSQL](https://www.postgresql.org) 16 Alpine                     | Penyimpanan relasional persisten via Docker volume                          |
-| **Kontainerisasi**             | [Docker](https://www.docker.com) & Docker Compose                      | 4 service terisolasi (`web`, `api`, `bot`, `postgres`)                      |
-| **Struktur Repo**              | Monorepo (`apps/api`, `apps/bot`, `apps/web`)                          | Kode terpusat dalam satu repository                                         |
-| **Kanal WhatsApp**             | [Baileys](https://github.com/WhiskeySockets/Baileys) (v7 RC)           | Integrasi WhatsApp Web (sesi disimpan di volume Docker)                     |
-| **Kanal Telegram**             | [grammY](https://grammy.dev) (v1.46+)                                  | Telegram Bot API framework                                                  |
-| **Autentikasi**                | Google OAuth 2.0                                                       | Login aman untuk Owner dan Admin sistem                                     |
-| **Integrasi Google**           | Drive, Calendar, Gmail                                                 | Penyimpanan dokumen laporan dan penjadwalan meeting                         |
-| **AI Multi-Model**             | Provider LLM & OCR                                                     | Adapter fleksibel (OpenAI, Anthropic, Qwen, Kimi, dll.)                     |
-| **Pembayaran**                 | [Midtrans](https://midtrans.com)                                       | Payment gateway langganan (Sandbox / Production)                            |
-| **Pengujian**                  | `bun test`, [Vitest](https://vitest.dev)                               | Pengujian otomatis unit & integrasi                                         |
+| Layer                  | Technology                                                        |
+| ---------------------- | ----------------------------------------------------------------- |
+| **API Runtime & Web**  | [Bun](https://bun.sh) (v1+), [Elysia.js](https://elysiajs.com)    |
+| **Bot Runtime & HTTP** | [Node.js](https://nodejs.org) 22 Slim, [Hono](https://hono.dev)   |
+| **Messaging Channels** | [Baileys](https://github.com/WhiskeySockets/Baileys) v7, [grammY](https://grammy.dev) |
+| **Frontend & Styling** | [SvelteKit](https://kit.svelte.dev) 5, Svelte 5, Tailwind CSS v4  |
+| **Reverse Proxy**      | [Nginx](https://nginx.org) Alpine                                 |
+| **Database & Cache**   | [PostgreSQL](https://www.postgresql.org) 16 (RLS), [Redis](https://redis.io) 7 |
+| **Document Parsing**   | `unpdf`, `pdf-lib`, `mammoth`, `exceljs`                          |
+| **Integrations**       | Google OAuth 2.0, Drive, Sheets, Picker, Calendar, Midtrans       |
+| **Testing**            | `bun test`, `vitest`, `tsx --test` (`node:test`)                  |
 
 ---
 
-## Struktur Folder
+## Repository Structure
 
-> Usulan struktur awal (monorepo). Sesuaikan dengan kondisi repo yang sebenarnya.
-
-```
+```text
 meseid/
+├── .github/workflows/        # CI Verification, Deploy Production, 1-Click Rollback
 ├── apps/
-│   ├── api/                      # container: api
+│   ├── api/                  # Bun + Elysia modular monolith API
 │   │   ├── src/
-│   │   │   ├── index.ts          # entry point Elysia
-│   │   │   ├── config/           # env, konstanta
-│   │   │   ├── modules/
-│   │   │   │   ├── chat/         # router Owner/Pembeli, konfirmasi, fallback
-│   │   │   │   ├── finance/      # jurnal, buku besar, kas, pembantu
-│   │   │   │   ├── documents/    # OCR, Drive, laporan, ekspor
-│   │   │   │   ├── schedule/     # Google Calendar, booking
-│   │   │   │   ├── owner/        # dashboard, knowledge base, persona
-│   │   │   │   ├── billing/      # paket, kuota, Midtrans
-│   │   │   │   └── admin/        # token, log, alert, suspend
-│   │   │   ├── adapters/ai/      # adapter AI Provider multi-model
-│   │   │   ├── db/
-│   │   │   │   ├── schema/       # definisi tabel
-│   │   │   │   └── migrations/
-│   │   │   └── lib/              # util, logger, pencatat token
-│   │   ├── tests/                # unit, API, integrasi
-│   │   └── Dockerfile
-│   ├── bot/                      # container: bot (tipis)
+│   │   │   ├── adapters/     # Multi-provider AI, Google Workspace, Midtrans
+│   │   │   ├── config/       # Typed environment configuration
+│   │   │   ├── db/schema/    # Base SQL schema, RLS policies, triggers & incremental migrations
+│   │   │   ├── modules/      # admin, auth, billing, bot, chat, copilot, documents, finance, fx, mcp-server, owner, realtime
+│   │   │   └── routes/       # Elysia route definitions & schemas
+│   │   └── tests/            # Unit & integration test suites
+│   ├── bot/                  # Thin Node.js WhatsApp & Telegram gateway
 │   │   ├── src/
-│   │   │   ├── index.ts
-│   │   │   ├── whatsapp/         # Baileys, pairing/QR
-│   │   │   ├── telegram/         # Telegram Bot API
-│   │   │   └── forwarder/        # klien ke api, antrean/retry kecil
-│   │   └── Dockerfile
-│   └── web/                      # dashboard Owner + panel Admin + landing
-├── docker-compose.yml
-├── .env.example
-└── README.md
+│   │   │   ├── common/       # Chat pacer, multi-bubble helper, image optimizer
+│   │   │   ├── telegram/     # grammY router, controllers, multi-bubble sender
+│   │   │   └── whatsapp/     # Baileys sessions, Redis auth, events, multi-bubble dispatcher
+│   │   └── tests/            # Bot unit tests
+│   └── web/                  # SvelteKit 5 SPA (Landing, Owner Dashboard, Admin Console, Studio)
+├── db/init/                  # Optional one-time PostgreSQL init scripts
+├── docs/                     # SRS, domain specs, traceability matrix & proposals
+├── AGENTS.md                 # Architecture, UI, and Git PR workflow rules
+├── VERSION                   # Current SemVer release tag (v2.4.0)
+├── docker-compose.yml        # 5-service production/local Docker stack
+└── .env.example              # Environment variable template
 ```
-
-Sesi Baileys disimpan di **volume Docker** (bukan di dalam image/container).
 
 ---
 
-## Instalasi & Menjalankan dengan Docker
+## Quick Start with Docker Compose
 
-Seluruh layanan Meseid telah dikonfigurasi dan diverifikasi penuh agar dapat di-build dan berjalan secara terisolasi tanpa error menggunakan Docker dan Docker Compose.
+### Prerequisites
+- [Docker Engine](https://docs.docker.com/get-docker/) (v20+) and [Docker Compose](https://docs.docker.com/compose/) (v2+)
 
-### Prasyarat
-
-- [Docker Engine](https://docs.docker.com/get-docker/) (v20+ atau versi terbaru)
-- [Docker Compose](https://docs.docker.com/compose/) (v2+ atau Docker Desktop / WSL 2)
-
-### Konfigurasi Environment
-
-Salin template konfigurasi `.env.example` ke file `.env` di root direktori proyek:
-
-```bash
-cp .env.example .env
-```
-
-Pastikan variabel-variabel kunci berikut terdefinisi (default development sudah disediakan untuk pengujian lokal):
-
-- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`: Kredensial dan nama database PostgreSQL.
-- `INTERNAL_API_SECRET`: Secret bersama untuk autentikasi komunikasi bot internal ke API.
-- `SESSION_SECRET`, `ENCRYPTION_KEY`: Kunci enkripsi sesi dan data kredensial.
-- `WEB_PORT`: Port host untuk antarmuka web (default: `8080`).
-
-### Perintah Menjalankan Proyek
-
-Jalankan langkah-langkah berikut dari root direktori proyek (`meseid/`):
-
-1. **Build image seluruh service:**
-
+### Steps
+1. Copy the environment template and fill in required secrets:
    ```bash
-   docker compose build
+   cp .env.example .env
    ```
-
-2. **Jalankan seluruh container di background:**
-
+2. Build and start all 5 containers in the background:
    ```bash
-   docker compose up -d
+   docker compose up -d --build
    ```
-
-   _(Atau gabungkan build dan up dalam satu langkah: `docker compose up -d --build`)_
-
-3. **Periksa status container:**
-
+3. Verify container health:
    ```bash
    docker compose ps
    ```
-
-   Seluruh service akan berstatus `Up` dengan indikator `(healthy)`.
-
-4. **Verifikasi respons endpoint:**
-
+4. Check endpoints:
    ```bash
-   # Akses Web UI (SvelteKit Nginx SPA)
-   curl -i http://localhost:8080/
+   # Web UI (default WEB_PORT=80, or 8080 if set in .env)
+   curl -i http://localhost/
 
-   # Akses API melalui reverse proxy Nginx Web UI
-   curl -i http://localhost:8080/api/health
+   # API health via Nginx reverse proxy
+   curl -i http://localhost/api/health
 
-   # Akses langsung API (port 3000)
+   # Direct API health (localhost only)
    curl -i http://127.0.0.1:3000/health
    ```
 
-### Daftar Service & Port
+### Services & Default Ports
 
-| Service      | Runtime / Base Image                | Port Host / Internal                      | URL Akses Lokal                                | Status Healthcheck                  |
-| ------------ | ----------------------------------- | ----------------------------------------- | ---------------------------------------------- | ----------------------------------- |
-| **web**      | Nginx Alpine (SvelteKit Static SPA) | `8080:80` (dapat diubah via `WEB_PORT`)   | [http://localhost:8080](http://localhost:8080) | - (Reverse Proxy ke API di `/api/`) |
-| **api**      | Bun 1 + Elysia.js                   | `127.0.0.1:3000:3000`                     | [http://127.0.0.1:3000](http://127.0.0.1:3000) | `healthy` (`GET /health`)           |
-| **bot**      | Node.js 22 Slim + Hono              | `3001` _(hanya jaringan internal Docker)_ | `http://bot:3001` _(internal)_                 | `healthy` (`GET /health`)           |
-| **postgres** | PostgreSQL 16 Alpine                | `127.0.0.1:5432:5432`                     | `localhost:5432`                               | `healthy` (`pg_isready`)            |
+| Service      | Base Image                | Host / Internal Port                 | Memory Limit | Healthcheck              |
+| ------------ | ------------------------- | ------------------------------------ | ------------ | ------------------------ |
+| **web**      | Nginx Alpine              | `${WEB_PORT:-80}:80`                 | 64 MB        | Reverse proxy `/api/*`   |
+| **api**      | Bun 1                     | `127.0.0.1:3000:3000`                | 512 MB       | `GET /health`            |
+| **bot**      | Node.js 22 Slim           | `127.0.0.1:3001:3001` (internal API) | 512 MB       | `GET /health`            |
+| **postgres** | PostgreSQL 16 Alpine      | `127.0.0.1:5432:5432`                | 512 MB       | `pg_isready`             |
+| **redis**    | Redis 7 Alpine            | `127.0.0.1:6379:6379`                | 256 MB       | `redis-cli ping`         |
 
-> **Catatan Endpoint & Jaringan:**
->
-> - Web UI berfungsi sebagai reverse proxy: request ke `http://localhost:8080/api/*` secara otomatis diteruskan ke container `api:3000`.
-> - Service `bot` tidak mengekspos port ke host luar demi keamanan; API berkomunikasi dengan bot secara internal melalui URL `http://bot:3001`.
-> - Port PostgreSQL dibuka hanya di `127.0.0.1:5432` untuk kemudahan migrasi database dan seed data dari laptop pengembang.
-
-### Perintah Tambahan
-
-- **Melihat log seluruh service secara real-time:**
-  ```bash
-  docker compose logs -f
-  ```
-- **Melihat log service spesifik (misal: api atau bot):**
-  ```bash
-  docker compose logs -f api
-  docker compose logs -f bot
-  docker compose logs -f web
-  docker compose logs -f postgres
-  ```
-- **Menghentikan seluruh container:**
-  ```bash
-  docker compose down
-  ```
-- **Menghentikan container dan menghapus volume data (reset total database & sesi):**
-  ```bash
-  docker compose down -v
-  ```
-- **Memantau konsumsi resource (RAM & CPU) per container:**
-  ```bash
-  docker stats
-  ```
+> **Warning:** Never run `docker compose down -v` on a server with live data—the `-v` flag permanently deletes PostgreSQL, Redis, and WhatsApp session volumes.
 
 ---
 
-## Setup Lokal Manual (Non-Docker)
+## Manual Local Development
 
-Jika ingin menjalankan service secara individual di mesin lokal tanpa Docker penuh:
+Run PostgreSQL and Redis via Docker, then start each app locally:
 
-### Prasyarat
+```bash
+# 1. Start infrastructure
+docker compose up -d postgres redis
 
-- [Bun](https://bun.sh) (v1+)
-- [Node.js](https://nodejs.org) (v20+)
-- PostgreSQL 16 berjalan di lokal
+# 2. API (Bun)
+cd apps/api
+bun install
+bun run db:migrate
+bun run dev
 
-### Langkah-langkah
+# 3. Bot (Node.js 22+)
+cd apps/bot
+npm install
+npm run dev
 
-1. Jalankan PostgreSQL lokal atau via Docker:
-   ```bash
-   docker compose up -d postgres
-   ```
-2. Pasang dependensi dan jalankan migrasi database:
-   ```bash
-   bun install
-   bun run db:migrate
-   ```
-3. Jalankan API:
-   ```bash
-   bun run --cwd apps/api dev
-   ```
-4. Jalankan Bot:
-   ```bash
-   npm --prefix apps/bot run dev
-   ```
-5. Jalankan Web:
-   ```bash
-   bun run --cwd apps/web dev
-   ```
-
----
-
-## Konfigurasi Environment
-
-Contoh isi `.env.example`:
-
-```env
-# Umum
-NODE_ENV=development
-
-# ===== api =====
-API_PORT=3000
-APP_URL=http://localhost:3000
-DATABASE_URL=postgresql://meseid:password@localhost:5432/meseid
-
-# Google OAuth dan layanan Google
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-GOOGLE_REDIRECT_URI=http://localhost:3000/auth/google/callback
-
-# AI Provider
-AI_PROVIDER_API_KEY=
-AI_DEFAULT_MODEL_FREE=
-AI_DEFAULT_MODEL_PRO=
-
-# Midtrans (gunakan sandbox saat development)
-MIDTRANS_SERVER_KEY=
-MIDTRANS_CLIENT_KEY=
-MIDTRANS_IS_PRODUCTION=false
-
-# Keamanan
-SESSION_SECRET=
-ENCRYPTION_KEY=
-
-# ===== komunikasi antar-service (bot <-> api) =====
-INTERNAL_API_SECRET=
-API_INTERNAL_URL=http://api:3000
-
-# ===== bot =====
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_MODE=webhook            # webhook | polling (keputusan masih terbuka)
-TELEGRAM_WEBHOOK_SECRET=
-WA_SESSION_PATH=/data/wa-session # harus berada di volume Docker
+# 4. Web (SvelteKit 5)
+cd apps/web
+bun install
+bun run dev
 ```
 
-> **Jangan pernah meng-commit file `.env`.** Pastikan `.env` ada di `.gitignore`. Token bot dan secret yang bocor harus segera diganti.
+---
+
+## Environment Configuration
+
+Refer to [.env.example](.env.example) for the full template. Key groups:
+
+- **Core & Database**: `NODE_ENV`, `ADMIN_EMAILS`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `APP_DB_PASSWORD`, `APP_DATABASE_URL`, `REDIS_PASSWORD`, `REDIS_URL`.
+- **Security**: `SESSION_SECRET`, `ENCRYPTION_KEY` (64-char hex for AES-256-GCM), `INTERNAL_API_SECRET`.
+- **Google Workspace**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, plus optional `GOOGLE_PICKER_API_KEY` & `GOOGLE_APP_ID` for Live Spreadsheet Google Picker.
+- **Billing (Midtrans)**: `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_SIGNATURE_KEY`, `MIDTRANS_IS_PRODUCTION`.
+- **Telegram & WhatsApp**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_MODE` (`polling` or `webhook`), `TELEGRAM_WEBHOOK_URL`, `TELEGRAM_WEBHOOK_SECRET`, `WA_SESSION_PATH`.
+
+> **AI Provider Keys**: OpenRouter, Gemini Direct, Groq, Qwen, Vercel AI Gateway keys and Free/Pro model presets are managed directly in **Admin Console → Provider & Model AI** (encrypted with AES-256-GCM in PostgreSQL) and do not need to be placed in `.env`.
 
 ---
 
-## Skema Database
+## Testing, CI/CD, and Release Workflow
 
-Skema PostgreSQL diturunkan dari SDD. Tabel inti yang digunakan alur data:
+### Running Tests Locally
 
-| Tabel              | Fungsi                                           |
-| ------------------ | ------------------------------------------------ |
-| `chat_logs`        | Log chat ringkas (tanpa isi pesan di log sistem) |
-| `jurnal_umum`      | Jurnal umum, validasi debit = kredit             |
-| `buku_besar`       | Buku besar hasil posting jurnal                  |
-| `buku_kas`         | Buku kas dan saldo berjalan                      |
-| `buku pembantu`    | Utang dan piutang                                |
-| `knowledge_base`   | Data produk, harga, jam, FAQ per Owner           |
-| `bot_configs`      | Persona bot, jam operasional, konfigurasi kanal  |
-| `subscriptions`    | Status paket Gratis/Pro dan kuota                |
-| `payment_history`  | Riwayat pembayaran Midtrans                      |
-| `token_usage_logs` | Pemakaian token per panggilan AI                 |
-| `system_logs`      | Log sistem yang dilihat Admin                    |
+```bash
+# API unit tests (Bun)
+cd apps/api && bun test tests/unit/
 
-Daftar lengkap tabel, relasi, dan ERD ada di dokumen SDD. Semua data Owner harus **terisolasi per tenant**, dan posting jurnal harus berjalan dalam satu transaksi (rollback jika salah satu langkah gagal).
+# Web unit tests & production build (Vitest + Vite)
+cd apps/web && bun run test && bun run build
 
----
+# Bot unit tests & TypeScript build (Node.js)
+cd apps/bot && npm test && npm run build
+```
 
-## Perintah yang Tersedia
-
-| Perintah                       | Fungsi                                                              |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `bun run dev:api`              | Menjalankan API (development)                                       |
-| `bun run dev:bot`              | Menjalankan bot WhatsApp/Telegram (development)                     |
-| `bun run start`                | Menjalankan server produksi                                         |
-| `bun run db:migrate`           | Menjalankan migrasi database                                        |
-| `bun test`                     | Menjalankan seluruh test                                            |
-| `docker compose up -d --build` | Menjalankan semua container di background                           |
-| `docker compose down`          | Menghentikan semua container                                        |
-| `docker compose logs -f api`   | Melihat log satu service (ganti `api` dengan `bot` atau `postgres`) |
-| `docker stats`                 | Memantau pemakaian CPU dan memory per container                     |
-
-> Sesuaikan daftar ini dengan script yang benar-benar ada di `package.json`.
+### Pull Request & Production Pipelines
+All changes follow a strict **PR-only workflow into `main`** (direct pushes to `main` are prohibited; see [AGENTS.md](AGENTS.md)):
+1. **CI Verification (`.github/workflows/ci.yml`)**: Runs `API Unit Tests`, `Web Tests & Production Build`, and `Bot Tests & TypeScript Build` on every PR.
+2. **Deploy Production (`.github/workflows/deploy-prod.yml`)**: Triggered on merge to `main`; creates a PostgreSQL backup, deploys updated services, and verifies `/api/health`.
+3. **1-Click Rollback (`.github/workflows/rollback-prod.yml`)**: Restores any tagged SemVer release (`VERSION`) quickly if needed.
 
 ---
 
-## Pemantauan Memory
+## Security and Privacy
 
-Server pengembangan terbatas (Intel Pentium Gold, RAM 4 GB), sehingga pemakaian memory perlu dipantau per container:
-
-- Pasang `mem_limit` per service di `docker-compose.yml`, terutama untuk **bot**, agar kebocoran di satu service tidak menjatuhkan seluruh server.
-- Pakai `restart: unless-stopped` agar service yang terkena limit hidup kembali sendiri.
-- Pantau dengan `docker stats`. Untuk jangka panjang, kirim metrik sederhana ke `system_logs` sesuai kebutuhan alert Admin.
-- Ukur pemakaian RAM tiap service saat idle dan saat beban (batas uji performa: 3 Owner, 10 pesan per menit), lalu tentukan nilai `mem_limit` dari hasil ukur, bukan dari perkiraan.
+- **Multi-Tenant Row-Level Security (RLS)**: Runtime queries execute under the restricted `meseid_app` role (`NOINHERIT`, `NOSUPERUSER`, `NOBYPASSRLS`) with strict `owner_id` isolation.
+- **Encrypted Credentials**: OAuth tokens, AI provider keys, and sensitive credentials are encrypted at rest with AES-256-GCM.
+- **Strict Role Separation**: System Admins view operational metadata only—never customer chat content or private financial records; customers cannot access internal data or accounting tools.
+- **Data Privacy Compliance (UU PDP No. 27/2022)**: Full owner data export (portability) and account erasure endpoints are built into the platform.
 
 ---
 
-## Pengujian
+## Author and License
 
-| Jenis      | Cakupan                                                                    | Alat                          |
-| ---------- | -------------------------------------------------------------------------- | ----------------------------- |
-| Black box  | Perilaku dari sisi pengguna: chat, dashboard, langganan                    | Skenario manual, kanal tiruan |
-| White box  | Validasi jurnal, saldo, fallback, kuota token                              | `bun test`                    |
-| API        | Otorisasi peran, webhook (signature valid/salah, duplikat), isolasi tenant | `bun test`, Postman/Insomnia  |
-| Integrasi  | Chat, AI, database, Drive, Midtrans sandbox                                | Mock kanal, sandbox Midtrans  |
-| Keamanan   | Prompt injection, SQL injection, XSS, CSRF, kebocoran antar Owner          | Skenario penyerang            |
-| Performa   | 10 pesan/menit dari 3 Owner, pemrosesan mulai maks. 3 detik                | Skrip beban                   |
-| Agentic AI | Agent pengguna tiruan dinilai LLM-as-a-judge                               | Agent, CI                     |
-| UAT        | Pelaku UMKM mencoba setup tanpa bantuan                                    | Observasi, kuesioner          |
+Created and maintained by [**Enbee**](https://github.com/nplrahman922).
 
-**Kriteria lulus:** seluruh test prioritas Tinggi lulus, tidak ada bug kritis terbuka, dan test deterministik keuangan dan keamanan lulus 100%.
-
----
-
-## Keamanan dan Privasi
-
-- Webhook diverifikasi keasliannya (signature) dan dicek duplikatnya.
-- Komunikasi bot ke API memakai secret internal dan hanya lewat jaringan internal Docker.
-- Data antar Owner terisolasi (multi-tenant).
-- Admin Sistem hanya melihat metadata, **bukan isi chat atau dokumen keuangan**.
-- Pembeli tidak dapat mengakses data sensitif atau laporan keuangan.
-- Aksi yang mengubah data wajib dikonfirmasi Owner.
-- Hanya konteks minimum yang dikirim ke AI Provider.
-- Scope Google dibuat minimal.
-- Pengguna dapat menghapus datanya, sesuai UU PDP No. 27/2022.
-
----
-
-## Penulis
-
-[**Enbee**](https://github.com/nplrahman922)
-
----
+Licensed under the **GNU Affero General Public License v3.0** — see [LICENSE](LICENSE) for details.
 
 <div align="center">
 
