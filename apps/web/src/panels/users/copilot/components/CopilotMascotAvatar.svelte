@@ -18,11 +18,11 @@
 	}: Props = $props();
 
 	const moodSources: Record<CopilotMascotMood, string> = {
-		idle: '/img/copilot/mesi-idle.gif?v=2',
-		thinking: '/img/copilot/mesi-thinking.gif?v=2',
-		happy: '/img/copilot/mesi-happy.gif?v=2',
-		typing: '/img/copilot/mesi-typing.gif?v=2',
-		sleepy: '/img/copilot/mesi-sleepy.gif?v=2'
+		idle: '/img/copilot/mesi-idle.gif?v=3',
+		thinking: '/img/copilot/mesi-thinking.gif?v=3',
+		happy: '/img/copilot/mesi-happy.gif?v=3',
+		typing: '/img/copilot/mesi-typing.gif?v=3',
+		sleepy: '/img/copilot/mesi-sleepy.gif?v=3'
 	};
 
 	const sizeClasses: Record<'xs' | 'sm' | 'md' | 'lg', string> = {

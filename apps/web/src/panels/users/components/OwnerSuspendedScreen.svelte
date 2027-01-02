@@ -8,7 +8,7 @@
 	let { businessName, reason, onLogout }: Props = $props();
 </script>
 
-<div class="min-h-screen w-full flex flex-col items-center justify-center bg-[#FAF9F6] px-4 py-10 font-inter">
+<main data-shell="owner" class="min-h-screen w-full flex flex-col items-center justify-center bg-[#F3F3EE] px-4 py-10 font-inter">
 	<div class="w-full max-w-md bg-white rounded-2xl border border-red-200 shadow-sm p-6 sm:p-8 text-center">
 		<div class="w-12 h-12 rounded-full bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto mb-4">
 			<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -41,4 +41,4 @@
 			Keluar dari Akun
 		</button>
 	</div>
-</div>
+</main>

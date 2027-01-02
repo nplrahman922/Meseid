@@ -147,10 +147,23 @@ html.dark[data-theme-scope="dashboard"] code[class~="bg-neutral-100"] {
   color: #D7E5DC;
 }
 
-/* 6. Mascot Avatar Soft Dark Frame (removes harsh white glare halo) */
+/* 6. Mascot Avatar Soft Dark Frame & Switch Thumbs */
 html.dark[data-theme-scope="dashboard"] .mesi-mascot-frame {
   background-color: #1E2823;
   border-color: #32463B;
+}
+
+html.dark[data-theme-scope="dashboard"] span[class~="pointer-events-none"][class~="rounded-full"][class~="bg-white"] {
+  background-color: #EDF1EE;
+}
+
+html.dark[data-theme-scope="dashboard"] button[class~="bg-[#111827]"] {
+  background-color: #252E29;
+  border: 1px solid #35423B;
+}
+
+html.dark[data-theme-scope="dashboard"] button[class~="bg-[#111827]"]:hover {
+  background-color: #2F3B34;
 }
 
 /* 7. Form Controls (Inputs, Selects, Textareas, Checkboxes) */
