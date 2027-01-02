@@ -22,6 +22,11 @@ import { getFollowupConfigTool } from "./followup/get-followup-config.tool";
 import { updateFollowupConfigTool } from "./followup/update-followup-config.tool";
 import { approveFollowupLeadTool } from "./followup/approve-followup-lead.tool";
 import { dismissFollowupLeadTool } from "./followup/dismiss-followup-lead.tool";
+import { subPersonaListTool } from "./sub-personas/sub-persona-list.tool";
+import { subPersonaCreateTool } from "./sub-personas/sub-persona-create.tool";
+import { subPersonaUpdateTool } from "./sub-personas/sub-persona-update.tool";
+import { subPersonaAssignTargetsTool } from "./sub-personas/sub-persona-assign-targets.tool";
+import { subPersonaSyncKbTool } from "./sub-personas/sub-persona-sync-kb.tool";
 
 const ALL_COPILOT_TOOLS: CopilotToolDefinition[] = [
   listKbTool,
@@ -47,6 +52,11 @@ const ALL_COPILOT_TOOLS: CopilotToolDefinition[] = [
   updateFollowupConfigTool,
   approveFollowupLeadTool,
   dismissFollowupLeadTool,
+  subPersonaListTool,
+  subPersonaCreateTool,
+  subPersonaUpdateTool,
+  subPersonaAssignTargetsTool,
+  subPersonaSyncKbTool,
 ];
 
 const TOOL_MAP = new Map<string, CopilotToolDefinition>(

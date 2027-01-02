@@ -72,6 +72,8 @@ export interface KnowledgeBaseEntry {
 	content: string;
 	is_internal?: boolean;
 	send_as_separate_bubble?: boolean;
+	visibility_scope?: 'root' | 'sub_persona_only';
+	sub_persona_ids?: string[];
 	media?: KnowledgeBaseMedia[];
 	created_at?: string;
 	updated_at?: string;
@@ -105,6 +107,8 @@ export interface NewEntryPayload {
 	content: string;
 	is_internal?: boolean;
 	send_as_separate_bubble?: boolean;
+	visibility_scope?: 'root' | 'sub_persona_only';
+	sub_persona_ids?: string[];
 }
 
 export interface CsvKnowledgeBaseItem {

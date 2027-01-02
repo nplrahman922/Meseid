@@ -2,6 +2,7 @@ import type { Tx } from "../../../../../db/client";
 import { resolveOwnerWorkspaceAuth } from "../../../../../adapters/google-workspace";
 import { buildSanitizedSnapshot } from "../helpers/sheet-rows.sanitizer";
 import { fetchSheetMatrixExternal } from "../helpers/sheet-fetch.orchestrator";
+import { syncSingleSheetSubPersonaLinks } from "../../../personalisasi/sub-personas/helpers/sub-persona-kb-link.helper";
 import {
   MAX_HEADER_ROW_INDEX,
   MAX_SYNC_TTL_SECONDS,
@@ -144,6 +145,15 @@ export async function updateKbSheetAction(
     activeSheetGid = fetched.activeSheetGid;
   }
 
+  const nextVisibilityScope =
+    input.visibilityScope !== undefined
+      ? input.visibilityScope === "sub_persona_only"
+        ? "sub_persona_only"
+        : "root"
+      : existing.visibility_scope === "sub_persona_only"
+      ? "sub_persona_only"
+      : "root";
+
   const updated = await runOwnerTx(async (tx) => {
     const [row] = await tx<KbSheetSourceRecord[]>`
       UPDATE kb_sheet_sources
@@ -164,15 +174,36 @@ export async function updateKbSheetAction(
           sync_status = ${syncStatus},
           last_synced_at = ${lastSyncedAt ? new Date(lastSyncedAt) : null},
           last_sync_error = ${lastSyncError},
+          visibility_scope = ${nextVisibilityScope},
           updated_at = now()
       WHERE id = ${sheetSourceId}::uuid AND owner_id = ${ownerId}::uuid
       RETURNING id, owner_id, category, title, source_mode, spreadsheet_id, spreadsheet_url,
                 sheet_name, sheet_gid, header_row_index, available_columns, selected_columns,
-                is_internal, is_active, ai_instructions, sync_ttl_seconds, row_count,
+                is_internal, is_active, visibility_scope, ai_instructions, sync_ttl_seconds, row_count,
                 snapshot_rows, snapshot_text, sync_status, last_synced_at, last_sync_error,
                 created_at, updated_at;
     `;
-    return row ?? null;
+    if (!row) return null;
+    let subPersonaIds: string[] = [];
+    if (Array.isArray(input.subPersonaIds)) {
+      subPersonaIds = await syncSingleSheetSubPersonaLinks(
+        tx,
+        ownerId,
+        row.id,
+        nextIsInternal,
+        input.subPersonaIds
+      );
+    } else if (nextIsInternal) {
+      await tx`
+        DELETE FROM sub_persona_sheet_links l
+        USING sub_personas sp
+        WHERE l.sub_persona_id = sp.id
+          AND l.owner_id = ${ownerId}::uuid
+          AND l.sheet_source_id = ${row.id}::uuid
+          AND sp.parent_persona = 'admin';
+      `;
+    }
+    return { ...row, sub_persona_ids: subPersonaIds };
   });
 
   return updated ? toKbSheetSummaryDto(updated) : null;

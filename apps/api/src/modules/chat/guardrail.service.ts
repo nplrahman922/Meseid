@@ -28,6 +28,7 @@ export interface GuardrailValidationInput {
   supportsWebSearch?: boolean;
   kbMediaIds?: string[];
   recentTurns?: GuardrailTurn[];
+  scopeMode?: "business_only" | "flexible_general";
 }
 
 export interface GuardrailValidationResult {

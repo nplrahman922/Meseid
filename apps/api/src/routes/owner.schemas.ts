@@ -125,3 +125,35 @@ export const updateGroupWelcomeBodySchema = t.Object({
   welcome_delay_seconds: t.Optional(t.Number({ minimum: 0, maximum: 30 })),
   welcome_ai_enhance: t.Optional(t.Boolean()),
 });
+
+export const createKbBodySchema = t.Object({
+  category: t.String(),
+  title: t.String(),
+  content: t.String(),
+  is_internal: t.Optional(t.Boolean()),
+  send_as_separate_bubble: t.Optional(t.Boolean()),
+  visibility_scope: t.Optional(t.Union([t.Literal("root"), t.Literal("sub_persona_only")])),
+  sub_persona_ids: t.Optional(t.Array(t.String())),
+});
+
+export const updateKbBodySchema = t.Object({
+  category: t.Optional(t.String()),
+  title: t.Optional(t.String()),
+  content: t.Optional(t.String()),
+  is_internal: t.Optional(t.Boolean()),
+  send_as_separate_bubble: t.Optional(t.Boolean()),
+  visibility_scope: t.Optional(t.Union([t.Literal("root"), t.Literal("sub_persona_only")])),
+  sub_persona_ids: t.Optional(t.Array(t.String())),
+});
+
+export const upsertAccessRuleBodySchema = t.Object({
+  channel: t.Union([t.Literal("whatsapp"), t.Literal("telegram")]),
+  target_type: t.Union([t.Literal("number"), t.Literal("group")]),
+  target_id: t.String(),
+  target_name: t.Optional(t.String()),
+  custom_label: t.Optional(t.String()),
+  status: t.Optional(t.Union([t.Literal("active"), t.Literal("disabled"), t.Literal("blocked")])),
+  persona_mode: t.Optional(t.Union([t.Literal("assistant"), t.Literal("admin")])),
+  sub_persona_id: t.Optional(t.Union([t.String(), t.Null()])),
+  trigger_mode: t.Optional(t.Union([t.Literal("mention_or_reply"), t.Literal("always")])),
+});

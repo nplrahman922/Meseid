@@ -56,7 +56,9 @@ export async function createKnowledgeBaseEntry(payload: NewEntryPayload): Promis
 				title: payload.title.trim(),
 				content: payload.content.trim(),
 				is_internal: payload.is_internal ?? false,
-				send_as_separate_bubble: payload.send_as_separate_bubble ?? false
+				send_as_separate_bubble: payload.send_as_separate_bubble ?? false,
+				visibility_scope: payload.visibility_scope ?? 'root',
+				sub_persona_ids: payload.sub_persona_ids ?? []
 			})
 		});
 

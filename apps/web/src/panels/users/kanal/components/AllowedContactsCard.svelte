@@ -5,6 +5,8 @@
 	import AccessRulesFilterBar from './AccessRulesFilterBar.svelte';
 	import AccessRulesTableRow from './AccessRulesTableRow.svelte';
 	import GroupWelcomeConfigModal from './GroupWelcomeConfigModal.svelte';
+	import { listSubPersonas } from '../../persona-bot/tree/sub-persona-api.service';
+	import type { SubPersonaItem } from '../../persona-bot/tree/sub-persona.types';
 
 	interface Props {
 		isOpenForAll?: boolean;
@@ -25,6 +27,7 @@
 		}
 	});
 	let rules = $state<AccessRuleItem[]>([]);
+	let subPersonas = $state<SubPersonaItem[]>([]);
 	let activeChannel = $state<'all' | 'whatsapp' | 'telegram'>('all');
 	let activeCategory = $state<'all' | 'group' | 'number' | 'blocked'>('all');
 	let searchQuery = $state('');
@@ -173,6 +176,9 @@
 	async function updateTriggerMode(item: AccessRuleItem, newTrigger: 'mention_or_reply' | 'always') {
 		await updateRulePatch(item, { trigger_mode: newTrigger });
 	}
+	async function updateSubPersona(item: AccessRuleItem, subPersonaId: string | null) {
+		await updateRulePatch(item, { sub_persona_id: subPersonaId } as any);
+	}
 
 	async function refreshBehavior(item: AccessRuleItem) {
 		analyzingTargetId = item.target_id;
@@ -217,6 +223,7 @@
 
 	onMount(() => {
 		loadRulesFromApi();
+		listSubPersonas().then((items) => (subPersonas = items)).catch(() => {});
 	});
 </script>
 
@@ -357,11 +364,13 @@
 					{#each filteredRules as item (item.id)}
 						<AccessRulesTableRow
 							{item}
+							{subPersonas}
 							isAnalyzing={analyzingTargetId === item.target_id}
 							onToggleSelect={toggleSelect}
 							onToggleActive={toggleActiveStatus}
 							onToggleBlock={toggleBlockStatus}
 							onUpdatePersona={updateGroupPersona}
+							onUpdateSubPersona={updateSubPersona}
 							onUpdateTriggerMode={updateTriggerMode}
 							onConfigureWelcome={(target) => (welcomeModalRule = target)}
 							onRefreshBehavior={refreshBehavior}

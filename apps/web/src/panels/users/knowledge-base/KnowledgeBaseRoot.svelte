@@ -357,7 +357,6 @@
 		/>
 	{/if}
 
-	<!-- Add / Edit Modal -->
 	<AddEntryModal
 		isOpen={isAddModalOpen}
 		editingKbId={editingEntry?.id || null}
@@ -366,6 +365,8 @@
 		initialContent={modalInitialContent}
 		initialIsInternal={modalInitialInternal}
 		initialSendAsSeparateBubble={editingEntry?.send_as_separate_bubble ?? false}
+		initialVisibilityScope={editingEntry?.visibility_scope ?? 'root'}
+		initialSubPersonaIds={editingEntry?.sub_persona_ids ?? []}
 		initialMedia={editingEntry?.media || []}
 		onSave={handleSaveEntry}
 		onDeleteExistingMedia={handleDeleteExistingMedia}

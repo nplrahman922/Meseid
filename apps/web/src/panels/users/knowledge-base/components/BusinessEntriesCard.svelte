@@ -158,6 +158,11 @@
 												<span>Bubble Terpisah</span>
 											</span>
 										{/if}
+										{#if item.visibility_scope === 'sub_persona_only'}
+											<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#EEF5F0] text-[#1D5E37] border border-[#D1E0D3]" title="Hanya aktif di cabang sub-persona terpilih">
+												<span>Khusus Cabang ({item.sub_persona_ids?.length || 0})</span>
+											</span>
+										{/if}
 									</div>
 								{/if}
 							</td>

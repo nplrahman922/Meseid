@@ -1,10 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PersonaBotHeader from './components/PersonaBotHeader.svelte';
+	import PersonaBotTabs from './components/PersonaBotTabs.svelte';
 	import PersonaConfigForm from './components/PersonaConfigForm.svelte';
 	import PersonaPreviewCard from './components/PersonaPreviewCard.svelte';
 	import AiModelSelectionCard from './components/AiModelSelectionCard.svelte';
-	import { getOverviewDraft, saveOverviewDraft } from '../overview/overview-storage.service';
+	import PersonaTreeRoot from './tree/PersonaTreeRoot.svelte';
+	import { listSubPersonas } from './tree/sub-persona-api.service';
+	import type { FactorTreeSubPersonaNode, SubPersonaItem } from './tree/sub-persona.types';
+	import { saveOverviewDraft } from '../overview/overview-storage.service';
+	import { applyOverviewDraftFallback } from './persona-draft-hydration.helper';
 	import { fetchJamOperasional } from '../jam-operasional/jam-operasional-api.service';
 	import { subscribeDomains } from '../../../lib/realtime/refresh-store';
 	import type { BusinessHoursData } from '../jam-operasional/jam-operasional.types';
@@ -22,8 +27,10 @@
 		dateText = ''
 	}: Props = $props();
 
-	// Tab aktif: 'assistant' (Asisten Pemilik) atau 'admin' (Admin Toko)
+	let viewMode = $state<'roots' | 'tree'>('roots');
 	let activeTab = $state<'assistant' | 'admin'>('assistant');
+	let subPersonas = $state<SubPersonaItem[]>([]);
+	let selectedSimSubPersonaId = $state<string | null>(null);
 
 	// State personalisasi untuk Asisten Pemilik
 	let assistantData = $state<BotPersonaData>({
@@ -150,34 +157,7 @@
 			}
 
 			// 2. Fallback ke draft Overview (localStorage) jika database masih kosong
-			const draft = getOverviewDraft();
-			if (draft) {
-				if (draft.assistantBotName && assistantData.botName === 'Asisten Bisnis') {
-					assistantData.botName = draft.assistantBotName;
-				}
-				if (draft.assistantLanguage && !assistantData.language) {
-					assistantData.language = draft.assistantLanguage;
-				}
-				if (draft.assistantSpeakingStyles && draft.assistantSpeakingStyles.length > 0 && assistantData.speakingStyles.length === 0) {
-					assistantData.speakingStyles = [...draft.assistantSpeakingStyles];
-				}
-				if (draft.assistantCustomRules && draft.assistantCustomRules.length > 0 && assistantData.customRules.length === 0) {
-					assistantData.customRules = [...draft.assistantCustomRules];
-				}
-
-				if (draft.storeBotName && adminData.botName === 'Admin Toko') {
-					adminData.botName = draft.storeBotName;
-				}
-				if (draft.storeLanguage && !adminData.language) {
-					adminData.language = draft.storeLanguage;
-				}
-				if (draft.storeSpeakingStyles && draft.storeSpeakingStyles.length > 0 && adminData.speakingStyles.length === 0) {
-					adminData.speakingStyles = [...draft.storeSpeakingStyles];
-				}
-				if (draft.storeCustomRules && draft.storeCustomRules.length > 0 && adminData.customRules.length === 0) {
-					adminData.customRules = [...draft.storeCustomRules];
-				}
-			}
+			applyOverviewDraftFallback(assistantData, adminData);
 
 			// 3. Ambil informasi model yang sedang aktif
 			const modelsRes = await fetch('/api/owner/personalisasi/models', {
@@ -199,6 +179,11 @@
 					const found = modelsList.find((m: any) => m.preset_code === activeAdmId || m.model_id === activeAdmId);
 					if (found) adminModelName = found.display_name || found.name;
 				}
+			}
+			try {
+				subPersonas = await listSubPersonas();
+			} catch {
+				subPersonas = [];
 			}
 		} catch {
 			// Fallback ke default
@@ -260,23 +245,27 @@
 		}
 	}
 
-	async function runSimulationApi(message: string): Promise<{ reply_text: string; reply_bubbles?: string[]; model_name: string } | null> {
+	async function runSimulationApi(message: string, subPersonaId?: string | null): Promise<{ reply_text: string; reply_bubbles?: string[]; model_name: string } | null> {
 		try {
 			const res = await fetch('/api/owner/personalisasi/simulate', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 				credentials: 'include',
-				body: JSON.stringify({ persona: activeTab, message })
+				body: JSON.stringify({ persona: activeTab, message, sub_persona_id: subPersonaId ?? selectedSimSubPersonaId ?? null })
 			});
 			if (res.ok) {
 				const json = await res.json();
 				const sim = json.data?.simulation || json.simulation;
 				if (sim) return { reply_text: sim.reply_text, reply_bubbles: sim.reply_bubbles, model_name: sim.model_name };
 			}
-		} catch {
-			// Error handling
-		}
+		} catch {}
 		return null;
+	}
+
+	function handleSimulateFromTree(node: FactorTreeSubPersonaNode) {
+		activeTab = node.parent_persona;
+		selectedSimSubPersonaId = node.id;
+		viewMode = 'roots';
 	}
 
 	function handleModelUpdated(info: { role: 'assistant' | 'admin'; modelId: string; displayName: string }) {
@@ -299,19 +288,18 @@
 </script>
 
 <div class="w-full max-w-5xl mx-auto space-y-6 pb-12 font-inter">
-	<!-- 1. Header with Title & Progress Line (Clean Zero Emoji) -->
-	<PersonaBotHeader
-		{businessName}
-		{role}
-		{dateText}
-	/>
+	<PersonaBotHeader {businessName} {role} {dateText} />
+	<PersonaBotTabs {viewMode} onSelectView={(m) => (viewMode = m)} />
 
-	<!-- 2. Dual-Persona Main Tab Switcher -->
+	{#if viewMode === 'tree'}
+		<PersonaTreeRoot onSimulateSubPersona={handleSimulateFromTree} />
+	{:else}
+	<!-- Dual-Persona Main Tab Switcher -->
 	<div class="bg-white rounded-2xl border border-[#E5E5DF] p-3 shadow-xs">
 		<div class="grid grid-cols-2 gap-2">
 			<button
 				type="button"
-				onclick={() => (activeTab = 'assistant')}
+				onclick={() => { activeTab = 'assistant'; selectedSimSubPersonaId = null; }}
 				class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl text-xs sm:text-sm font-inter font-medium transition-all cursor-pointer {activeTab === 'assistant' ? 'bg-[#1D5E37] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
 			>
 				<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -323,7 +311,7 @@
 
 			<button
 				type="button"
-				onclick={() => (activeTab = 'admin')}
+				onclick={() => { activeTab = 'admin'; selectedSimSubPersonaId = null; }}
 				class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl text-xs sm:text-sm font-inter font-medium transition-all cursor-pointer {activeTab === 'admin' ? 'bg-[#1D5E37] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}"
 			>
 				<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -335,7 +323,6 @@
 		</div>
 	</div>
 
-	<!-- 3. Form Personalisasi & Pratinjau Percakapan Nyata (Dua Kolom) -->
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 		{#if activeTab === 'assistant'}
 			<PersonaConfigForm
@@ -353,6 +340,9 @@
 				role="assistant"
 				botName={assistantData.botName}
 				activeModelName={assistantModelName}
+				subPersonaOptions={subPersonas.filter((s) => s.parent_persona === 'assistant' && s.is_active)}
+				selectedSubPersonaId={selectedSimSubPersonaId}
+				onSelectSubPersona={(id) => (selectedSimSubPersonaId = id)}
 				onRunSimulation={runSimulationApi}
 			/>
 		{:else}
@@ -374,14 +364,14 @@
 				activeModelName={adminModelName}
 				{businessHours}
 				timezone={ownerTimezone}
+				subPersonaOptions={subPersonas.filter((s) => s.parent_persona === 'admin' && s.is_active)}
+				selectedSubPersonaId={selectedSimSubPersonaId}
+				onSelectSubPersona={(id) => (selectedSimSubPersonaId = id)}
 				onRunSimulation={runSimulationApi}
 			/>
 		{/if}
 	</div>
 
-	<!-- 4. Pilihan Mesin AI Bot Usaha (Zero Emoji + Clean SVGs) -->
-	<AiModelSelectionCard
-		refreshTrigger={modelCardRefreshKey}
-		onModelUpdated={handleModelUpdated}
-	/>
+	<AiModelSelectionCard refreshTrigger={modelCardRefreshKey} onModelUpdated={handleModelUpdated} />
+	{/if}
 </div>

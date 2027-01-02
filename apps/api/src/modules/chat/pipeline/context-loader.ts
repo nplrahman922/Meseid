@@ -9,6 +9,8 @@ import { formatBusinessHoursForPrompt } from "./business-hours-context.formatter
 import { findScopedPendingScheduleAction } from "./schedule-draft-scope.helper";
 import { findScopedCustomerBookingDraft } from "./booking-draft-scope.helper";
 import { KbSheetContextLoader } from "./kb-sheet-context.loader";
+import { loadSubPersonaById, resolveEffectivePersonaConfig } from "./effective-persona.resolver";
+import { loadScopedKbSheetSources, loadScopedKnowledgeBaseRows } from "./kb-scope-query.helper";
 import type { KbSheetSourceRecord } from "../../owner/kb/sheets/kb-sheet.types";
 import type { ChannelOwnerResolution } from "./owner-resolver";
 
@@ -21,6 +23,10 @@ export interface LoadedChatContext {
   defaultReminderLabel?: string;
   hasKbMedia?: boolean;
   multiBubbleReplyEnabled?: boolean;
+  financeMcpEnabled?: boolean;
+  scopeMode?: "business_only" | "flexible_general";
+  subPersonaId?: string | null;
+  subPersonaName?: string | null;
 }
 
 export class ContextLoader {
@@ -37,6 +43,7 @@ export class ContextLoader {
       chatId?: string;
       senderId?: string;
       userMessage?: string;
+      subPersonaId?: string | null;
     }
   ): Promise<LoadedChatContext> {
     const isGroup = Boolean(options?.isGroup);
@@ -51,6 +58,10 @@ export class ContextLoader {
     let defaultReminderLabel: string | undefined;
     let hasKbMedia = false;
     let multiBubbleReplyEnabled = true;
+    let financeMcpEnabled = isOwner;
+    let scopeMode: "business_only" | "flexible_general" = isOwner ? "flexible_general" : "business_only";
+    let resolvedSubPersonaId: string | null = null;
+    let resolvedSubPersonaName: string | null = null;
     let activeSheetSources: KbSheetSourceRecord[] = [];
     const kbParts: string[] = [];
 
@@ -68,10 +79,11 @@ export class ContextLoader {
         customer_booking_config: any;
         business_hours: any;
         multi_bubble_reply_enabled?: boolean | null;
+        group_moderation_enabled?: boolean | null;
       }[]>`
         SELECT assistant_bot_name, admin_bot_name, admin_persona_prompt, assistant_persona_prompt,
                admin_language, assistant_language, schedule_reminder_config, customer_booking_config,
-               business_hours, multi_bubble_reply_enabled
+               business_hours, multi_bubble_reply_enabled, group_moderation_enabled
         FROM bot_configs
         WHERE owner_id = ${owner.owner_id}::uuid
         LIMIT 1;
@@ -81,17 +93,25 @@ export class ContextLoader {
         botConfig?.customer_booking_config ?? owner.customer_booking_config
       );
 
+      const subPersona = await loadSubPersonaById(tx, owner.owner_id, options?.subPersonaId);
+      const effectivePersona = resolveEffectivePersonaConfig({
+        persona: isOwner ? "assistant" : "admin",
+        rootConfig: botConfig
+          ? { ...botConfig, booking_enabled: bookingCfg.enabled }
+          : { booking_enabled: bookingCfg.enabled },
+        subPersona,
+      });
+
+      botName = effectivePersona.botName;
+      customPersonaPrompt = effectivePersona.customPersonaPrompt;
+      responseLanguage = effectivePersona.responseLanguage;
+      multiBubbleReplyEnabled = effectivePersona.multiBubbleReplyEnabled;
+      financeMcpEnabled = effectivePersona.financeMcpEnabled;
+      scopeMode = effectivePersona.scopeMode;
+      resolvedSubPersonaId = effectivePersona.subPersonaId;
+      resolvedSubPersonaName = effectivePersona.subPersonaName;
+
       if (botConfig) {
-        botName = isOwner
-          ? botConfig.assistant_bot_name || "Asisten Bisnis"
-          : botConfig.admin_bot_name || "Admin Toko";
-        customPersonaPrompt = isOwner
-          ? botConfig.assistant_persona_prompt || undefined
-          : botConfig.admin_persona_prompt || undefined;
-        responseLanguage = isOwner
-          ? botConfig.assistant_language || "auto"
-          : botConfig.admin_language || "auto";
-        multiBubbleReplyEnabled = botConfig.multi_bubble_reply_enabled !== false;
         ownerSalutation = resolveOwnerSalutation({
           assistantPersonaPrompt: botConfig.assistant_persona_prompt,
           ownerName: owner.owner_name,
@@ -110,13 +130,13 @@ export class ContextLoader {
         defaultReminderLabel = "10 menit sebelumnya (Default) + tepat jam mulai";
       }
 
-      const kbRows = await tx<{ id?: string; category: string; title: string; content: string; send_as_separate_bubble?: boolean | null }[]>`
-        SELECT id, category, title, content, send_as_separate_bubble
-        FROM knowledge_base
-        WHERE owner_id = ${owner.owner_id}::uuid
-          AND (${isOwner ? tx`true` : tx`is_internal = false`})
-        ORDER BY created_at ASC;
-      `;
+      const kbRows = await loadScopedKnowledgeBaseRows(
+        tx,
+        owner.owner_id,
+        isOwner,
+        effectivePersona.subPersonaId,
+        effectivePersona.kbInheritanceMode
+      );
 
       let kbMediaRows: Array<{ kb_id: string; file_name: string; alt_description: string | null }> = [];
       if (kbRows.length > 0) {
@@ -141,25 +161,20 @@ export class ContextLoader {
         }
       }
 
-      const sheetRegRows = await tx<{ exists: string | null }[]>`
-        SELECT to_regclass('public.kb_sheet_sources')::text AS exists;
-      `;
-      if (Array.isArray(sheetRegRows) && sheetRegRows[0]?.exists) {
-        activeSheetSources = await tx<KbSheetSourceRecord[]>`
-          SELECT id, owner_id, category, title, source_mode, spreadsheet_id, spreadsheet_url,
-                 sheet_name, sheet_gid, header_row_index, available_columns, selected_columns,
-                 is_internal, is_active, ai_instructions, sync_ttl_seconds, row_count,
-                 snapshot_rows, snapshot_text, sync_status, last_synced_at, last_sync_error,
-                 created_at, updated_at
-          FROM kb_sheet_sources
-          WHERE owner_id = ${owner.owner_id}::uuid
-            AND is_active = true
-            AND (${isOwner ? tx`true` : tx`is_internal = false`})
-          ORDER BY created_at ASC;
-        `;
-      }
+      activeSheetSources = await loadScopedKbSheetSources(
+        tx,
+        owner.owner_id,
+        isOwner,
+        effectivePersona.subPersonaId,
+        effectivePersona.kbInheritanceMode
+      );
 
-      const includeSchedules = isOwner || (!isGroup && bookingCfg.enabled);
+      const isIsolatedCustomOnly =
+        Boolean(effectivePersona.subPersonaId) &&
+        effectivePersona.kbInheritanceMode === "custom_only";
+      const effectiveBookingEnabled = effectivePersona.bookingEnabled;
+      const includeSchedules =
+        (!isIsolatedCustomOnly && isOwner) || (!isGroup && effectiveBookingEnabled);
       const upcomingSchedules = !includeSchedules
         ? []
         : await tx<{ title: string; start_at: Date; end_at: Date; origin_chat_id: string | null }[]>`
@@ -179,7 +194,7 @@ export class ContextLoader {
             chatId,
             senderId,
           })
-        : !isGroup && bookingCfg.enabled && senderId
+        : !isGroup && effectiveBookingEnabled && senderId
         ? await findScopedCustomerBookingDraft(tx, owner.owner_id, {
             channel,
             isGroup: false,
@@ -189,14 +204,19 @@ export class ContextLoader {
         : null;
       const pendingDrafts = pendingAction ? [pendingAction] : [];
 
-      kbParts.push(formatBusinessHoursForPrompt(botConfig?.business_hours, tz));
-      if (!isOwner) {
+      // Mode Mandiri non-bisnis (custom_only + jam ops OFF) hemat token: lewati blok jam operasional & booking toko
+      const includeBusinessOperationalMeta =
+        !isIsolatedCustomOnly || effectivePersona.operatingHoursEnabled || effectiveBookingEnabled;
+      if (includeBusinessOperationalMeta) {
+        kbParts.push(formatBusinessHoursForPrompt(botConfig?.business_hours, tz));
+      }
+      if (!isOwner && includeBusinessOperationalMeta) {
         kbParts.push(
-          bookingCfg.enabled
+          effectiveBookingEnabled
             ? "STATUS FITUR BOOKING JADWAL TAMU: AKTIF (Pelanggan dapat mengajukan janji temu dengan menyertakan layanan, hari/tanggal, dan jam yang jelas)."
             : "STATUS FITUR BOOKING JADWAL TAMU: NONAKTIF (Jangan catat jadwal atau menjanjikan konfirmasi booking jadwal tamu via chat)."
         );
-        if (bookingCfg.enabled && pendingDrafts.length > 0) {
+        if (effectiveBookingEnabled && pendingDrafts.length > 0) {
           const d = pendingDrafts[0]!;
           const p = typeof d.payload === "string" ? JSON.parse(d.payload) : d.payload;
           const pRange =
@@ -300,6 +320,10 @@ export class ContextLoader {
       defaultReminderLabel,
       hasKbMedia,
       multiBubbleReplyEnabled,
+      financeMcpEnabled,
+      scopeMode,
+      subPersonaId: resolvedSubPersonaId,
+      subPersonaName: resolvedSubPersonaName,
     };
   }
 }

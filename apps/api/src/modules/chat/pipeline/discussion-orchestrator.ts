@@ -35,7 +35,7 @@ export interface DiscussionInput {
     defaultReminderLabel?: string;
     injectedFinanceSkills?: string;
     financeTools?: any[];
-    hasKbMedia?: boolean; multiBubbleReplyEnabled?: boolean;
+    hasKbMedia?: boolean; multiBubbleReplyEnabled?: boolean; scopeMode?: "business_only" | "flexible_general";
   };
   memory: {
     memoryDigest?: string;
@@ -183,7 +183,7 @@ export class DiscussionOrchestrator {
       responseLanguage: input.chatContext.responseLanguage,
       hasPhotoAttachment,
       customPersonaPrompt: input.chatContext.customPersonaPrompt,
-      supportsWebSearch: assistantWebSearchEnabled, kbMediaIds: aiResult.kb_media_ids, recentTurns: input.memory.recentTurns,
+      supportsWebSearch: assistantWebSearchEnabled, kbMediaIds: aiResult.kb_media_ids, recentTurns: input.memory.recentTurns, scopeMode: input.chatContext.scopeMode,
     });
     if (audit.usage) {
       queuedUsage.push({
@@ -324,7 +324,7 @@ export class DiscussionOrchestrator {
         responseLanguage: input.chatContext.responseLanguage,
         hasPhotoAttachment,
         customPersonaPrompt: input.chatContext.customPersonaPrompt,
-        supportsWebSearch: assistantWebSearchEnabled, kbMediaIds: refinedResult.kb_media_ids, recentTurns: input.memory.recentTurns,
+        supportsWebSearch: assistantWebSearchEnabled, kbMediaIds: refinedResult.kb_media_ids, recentTurns: input.memory.recentTurns, scopeMode: input.chatContext.scopeMode,
       });
       if (auditRound2.usage) {
         queuedUsage.push({

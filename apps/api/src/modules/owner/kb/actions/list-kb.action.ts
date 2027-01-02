@@ -13,7 +13,9 @@ export async function listKnowledgeBase(
   const isInternalFilter = filter?.is_internal;
 
   const rows = await tx<KnowledgeBaseRecord[]>`
-    SELECT id, owner_id, category, title, content, is_internal, send_as_separate_bubble, created_at, updated_at
+    SELECT id, owner_id, category, title, content, is_internal, send_as_separate_bubble,
+           COALESCE(visibility_scope, 'root') AS visibility_scope,
+           created_at, updated_at
     FROM knowledge_base
     WHERE owner_id = ${ownerId}::uuid
       AND (${categoryFilter ? tx`category = ${categoryFilter}` : tx`true`})
@@ -36,6 +38,22 @@ export async function listKnowledgeBase(
       `
     : [];
 
+  let linkRows: Array<{ kb_id: string; sub_persona_id: string }> = [];
+  try {
+    const linkReg = await tx<{ exists: string | null }[]>`
+      SELECT to_regclass('public.sub_persona_kb_links')::text AS exists;
+    `;
+    if (Array.isArray(linkReg) && linkReg[0]?.exists) {
+      linkRows = await tx<{ kb_id: string; sub_persona_id: string }[]>`
+        SELECT kb_id, sub_persona_id
+        FROM sub_persona_kb_links
+        WHERE owner_id = ${ownerId}::uuid;
+      `;
+    }
+  } catch {
+    linkRows = [];
+  }
+
   const mediaByKb = new Map<string, KnowledgeBaseMediaRecord[]>();
   if (Array.isArray(mediaRows)) {
     for (const m of mediaRows) {
@@ -45,8 +63,19 @@ export async function listKnowledgeBase(
     }
   }
 
+  const subsByKb = new Map<string, string[]>();
+  if (Array.isArray(linkRows)) {
+    for (const l of linkRows) {
+      const list = subsByKb.get(l.kb_id) || [];
+      list.push(l.sub_persona_id);
+      subsByKb.set(l.kb_id, list);
+    }
+  }
+
   return rows.map((row) => ({
     ...row,
+    visibility_scope: row.visibility_scope === "sub_persona_only" ? "sub_persona_only" : "root",
+    sub_persona_ids: subsByKb.get(row.id) || [],
     media: mediaByKb.get(row.id) || [],
   }));
 }

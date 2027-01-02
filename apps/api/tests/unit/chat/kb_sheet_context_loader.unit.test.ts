@@ -65,10 +65,16 @@ describe("Live Spreadsheet KB: Context Loader, Lazy Refresh, Singleflight & Sche
     expect(incrementalMigrationSql).toContain("CREATE TABLE IF NOT EXISTS kb_sheet_sources");
     expect(incrementalMigrationSql).toContain("CALL util_create_owner_policy('kb_sheet_sources'::regclass)");
 
-    const contextLoaderSrc = readFileSync(
-      resolve(__dirname, "../../../src/modules/chat/pipeline/context-loader.ts"),
-      "utf-8"
-    );
+    const contextLoaderSrc =
+      readFileSync(
+        resolve(__dirname, "../../../src/modules/chat/pipeline/context-loader.ts"),
+        "utf-8"
+      ) +
+      "\n" +
+      readFileSync(
+        resolve(__dirname, "../../../src/modules/chat/pipeline/kb-scope-query.helper.ts"),
+        "utf-8"
+      );
     expect(contextLoaderSrc).toContain("FROM kb_sheet_sources");
     expect(contextLoaderSrc).toContain("is_internal = false");
   });

@@ -88,16 +88,71 @@ export function rankAndFormatKbForFollowup(
 export async function loadOwnerFollowupKbContext(
   tx: Tx,
   ownerId: string,
-  transcriptText: string
+  transcriptText: string,
+  options?: {
+    subPersonaId?: string | null;
+    kbInheritanceMode?: "inherit_plus_custom" | "custom_only";
+  }
 ): Promise<string> {
-  const rows = await tx<PublicKbEntryForFollowup[]>`
-    SELECT category, title, content, is_internal
-    FROM knowledge_base
-    WHERE owner_id = ${ownerId}::uuid
-      AND is_internal = false
-    ORDER BY updated_at DESC
-    LIMIT 60;
+  const reg = await tx<{ has_links: string | null }[]>`
+    SELECT to_regclass('public.sub_persona_kb_links')::text AS has_links;
   `;
+  const hasLinks = Boolean(Array.isArray(reg) && reg[0]?.has_links);
+  const subId = options?.subPersonaId?.trim() || null;
+  const kbMode = options?.kbInheritanceMode || "inherit_plus_custom";
+
+  let rows: PublicKbEntryForFollowup[];
+  if (!hasLinks) {
+    rows = await tx<PublicKbEntryForFollowup[]>`
+      SELECT category, title, content, is_internal
+      FROM knowledge_base
+      WHERE owner_id = ${ownerId}::uuid
+        AND is_internal = false
+      ORDER BY updated_at DESC
+      LIMIT 60;
+    `;
+  } else if (!subId) {
+    rows = await tx<PublicKbEntryForFollowup[]>`
+      SELECT category, title, content, is_internal
+      FROM knowledge_base
+      WHERE owner_id = ${ownerId}::uuid
+        AND is_internal = false
+        AND COALESCE(visibility_scope, 'root') = 'root'
+      ORDER BY updated_at DESC
+      LIMIT 60;
+    `;
+  } else if (kbMode === "custom_only") {
+    rows = await tx<PublicKbEntryForFollowup[]>`
+      SELECT kb.category, kb.title, kb.content, kb.is_internal
+      FROM knowledge_base kb
+      INNER JOIN sub_persona_kb_links l
+        ON l.kb_id = kb.id
+       AND l.owner_id = kb.owner_id
+       AND l.sub_persona_id = ${subId}::uuid
+      WHERE kb.owner_id = ${ownerId}::uuid
+        AND kb.is_internal = false
+      ORDER BY kb.updated_at DESC
+      LIMIT 60;
+    `;
+  } else {
+    rows = await tx<PublicKbEntryForFollowup[]>`
+      SELECT kb.category, kb.title, kb.content, kb.is_internal
+      FROM knowledge_base kb
+      WHERE kb.owner_id = ${ownerId}::uuid
+        AND kb.is_internal = false
+        AND (
+          COALESCE(kb.visibility_scope, 'root') = 'root'
+          OR EXISTS (
+            SELECT 1 FROM sub_persona_kb_links l
+            WHERE l.owner_id = kb.owner_id
+              AND l.kb_id = kb.id
+              AND l.sub_persona_id = ${subId}::uuid
+          )
+        )
+      ORDER BY kb.updated_at DESC
+      LIMIT 60;
+    `;
+  }
 
   return rankAndFormatKbForFollowup(rows, transcriptText, {
     maxEntries: 15,

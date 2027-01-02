@@ -14,6 +14,8 @@ export interface ChannelAccessRule {
   custom_label: string | null;
   status: RuleStatus;
   persona_mode: GroupPersonaMode;
+  sub_persona_id?: string | null;
+  sub_persona_name?: string | null;
   trigger_mode: TriggerMode;
   welcome_enabled: boolean;
   welcome_template: string | null;
@@ -43,6 +45,7 @@ export interface UpsertAccessRuleInput {
   custom_label?: string;
   status?: RuleStatus;
   persona_mode?: GroupPersonaMode;
+  sub_persona_id?: string | null;
   trigger_mode?: TriggerMode;
 }
 

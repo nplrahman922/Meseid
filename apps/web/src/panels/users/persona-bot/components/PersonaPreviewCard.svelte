@@ -8,7 +8,10 @@
 		activeModelName?: string;
 		businessHours?: BusinessHoursData | null;
 		timezone?: string;
-		onRunSimulation: (message: string) => Promise<{ reply_text: string; reply_bubbles?: string[]; model_name: string } | null>;
+		subPersonaOptions?: Array<{ id: string; name: string; bot_name_override?: string | null }>;
+		selectedSubPersonaId?: string | null;
+		onSelectSubPersona?: (id: string | null) => void;
+		onRunSimulation: (message: string, subPersonaId?: string | null) => Promise<{ reply_text: string; reply_bubbles?: string[]; model_name: string } | null>;
 	}
 
 	let {
@@ -17,6 +20,9 @@
 		activeModelName = 'AI Model',
 		businessHours = null,
 		timezone = 'Asia/Jakarta',
+		subPersonaOptions = [],
+		selectedSubPersonaId = null,
+		onSelectSubPersona,
 		onRunSimulation
 	}: Props = $props();
 
@@ -75,7 +81,7 @@
 		const trimmed = messageText.trim();
 
 		try {
-			const res = await onRunSimulation(trimmed);
+			const res = await onRunSimulation(trimmed, selectedSubPersonaId ?? null);
 			if (res && res.reply_text) {
 				const now = new Date();
 				const timeStr = `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')} WIB`;
@@ -118,6 +124,23 @@
 				<span>{activeModelName}</span>
 			</span>
 		</div>
+
+		<!-- Sub-Persona Target Selector (Optional) -->
+		{#if subPersonaOptions.length > 0 && onSelectSubPersona}
+			<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#E5E5DF]">
+				<span class="text-[11px] font-medium text-[#4B5563]">Target Uji:</span>
+				<select
+					value={selectedSubPersonaId || ''}
+					onchange={(e) => onSelectSubPersona((e.currentTarget as HTMLSelectElement).value || null)}
+					class="text-xs px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#D1D5DB] text-[#1F2421] font-medium focus:outline-none focus:border-[#1D5E37] cursor-pointer"
+				>
+					<option value="">Induk ({role === 'assistant' ? 'Owner' : 'Admin Toko'})</option>
+					{#each subPersonaOptions as sp (sp.id)}
+						<option value={sp.id}>Cabang: {sp.name}</option>
+					{/each}
+				</select>
+			</div>
+		{/if}
 
 		<!-- Interactive Template Buttons -->
 		<div class="space-y-2">

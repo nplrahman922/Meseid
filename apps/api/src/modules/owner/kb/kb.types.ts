@@ -13,6 +13,8 @@ export interface KnowledgeBaseMediaRecord {
   created_at: Date;
 }
 
+export type KbVisibilityScope = "root" | "sub_persona_only";
+
 export interface KnowledgeBaseRecord {
   id: string;
   owner_id: string;
@@ -21,6 +23,8 @@ export interface KnowledgeBaseRecord {
   content: string;
   is_internal: boolean;
   send_as_separate_bubble: boolean;
+  visibility_scope?: KbVisibilityScope;
+  sub_persona_ids?: string[];
   created_at: Date;
   updated_at: Date;
   media?: KnowledgeBaseMediaRecord[];
@@ -32,6 +36,8 @@ export interface CreateKnowledgeBaseInput {
   content: string;
   is_internal?: boolean;
   send_as_separate_bubble?: boolean;
+  visibility_scope?: KbVisibilityScope;
+  sub_persona_ids?: string[];
 }
 
 export interface UpdateKnowledgeBaseInput {
@@ -40,6 +46,8 @@ export interface UpdateKnowledgeBaseInput {
   content?: string;
   is_internal?: boolean;
   send_as_separate_bubble?: boolean;
+  visibility_scope?: KbVisibilityScope;
+  sub_persona_ids?: string[];
 }
 
 export interface UploadKbMediaInput {

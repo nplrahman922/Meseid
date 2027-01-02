@@ -1,6 +1,7 @@
 import type { Tx } from "../../../../../db/client";
 import { resolveOwnerWorkspaceAuth } from "../../../../../adapters/google-workspace";
 import { getOwnerSubscriptionTierAction } from "../../../personalisasi/presets/actions/get-owner-subscription-tier.action";
+import { syncSingleSheetSubPersonaLinks } from "../../../personalisasi/sub-personas/helpers/sub-persona-kb-link.helper";
 import { parseGoogleSpreadsheetInput } from "../helpers/spreadsheet-url.parser";
 import { buildSanitizedSnapshot } from "../helpers/sheet-rows.sanitizer";
 import { fetchSheetMatrixExternal } from "../helpers/sheet-fetch.orchestrator";
@@ -101,6 +102,8 @@ export async function createKbSheetAction(
   // 4. Simpan ke PostgreSQL di bawah isolasi RLS
   const category = (input.category || "Data Langsung").trim() || "Data Langsung";
   const aiInstructions = input.aiInstructions?.trim() || null;
+  const visibilityScope =
+    input.visibilityScope === "sub_persona_only" ? "sub_persona_only" : "root";
 
   const saved = await runOwnerTx(async (tx) => {
     const [row] = await tx<KbSheetSourceRecord[]>`
@@ -108,7 +111,8 @@ export async function createKbSheetAction(
         owner_id, category, title, source_mode, spreadsheet_id, spreadsheet_url,
         sheet_name, sheet_gid, header_row_index, available_columns, selected_columns,
         is_internal, is_active, ai_instructions, sync_ttl_seconds,
-        row_count, snapshot_rows, snapshot_text, sync_status, last_synced_at, last_sync_error
+        row_count, snapshot_rows, snapshot_text, sync_status, last_synced_at, last_sync_error,
+        visibility_scope
       )
       VALUES (
         ${ownerId}::uuid,
@@ -131,15 +135,26 @@ export async function createKbSheetAction(
         ${sanitized.snapshotText},
         'synced',
         now(),
-        NULL
+        NULL,
+        ${visibilityScope}
       )
       RETURNING id, owner_id, category, title, source_mode, spreadsheet_id, spreadsheet_url,
                 sheet_name, sheet_gid, header_row_index, available_columns, selected_columns,
-                is_internal, is_active, ai_instructions, sync_ttl_seconds, row_count,
+                is_internal, is_active, visibility_scope, ai_instructions, sync_ttl_seconds, row_count,
                 snapshot_rows, snapshot_text, sync_status, last_synced_at, last_sync_error,
                 created_at, updated_at;
     `;
-    return row!;
+    let subPersonaIds: string[] = [];
+    if (Array.isArray(input.subPersonaIds)) {
+      subPersonaIds = await syncSingleSheetSubPersonaLinks(
+        tx,
+        ownerId,
+        row!.id,
+        Boolean(input.isInternal),
+        input.subPersonaIds
+      );
+    }
+    return { ...row!, sub_persona_ids: subPersonaIds };
   });
 
   return toKbSheetSummaryDto(saved);

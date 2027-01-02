@@ -4,6 +4,7 @@ export * from "./profile/profile.controller";
 export * from "./personalisasi/personalisasi.model";
 export * from "./personalisasi/personalisasi.controller";
 export * from "./personalisasi/model-access.guard";
+export * from "./personalisasi/sub-personas";
 export * from "./kb/kb.model";
 export * from "./kb/kb.controller";
 export * from "./kb/sheets";

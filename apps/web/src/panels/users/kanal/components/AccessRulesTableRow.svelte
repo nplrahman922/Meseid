@@ -4,10 +4,12 @@
 	interface Props {
 		item: AccessRuleItem;
 		isAnalyzing: boolean;
+		subPersonas?: Array<{ id: string; name: string; parent_persona: 'assistant' | 'admin' }>;
 		onToggleSelect: (id: string) => void;
 		onToggleActive: (item: AccessRuleItem) => void;
 		onToggleBlock: (item: AccessRuleItem) => void;
 		onUpdatePersona: (item: AccessRuleItem, persona: 'assistant' | 'admin') => void;
+		onUpdateSubPersona?: (item: AccessRuleItem, subPersonaId: string | null) => void;
 		onUpdateTriggerMode: (item: AccessRuleItem, trigger: 'mention_or_reply' | 'always') => void;
 		onConfigureWelcome?: (item: AccessRuleItem) => void;
 		onRefreshBehavior: (item: AccessRuleItem) => void;
@@ -16,10 +18,12 @@
 	let {
 		item,
 		isAnalyzing,
+		subPersonas = [],
 		onToggleSelect,
 		onToggleActive,
 		onToggleBlock,
 		onUpdatePersona,
+		onUpdateSubPersona,
 		onUpdateTriggerMode,
 		onConfigureWelcome,
 		onRefreshBehavior
@@ -144,6 +148,25 @@
 					</option>
 				</select>
 			</div>
+
+			{#if subPersonas.length > 0 && onUpdateSubPersona}
+				{@const eligibleSubs = subPersonas.filter((sp) => (item.is_owner ? sp.parent_persona === 'assistant' : sp.parent_persona === (item.persona_mode || 'admin')))}
+				{#if eligibleSubs.length > 0}
+					<div class="flex items-center gap-1">
+						<select
+							value={item.sub_persona_id || ''}
+							onchange={(e) => onUpdateSubPersona(item, (e.currentTarget as HTMLSelectElement).value || null)}
+							class="text-[11px] py-1 px-2 rounded-md border border-[#D1E0D3] bg-[#FAF9F6] text-[#1F2421] font-medium focus:outline-none focus:border-[#1D5E37] cursor-pointer"
+							title="Pilih cabang sub-persona (Pohon Faktor)"
+						>
+							<option value="">Cabang: Langsung Induk</option>
+							{#each eligibleSubs as sp (sp.id)}
+								<option value={sp.id}>Cabang: {sp.name}</option>
+							{/each}
+						</select>
+					</div>
+				{/if}
+			{/if}
 
 			{#if item.target_type === 'group'}
 				<div class="flex items-center gap-1">
