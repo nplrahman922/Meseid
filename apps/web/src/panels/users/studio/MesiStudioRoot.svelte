@@ -323,15 +323,15 @@
 </svelte:head>
 
 {#if !isAuthorized || loadingBoot}
-	<div class="min-h-screen bg-[#F3F3EE] flex items-center justify-center p-6">
+	<main data-shell="studio" class="min-h-screen bg-[#F3F3EE] flex items-center justify-center p-6">
 		<div class="text-xs font-inter text-[#6B726D]">Menyiapkan ruang kerja Mesi Studio...</div>
-	</div>
+	</main>
 {:else if !effectivePro}
-	<div class="min-h-screen bg-[#F3F3EE] flex items-center justify-center p-4 sm:p-8">
-		<div class="w-full max-w-md rounded-2xl overflow-hidden border border-[#E5E5DF] bg-white shadow-sm">
+	<main data-shell="studio" class="min-h-screen bg-[#F3F3EE] flex items-center justify-center p-4 sm:p-8">
+		<div class="w-full max-w-md rounded-3xl overflow-hidden border border-[#E5E5DF] bg-white shadow-sm">
 			<CopilotProLockState onUpgrade={() => goto('/dashboard?tab=langganan')} onClose={() => goto('/dashboard')} />
 		</div>
-	</div>
+	</main>
 {:else}
 	<div data-shell="studio" class="h-screen bg-[#F3F3EE] p-0 sm:p-2.5 lg:p-4 flex overflow-hidden">
 		<div class="flex-1 min-w-0 flex bg-white sm:rounded-2xl sm:border sm:border-[#E5E5DF] shadow-[0_2px_12px_rgba(31,36,33,0.04)] overflow-hidden">

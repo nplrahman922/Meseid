@@ -125,5 +125,14 @@ describe('Dashboard v2 Theme Consistency Guardrail', () => {
 		const adminSidebar = readFileSync(join(SRC_ROOT, 'components/AdminSidebar.svelte'), 'utf-8');
 		expect(userSidebar).toContain('compact={true}');
 		expect(adminSidebar).toContain('compact={true}');
+
+		const studioRoot = readFileSync(join(SRC_ROOT, 'panels/users/studio/MesiStudioRoot.svelte'), 'utf-8');
+		expect(studioRoot).toContain('<main data-shell="studio"');
+
+		const suspendedScreen = readFileSync(join(SRC_ROOT, 'panels/users/components/OwnerSuspendedScreen.svelte'), 'utf-8');
+		expect(suspendedScreen).toContain('<main data-shell="owner"');
+
+		const mascotAvatar = readFileSync(join(SRC_ROOT, 'panels/users/copilot/components/CopilotMascotAvatar.svelte'), 'utf-8');
+		expect(mascotAvatar).toContain('mesi-sleepy.gif?v=3');
 	});
 });
