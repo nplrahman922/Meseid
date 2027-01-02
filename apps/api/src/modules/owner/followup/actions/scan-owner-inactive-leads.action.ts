@@ -124,14 +124,33 @@ export async function scanOwnerInactiveLeadsAction(
         createdAt: new Date(m.created_at).toISOString(),
       }));
 
-      const [contactRule] = await tx<{ target_name: string | null; custom_label: string | null }[]>`
-        SELECT target_name, custom_label
-        FROM channel_access_rules
-        WHERE owner_id = ${ownerId}::uuid
-          AND channel = ${cand.channel}
-          AND target_id = ${cand.sender_id}
+      const [contactRule] = await tx<{
+        target_name: string | null;
+        custom_label: string | null;
+        sub_persona_id: string | null;
+        override_followup: boolean | null;
+        kb_inheritance_mode: "inherit_plus_custom" | "custom_only" | null;
+        bot_name_override: string | null;
+        compiled_persona_prompt: string | null;
+      }[]>`
+        SELECT car.target_name, car.custom_label, car.sub_persona_id,
+               sp.override_followup, sp.kb_inheritance_mode,
+               sp.bot_name_override, sp.compiled_persona_prompt
+        FROM channel_access_rules car
+        LEFT JOIN sub_personas sp
+          ON sp.id = car.sub_persona_id
+         AND sp.owner_id = car.owner_id
+         AND sp.is_active = true
+        WHERE car.owner_id = ${ownerId}::uuid
+          AND car.channel = ${cand.channel}
+          AND car.target_id = ${cand.sender_id}
         LIMIT 1;
       `;
+
+      if (contactRule?.override_followup === false) {
+        skippedNotPotential++;
+        continue;
+      }
 
       const customerName = contactRule?.custom_label || contactRule?.target_name || null;
       const inactivityHours =
@@ -139,8 +158,18 @@ export async function scanOwnerInactiveLeadsAction(
 
       const transcriptForKb = ordered.map((m) => m.content).join(" ");
       const kbSummaryText = config.use_kb_context
-        ? await loadOwnerFollowupKbContext(tx, ownerId, transcriptForKb)
+        ? await loadOwnerFollowupKbContext(tx, ownerId, transcriptForKb, {
+            subPersonaId: contactRule?.sub_persona_id ?? null,
+            kbInheritanceMode: contactRule?.kb_inheritance_mode || "inherit_plus_custom",
+          })
         : null;
+
+      const effectiveAdminPrompt =
+        contactRule?.kb_inheritance_mode === "custom_only"
+          ? contactRule.compiled_persona_prompt || null
+          : [ownerMeta.admin_persona_prompt, contactRule?.compiled_persona_prompt]
+              .filter(Boolean)
+              .join("\n\n") || null;
 
       const evaluation = await evaluateLeadPotentialAi({
         ownerId,
@@ -154,10 +183,8 @@ export async function scanOwnerInactiveLeadsAction(
           : null,
         kbSummaryText,
         customLeadCriteria: config.custom_lead_criteria,
-        adminBotName: String(ownerMeta.admin_bot_name || "Admin Toko"),
-        adminPersonaPrompt: ownerMeta.admin_persona_prompt
-          ? String(ownerMeta.admin_persona_prompt)
-          : null,
+        adminBotName: String(contactRule?.bot_name_override || ownerMeta.admin_bot_name || "Admin Toko"),
+        adminPersonaPrompt: effectiveAdminPrompt,
         customerName,
         inactivityHours,
         messages: ordered,

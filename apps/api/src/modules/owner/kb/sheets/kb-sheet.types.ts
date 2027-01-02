@@ -27,6 +27,8 @@ export interface KbSheetSourceRecord {
   selected_columns: string[];
   is_internal: boolean;
   is_active: boolean;
+  visibility_scope?: "root" | "sub_persona_only";
+  sub_persona_ids?: string[];
   ai_instructions: string | null;
   sync_ttl_seconds: number;
   row_count: number;
@@ -53,6 +55,8 @@ export interface KbSheetSummaryDto {
   selected_columns: string[];
   is_internal: boolean;
   is_active: boolean;
+  visibility_scope?: "root" | "sub_persona_only";
+  sub_persona_ids?: string[];
   ai_instructions: string | null;
   sync_ttl_seconds: number;
   row_count: number;
@@ -124,6 +128,8 @@ export interface CreateKbSheetInput {
   selectedColumns: string[];
   isInternal?: boolean;
   isActive?: boolean;
+  visibilityScope?: "root" | "sub_persona_only";
+  subPersonaIds?: string[];
   aiInstructions?: string | null;
   syncTtlSeconds?: number;
 }
@@ -137,6 +143,8 @@ export interface UpdateKbSheetInput {
   selectedColumns?: string[];
   isInternal?: boolean;
   isActive?: boolean;
+  visibilityScope?: "root" | "sub_persona_only";
+  subPersonaIds?: string[];
   aiInstructions?: string | null;
   syncTtlSeconds?: number;
 }
@@ -175,6 +183,8 @@ export function toKbSheetSummaryDto(row: KbSheetSourceRecord): KbSheetSummaryDto
     selected_columns: selectedColumns,
     is_internal: Boolean(row.is_internal),
     is_active: Boolean(row.is_active),
+    visibility_scope: row.visibility_scope === "sub_persona_only" ? "sub_persona_only" : "root",
+    sub_persona_ids: Array.isArray(row.sub_persona_ids) ? row.sub_persona_ids : [],
     ai_instructions: row.ai_instructions ?? null,
     sync_ttl_seconds: row.sync_ttl_seconds ?? DEFAULT_SYNC_TTL_SECONDS,
     row_count: Number(row.row_count ?? snapshotRows.length),

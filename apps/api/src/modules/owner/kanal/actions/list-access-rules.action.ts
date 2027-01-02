@@ -38,15 +38,18 @@ export async function listAccessRulesAction(
     : [];
 
   const allRows = await tx<ChannelAccessRule[]>`
-    SELECT id, owner_id, channel, target_type, target_id, target_name,
-           custom_label, status, persona_mode, trigger_mode,
-           welcome_enabled, welcome_template, welcome_mention_member,
-           welcome_delay_seconds, welcome_ai_enhance,
-           behavior_summary, behavior_analyzed_at, last_interaction_at,
-           created_at, updated_at
-    FROM channel_access_rules
-    WHERE owner_id = ${ownerId}::uuid
-    ORDER BY updated_at DESC;
+    SELECT car.id, car.owner_id, car.channel, car.target_type, car.target_id, car.target_name,
+           car.custom_label, car.status, car.persona_mode, car.sub_persona_id,
+           sp.name AS sub_persona_name, car.trigger_mode,
+           car.welcome_enabled, car.welcome_template, car.welcome_mention_member,
+           car.welcome_delay_seconds, car.welcome_ai_enhance,
+           car.behavior_summary, car.behavior_analyzed_at, car.last_interaction_at,
+           car.created_at, car.updated_at
+    FROM channel_access_rules car
+    LEFT JOIN sub_personas sp
+      ON sp.id = car.sub_persona_id AND sp.owner_id = car.owner_id
+    WHERE car.owner_id = ${ownerId}::uuid
+    ORDER BY car.updated_at DESC;
   `;
 
   const enrichedRows: ChannelAccessRule[] = allRows.map((r) => {

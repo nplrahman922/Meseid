@@ -30,6 +30,7 @@ export async function simulatePersonaChatController({
     const simulation = await simulatePersonaChat(runOwnerTx, owner.id, user.id, {
       persona: body.persona,
       message: body.message.trim(),
+      sub_persona_id: body.sub_persona_id ?? null,
     });
 
     return successResponse({ simulation }, "Simulasi percakapan persona berhasil.");

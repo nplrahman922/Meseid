@@ -15,13 +15,18 @@ export async function upsertAccessRuleAction(
 
   const hasStatus = input.status !== undefined;
   const hasPersona = input.persona_mode !== undefined;
+  const hasSubPersona = input.sub_persona_id !== undefined;
   const hasTrigger = input.trigger_mode !== undefined;
   const hasCustomLabel = input.custom_label !== undefined;
 
   const insertStatus = input.status ?? "active";
-  const insertPersona = input.persona_mode ?? "admin";
+  let insertPersona = input.persona_mode ?? "admin";
   const insertTrigger = input.trigger_mode ?? "mention_or_reply";
   const cleanCustomLabel = input.custom_label?.trim() || null;
+  const requestedSubPersonaId =
+    typeof input.sub_persona_id === "string" && input.sub_persona_id.trim().length > 0
+      ? input.sub_persona_id.trim()
+      : null;
 
   // Validasi Proteksi: Dilarang memblokir kontak owner utama (WhatsApp & Telegram)
   const [ownerRow] = await tx<{ phone: string | null }[]>`
@@ -61,13 +66,38 @@ export async function upsertAccessRuleAction(
     throw new Error("Kontak utama pemilik toko dilindungi dan tidak dapat diblokir.");
   }
 
+  // Validasi sub_persona_id bila diisi + selaraskan persona_mode dengan induk sub-persona
+  let resolvedSubPersonaId: string | null = requestedSubPersonaId;
+  let resolvedSubPersonaName: string | null = null;
+  let forcePersonaFromSub = false;
+  if (hasSubPersona && requestedSubPersonaId) {
+    const [subRow] = await tx<{ id: string; name: string; parent_persona: "assistant" | "admin" }[]>`
+      SELECT id, name, parent_persona
+      FROM sub_personas
+      WHERE owner_id = ${ownerId}::uuid AND id = ${requestedSubPersonaId}::uuid
+      LIMIT 1;
+    `;
+    if (!subRow) {
+      throw new Error("Sub-persona yang dipilih tidak ditemukan.");
+    }
+    if (isOwner && subRow.parent_persona === "admin") {
+      throw new Error(
+        "Kontak utama pemilik usaha terkunci pada Induk Owner dan tidak dapat dipindahkan ke cabang Admin Toko."
+      );
+    }
+    insertPersona = subRow.parent_persona;
+    resolvedSubPersonaName = subRow.name;
+    forcePersonaFromSub = true;
+  }
+
   // Jika target adalah owner terverifikasi, kunci persona paten sebagai 'assistant'
   const personaMode = isOwner ? "assistant" : insertPersona;
+  const clearSubOnRootSwitch = Boolean(!hasSubPersona && hasPersona && !isOwner);
 
   const [row] = await tx<ChannelAccessRule[]>`
     INSERT INTO channel_access_rules (
       owner_id, channel, target_type, target_id, target_name,
-      custom_label, status, persona_mode, trigger_mode, updated_at
+      custom_label, status, persona_mode, sub_persona_id, trigger_mode, updated_at
     )
     VALUES (
       ${ownerId}::uuid,
@@ -78,6 +108,7 @@ export async function upsertAccessRuleAction(
       ${cleanCustomLabel},
       ${insertStatus},
       ${personaMode},
+      ${resolvedSubPersonaId}::uuid,
       ${insertTrigger},
       now()
     )
@@ -87,13 +118,18 @@ export async function upsertAccessRuleAction(
         status = CASE WHEN ${hasStatus} THEN ${insertStatus} ELSE channel_access_rules.status END,
         persona_mode = CASE
           WHEN ${isOwner} THEN 'assistant'
-          WHEN ${hasPersona} THEN ${personaMode}
+          WHEN ${hasPersona || forcePersonaFromSub} THEN ${personaMode}
           ELSE channel_access_rules.persona_mode
+        END,
+        sub_persona_id = CASE
+          WHEN ${hasSubPersona} THEN ${resolvedSubPersonaId}::uuid
+          WHEN ${clearSubOnRootSwitch} AND channel_access_rules.persona_mode <> ${personaMode} THEN NULL
+          ELSE channel_access_rules.sub_persona_id
         END,
         trigger_mode = CASE WHEN ${hasTrigger} THEN ${insertTrigger} ELSE channel_access_rules.trigger_mode END,
         updated_at = now()
     RETURNING id, owner_id, channel, target_type, target_id, target_name,
-              custom_label, status, persona_mode, trigger_mode,
+              custom_label, status, persona_mode, sub_persona_id, trigger_mode,
               welcome_enabled, welcome_template, welcome_mention_member,
               welcome_delay_seconds, welcome_ai_enhance,
               behavior_summary, behavior_analyzed_at, last_interaction_at,
@@ -102,6 +138,7 @@ export async function upsertAccessRuleAction(
 
   return {
     ...row,
+    ...(resolvedSubPersonaName !== null ? { sub_persona_name: resolvedSubPersonaName } : {}),
     is_owner: isOwner,
   };
 }

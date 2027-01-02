@@ -17,6 +17,7 @@ import type { ModerationCategory } from "../moderation/moderation.types";
 import { isGroupTarget } from "./group-thread.util";
 import { passesGroupTriggerGate } from "./group-trigger-evaluator";
 import { PresetResolver } from "./preset-resolver";
+import { loadAccessGateSubPersonaOverrides } from "./access-gate-sub-persona.helper";
 
 const gateLogger = createModuleLogger("chat-access-gate");
 
@@ -25,6 +26,7 @@ export interface AccessGateResult {
   reason?: string;
   groupPersona?: "assistant" | "admin";
   effectivePersona?: "assistant" | "admin";
+  subPersonaId?: string | null; bypassOperatingHours?: boolean;
   isVerifiedOwner?: boolean;
   isModerationViolation?: boolean;
   moderationCategory?: ModerationCategory;
@@ -43,27 +45,16 @@ export interface AccessGateEvaluateOptions {
 }
 
 export class AccessGate {
-  /**
-   * Memvalidasi apakah pesan diizinkan diproses oleh bot Meseid:
-   * 1. Blokir (Blacklist): Nomor / Akun yang diblokir diabaikan seketika.
-   * 2. Mode Whitelist: Jika customer_access_mode === 'whitelist', hanya kontak aktif yang diizinkan.
-   * 3. Grup Whitelist & Trigger Gate: Grup harus aktif, dan mematuhi aturan pemicu (mention/reply).
-   * 4. Auto-Discovery: Mencatat kontak & grup baru ke channel_access_rules.
-   */
+  /** Evaluates blacklist, whitelist, group trigger gate, moderation, and auto-discovery. */
   static async evaluate(
     payload: InboundMessageInput,
     ownerId: string,
     options?: AccessGateEvaluateOptions
   ): Promise<AccessGateResult> {
-    const isGroup = isGroupTarget({
-      chatType: payload.chat_type,
-      chatId: payload.chat_id,
-    });
+    const isGroup = isGroupTarget({ chatType: payload.chat_type, chatId: payload.chat_id });
     const targetId = isGroup ? payload.chat_id : payload.sender_id;
     const targetType = isGroup ? "group" : "number";
-    const ruleDisplayName = isGroup
-      ? payload.chat_title?.trim() || payload.chat_id
-      : payload.sender_name || payload.sender_id;
+    const ruleDisplayName = isGroup ? payload.chat_title?.trim() || payload.chat_id : payload.sender_name || payload.sender_id;
 
     try {
       type GateTxOutcome =
@@ -136,10 +127,7 @@ export class AccessGate {
 
         // A. Cek Blacklist (Nomor / Grup Diblokir; hanya akun privat owner yang terlindungi)
         if (existingRule && existingRule.status === "blocked" && (isGroup || !isVerifiedOwner)) {
-          gateLogger.info(
-            `Pesan dari ${targetType} '${targetId}' diabaikan karena status DIBLOKIR`,
-            { channel: payload.channel, targetId }
-          );
+          gateLogger.info(`Pesan dari ${targetType} '${targetId}' diabaikan (DIBLOKIR)`, { channel: payload.channel, targetId });
           return { allowed: false, reason: "blocked_contact" };
         }
 
@@ -187,17 +175,20 @@ export class AccessGate {
 
           const persona = existingRule.persona_mode || "admin";
           const passesTrigger = passesGroupTriggerGate(payload, existingRule.trigger_mode);
+          const subOv = await loadAccessGateSubPersonaOverrides(tx, ownerId, payload.channel, targetId);
+          const groupModEnabled = subOv.overrideModeration !== null ? subOv.overrideModeration : botConfig?.group_moderation_enabled !== false;
           const fallbackAllowedResult: AccessGateResult = passesTrigger
             ? {
                 allowed: true,
                 groupPersona: persona,
                 effectivePersona: persona,
+                subPersonaId: subOv.subPersonaId, bypassOperatingHours: subOv.bypassOperatingHours,
                 isVerifiedOwner,
               }
             : { allowed: false, reason: "group_message_not_mention_or_reply" };
 
           // C.1 Moderasi Otomatis Konten Grup (SARA, Kasar, Spam, Kata Terlarang Owner)
-          if (botConfig?.group_moderation_enabled !== false && payload.text) {
+          if (groupModEnabled && payload.text) {
             const textOutcome = await evaluateTextModerationAction({
               tx,
               text: payload.text,
@@ -223,7 +214,7 @@ export class AccessGate {
             }
           }
 
-          if (botConfig?.group_moderation_enabled !== false && audioAtt?.data_base64) {
+          if (groupModEnabled && audioAtt?.data_base64) {
             const customBannedWords: string[] = Array.isArray(botConfig?.banned_words)
               ? botConfig.banned_words.map(String)
               : [];
@@ -308,13 +299,16 @@ export class AccessGate {
         }
 
         // D.1 Moderasi Pesan Personal Pelanggan (Non-Owner)
+        const subOvPersonal = await loadAccessGateSubPersonaOverrides(tx, ownerId, payload.channel, targetId);
+        const personalModEnabled = subOvPersonal.overrideModeration !== false;
         const personalAllowedResult: AccessGateResult = {
           allowed: true,
           effectivePersona: existingRule?.persona_mode || defaultPersona,
+          subPersonaId: subOvPersonal.subPersonaId, bypassOperatingHours: subOvPersonal.bypassOperatingHours,
           isVerifiedOwner,
         };
 
-        if (!isVerifiedOwner && payload.text) {
+        if (!isVerifiedOwner && personalModEnabled && payload.text) {
           const textOutcome = await evaluateTextModerationAction({
             tx,
             text: payload.text,
@@ -331,7 +325,7 @@ export class AccessGate {
           if (textOutcome) return textOutcome;
         }
 
-        if (!isVerifiedOwner && audioAtt?.data_base64) {
+        if (!isVerifiedOwner && personalModEnabled && audioAtt?.data_base64) {
           const customBannedWords: string[] = Array.isArray(botConfig?.banned_words)
             ? botConfig.banned_words.map(String)
             : [];

@@ -41,6 +41,7 @@ export class ReplyFinalizer {
     responseLanguage?: string;
     effectiveModel?: string;
     multiBubbleReplyEnabled?: boolean;
+    allowFinanceMcp?: boolean;
     recentTurns?: Array<{ role: string; content: string }>;
   }): Promise<ProcessInboundResponse> {
     const {
@@ -196,6 +197,7 @@ export class ReplyFinalizer {
       const canPersistLegacyBookkeeping =
         !financeExec.handledByMcp &&
         !financeExec.disableLegacyBookkeeping &&
+        params.allowFinanceMcp !== false &&
         persona === "assistant";
       if (canPersistLegacyBookkeeping) {
         await BookkeepingPersister.persistTransactions(

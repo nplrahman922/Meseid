@@ -11,6 +11,7 @@ export class CustomerScopeChecker {
     judgeModel: string
   ): GuardrailValidationResult | null {
     if (input.persona !== "admin") return null;
+    if (input.scopeMode === "flexible_general") return null;
 
     const kbLower = (input.knowledgeBaseContext || "").toLowerCase();
     const userLower = (input.userMessage || "").toLowerCase();

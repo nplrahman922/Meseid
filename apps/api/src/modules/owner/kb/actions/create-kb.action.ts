@@ -1,4 +1,5 @@
 import { Tx } from "../../../../db/client";
+import { syncSingleKbSubPersonaLinks } from "../../personalisasi/sub-personas/helpers/sub-persona-kb-link.helper";
 import { CreateKnowledgeBaseInput, KnowledgeBaseRecord } from "../kb.types";
 
 /**
@@ -9,6 +10,10 @@ export async function createKnowledgeBase(
   ownerId: string,
   item: CreateKnowledgeBaseInput
 ): Promise<KnowledgeBaseRecord> {
+  const visibilityScope =
+    item.visibility_scope === "sub_persona_only" ? "sub_persona_only" : "root";
+  const isInternal = item.is_internal ?? false;
+
   const [row] = await tx<KnowledgeBaseRecord[]>`
     INSERT INTO knowledge_base (
       owner_id,
@@ -16,17 +21,35 @@ export async function createKnowledgeBase(
       title,
       content,
       is_internal,
-      send_as_separate_bubble
+      send_as_separate_bubble,
+      visibility_scope
     )
     VALUES (
       ${ownerId}::uuid,
       ${item.category || 'faq'},
       ${item.title.trim()},
       ${item.content.trim()},
-      ${item.is_internal ?? false},
-      ${item.send_as_separate_bubble ?? false}
+      ${isInternal},
+      ${item.send_as_separate_bubble ?? false},
+      ${visibilityScope}
     )
-    RETURNING id, owner_id, category, title, content, is_internal, send_as_separate_bubble, created_at, updated_at;
+    RETURNING id, owner_id, category, title, content, is_internal, send_as_separate_bubble, visibility_scope, created_at, updated_at;
   `;
-  return row;
+
+  let subPersonaIds: string[] = [];
+  if (Array.isArray(item.sub_persona_ids)) {
+    subPersonaIds = await syncSingleKbSubPersonaLinks(
+      tx,
+      ownerId,
+      row.id,
+      isInternal,
+      item.sub_persona_ids
+    );
+  }
+
+  return {
+    ...row,
+    visibility_scope: visibilityScope,
+    sub_persona_ids: subPersonaIds,
+  };
 }

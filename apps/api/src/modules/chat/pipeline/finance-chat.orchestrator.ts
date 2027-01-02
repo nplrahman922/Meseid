@@ -53,9 +53,10 @@ export class FinanceChatOrchestrator {
     userMessage: string;
     hasPhotoAttachment?: boolean;
     responseLanguage?: string;
+    allowFinanceMcp?: boolean;
   }): Promise<PreparedFinanceContext> {
-    // Kunci 1: Mode admin (baik pelanggan maupun owner test toko) tidak pernah menerima skill MCP
-    if (params.persona !== "assistant") {
+    // Kunci 1: Mode admin atau sub-persona dengan override Finance MCP OFF tidak menerima skill MCP
+    if (params.persona !== "assistant" || params.allowFinanceMcp === false) {
       return {};
     }
 

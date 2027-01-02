@@ -87,7 +87,13 @@ export class ChatService {
         isVerifiedOwner: access.isVerifiedOwner,
       });
 
-      const hoursEval = await OperatingHoursEvaluator.evaluate(owner.owner_id, hasAssistantAccess, persona);
+      const hoursEval = await OperatingHoursEvaluator.evaluate(
+        owner.owner_id,
+        hasAssistantAccess,
+        persona,
+        new Date(),
+        Boolean(access.bypassOperatingHours)
+      );
       if (hoursEval.shouldIntercept && hoursEval.replyMessage) {
         await ChatPersister.persistInboundSuccess(payload, owner, hoursEval.replyMessage, {
           isOwner: isVerifiedOwnerSender,
@@ -155,6 +161,7 @@ export class ChatService {
         chatId: payload.chat_id,
         senderId: payload.sender_id,
         userMessage: cleanScheduleMessage,
+        subPersonaId: access.subPersonaId,
       });
 
       const hasPhotoAttachment = Boolean(
@@ -168,6 +175,7 @@ export class ChatService {
         userMessage: cleanScheduleMessage,
         hasPhotoAttachment,
         responseLanguage: chatContext.responseLanguage,
+        allowFinanceMcp: chatContext.financeMcpEnabled,
       });
       if (financePrep.earlyBlockReply) {
         await ChatPersister.persistInboundSuccess(payload, owner, financePrep.earlyBlockReply, {
@@ -334,6 +342,7 @@ export class ChatService {
           responseLanguage: chatContext.responseLanguage,
           effectiveModel: preset.model_id,
           multiBubbleReplyEnabled: chatContext.multiBubbleReplyEnabled,
+          allowFinanceMcp: chatContext.financeMcpEnabled,
           recentTurns: memory.recentTurns,
         });
       } catch (aiErr: any) {

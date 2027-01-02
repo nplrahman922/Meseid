@@ -1,10 +1,13 @@
 import { Elysia, t } from "elysia";
 import { requireOwner } from "../middleware/auth";
 import {
+  createKbBodySchema,
   submitOnboardingBodySchema,
   updateGroupWelcomeBodySchema,
   updateJamOperasionalBodySchema,
+  updateKbBodySchema,
   updatePersonalisasiBodySchema,
+  upsertAccessRuleBodySchema,
 } from "./owner.schemas";
 import {
   getOwnerProfileController,
@@ -15,6 +18,7 @@ import {
   updatePersonalisasiController,
   getAvailableBotModelsController,
   simulatePersonaChatController,
+  subPersonaRoutes,
   listKnowledgeBaseController,
   createKnowledgeBaseController,
   batchCreateKnowledgeBaseController,
@@ -118,9 +122,11 @@ export const ownerRoutes = new Elysia()
       body: t.Object({
         persona: t.Union([t.Literal("assistant"), t.Literal("admin")]),
         message: t.String(),
+        sub_persona_id: t.Optional(t.Union([t.String(), t.Null()])),
       }),
     }
   )
+  .use(subPersonaRoutes)
 
   // ==========================================
   // 3. Knowledge Base Sub-Module
@@ -138,19 +144,7 @@ export const ownerRoutes = new Elysia()
   )
 
   // POST /api/owner/kb
-  .post(
-    "/kb",
-    createKnowledgeBaseController,
-    {
-      body: t.Object({
-        category: t.String(),
-        title: t.String(),
-        content: t.String(),
-        is_internal: t.Optional(t.Boolean()),
-        send_as_separate_bubble: t.Optional(t.Boolean()),
-      }),
-    }
-  )
+  .post("/kb", createKnowledgeBaseController, { body: createKbBodySchema })
 
   // POST /api/owner/kb/batch
   .post(
@@ -202,22 +196,10 @@ export const ownerRoutes = new Elysia()
   .use(kbSheetsRoutes)
 
   // PUT /api/owner/kb/:id
-  .put(
-    "/kb/:id",
-    updateKnowledgeBaseController,
-    {
-      params: t.Object({
-        id: t.String(),
-      }),
-      body: t.Object({
-        category: t.Optional(t.String()),
-        title: t.Optional(t.String()),
-        content: t.Optional(t.String()),
-        is_internal: t.Optional(t.Boolean()),
-        send_as_separate_bubble: t.Optional(t.Boolean()),
-      }),
-    }
-  )
+  .put("/kb/:id", updateKnowledgeBaseController, {
+    params: t.Object({ id: t.String() }),
+    body: updateKbBodySchema,
+  })
 
   // DELETE /api/owner/kb/:id
   .delete(
@@ -302,22 +284,9 @@ export const ownerRoutes = new Elysia()
   .post("/kanal/sync-whatsapp-groups", syncOwnerWhatsAppGroupsController)
 
   // PUT /api/owner/kanal/access-rules
-  .put(
-    "/kanal/access-rules",
-    upsertAccessRuleController,
-    {
-      body: t.Object({
-        channel: t.Union([t.Literal("whatsapp"), t.Literal("telegram")]),
-        target_type: t.Union([t.Literal("number"), t.Literal("group")]),
-        target_id: t.String(),
-        target_name: t.Optional(t.String()),
-        custom_label: t.Optional(t.String()),
-        status: t.Optional(t.Union([t.Literal("active"), t.Literal("disabled"), t.Literal("blocked")])),
-        persona_mode: t.Optional(t.Union([t.Literal("assistant"), t.Literal("admin")])),
-        trigger_mode: t.Optional(t.Union([t.Literal("mention_or_reply"), t.Literal("always")])),
-      }),
-    }
-  )
+  .put("/kanal/access-rules", upsertAccessRuleController, {
+    body: upsertAccessRuleBodySchema,
+  })
 
   // PUT /api/owner/kanal/groups/:id/welcome
   .put("/kanal/groups/:id/welcome", updateGroupWelcomeController, {

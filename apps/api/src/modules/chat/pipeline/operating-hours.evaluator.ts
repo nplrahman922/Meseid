@@ -101,10 +101,11 @@ export class OperatingHoursEvaluator {
     ownerId: string,
     isOwner: boolean,
     effectivePersona?: "assistant" | "admin",
-    date: Date = new Date()
+    date: Date = new Date(),
+    bypassOperatingHours = false
   ): Promise<OperatingHoursEvaluationResult> {
-    // 1. Owner & Asisten Pribadi selalu dilayani 24/7 (Bypass)
-    if (isOwner || effectivePersona === "assistant") {
+    // 1. Owner, Asisten Pribadi, atau Sub-Persona dengan override 24/7 selalu dilayani (Bypass)
+    if (isOwner || effectivePersona === "assistant" || bypassOperatingHours) {
       return { isClosed: false, shouldIntercept: false };
     }
 

@@ -77,6 +77,8 @@ export interface AccessRuleItem {
 	custom_label: string | null;
 	status: 'active' | 'disabled' | 'blocked';
 	persona_mode: 'assistant' | 'admin';
+	sub_persona_id?: string | null;
+	sub_persona_name?: string | null;
 	trigger_mode: 'mention_or_reply' | 'always';
 	welcome_enabled?: boolean;
 	welcome_template?: string | null;

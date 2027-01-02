@@ -1,5 +1,6 @@
 <script lang="ts">
 	import EntryMediaUploader from './EntryMediaUploader.svelte';
+	import KbScopeSelector from './KbScopeSelector.svelte';
 	import type {
 		KnowledgeBaseMedia,
 		NewEntryPayload,
@@ -14,6 +15,8 @@
 		initialContent?: string;
 		initialIsInternal?: boolean;
 		initialSendAsSeparateBubble?: boolean;
+		initialVisibilityScope?: 'root' | 'sub_persona_only';
+		initialSubPersonaIds?: string[];
 		initialMedia?: KnowledgeBaseMedia[];
 		availableCategories?: string[];
 		onSave?: (payload: NewEntryPayload, pendingMedia: PendingMediaUpload[]) => Promise<void> | void;
@@ -29,6 +32,8 @@
 		initialContent = '',
 		initialIsInternal = false,
 		initialSendAsSeparateBubble = false,
+		initialVisibilityScope = 'root',
+		initialSubPersonaIds = [],
 		initialMedia = [],
 		availableCategories = ['Produk / Harga', 'Jam operasional', 'Produk', 'FAQ', 'Kebijakan'],
 		onSave,
@@ -43,6 +48,8 @@
 	let content = $state('');
 	let isInternal = $state(false);
 	let sendAsSeparateBubble = $state(false);
+	let visibilityScope = $state<'root' | 'sub_persona_only'>('root');
+	let subPersonaIds = $state<string[]>([]);
 	let existingMedia = $state<KnowledgeBaseMedia[]>([]);
 	let pendingUploads = $state<PendingMediaUpload[]>([]);
 	let isSaving = $state(false);
@@ -54,6 +61,8 @@
 			content = initialContent;
 			isInternal = initialIsInternal ?? false;
 			sendAsSeparateBubble = initialSendAsSeparateBubble ?? false;
+			visibilityScope = initialVisibilityScope ?? 'root';
+			subPersonaIds = [...(initialSubPersonaIds || [])];
 			existingMedia = [...(initialMedia || [])];
 			pendingUploads = [];
 			errorMessage = '';
@@ -128,7 +137,9 @@
 						category: finalCategory,
 						content: content.trim(),
 						is_internal: isInternal,
-						send_as_separate_bubble: isInternal ? false : sendAsSeparateBubble
+						send_as_separate_bubble: isInternal ? false : sendAsSeparateBubble,
+						visibility_scope: visibilityScope,
+						sub_persona_ids: visibilityScope === 'sub_persona_only' ? subPersonaIds : []
 					},
 					pendingUploads
 				);
@@ -284,6 +295,14 @@
 						</p>
 					</label>
 				</div>
+
+				<KbScopeSelector
+					{isInternal}
+					{visibilityScope}
+					selectedSubPersonaIds={subPersonaIds}
+					onChangeScope={(sc) => (visibilityScope = sc)}
+					onChangeSubIds={(ids) => (subPersonaIds = ids)}
+				/>
 
 				<!-- Action Buttons -->
 				<div class="flex items-center justify-end gap-3 pt-3 border-t border-[#F3F3EE]">

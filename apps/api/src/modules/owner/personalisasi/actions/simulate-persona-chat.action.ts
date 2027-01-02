@@ -9,6 +9,7 @@ import { resolveFinalReplyBubbles } from "../../../../adapters/ai/extractor/repl
 export interface SimulatePersonaChatInput {
   persona: "assistant" | "admin";
   message: string;
+  sub_persona_id?: string | null;
 }
 
 export interface SimulatePersonaChatResult {
@@ -18,6 +19,8 @@ export interface SimulatePersonaChatResult {
   model_id: string;
   persona: "assistant" | "admin";
   bot_name: string;
+  sub_persona_id?: string | null;
+  sub_persona_name?: string | null;
 }
 
 /**
@@ -34,10 +37,8 @@ export async function simulatePersonaChat(
   userId: string,
   input: SimulatePersonaChatInput
 ): Promise<SimulatePersonaChatResult> {
-  const isOwner = input.persona === "assistant";
-
-  // 1. Ambil data pemilik usaha (transaksi singkat, langsung commit)
-  const owner = await runOwnerTx(async (tx) => {
+  // 1. Ambil data pemilik usaha + validasi sub_persona_id bila diberikan (transaksi singkat, langsung commit)
+  const { owner, effectivePersona } = await runOwnerTx(async (tx) => {
     const [row] = await tx<{
       business_name: string;
       business_type: string;
@@ -48,14 +49,28 @@ export async function simulatePersonaChat(
       WHERE id = ${ownerId}::uuid
       LIMIT 1;
     `;
-    return row || null;
+    let resolvedPersona: "assistant" | "admin" = input.persona;
+    if (input.sub_persona_id?.trim()) {
+      const [sub] = await tx<{ parent_persona: "assistant" | "admin" }[]>`
+        SELECT parent_persona
+        FROM sub_personas
+        WHERE owner_id = ${ownerId}::uuid
+          AND id = ${input.sub_persona_id.trim()}::uuid
+        LIMIT 1;
+      `;
+      if (sub?.parent_persona) {
+        resolvedPersona = sub.parent_persona;
+      }
+    }
+    return { owner: row || null, effectivePersona: resolvedPersona };
   });
 
+  const isOwner = effectivePersona === "assistant";
   const businessName = owner?.business_name || "Bisnis Kami";
   const businessType = owner?.business_type || "usaha";
   const ownerTimezone = owner?.timezone || "Asia/Jakarta";
 
-  // 2. Muat konteks persona, bahasa, dan basis pengetahuan terdaftar (termasuk business_hours)
+  // 2. Muat konteks persona, bahasa, dan basis pengetahuan terdaftar (termasuk sub-persona & business_hours)
   const chatContext = await ContextLoader.loadChatContext(
     {
       owner_id: ownerId,
@@ -66,11 +81,15 @@ export async function simulatePersonaChat(
       owner_status: "active",
     },
     isOwner,
-    { channel: "web", userMessage: input.message }
+    {
+      channel: "web",
+      userMessage: input.message,
+      subPersonaId: input.sub_persona_id ?? null,
+    }
   );
 
   let knowledgeBaseContext = chatContext.knowledgeBaseContext || "";
-  if (input.persona === "admin") {
+  if (effectivePersona === "admin") {
     const hoursStatus = await OperatingHoursEvaluator.evaluate(ownerId, false, "admin");
     if (hoursStatus.isClosed && hoursStatus.reason) {
       knowledgeBaseContext =
@@ -80,7 +99,7 @@ export async function simulatePersonaChat(
   }
 
   // 3. Resolusi preset model AI aktif + cek batas kuota Free/Pro (transaksi singkat, langsung commit & lepas lock)
-  const preset = await PresetResolver.resolveRuntimePreset(ownerId, input.persona);
+  const preset = await PresetResolver.resolveRuntimePreset(ownerId, effectivePersona);
   const botName =
     chatContext.botName || (isOwner ? "Asisten Bisnis" : "Admin Toko");
 
@@ -95,15 +114,17 @@ export async function simulatePersonaChat(
       reply_text: allowance.blockReply,
       model_name: preset.display_name,
       model_id: preset.model_id,
-      persona: input.persona,
+      persona: effectivePersona,
       bot_name: botName,
+      sub_persona_id: chatContext.subPersonaId ?? null,
+      sub_persona_name: chatContext.subPersonaName ?? null,
     };
   }
 
   // 4. Eksekusi pemanggilan AI nyata melalui DiscussionOrchestrator (DI LUAR transaksi DB aktif)
   const result = await DiscussionOrchestrator.executeDiscussionLoop({
     userMessage: input.message,
-    persona: input.persona,
+    persona: effectivePersona,
     owner: {
       owner_id: ownerId,
       business_name: businessName,
@@ -117,6 +138,7 @@ export async function simulatePersonaChat(
       responseLanguage: chatContext.responseLanguage,
       hasKbMedia: chatContext.hasKbMedia,
       multiBubbleReplyEnabled: chatContext.multiBubbleReplyEnabled,
+      scopeMode: chatContext.scopeMode,
     },
     memory: {
       recentTurns: [],
@@ -129,7 +151,7 @@ export async function simulatePersonaChat(
   const replyBubbles = resolveFinalReplyBubbles({
     enabled: chatContext.multiBubbleReplyEnabled !== false,
     isGroup: false,
-    persona: input.persona,
+    persona: effectivePersona,
     rawBubbles: result.aiResult?.reply_bubbles,
     finalReply: result.reply,
     styleBubble: (t) => t,
@@ -140,7 +162,9 @@ export async function simulatePersonaChat(
     ...(replyBubbles && replyBubbles.length > 1 ? { reply_bubbles: replyBubbles } : {}),
     model_name: preset.display_name,
     model_id: preset.model_id,
-    persona: input.persona,
+    persona: effectivePersona,
     bot_name: botName,
+    sub_persona_id: chatContext.subPersonaId ?? null,
+    sub_persona_name: chatContext.subPersonaName ?? null,
   };
 }
